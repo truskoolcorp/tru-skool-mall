@@ -314,7 +314,7 @@
       rotation: '0 -90 0',
     });
     const text = document.createElement('a-text');
-    text.setAttribute('value', 'CAFE SATIVA');
+    text.setAttribute('value', 'CAFÉ SATIVA');
     text.setAttribute('color', '#c9a84c');
     text.setAttribute('align', 'center');
     text.setAttribute('width', 6);
@@ -322,7 +322,7 @@
     sign.appendChild(text);
 
     const tag = document.createElement('a-text');
-    tag.setAttribute('value', 'SIP  •  SMOKE  •  VIBE');
+    tag.setAttribute('value', 'SIP  |  SMOKE  |  VIBE');
     tag.setAttribute('color', '#888');
     tag.setAttribute('position', '0 -0.6 0');
     tag.setAttribute('align', 'center');

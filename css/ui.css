@@ -780,3 +780,18 @@ body {
   .help-card, .dir-card { padding: 20px; }
   .wt-inner { max-width: calc(100vw - 32px); }
 }
+
+/* The member pill sits above the controls, including when Wix embeds the mall. */
+#hud-top {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+}
+#location-label {
+  max-width: calc(100% - 112px);
+}
+#hud-controls {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.cs-tour-link { text-decoration: none; }
