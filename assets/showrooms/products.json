@@ -140,7 +140,7 @@
       "kind": "collection",
       "url": "https://wanderlustfashionstore.com/collections/airport-chic",
       "source": "https://wanderlustfashionstore.com/collections/airport-chic",
-      "sourceType": "collection-type-card",
+      "sourceType": "original-collection-design-preview",
       "image": "assets/showrooms/wl-0.svg",
       "linkLabel": "Explore collection"
     },
@@ -151,7 +151,7 @@
       "kind": "collection",
       "url": "https://wanderlustfashionstore.com/collections/resort-ready",
       "source": "https://wanderlustfashionstore.com/collections/resort-ready",
-      "sourceType": "collection-type-card",
+      "sourceType": "original-collection-design-preview",
       "image": "assets/showrooms/wl-1.svg",
       "linkLabel": "Explore collection"
     },
@@ -162,7 +162,7 @@
       "kind": "collection",
       "url": "https://wanderlustfashionstore.com/collections/city-explorer",
       "source": "https://wanderlustfashionstore.com/collections/city-explorer",
-      "sourceType": "collection-type-card",
+      "sourceType": "original-collection-design-preview",
       "image": "assets/showrooms/wl-2.svg",
       "linkLabel": "Explore collection"
     },
@@ -173,7 +173,7 @@
       "kind": "collection",
       "url": "https://wanderlustfashionstore.com/collections/night-and-day",
       "source": "https://wanderlustfashionstore.com/collections/night-and-day",
-      "sourceType": "collection-type-card",
+      "sourceType": "original-collection-design-preview",
       "image": "assets/showrooms/wl-3.svg",
       "linkLabel": "Explore collection"
     }
