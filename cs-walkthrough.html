@@ -13,21 +13,27 @@
   <header class="tour-header">
     <div><h1>Café Sativa®</h1><p>SIP | SMOKE | VIBE</p></div>
     <nav aria-label="Exit walkthrough">
-      <a id="tour-materials" href="?materials=original">Original materials</a>
+      <a id="tour-materials" href="?layout=r22">Earlier layout</a>
       <a href="index.html#cafe-sativa-foyer">Concierge</a>
       <a href="index.html#cafe-sativa">Back to Mall</a>
     </nav>
   </header>
-  <p id="tour-status" role="status">Loading Café Sativa…</p>
+  <p id="tour-status" role="status">Loading the Café Sativa® venue…</p>
   <a-scene
     id="tour-scene"
     renderer="antialias: true; colorManagement: true"
     background="color: #24211d"
     loading-screen="enabled: false"
     xr-mode-ui="enabled: false">
-    <a-entity id="venue" gltf-model="url(assets/models/cafe-sativa-r22.glb)"></a-entity>
-    <a-entity light="type: ambient; color: #fff0dc; intensity: 0.62"></a-entity>
+    <a-entity id="venue"></a-entity>
+    <a-entity id="tour-ambient" light="type: ambient; color: #fff0dc; intensity: 0.62"></a-entity>
     <a-entity light="type: directional; color: #fff3e4; intensity: 0.32" position="-5 8 -6"></a-entity>
+    <a-entity id="tour-signs"></a-entity>
+    <a-entity id="tour-rig" tank-controls="walkSpeed: 2; turnSpeed: 1.6; enabled: false">
+      <a-entity id="tour-camera" camera look-controls="pointerLockEnabled: false" position="0 1.62 0"></a-entity>
+    </a-entity>
+  </a-scene>
+    <template id="earlier-layout">
     <a-box position="0 3.15 -4" width="30" height=".15" depth="2.1"
       material="color: #2b211c; roughness: .88"></a-box>
     <a-box position="0 3.066 -4" width="29.5" height=".018" depth=".035"
@@ -40,10 +46,7 @@
     <a-text value="The Kitchen" position="0 2.45 -4.88" rotation="0 0 0" align="center" width="3.6" color="#f4d4a9"></a-text>
     <a-text value="The Gallery" position="-11 2.45 -3.12" rotation="0 180 0" align="center" width="3.6" color="#f4d4a9"></a-text>
     <a-text value="The Stage" position="-10.5 2.45 -4.88" rotation="0 0 0" align="center" width="3.6" color="#f4d4a9"></a-text>
-    <a-entity id="tour-rig" tank-controls="walkSpeed: 2; turnSpeed: 1.6; enabled: false">
-      <a-entity id="tour-camera" camera look-controls="pointerLockEnabled: false" position="0 1.62 0"></a-entity>
-    </a-entity>
-  </a-scene>
+    </template>
   <div class="tour-controls" aria-label="Walkthrough controls">
     <p>W/S or ↑/↓ to walk. A/D or ←/→ to turn. Drag to look.</p>
     <div>
