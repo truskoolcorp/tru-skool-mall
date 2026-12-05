@@ -2,22 +2,45 @@
   const model = document.getElementById('venue');
   const rig = document.getElementById('tour-rig');
   const status = document.getElementById('tour-status');
-  const original = new URLSearchParams(location.search).get('materials') === 'original';
+  const params = new URLSearchParams(location.search);
+  const original = params.get('materials') === 'original';
+  const legacy = params.get('layout') === 'r22' || original;
+  const spawn = legacy ? { x: -14, z: -4 } : { x: -3.2, z: -11.2 };
   const materialLink = document.getElementById('tour-materials');
-  if (original) {
+  if (legacy) {
     materialLink.href = 'cs-walkthrough.html';
-    materialLink.textContent = 'Textured materials';
+    materialLink.textContent = 'Complete Venue';
   }
   const controls = document.querySelectorAll('.tour-controls button');
   let ready = false;
   let timeout;
 
-  const publicFloors = new Set([
-    'corridor', 'stage', 'culinary', 'gallery', 'lounge', 'gelato', 'courtyard',
-  ]);
+  const publicFloors = new Set(legacy ? [
+    'ENV_floor_corridor', 'ENV_floor_stage', 'ENV_floor_culinary', 'ENV_floor_gallery',
+    'ENV_floor_lounge', 'ENV_floor_gelato', 'ENV_floor_courtyard',
+  ] : [
+    'Entry and host floor', 'Guest spine floor', 'Stage and cabaret floor',
+    'Main Lounge and Horseshoe Bar floor', 'Gallery floor', 'Cold Stoned floor',
+    'Show kitchen and class floor', 'Beach courtyard floor', 'Restrooms floor',
+  ].map(nodeName));
+  const structuralWall = /^(Stage rear partition|Stage and Lounge partition|Stage west acoustic walnut|Lounge to (guest spine|courtyard)|Lounge–VIP divider|Guest spine to |Entry (front|north|south|interior)|Gallery (west|rear|\/ Cold Stoned divider)|Cold Stoned (exterior pickup|\/ kitchen divider)|Show \/ production kitchen divider|Show kitchen \/ restroom divider|Restroom partition)/i;
+  const signs = document.getElementById('tour-signs');
+  const publicSigns = [
+    ['The Stage', 6, 2.45, -10.16, 180],
+    ['Main Lounge', 17.6, 2.45, -10.08, 180],
+    ['The Gallery', 3.55, 2.45, -12.32, 0],
+    ['Cold Stoned', 9.78, 2.45, -12.32, 0],
+    ['Show Kitchen', 17.45, 2.45, -12.32, 0],
+    ['Beach Courtyard', 18, 2.65, -0.15, 180],
+  ];
+
+  // GLTFLoader removes reserved punctuation and spaces from node names.
+  function nodeName(name) {
+    return name.replace(/\s/g, '_').replace(/[\[\].:/]/g, '');
+  }
   const floors = [];
   const walls = [];
-  const previous = { x: -14, z: -4 };
+  const previous = { ...spawn };
 
   function canWalk(x, z) {
     const radius = 0.18;
@@ -94,8 +117,8 @@
   }
 
   function resetView() {
-    previous.x = -14;
-    previous.z = -4;
+    previous.x = spawn.x;
+    previous.z = spawn.z;
     rig.object3D.position.set(previous.x, 0, previous.z);
     rig.object3D.rotation.y = -Math.PI / 2;
     const look = document.getElementById('tour-camera').components['look-controls'];
@@ -108,7 +131,7 @@
   function fail() {
     if (ready) return;
     clearTimeout(timeout);
-    status.textContent = 'The 3D venue could not load. Return to the Mall or open the concierge.';
+    status.textContent = 'The 3D venue could not load. Try the other layout or return to the Mall.';
   }
 
   controls.forEach(button => { button.disabled = true; });
@@ -122,7 +145,7 @@
     },
   });
   rig.setAttribute('cs-room-bounds', '');
-  timeout = setTimeout(fail, 15000);
+  timeout = setTimeout(fail, legacy ? 15000 : 45000);
   model.addEventListener('model-error', fail);
   function startTour() {
     // The exported point lights use offline-render intensities. Balance them
@@ -130,18 +153,36 @@
     const venue = model.getObject3D('mesh');
     venue.updateWorldMatrix(true, true);
     venue.traverse(object => {
-      if (object.isMesh && object.name.startsWith('ENV_floor_') && publicFloors.has(object.name.replace(/^ENV_floor_/, ''))) {
+      if (object.isLight) {
+        if (legacy) {
+          object.intensity = object.name.startsWith('LGT_warm_hospitality')
+            ? object.intensity * 0.1 : 0;
+        } else {
+          // Keep the main practical lights and limit their reach for WebGL.
+          object.visible = /spine_sconce|Gallery_bronze|Stage_amber_pool|Lounge_pendant|Cold_Stoned_interior|Show_kitchen_guest/i.test(object.name);
+          object.intensity *= /Stage_amber_pool/i.test(object.name) ? .003 : .022;
+          object.distance = 8;
+          object.castShadow = false;
+        }
+      }
+      if (!object.isMesh) return;
+      if (publicFloors.has(object.name)) {
         floors.push(new THREE.Box3().setFromObject(object));
       }
-      if (object.isMesh && object.name.startsWith('ENV_wall_')) {
+      if (!legacy && object.name.startsWith('Stage_deck_')) {
+        // The raised performance platform has no step-free route in this model.
         walls.push(new THREE.Box3().setFromObject(object));
       }
-      if (object.isLight) {
-        object.intensity = object.name.startsWith('LGT_warm_hospitality')
-          ? object.intensity * 0.1 : 0;
+      if (legacy ? object.name.startsWith('ENV_wall_') : structuralWall.test(object.name.replaceAll('_', ' '))) {
+        const bounds = new THREE.Box3().setFromObject(object);
+        if (bounds.min.y < .45 && bounds.max.y > .45) walls.push(bounds);
       }
     });
-    if (!original) finishMaterials(venue);
+    if (legacy && !original) finishMaterials(venue);
+    if (!canWalk(spawn.x, spawn.z)) {
+      fail();
+      return;
+    }
     clearTimeout(timeout);
     resetView();
     ready = true;
@@ -149,8 +190,23 @@
     controls.forEach(button => { button.disabled = false; });
     status.hidden = true;
   }
-  if (model.getObject3D?.('mesh')) startTour();
-  else model.addEventListener('model-loaded', startTour, { once: true });
+  if (legacy) {
+    signs.append(document.getElementById('earlier-layout').content.cloneNode(true));
+  } else {
+    for (const [label, x, y, z, yaw] of publicSigns) {
+      const sign = document.createElement('a-text');
+      sign.setAttribute('value', label);
+      sign.setAttribute('position', { x, y, z });
+      sign.setAttribute('rotation', { x: 0, y: yaw, z: 0 });
+      sign.setAttribute('align', 'center');
+      sign.setAttribute('width', 4);
+      sign.setAttribute('color', '#f4d4a9');
+      signs.append(sign);
+    }
+  }
+  model.addEventListener('model-loaded', startTour, { once: true });
+  const asset = legacy ? 'cafe-sativa-r22.glb' : 'cafe-sativa-complete.glb';
+  model.setAttribute('gltf-model', `url(assets/models/${asset})`);
 
   controls.forEach(button => {
     button.addEventListener('click', () => {
