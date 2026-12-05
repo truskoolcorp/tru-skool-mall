@@ -7,17 +7,28 @@ class Element {
  setAttribute(k,v){this.attrs[k]=v;}
  append(...e){this.children.push(...e);}
  addEventListener(k,f){this.handlers[k]=f;}
- removeEventListener(){}
+ removeEventListener(k){delete this.handlers[k];}
+ remove(){}
  focus(){}
  showModal(){this.open=true;}
  close(){this.open=false;this.handlers.close?.();}
- getObject3D(){return {getWorldDirection(v){v.x=0;v.z=-1;}};}
+ getObject3D(kind){if(kind==='mesh')return null;return {getWorldDirection(v){v.x=0;v.z=-1;}};}
 }
-async function load(brand='faithfully-faded'){
+async function load(brand='faithfully-faded', modelLoads=true){
  const els={};const get=id=>els[id]||=(new Element()); const scene=new Element();scene.hasLoaded=true;
  const controls=['forward','back','left','right','reset-view'].map(get);
  controls[0].dataset.walk='1';controls[1].dataset.walk='-1';controls[2].dataset.turn='1';controls[3].dataset.turn='-1';controls[4].id='reset-view';
- const components={};const window={};const document={body:{dataset:{brand}},documentElement:{style:{setProperty(){}}},getElementById:get,querySelector:()=>scene,querySelectorAll:()=>controls,createElement:()=>new Element()};
+ const components={};const window={};const document={body:{dataset:{brand}},documentElement:{style:{setProperty(){}}},getElementById:get,querySelector:()=>scene,querySelectorAll:()=>controls,createElement:()=>{
+   const element=new Element();
+   element.setAttribute=(key,value)=>{
+     element.attrs[key]=value;
+     if(key==='gltf-model'){
+       assert.ok(fs.existsSync(value));
+       element.handlers[modelLoads?'model-loaded':'model-error']();
+     }
+   };
+   return element;
+ }};
  const data=JSON.parse(fs.readFileSync('assets/showrooms/products.json'));
  const context={window,document,AFRAME:{registerComponent:(n,c)=>components[n]=c},THREE:{Vector3:class {}},fetch:async()=>({ok:true,json:async()=>data}),setTimeout:()=>0,clearTimeout(){},addEventListener(){},removeEventListener(){},console};window.AFRAME=context.AFRAME;
  vm.runInNewContext(fs.readFileSync('js/brand-showroom.js','utf8'),context);
@@ -28,7 +39,7 @@ test('all five retail rooms load four accurate displays and keyboard-accessible 
 });
 test('entry doorway and aisle remain open, walls and all display plinths block movement',async()=>{
  const{window}=await load();const{canWalk,obstacles}=window.BrandShowroom;
- for(let z=7.5;z>=-4;z-=.05)assert.ok(canWalk(0,z),'central route '+z);
+ for(let z=7.5;z>=0;z-=.05)assert.ok(canWalk(0,z),'central route '+z);
  assert.equal(canWalk(2,6),false);assert.equal(canWalk(5.1,0),false);assert.equal(canWalk(0,-6),false);assert.equal(canWalk(0,8.5),false);
  for(const o of obstacles)assert.equal(canWalk(o.x,o.z),false);
 });
@@ -36,7 +47,7 @@ test('touch movement walks through doorway, cannot cross back wall, pauses in di
  const{controls,els}=await load();const p=els['showroom-rig'].object3D.position;
  for(let i=0;i<8;i++)controls[0].handlers.click();assert.ok(p.z<6&&p.z>0);
  els['browse-collection'].handlers.click();let z=p.z;controls[0].handlers.click();assert.equal(p.z,z);
- els.collection.close();for(let i=0;i<50;i++)controls[0].handlers.click();assert.ok(p.z>-4.2);controls[4].handlers.click();assert.equal(p.z,7.5);
+ els.collection.close();for(let i=0;i<50;i++)controls[0].handlers.click();assert.ok(p.z>-.85 && p.z<0);controls[4].handlers.click();assert.equal(p.z,7.5);
 });
 test('Mall threshold crossings route correctly without redirecting return spawns or teleports',()=>{
  let component;let dest;const ctx={window:{AFRAME:true,location:{assign:x=>dest=x}},AFRAME:{registerComponent:(n,c)=>component=c},document:{getElementById:()=>new Element()},MallState:{mode:'virtual'}};
@@ -66,4 +77,11 @@ test('Wanderlust doorway routes only the left-hand travel store and avoids retur
 test('Wanderlust cards identify collections; BiJaDi cards link to its real shop without invented product routes',async()=>{
  const wl=await load('wanderlust');for(const card of wl.els['collection-list'].children)assert.equal(card.children[2].textContent,'Explore collection');
  const bj=await load('bijadi');for(const card of bj.els['collection-list'].children){assert.equal(card.children[2].textContent,'Shop BiJaDi collection');assert.equal(card.children[2].href,'https://www.bijadi.net/shop.html');}
+});
+
+test('geometry load errors fall back to the original walkable room',async()=>{
+ const {window,controls,els}=await load('hoe',false);
+ assert.equal(window.BrandShowroom.ready,true);
+ for(let i=0;i<8;i++)controls[0].handlers.click();
+ assert.ok(els['showroom-rig'].object3D.position.z<6);
 });
