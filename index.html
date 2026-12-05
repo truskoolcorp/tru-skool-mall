@@ -210,9 +210,13 @@
         </button>
         <button class="dir-store" onclick="teleportToStore('cafe-sativa')" style="--sc: #c09060">
           <span class="dir-icon">💨</span>
-          <span class="dir-name">Cafe Sativa</span>
-          <span class="dir-tag">Sip. Smoke. Vibe.</span>
+          <span class="dir-name">Café Sativa</span>
+          <span class="dir-tag">Mall doorway</span>
         </button>
+        <a class="dir-store cs-tour-link" href="cs-walkthrough.html" style="--sc: #c09060">
+          <span class="dir-name">Inside Café Sativa®</span>
+          <span class="dir-tag">Open 3D walkthrough</span>
+        </a>
         <button class="dir-store" onclick="teleportToStore('verse-alkemist')" style="--sc: #a060e0">
           <span class="dir-icon">🎤</span>
           <span class="dir-name">The Verse Alkemist</span>
@@ -327,18 +331,18 @@ AFRAME.registerComponent('fix-avatar', {
 
   <!-- ─── Lighting ─── -->
   <!-- Ambient — base illumination so nothing is pitch black -->
-  <a-entity light="type: ambient; color: #4a4a5a; intensity: 1.0"></a-entity>
+  <a-entity light="type: ambient; color: #ddd4c6; intensity: 0.72"></a-entity>
   <!-- Directional — sun-like fill from above -->
-  <a-entity light="type: directional; color: #d8c8f0; intensity: 0.8" position="10 20 5"></a-entity>
+  <a-entity light="type: directional; color: #fff3e1; intensity: 0.55" position="10 20 5"></a-entity>
   <!-- Secondary fill from the other side -->
-  <a-entity light="type: directional; color: #c0b0d8; intensity: 0.4" position="-8 15 -10"></a-entity>
+  <a-entity light="type: directional; color: #ccd5dc; intensity: 0.22" position="-8 15 -10"></a-entity>
 
   <!-- Atrium overhead spotlights — brighter, wider reach -->
-  <a-entity light="type: point; color: #e8d0ff; intensity: 1.5; distance: 50; decay: 1" position="0 10 0"></a-entity>
-  <a-entity light="type: point; color: #d4a8e8; intensity: 1.2; distance: 40; decay: 1" position="0 10 -15"></a-entity>
-  <a-entity light="type: point; color: #d4a8e8; intensity: 1.2; distance: 40; decay: 1" position="0 10 -30"></a-entity>
-  <a-entity light="type: point; color: #d4a8e8; intensity: 1.2; distance: 40; decay: 1" position="0 10 -45"></a-entity>
-  <a-entity light="type: point; color: #d4a8e8; intensity: 1.2; distance: 40; decay: 1" position="0 10 -60"></a-entity>
+  <a-entity light="type: point; color: #ffe3b9; intensity: 1.0; distance: 32; decay: 2" position="0 10 0"></a-entity>
+  <a-entity light="type: point; color: #ffe3b9; intensity: 0.85; distance: 32; decay: 2" position="0 10 -15"></a-entity>
+  <a-entity light="type: point; color: #ffe3b9; intensity: 0.85; distance: 32; decay: 2" position="0 10 -30"></a-entity>
+  <a-entity light="type: point; color: #ffe3b9; intensity: 0.85; distance: 32; decay: 2" position="0 10 -45"></a-entity>
+  <a-entity light="type: point; color: #ffe3b9; intensity: 0.85; distance: 32; decay: 2" position="0 10 -60"></a-entity>
 
   <!-- Corridor floor-level accent lights (warm gold path) -->
   <a-entity light="type: point; color: #e8d0a0; intensity: 0.6; distance: 15; decay: 1.5" position="0 2 -8"></a-entity>
@@ -349,6 +353,7 @@ AFRAME.registerComponent('fix-avatar', {
   <a-entity id="camera-rig" position="0 0 0"
     tank-controls
     mall-nav
+    cafe-sativa-threshold
     vip-gate>
     <a-entity id="camera"
       camera
@@ -375,7 +380,7 @@ AFRAME.registerComponent('fix-avatar', {
     position="0 0 -30"
     rotation="-90 0 0"
     width="30" height="80"
-    material="src: #tex-marble; repeat: 3 8; roughness: 0.25; metalness: 0.15"
+    material="color: #34312f; roughness: 0.82; metalness: 0.04"
   ></a-plane>
 
   <!-- ─── Ceiling ─── -->

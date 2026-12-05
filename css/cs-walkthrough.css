@@ -1,0 +1,45 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #24211d; color: #f3eadc; font: 1rem system-ui, sans-serif; }
+.tour-header, .tour-controls {
+  position: fixed;
+  z-index: 3;
+  padding: .8rem 1rem;
+  background: #171410;
+}
+.tour-header {
+  inset: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.4rem;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #735b39;
+}
+h1 { margin: 0; font: 1.4rem Georgia, serif; }
+p { margin: .2rem 0; }
+.tour-header nav, .tour-controls div { display: flex; flex-wrap: wrap; gap: .45rem; }
+a, button { color: #f6dbac; }
+button, .tour-header a {
+  min-height: 44px;
+  min-width: 44px;
+  padding: .5rem .65rem;
+  border: 1px solid #a68a60;
+  border-radius: .3rem;
+  background: #251e16;
+  font: inherit;
+  cursor: pointer;
+}
+.tour-header a { display: inline-flex; align-items: center; }
+button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.tour-controls { inset: auto auto .6rem .6rem; border-radius: .4rem; }
+.tour-controls p { font-size: .82rem; margin-bottom: .45rem; }
+#tour-status, .tour-error {
+  position: fixed;
+  z-index: 2;
+  inset: 40% 1rem auto;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: auto;
+  padding: .8rem 1rem;
+  background: #171410;
+}
