@@ -3,24 +3,13 @@
   const rig = document.getElementById('tour-rig');
   const camera = document.getElementById('tour-camera');
   const status = document.getElementById('tour-status');
-  const params = new URLSearchParams(location.search);
-  const original = params.get('materials') === 'original';
-  const legacy = params.get('layout') === 'r22' || original;
-  const spawn = legacy ? { x: -14, z: -4 } : { x: -3.2, z: -11.2 };
-  const materialLink = document.getElementById('tour-materials');
-  if (legacy) {
-    materialLink.href = 'cs-walkthrough.html';
-    materialLink.textContent = 'Complete Venue';
-  }
+  const spawn = { x: -3.2, z: -11.2 };
   const controls = document.querySelectorAll('.tour-controls button');
   let ready = false;
   let timeout;
   let forward;
 
-  const publicFloors = new Set(legacy ? [
-    'ENV_floor_corridor', 'ENV_floor_stage', 'ENV_floor_culinary', 'ENV_floor_gallery',
-    'ENV_floor_lounge', 'ENV_floor_gelato', 'ENV_floor_courtyard',
-  ] : [
+  const publicFloors = new Set([
     'Entry and host floor', 'Guest spine floor', 'Stage and cabaret floor',
     'Main Lounge and Horseshoe Bar floor', 'Gallery floor', 'Cold Stoned floor',
     'Show kitchen and class floor', 'Beach courtyard floor', 'Restrooms floor',
@@ -72,53 +61,6 @@
     position.z = previous.z;
   }
 
-  function finishMaterials(venue) {
-    const loader = new THREE.TextureLoader();
-    const textures = new Map();
-    const materials = new Map();
-    const finish = {
-      Charcoal: 'concrete', Walnut: 'wood-dark', Stone: 'concrete',
-      Cognac: 'leather', Olive: 'leather', Prep: 'metal',
-      Bronze: 'metal', Brass_highlight: 'metal',
-      BAR_dark_stone_top: 'marble', PATIO_woven_sand_shade: 'carpet',
-    };
-
-    venue.traverse(mesh => {
-      if (!mesh.isMesh || !mesh.geometry.attributes.uv || Array.isArray(mesh.material)) return;
-      const source = mesh.material;
-      const surface = mesh.name === 'ENV_floor_lounge' ? 'carpet' : finish[source.name];
-      if (!surface) return;
-      if (!textures.has(surface)) {
-        const texture = loader.load(`assets/textures/${surface}.jpg`);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-        texture.anisotropy = 4;
-        textures.set(surface, texture);
-      }
-      const key = `${source.uuid}:${surface}`;
-      if (!materials.has(key)) {
-        const material = source.clone();
-        material.map = textures.get(surface);
-        materials.set(key, material);
-      }
-      mesh.material = materials.get(key);
-
-      if (!mesh.name.startsWith('ENV_')) return;
-      mesh.geometry = mesh.geometry.clone();
-      const { position, normal, uv } = mesh.geometry.attributes;
-      const point = new THREE.Vector3();
-      const facing = new THREE.Vector3();
-      for (let index = 0; index < position.count; index++) {
-        point.fromBufferAttribute(position, index).applyMatrix4(mesh.matrixWorld);
-        facing.fromBufferAttribute(normal, index).transformDirection(mesh.matrixWorld);
-        const horizontal = Math.abs(facing.y) > .5;
-        const u = Math.abs(facing.x) > .5 ? point.z : point.x;
-        uv.setXY(index, u / 1.5, (horizontal ? point.z : point.y) / 1.5);
-      }
-      uv.needsUpdate = true;
-    });
-  }
-
   function resetView() {
     previous.x = spawn.x;
     previous.z = spawn.z;
@@ -134,7 +76,7 @@
   function fail() {
     if (ready) return;
     clearTimeout(timeout);
-    status.textContent = 'The 3D venue could not load. Try the other layout or return to the Mall.';
+    status.textContent = 'The 3D venue could not load. Try refreshing or return to the Mall.';
   }
 
   controls.forEach(button => { button.disabled = true; });
@@ -149,48 +91,41 @@
     },
   });
   rig.setAttribute('cs-room-bounds', '');
-  timeout = setTimeout(fail, legacy ? 15000 : 45000);
+  timeout = setTimeout(fail, 45000);
   model.addEventListener('model-error', fail);
   function startTour() {
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
     const venue = model.getObject3D('mesh');
-    const glass = legacy ? null : new THREE.MeshStandardMaterial({
+    const glass = new THREE.MeshStandardMaterial({
       color: '#b7c8bf', roughness: .22, metalness: .08,
       transparent: true, opacity: .25, depthWrite: false,
     });
     venue.updateWorldMatrix(true, true);
     venue.traverse(object => {
       if (object.isLight) {
-        if (legacy) {
-          object.intensity = object.name.startsWith('LGT_warm_hospitality')
-            ? object.intensity * 0.1 : 0;
-        } else {
-          // Keep the main practical lights and limit their reach for WebGL.
-          object.visible = /spine_sconce|Gallery_bronze|Stage_amber_pool|Lounge_pendant|Cold_Stoned_interior|Show_kitchen_guest/i.test(object.name);
-          object.intensity *= /spine_sconce/i.test(object.name) ? .0018 : .003;
-          object.distance = 8;
-          object.castShadow = false;
-        }
+        object.visible = /spine_sconce|Gallery_bronze|Stage_amber_pool|Lounge_pendant|Cold_Stoned_interior|Show_kitchen_guest/i.test(object.name);
+        object.intensity *= /spine_sconce/i.test(object.name) ? .0018 : .003;
+        object.distance = 8;
+        object.castShadow = false;
       }
       if (!object.isMesh) return;
       if (publicFloors.has(object.name)) {
         floors.push(new THREE.Box3().setFromObject(object));
       }
-      if (!legacy && object.name.startsWith('Stage_deck_')) {
+      if (object.name.startsWith('Stage_deck_')) {
         // The raised performance platform has no step-free route in this model.
         walls.push(new THREE.Box3().setFromObject(object));
       }
       const name = object.name.replaceAll('_', ' ');
-      if (legacy ? object.name.startsWith('ENV_wall_') : structuralWall.test(name)) {
+      if (structuralWall.test(name)) {
         const bounds = new THREE.Box3().setFromObject(object);
         if (bounds.min.y < .45 && bounds.max.y > .45) {
           walls.push(bounds);
-          if (glass && corridorGlazing.test(name)) object.material = glass;
+          if (corridorGlazing.test(name)) object.material = glass;
         }
       }
     });
-    if (legacy && !original) finishMaterials(venue);
     if (!canWalk(spawn.x, spawn.z)) {
       fail();
       return;
@@ -202,24 +137,19 @@
     controls.forEach(button => { button.disabled = false; });
     status.hidden = true;
   }
-  if (legacy) {
-    signs.append(document.getElementById('earlier-layout').content.cloneNode(true));
-  } else {
-    document.getElementById('tour-ambient').setAttribute('light', 'intensity', .43);
-    for (const [label, x, y, z, yaw] of publicSigns) {
-      const sign = document.createElement('a-text');
-      sign.setAttribute('value', label);
-      sign.setAttribute('position', { x, y, z });
-      sign.setAttribute('rotation', { x: 0, y: yaw, z: 0 });
-      sign.setAttribute('align', 'center');
-      sign.setAttribute('width', 4);
-      sign.setAttribute('color', '#f4d4a9');
-      signs.append(sign);
-    }
+  document.getElementById('tour-ambient').setAttribute('light', 'intensity', .43);
+  for (const [label, x, y, z, yaw] of publicSigns) {
+    const sign = document.createElement('a-text');
+    sign.setAttribute('value', label);
+    sign.setAttribute('position', { x, y, z });
+    sign.setAttribute('rotation', { x: 0, y: yaw, z: 0 });
+    sign.setAttribute('align', 'center');
+    sign.setAttribute('width', 4);
+    sign.setAttribute('color', '#f4d4a9');
+    signs.append(sign);
   }
   model.addEventListener('model-loaded', startTour, { once: true });
-  const asset = legacy ? 'cafe-sativa-r22.glb' : 'cafe-sativa-complete.glb';
-  model.setAttribute('gltf-model', `url(assets/models/${asset})`);
+  model.setAttribute('gltf-model', 'url(assets/models/cafe-sativa-complete.glb)');
 
   controls.forEach(button => {
     button.addEventListener('click', () => {
