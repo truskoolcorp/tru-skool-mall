@@ -1,0 +1,191 @@
+/* Brand showrooms: measured architecture, official product photography. */
+(() => {
+  'use strict';
+  const brands = {
+    'faithfully-faded': { name: 'Faithfully Faded®', sign: 'FAITHFULLY FADED', tagline: 'Just be Blunt.', accent: '#FFADED', wall: '#420420', url: 'https://faithfully-faded.com/shop' },
+    hoe: { name: 'H.O.E.™', sign: 'H.O.E.', tagline: 'Happiness Over Everything. Peace on Purpose.', accent: '#ce622f', wall: '#17191b', url: 'https://hoeonline.us/shop' },
+  };
+  const brandId = document.body.dataset.brand;
+  const brand = brands[brandId];
+  const scene = document.querySelector('a-scene');
+  const rig = document.getElementById('showroom-rig');
+  const camera = document.getElementById('showroom-camera');
+  const status = document.getElementById('showroom-status');
+  const dialog = document.getElementById('collection');
+  const list = document.getElementById('collection-list');
+  const controls = document.querySelectorAll('[data-walk], [data-turn], #reset-view');
+  const obstacles = [
+    { x: -3.8, z: -1.4, w: 1.6, d: 1.3 }, { x: 3.8, z: -1.4, w: 1.6, d: 1.3 },
+    { x: -3.8, z: -4.4, w: 1.6, d: 1.3 }, { x: 3.8, z: -4.4, w: 1.6, d: 1.3 },
+    { x: 0, z: -4.8, w: 2, d: .7 },
+  ];
+  let ready = false;
+  let products = [];
+  let priorFocus;
+  document.documentElement.style.setProperty('--accent', brand.accent);
+  document.getElementById('brand-name').textContent = brand.name;
+  document.getElementById('brand-tagline').textContent = brand.tagline;
+  document.getElementById('shop-link').href = brand.url;
+  document.getElementById('return-link').href = 'index.html#' + brandId + '-foyer';
+
+  function openCollection(id) {
+    priorFocus = document.activeElement;
+    if (!dialog.open) dialog.showModal();
+    if (id) document.getElementById('product-' + id)?.scrollIntoView({ block: 'nearest' });
+  }
+  document.getElementById('browse-collection').addEventListener('click', () => openCollection());
+  document.getElementById('close-collection').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => priorFocus?.focus());
+
+  function canWalk(x, z) {
+    const r = .28;
+    const room = Math.abs(x) <= 5 - r && z >= -6 + r && z <= 6 - r;
+    const foyer = Math.abs(x) <= 1.8 - r && z >= 5.5 && z <= 8.5 - r;
+    if (!room && !foyer) return false;
+    // At the front partition only the central doorway is passable.
+    if (Math.abs(z - 6) < .15 + r && Math.abs(x) > 1.6 - r) return false;
+    return !obstacles.some(o => Math.abs(x - o.x) < o.w / 2 + r && Math.abs(z - o.z) < o.d / 2 + r);
+  }
+  function walk(distance) {
+    if (!ready || dialog.open) return;
+    const v = new THREE.Vector3();
+    camera.getObject3D('camera').getWorldDirection(v);
+    const length = Math.hypot(v.x, v.z);
+    if (length < .01) return;
+    const steps = Math.max(1, Math.ceil(Math.abs(distance) / .06));
+    const p = rig.object3D.position;
+    for (let i = 0; i < steps; i++) {
+      const x = p.x + v.x / length * distance / steps;
+      const z = p.z + v.z / length * distance / steps;
+      if (canWalk(x, p.z)) p.x = x;
+      if (canWalk(p.x, z)) p.z = z;
+    }
+  }
+  function reset() {
+    rig.object3D.position.set(0, 0, 7.5);
+    rig.object3D.rotation.set(0, 0, 0);
+    const look = camera.components['look-controls'];
+    if (look?.yawObject) look.yawObject.rotation.y = 0;
+    if (look?.pitchObject) look.pitchObject.rotation.x = 0;
+  }
+  controls.forEach(button => {
+    button.disabled = true;
+    button.addEventListener('click', () => {
+      if (button.dataset.walk) walk(Number(button.dataset.walk) * .65);
+      else if (button.dataset.turn && !dialog.open) rig.object3D.rotation.y += Number(button.dataset.turn) * Math.PI / 8;
+      else if (button.id === 'reset-view') reset();
+    });
+  });
+
+  function entity(tag, attrs, parent = document.getElementById('showroom')) {
+    const el = document.createElement(tag);
+    Object.entries(attrs).forEach(([name, value]) => el.setAttribute(name, value));
+    parent.append(el);
+    return el;
+  }
+  function box(x, y, z, w, h, d, color, metalness = 0) {
+    return entity('a-box', { position: `${x} ${y} ${z}`, width: w, height: h, depth: d,
+      material: `color:${color}; roughness:${metalness ? .3 : .8}; metalness:${metalness}` });
+  }
+  function text(value, x, y, z, width, color = '#fff6f0', yaw = 0) {
+    return entity('a-text', { value, position: `${x} ${y} ${z}`, width, color, align: 'center', rotation: `0 ${yaw} 0` });
+  }
+  function build() {
+    // Ten by twelve metre showroom and a three metre entrance vestibule.
+    box(0, -.12, 0, 10.2, .2, 12.2, '#ddd8d3');
+    box(0, -.12, 7.2, 3.6, .2, 2.8, '#ddd8d3');
+    box(-5.1, 2, 0, .2, 4, 12.2, brand.wall);
+    box(5.1, 2, 0, .2, 4, 12.2, brand.wall);
+    box(0, 2, -6.1, 10.2, 4, .2, brand.wall);
+    box(-3.35, 2, 6, 3.3, 4, .2, brand.wall);
+    box(3.35, 2, 6, 3.3, 4, .2, brand.wall);
+    box(0, 3.65, 6, 3.4, .7, .2, brand.wall);
+    box(-1.9, 1.8, 7.2, .15, 3.6, 2.6, brand.wall);
+    box(1.9, 1.8, 7.2, .15, 3.6, 2.6, brand.wall);
+    box(0, 4.1, 0, 10.2, .15, 12.2, '#272629');
+    // Metallic frame and uninterrupted central circulation aisle.
+    [-1.65, 1.65].forEach(x => box(x, 1.65, 5.85, .08, 3.3, .12, brand.accent, .6));
+    box(0, 3.32, 5.85, 3.4, .08, .12, brand.accent, .6);
+    [-4.85, 4.85].forEach(x => box(x, .05, 0, .06, .04, 11.6, brand.accent));
+    for (let z = -5; z <= 5; z += 2) box(0, 3.98, z, 7.5, .04, .08, '#fff3df');
+    text(brand.sign, 0, 3, -5.94, brandId === 'hoe' ? 5 : 8, brand.accent);
+    text(brandId === 'hoe' ? 'PEACE ON PURPOSE' : 'JUST BE BLUNT.', 0, 2.45, -5.93, 4);
+    text('COLLECTION', 0, 3.65, 5.8, 3, brand.accent);
+    text('BACK TO MALL', 0, 2.7, 8.35, 3, '#42382f', 180);
+    box(0, .65, -4.8, 2, 1.3, .7, '#353132');
+    box(0, 1.33, -4.8, 2.1, .06, .8, brand.accent, .35);
+    // Side bays are separate from the open aisle. Product images retain aspect ratio.
+    products.forEach((product, i) => {
+      const x = i % 2 ? 3.8 : -3.8;
+      const z = i < 2 ? -1.4 : -4.4;
+      box(x, .35, z, 1.6, .7, 1.3, '#2b272b');
+      box(x, .73, z, 1.68, .06, 1.38, brand.accent, .4);
+      const yaw = x > 0 ? -28 : 28;
+      const display = entity('a-entity', { position: `${x} 1.9 ${z}`, rotation: `0 ${yaw} 0` });
+      entity('a-box', { width: 1.78, height: 2.0, depth: .1, material: `color:${brand.accent}; metalness:.45; roughness:.3` }, display);
+      const image = entity('a-image', { src: product.image, position: '0 .08 .061', width: 1.65, height: 1.65,
+        class: 'product-display', 'data-product': product.id, material: 'shader:flat; side:double' }, display);
+      image.addEventListener('click', () => openCollection(product.id));
+      entity('a-text', { value: product.name, position: '0 -.86 .07', width: 1.6, align: 'center', color: '#251b20', wrapCount: 26 }, display);
+    });
+    entity('a-entity', { light: 'type:ambient; color:#fff5ee; intensity:1.1' });
+    entity('a-entity', { light: 'type:directional; color:#fff0df; intensity:.6', position: '1 6 4' });
+    entity('a-entity', { light: `type:point; color:${brand.accent}; intensity:.6; distance:12; decay:1`, position: '0 3 -3' });
+    reset();
+    ready = true;
+    controls.forEach(button => { button.disabled = false; });
+    status.textContent = 'Walk through the doorway. Tap a display to view the product.';
+    document.body.dataset.ready = 'true';
+  }
+  function fail() {
+    status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
+  }
+  const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
+  fetch('assets/showrooms/products.json').then(r => {
+    if (!r.ok) throw new Error('Catalog unavailable');
+    return r.json();
+  }).then(data => {
+    products = data.products.filter(p => p.brand === brandId);
+    products.forEach(product => {
+      const card = document.createElement('article');
+      card.id = 'product-' + product.id;
+      const image = document.createElement('img');
+      image.src = product.image; image.alt = product.name; image.width = 300; image.height = 300;
+      const name = document.createElement('h3'); name.textContent = product.name;
+      const link = document.createElement('a'); link.href = product.url; link.textContent = 'View product in store';
+      card.append(image, name, link); list.append(card);
+    });
+    if (!window.AFRAME) { fail(); return; }
+    AFRAME.registerComponent('showroom-movement', {
+      init() {
+        this.keys = new Set();
+        this.down = event => {
+          if (dialog.open || /INPUT|TEXTAREA|BUTTON|A|SELECT/.test(event.target.tagName) || event.target.isContentEditable) return;
+          if (['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)) {
+            event.preventDefault(); this.keys.add(event.code);
+          }
+        };
+        this.up = event => this.keys.delete(event.code);
+        this.clear = () => this.keys.clear();
+        addEventListener('keydown', this.down); addEventListener('keyup', this.up); addEventListener('blur', this.clear);
+        dialog.addEventListener('close', this.clear);
+      },
+      tick(time, delta) {
+        if (!ready || dialog.open) { this.keys.clear(); return; }
+        const k = this.keys, dt = Math.min(delta / 1000, .05);
+        const turn = Number(k.has('KeyA') || k.has('ArrowLeft')) - Number(k.has('KeyD') || k.has('ArrowRight'));
+        const step = Number(k.has('KeyW') || k.has('ArrowUp')) - Number(k.has('KeyS') || k.has('ArrowDown'));
+        rig.object3D.rotation.y += turn * dt * 1.6;
+        if (step) walk(step * dt * 2.4);
+      },
+      remove() {
+        removeEventListener('keydown', this.down); removeEventListener('keyup', this.up); removeEventListener('blur', this.clear);
+        dialog.removeEventListener('close', this.clear);
+      },
+    });
+    rig.setAttribute('showroom-movement', '');
+    if (scene.hasLoaded) build(); else scene.addEventListener('loaded', build, { once: true });
+  }).catch(fail).finally(() => { if (ready) clearTimeout(deadline); });
+  // Read-only QA hooks for doorway, aisle, and collision checks.
+  window.BrandShowroom = { canWalk, obstacles, reset, get ready() { return ready; } };
+})();

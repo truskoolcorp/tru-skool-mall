@@ -5,8 +5,8 @@
    Image sources:
    - Concrete Rose: concrete-rose.world/images/
    - BiJaDi: bijadi.net/ (root-level images)
-   - Faithfully Faded: MiniMAX mockups (site has no product photos yet)
-   - H.O.E.: static.wixstatic.com CDN
+   - Faithfully Faded: official store photography (December 2026)
+   - H.O.E.: official store photography (December 2026)
    - Wanderlust: MiniMAX mockups (site is collection-based, no individual SKU photos)
    - Cafe Sativa: MiniMAX mockups (virtual venue, no product imagery)
    - Verse Alkemist: versealkemist.net Shopify CDN
@@ -50,46 +50,106 @@ const ProductCatalog = {
       ]
     },
 
-    // ═══════════════════════════════════════════════════
-    // FAITHFULLY FADED — faithfully-faded.com
-    // No product photos on live site yet (pre-launch cards)
-    // Using MiniMAX mockups as placeholders
-    // ═══════════════════════════════════════════════════
-    'faithfully-faded': {
-      name: 'Faithfully Faded',
-      tagline: 'Just be Blunt.',
-      url: 'https://faithfully-faded.com',
-      color: '#FFADED',
-      products: [
-        { id: 'ff-001', name: 'Hooded Baseball Jersey Dress', price: 69, category: 'Signature', img: 'assets/products/ff-dress.jpg', desc: 'Bestseller. Longline pinstripe jersey dress with relaxed oversized fit, classic raglan sleeves, matte gold button closures, and bold Faithfully Faded chest lettering. Cream pinstripe body with burgundy contrast sleeves/hood.', featured: true },
-        { id: 'ff-002', name: 'Signature Crop Hoodie', price: 54, category: 'Streetwear', img: 'assets/products/ff-crop-hoodie.jpg', desc: 'Boxy cropped silhouette with the FF butterfly mark. French terry, raw hem. The streetwear essential.' },
-        { id: 'ff-003', name: 'Butterfly Varsity Tee', price: 38, category: 'Essentials', img: 'assets/products/ff-tee.jpg', desc: 'New arrival. Premium cotton tee featuring the signature butterfly-pineapple mark — wings of the cannabis leaf, body of the pineapple. Born from culture.' },
-        { id: 'ff-004', name: 'FF Butterfly Dad Cap', price: 32, category: 'Accessories', img: 'assets/products/ff-beanie.jpg', desc: 'Unstructured dad cap with embroidered butterfly logo in #420420 on #FFADED colorway. Adjustable back strap.' },
-        { id: 'ff-005', name: 'Culture Joggers', price: 62, category: 'Streetwear', img: 'assets/products/ff-joggers.jpg', desc: 'Fleece joggers in the FF colorway. Tapered leg, elastic cuffs, side pocket detail. Free shipping over $75.' },
-        { id: 'ff-006', name: 'Verde Edition Pullover', price: 78, category: 'Limited Edition', img: 'assets/products/ff-hero.jpg', desc: 'Limited edition. The Verde colorway pullover — same butterfly DNA, fresh green perspective. Once gone, gone.' },
-      ]
+    // Official store photography verified 2026-12-05; purchase data stays in the store.
+    "faithfully-faded": {
+  "name": "Faithfully Faded®",
+  "tagline": "Just be Blunt.",
+  "color": "#FFADED",
+  "url": "https://faithfully-faded.com/shop",
+  "showroom": "faithfully-faded-showroom.html",
+  "products": [
+    {
+      "id": "ff-0",
+      "name": "Hooded Baseball Jersey Dress",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/ff-0.jpg",
+      "url": "https://faithfully-faded.com/shop/hooded-baseball-jersey-dress",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": true
     },
+    {
+      "id": "ff-1",
+      "name": "Signature Crop Hoodie",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/ff-1.jpg",
+      "url": "https://faithfully-faded.com/shop/signature-crop-hoodie",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    },
+    {
+      "id": "ff-2",
+      "name": "Butterfly Varsity Tee",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/ff-2.jpg",
+      "url": "https://faithfully-faded.com/shop/butterfly-varsity-tee",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    },
+    {
+      "id": "ff-3",
+      "name": "FF Butterfly Dad Cap",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/ff-3.jpg",
+      "url": "https://faithfully-faded.com/shop/ff-dad-cap",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    }
+  ]
+},
 
-    // ═══════════════════════════════════════════════════
-    // H.O.E. — Wix store
-    // REAL IMAGES from Wix CDN
-    // ═══════════════════════════════════════════════════
-    'hoe': {
-      name: 'H.O.E.',
-      tagline: 'Happiness Over Everything.',
-      url: 'https://truskoolcorp.wixstudio.com/h-o-e',
-      color: '#e8c060',
-      products: [
-        { id: 'ho-001', name: 'Signature Hoodie', price: 56.85, category: 'Hoodies', img: 'https://static.wixstatic.com/media/caa6fd_7d20f9e3ddf4466e96dc33912a285864~mv2.png/v1/fill/w_600,h_600,al_c,q_90/caa6fd_7d20f9e3ddf4466e96dc33912a285864~mv2.png', desc: 'The H.O.E. Signature Hoodie — Happiness Over Everything. Heavyweight fleece with the full H.O.E. logo. Bold, comfortable, and unapologetically joyful.', featured: true },
-        { id: 'ho-002', name: 'Basketball Shorts — Peace Issue', price: 46, category: 'Shorts', img: 'https://static.wixstatic.com/media/caa6fd_54addd0e8961461aa005a404262fc463~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/caa6fd_54addd0e8961461aa005a404262fc463~mv2.jpg', desc: 'The Peace Issue basketball shorts. Mesh athletic fabric with H.O.E. branding. Part of the jersey collection.' },
-        { id: 'ho-003', name: 'Basketball Jersey — Peace Issue', price: 37.50, category: 'Jerseys', img: 'https://static.wixstatic.com/media/caa6fd_58611de10fea488da5b64d988cafc7b5~mv2.png/v1/fill/w_600,h_600,al_c,q_90/caa6fd_58611de10fea488da5b64d988cafc7b5~mv2.png', desc: 'The Peace Issue basketball jersey. Pair with matching shorts for the full H.O.E. set.' },
-        { id: 'ho-004', name: 'Basketball Jersey — Purpose Issue', price: 37.50, category: 'Jerseys', img: 'https://static.wixstatic.com/media/caa6fd_3f31da5a8935499fbd166cb215958bbf~mv2.png/v1/fill/w_600,h_600,al_c,q_90/caa6fd_3f31da5a8935499fbd166cb215958bbf~mv2.png', desc: 'The Purpose Issue basketball jersey. Different design, same energy — happiness over everything.' },
-        { id: 'ho-005', name: 'Signature T-Shirt', price: 29.40, category: 'Tees', img: 'https://static.wixstatic.com/media/caa6fd_49528a4f676f4742b00417f4985604fc~mv2.png/v1/fill/w_523,h_600,al_c,q_90/caa6fd_49528a4f676f4742b00417f4985604fc~mv2.png', desc: 'The H.O.E. Signature T-Shirt. Clean logo, soft hand feel. Available in multiple colorways.' },
-        { id: 'ho-006', name: 'Crop Sweatshirt', price: 0, category: 'Women', img: 'https://static.wixstatic.com/media/caa6fd_77f848a9b0c04489a572aef6558d48e6~mv2.png/v1/fill/w_600,h_600,al_c,q_90/caa6fd_77f848a9b0c04489a572aef6558d48e6~mv2.png', desc: 'H.O.E. Crop Sweatshirt in burnt orange/brick. Currently sold out — join waitlist on site.' },
-        { id: 'ho-007', name: 'Bandeau Bikini', price: 36.58, category: 'Swim', img: 'https://static.wixstatic.com/media/caa6fd_51d5580f33fe4fbcae5258f370297682~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/caa6fd_51d5580f33fe4fbcae5258f370297682~mv2.jpg', desc: 'H.O.E. Happiness Over Everything bandeau bikini. Bold tropical print with H.O.E. branding.' },
-        { id: 'ho-008', name: 'String Bikini Top', price: 27.34, category: 'Swim', img: 'https://static.wixstatic.com/media/caa6fd_f7eb10f184084f5faf9c08dc7807db9f~mv2.jpg/v1/fill/w_600,h_600,al_c,q_85/caa6fd_f7eb10f184084f5faf9c08dc7807db9f~mv2.jpg', desc: 'H.O.E. Happiness Over Everything string bikini top. Mix and match with any H.O.E. swim bottoms.' },
-      ]
+    "hoe": {
+  "name": "H.O.E.™",
+  "tagline": "Happiness Over Everything. Peace on Purpose.",
+  "color": "#ce622f",
+  "url": "https://hoeonline.us/shop",
+  "showroom": "hoe-showroom.html",
+  "products": [
+    {
+      "id": "hoe-0",
+      "name": "H.O.E. Premium Unisex T-Shirt / Burnt Orange",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/hoe-0.jpg",
+      "url": "https://hoeonline.us/product/hoe-tee-owned",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": true
     },
+    {
+      "id": "hoe-1",
+      "name": "H.O.E. Premium Unisex Hoodie / Black",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/hoe-1.jpg",
+      "url": "https://hoeonline.us/product/hoe-hoodie-owned",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    },
+    {
+      "id": "hoe-2",
+      "name": "H.O.E. Premium Unisex T-Shirt / Burgundy/Maroon",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/hoe-2.jpg",
+      "url": "https://hoeonline.us/product/hoe-tee-owned",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    },
+    {
+      "id": "hoe-3",
+      "name": "H.O.E. Premium Unisex Hoodie / Burgundy/Maroon",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/hoe-3.jpg",
+      "url": "https://hoeonline.us/product/hoe-hoodie-owned",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    }
+  ]
+},
 
     // ═══════════════════════════════════════════════════
     // WANDERLUST — wanderlustfashionstore.com
@@ -245,7 +305,7 @@ const ProductCatalog = {
           'class="clickable"></a-plane>';
       }
 
-      var priceText = featured.price > 0 ? '$' + featured.price : 'FREE';
+      var priceText = featured.price == null ? 'VIEW IN STORE' : (featured.price > 0 ? '$' + featured.price : 'FREE');
 
       sign.innerHTML =
         '<a-plane width="2.5" height="2" rotation="0 ' + rotY + ' 0" ' +
@@ -266,6 +326,7 @@ const ProductCatalog = {
   openStore(storeId) {
     var store = this.stores[storeId];
     if (!store) return;
+    if (store.showroom) { window.location.assign(store.showroom); return; }
     this._activeStore = storeId;
     this._panelOpen = true;
     var panel = document.getElementById('product-panel');
@@ -333,7 +394,7 @@ const ProductCatalog = {
     document.getElementById('pp-detail-price').textContent = priceLabel;
     document.getElementById('pp-detail-price').style.color = store.color;
     var link = document.getElementById('pp-detail-link');
-    link.href = store.url;
+    link.href = product.url || store.url;
     link.style.background = store.color;
     var visual = document.getElementById('pp-detail-visual');
     if (product.img) {

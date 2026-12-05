@@ -1,0 +1,69 @@
+{
+  "verifiedAt": "2026-12-05",
+  "products": [
+    {
+      "brand": "faithfully-faded",
+      "id": "ff-0",
+      "name": "Hooded Baseball Jersey Dress",
+      "url": "https://faithfully-faded.com/shop/hooded-baseball-jersey-dress",
+      "source": "https://faithfully-faded.com/images/products/hooded-baseball-jersey-dress-front-back-v2.jpg",
+      "image": "assets/showrooms/ff-0.jpg"
+    },
+    {
+      "brand": "faithfully-faded",
+      "id": "ff-1",
+      "name": "Signature Crop Hoodie",
+      "url": "https://faithfully-faded.com/shop/signature-crop-hoodie",
+      "source": "https://faithfully-faded.com/images/products/signature-crop-hoodie.webp",
+      "image": "assets/showrooms/ff-1.jpg"
+    },
+    {
+      "brand": "faithfully-faded",
+      "id": "ff-2",
+      "name": "Butterfly Varsity Tee",
+      "url": "https://faithfully-faded.com/shop/butterfly-varsity-tee",
+      "source": "https://faithfully-faded.com/images/products/butterfly-varsity-tee.png",
+      "image": "assets/showrooms/ff-2.jpg"
+    },
+    {
+      "brand": "faithfully-faded",
+      "id": "ff-3",
+      "name": "FF Butterfly Dad Cap",
+      "url": "https://faithfully-faded.com/shop/ff-dad-cap",
+      "source": "https://faithfully-faded.com/images/products/ff-butterfly-dad-cap.png",
+      "image": "assets/showrooms/ff-3.jpg"
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-0",
+      "name": "H.O.E. Premium Unisex T-Shirt / Burnt Orange",
+      "url": "https://hoeonline.us/product/hoe-tee-owned",
+      "source": "https://hoeonline.us/images/hoe-premium-tee-burnt-orange.jpg",
+      "image": "assets/showrooms/hoe-0.jpg"
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-1",
+      "name": "H.O.E. Premium Unisex Hoodie / Black",
+      "url": "https://hoeonline.us/product/hoe-hoodie-owned",
+      "source": "https://hoeonline.us/images/hoe-premium-hoodie-black.jpg",
+      "image": "assets/showrooms/hoe-1.jpg"
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-2",
+      "name": "H.O.E. Premium Unisex T-Shirt / Burgundy/Maroon",
+      "url": "https://hoeonline.us/product/hoe-tee-owned",
+      "source": "https://hoeonline.us/images/hoe-premium-tee-maroon.jpg",
+      "image": "assets/showrooms/hoe-2.jpg"
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-3",
+      "name": "H.O.E. Premium Unisex Hoodie / Burgundy/Maroon",
+      "url": "https://hoeonline.us/product/hoe-hoodie-owned",
+      "source": "https://hoeonline.us/images/hoe-premium-hoodie-maroon.jpg",
+      "image": "assets/showrooms/hoe-3.jpg"
+    }
+  ]
+}
