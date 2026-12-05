@@ -47,7 +47,10 @@
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
     model.getObject3D('mesh').traverse(object => {
-      if (object.isLight) object.intensity *= 0.13;
+      if (object.isLight) {
+        object.intensity = object.name.startsWith('LGT_warm_hospitality')
+          ? object.intensity * 0.1 : 0;
+      }
     });
     clearTimeout(timeout);
     resetView();
