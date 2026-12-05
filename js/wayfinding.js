@@ -7,11 +7,6 @@ const Wayfinding = {
 
   // ─── Store directory signs (added to scene) ───
   signs: [
-    { text: '← CONCRETE ROSE', pos: '-5 3.5 -3', rot: '0 0 0', color: '#c94060' },
-    { text: 'BiJaDi →',        pos: '5 3.5 -3',  rot: '0 0 0', color: '#d4c0a8' },
-    { text: '← FAITHFULLY FADED', pos: '-5 3.5 -17', rot: '0 0 0', color: '#FFADED' },
-    { text: 'H.O.E. →',        pos: '5 3.5 -17', rot: '0 0 0', color: '#e8c060' },
-    { text: '← WANDERLUST',    pos: '-5 3.5 -33', rot: '0 0 0', color: '#60c890' },
     { text: 'CAFE SATIVA →',   pos: '5 3.5 -33', rot: '0 0 0', color: '#c09060' },
     { text: '↓ THE VERSE ALKEMIST', pos: '0 3.5 -50', rot: '0 0 0', color: '#a060e0' },
   ],

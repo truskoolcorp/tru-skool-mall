@@ -414,7 +414,7 @@ const ProductCatalog = {
     Object.keys(storePositions).forEach(function(storeId) {
       var config = storePositions[storeId];
       var store = self.stores[storeId];
-      if (!store) return;
+      if (!store || store.showroom) return;
 
       var featured = store.products.find(function(p) { return p.featured; }) || store.products[0];
       if (!featured) return;

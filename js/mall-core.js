@@ -16,15 +16,15 @@ const MallState = {
 // ─── Teleport Positions ───
 const TELEPORT_POSITIONS = {
   'entrance':         { x: 0,    y: 0,   z: 14,  label: 'Grand Entrance' },
-  'concrete-rose':    { x: -7,   y: 0,   z: -8,  label: 'Concrete Rose' },
-  'concrete-rose-foyer': { x: -3.8, y: 0, z: -8, yaw: Math.PI / 2, label: 'Concrete Rose' },
-  'bijadi-foyer': { x: 3.8, y: 0, z: -8, yaw: -Math.PI / 2, label: 'BiJaDi' },
-  'wanderlust-foyer': { x: -3.8, y: 0, z: -38, yaw: Math.PI / 2, label: 'Wanderlust' },
+  'concrete-rose':    { x: -7,   y: 0,   z: -8,  label: 'Concrete Rose™' },
+  'concrete-rose-foyer': { x: -2.9, y: 0, z: -8, yaw: Math.PI / 2, label: 'Concrete Rose™' },
+  'bijadi-foyer': { x: 2.9, y: 0, z: -8, yaw: -Math.PI / 2, label: 'BiJaDi' },
+  'wanderlust-foyer': { x: -2.9, y: 0, z: -38, yaw: Math.PI / 2, label: 'Wanderlust' },
   'bijadi':           { x: 7,    y: 0,   z: -8,  label: 'BiJaDi' },
-  'faithfully-faded': { x: -7,   y: 0,   z: -22, label: 'Faithfully Faded' },
-  'hoe':              { x: 7,    y: 0,   z: -22, label: 'H.O.E.' },
-  'faithfully-faded-foyer': { x: -3.8, y: 0, z: -22, yaw: Math.PI / 2, label: 'Faithfully Faded' },
-  'hoe-foyer': { x: 3.8, y: 0, z: -22, yaw: -Math.PI / 2, label: 'H.O.E.' },
+  'faithfully-faded': { x: -7,   y: 0,   z: -22, label: 'Faithfully Faded®' },
+  'hoe':              { x: 7,    y: 0,   z: -22, label: 'H.O.E.™' },
+  'faithfully-faded-foyer': { x: -2.9, y: 0, z: -22, yaw: Math.PI / 2, label: 'Faithfully Faded®' },
+  'hoe-foyer': { x: 2.9, y: 0, z: -22, yaw: -Math.PI / 2, label: 'H.O.E.™' },
   'wanderlust':       { x: -7,   y: 0,   z: -38, label: 'Wanderlust' },
   'cafe-sativa':      { x: 13,   y: 0,   z: -18, yaw: -Math.PI / 2, label: 'Café Sativa®' },
   // Inside the CS foyer near Laviche (foyer footprint x:22-28, z:-24..-17).
@@ -38,11 +38,11 @@ const TELEPORT_POSITIONS = {
 // ─── Zone Trigger Definitions ───
 const ZONES = [
   { id: 'entrance',         pos: {x:0, z:3},   size: {w:10, d:4},  label: 'Grand Entrance',    guide: 'laviche' },
-  { id: 'concrete-rose',    pos: {x:-7, z:-8},  size: {w:6, d:8},   label: 'Concrete Rose',     guide: 'laviche' },
-  { id: 'bijadi',           pos: {x:7, z:-8},   size: {w:6, d:8},   label: 'BiJaDi',            guide: 'laviche' },
-  { id: 'faithfully-faded', pos: {x:-7, z:-22}, size: {w:6, d:8},   label: 'Faithfully Faded',  guide: 'ahnika' },
-  { id: 'hoe',              pos: {x:7, z:-22},  size: {w:6, d:8},   label: 'H.O.E.',            guide: 'laviche' },
-  { id: 'wanderlust',       pos: {x:-7, z:-38}, size: {w:6, d:8},   label: 'Wanderlust',        guide: 'ginger' },
+  { id: 'concrete-rose',    pos: {x:-7, z:-8},  size: {w:8.4, d:8},   label: 'Concrete Rose™',     guide: 'laviche' },
+  { id: 'bijadi',           pos: {x:7, z:-8},   size: {w:8.4, d:8},   label: 'BiJaDi',            guide: 'laviche' },
+  { id: 'faithfully-faded', pos: {x:-7, z:-22}, size: {w:8.4, d:8},   label: 'Faithfully Faded®',  guide: 'ahnika' },
+  { id: 'hoe',              pos: {x:7, z:-22},  size: {w:8.4, d:8},   label: 'H.O.E.™',            guide: 'laviche' },
+  { id: 'wanderlust',       pos: {x:-7, z:-38}, size: {w:8.4, d:8},   label: 'Wanderlust',        guide: 'ginger' },
   { id: 'cafe-sativa',      pos: {x:27, z:-29}, size: {w:22, d:22},  label: 'Cafe Sativa',       guide: 'laviche' },
   { id: 'verse-alkemist',   pos: {x:0, z:-58},  size: {w:12, d:10}, label: 'The Verse Alkemist', guide: 'laviche' },
 ];
@@ -229,7 +229,7 @@ function startZoneDetection() {
     const rig = document.getElementById('camera-rig');
     if (!rig) return;
 
-    const pos = rig.getAttribute('position');
+    const pos = rig.object3D.position;
     const px = pos.x;
     const pz = pos.z;
 

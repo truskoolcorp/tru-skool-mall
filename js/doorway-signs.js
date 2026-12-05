@@ -28,11 +28,11 @@
   ];
 
   var SIGNS = [
-    { label: 'Concrete Rose',       pos: [-10, 0, -8],   side: 'left',  color: '#c94060', sub: 'Luxury Streetwear',  name: 'CONCRETE ROSE' },
-    { label: 'BiJaDi',              pos: [10, 0, -8],    side: 'right', color: '#d4c0a8', sub: 'Beyond Enough.',     name: 'BiJaDi' },
-    { label: 'Faithfully Faded',    pos: [-10, 0, -22],  side: 'left',  color: '#FFADED', sub: 'Just be Blunt.',     name: 'FAITHFULLY FADED' },
-    { label: 'H.O.E.',              pos: [10, 0, -22],   side: 'right', color: '#ef986a', sub: 'Peace on Purpose',      name: 'H.O.E.' },
-    { label: 'Wanderlust',          pos: [-10, 0, -38],  side: 'left',  color: '#60c890', sub: 'Travel · Adventure', name: 'WANDERLUST' },
+    { room: 'concrete-rose', label: 'Concrete Rose',       pos: [-10, 0, -8],   side: 'left',  color: '#c94060', sub: 'Luxury Streetwear',  name: 'CONCRETE ROSE' },
+    { room: 'bijadi', label: 'BiJaDi',              pos: [10, 0, -8],    side: 'right', color: '#d4c0a8', sub: 'Beyond Enough.',     name: 'BiJaDi' },
+    { room: 'faithfully-faded', label: 'Faithfully Faded',    pos: [-10, 0, -22],  side: 'left',  color: '#FFADED', sub: 'Just be Blunt.',     name: 'FAITHFULLY FADED' },
+    { room: 'hoe', label: 'H.O.E.',              pos: [10, 0, -22],   side: 'right', color: '#ef986a', sub: 'Peace on Purpose',      name: 'H.O.E.' },
+    { room: 'wanderlust', label: 'Wanderlust',          pos: [-10, 0, -38],  side: 'left',  color: '#60c890', sub: 'Travel · Adventure', name: 'WANDERLUST' },
     { label: 'Cafe Sativa',         pos: [10, 0, -38],   side: 'right', color: '#c09060', sub: 'Sip. Smoke. Vibe.',  name: 'CAFE SATIVA' },
     { label: 'The Verse Alkemist',  pos: [0, 0, -58],    side: 'back',  color: '#a060e0', sub: 'Walls of the World', name: 'THE VERSE ALKEMIST' },
   ];
@@ -44,6 +44,9 @@
     root.className = 'doorway-sign clickable';
     root.setAttribute('position', def.pos.join(' '));
     root.setAttribute('data-store', def.label);
+    if (def.room) root.addEventListener('click', function () {
+      window.location.assign(def.room + '-showroom.html');
+    });
     root.setAttribute('data-sign-label', def.label);
 
     var text  = document.createElement('a-text');
@@ -64,7 +67,42 @@
       strip.setAttribute('depth', '2.5');
       lamp.setAttribute('position', (face + direction * .45) + ' 2.35 0');
 
-      if (def.label !== 'Cafe Sativa') {
+      if (def.room) {
+        function panel(x, y, z, width, height, depth, finish) {
+          var part = document.createElement('a-box');
+          part.setAttribute('position', [x, y, z].join(' '));
+          part.setAttribute('width', width);
+          part.setAttribute('height', height);
+          part.setAttribute('depth', depth);
+          part.setAttribute('material', finish);
+          root.appendChild(part);
+          return part;
+        }
+        var recess = direction * 4.12;
+        var stone = 'src: assets/textures/Marble020_1K-PNG_Color.png; color: #777071; roughness: .8';
+        var wall = 'src: assets/showrooms/materials/plaster-diff.jpg; color: #464044; roughness: .9';
+        [-1, 1].forEach(function (side) {
+          panel(face, 1.65, side * 2.26, .18, 3.3, 1.9, stone);
+          panel((face + recess) / 2, 1.26, side * 1.24, .9, 2.52, .12, wall);
+        });
+        var portal = panel(recess, 1.24, 0, .14, 2.48, 2.46,
+          'color: #211b20; roughness: .63');
+        portal.classList.add('clickable');
+        [-1.12, 1.12].forEach(function (z) {
+          panel(recess + direction * .09, 1.24, z, .025, 2.32, .025,
+            'shader: flat; color: ' + def.color);
+        });
+        panel((face + recess) / 2, 2.5, 0, .9, .14, 2.5, wall);
+        panel((face + recess) / 2, .02, 0, .9, .04, 2.5, stone);
+        var entry = document.createElement('a-text');
+        entry.setAttribute('value', 'ENTER SHOWROOM');
+        entry.setAttribute('position', (recess + direction * .09) + ' 1.52 0');
+        entry.setAttribute('rotation', yaw);
+        entry.setAttribute('align', 'center');
+        entry.setAttribute('width', '3.25');
+        entry.setAttribute('color', '#fff1e9');
+        root.appendChild(entry);
+
         [-1.24, 1.24].forEach(function (z) {
           var jamb = document.createElement('a-box');
           jamb.setAttribute('position', face + ' 1.23 ' + z);
