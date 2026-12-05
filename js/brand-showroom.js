@@ -22,6 +22,15 @@
     { x: -3.8, z: -4.4, w: 1.6, d: 1.3 }, { x: 3.8, z: -4.4, w: 1.6, d: 1.3 },
     { x: 0, z: -4.8, w: 2, d: .7 },
   ];
+  const modelPath = {
+    'faithfully-faded': 'assets/showrooms/faithfully-faded-interior.glb',
+    hoe: 'assets/showrooms/hoe-interior.glb',
+  }[brandId];
+  const modeledObstacles = [-1, 1].flatMap(side => [
+    ...[2.1, 5.25].map(y => ({ x: side * 2.05, z: 6 - y, w: .99, d: 1.52 })),
+    ...[1.7, 3.9, 6.1].map(y => ({ x: side * 3.49, z: 6 - y, w: .8, d: 1.77 })),
+  ]).concat({ x: 0, z: -1.46, w: 4.4, d: .78 });
+  let modeled = false;
   let ready = false;
   let products = [];
   let priorFocus;
@@ -42,6 +51,13 @@
 
   function canWalk(x, z) {
     const r = .28;
+    if (modeled) {
+      const room = Math.abs(x) <= 3.96 - r && z >= -1.94 + r && z <= 6;
+      const foyer = Math.abs(x) <= 1.8 - r && z >= 6 && z <= 8.5 - r;
+      if (!room && !foyer) return false;
+      if (Math.abs(z - 6) < .20 + r && Math.abs(x) > 1.26 - r) return false;
+      return !modeledObstacles.some(o => Math.abs(x - o.x) < o.w / 2 + r && Math.abs(z - o.z) < o.d / 2 + r);
+    }
     const room = Math.abs(x) <= 5 - r && z >= -6 + r && z <= 6 - r;
     const foyer = Math.abs(x) <= 1.8 - r && z >= 5.5 && z <= 8.5 - r;
     if (!room && !foyer) return false;
@@ -93,7 +109,7 @@
   function text(value, x, y, z, width, color = '#fff6f0', yaw = 0) {
     return entity('a-text', { value, position: `${x} ${y} ${z}`, width, color, align: 'center', rotation: `0 ${yaw} 0` });
   }
-  function build() {
+  function buildLegacy() {
     // Ten by twelve metre showroom and a three metre entrance vestibule.
     box(0, -.12, 0, 10.2, .2, 12.2, brand.floor || '#ddd8d3');
     box(0, -.12, 7.2, 3.6, .2, 2.8, brand.floor || '#ddd8d3');
@@ -134,11 +150,53 @@
     entity('a-entity', { light: 'type:ambient; color:#fff5ee; intensity:1.1' });
     entity('a-entity', { light: 'type:directional; color:#fff0df; intensity:.6', position: '1 6 4' });
     entity('a-entity', { light: `type:point; color:${brand.accent}; intensity:.6; distance:12; decay:1`, position: '0 3 -3' });
+    finish();
+  }
+  function finish() {
     reset();
     ready = true;
+    clearTimeout(deadline);
     controls.forEach(button => { button.disabled = false; });
     status.textContent = brand.collections ? 'Walk through the doorway. Tap a display to explore the collection.' : 'Walk through the doorway. Tap a display to view the product.';
     document.body.dataset.ready = 'true';
+  }
+  function build() {
+    if (!modelPath) {
+      buildLegacy();
+      return;
+    }
+    const model = entity('a-entity', { position: '0 0 6' });
+    const timer = setTimeout(useLegacy, 12000);
+    function useLegacy() {
+      clearTimeout(timer);
+      model.remove();
+      buildLegacy();
+    }
+    model.addEventListener('model-error', useLegacy, { once: true });
+    model.addEventListener('model-loaded', () => {
+      clearTimeout(timer);
+      model.removeEventListener('model-error', useLegacy);
+      modeled = true;
+      box(0, -.10, 7.3, 5.6, .2, 2.8, brand.floor || '#34252b');
+      entity('a-entity', { light: 'type:ambient; color:#fff5ee; intensity:1.05' });
+      entity('a-entity', { light: 'type:directional; color:#fff3ec; intensity:.48', position: '1 5 8' });
+      products.forEach((product, i) => {
+        const side = i % 2 ? 1 : -1;
+        const z = i < 2 ? 3.9 : .75;
+        const display = entity('a-entity', { position: `${side * 2.05} 1.49 ${z}`, rotation: `0 ${-side * 42} 0` });
+        entity('a-box', { width: .96, height: 1.11, depth: .05,
+          material: `color:${brand.accent}; roughness:.5` }, display);
+        const image = entity('a-image', { src: product.image, position: '0 .05 .034',
+          width: .88, height: .88, class: 'product-display', 'data-product': product.id,
+          material: 'shader:flat; side:double' }, display);
+        image.addEventListener('click', () => openCollection(product.id));
+        entity('a-text', { value: product.name, position: '0 -.45 .035', width: .88,
+          align: 'center', color: '#251b20', wrapCount: 28 }, display);
+      });
+      document.body.dataset.showroomModel = 'true';
+      finish();
+    }, { once: true });
+    model.setAttribute('gltf-model', modelPath);
   }
   function fail() {
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
@@ -188,7 +246,7 @@
     });
     rig.setAttribute('showroom-movement', '');
     if (scene.hasLoaded) build(); else scene.addEventListener('loaded', build, { once: true });
-  }).catch(fail).finally(() => { if (ready) clearTimeout(deadline); });
+  }).catch(fail);
   // Read-only QA hooks for doorway, aisle, and collision checks.
-  window.BrandShowroom = { canWalk, obstacles, reset, get ready() { return ready; } };
+  window.BrandShowroom = { canWalk, get obstacles() { return modeled ? modeledObstacles : obstacles; }, reset, get ready() { return ready; } };
 })();
