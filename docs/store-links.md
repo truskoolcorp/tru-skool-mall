@@ -16,10 +16,18 @@ Concrete Rose's `.co` domain returned 503 twice; `.world` is the custom domain o
 
 The artist store's former `/cdn/shop/files/` image path returned 404. The Mall catalog now uses four product destinations from the current artist homepage, all verified 200. Only the T-shirt image downloaded successfully from the current store's image proxy; remaining artist products use the catalog's category fallback rather than broken legacy image URLs. No availability or historical price assertions were retained for those entries.
 
-Product provenance for the three new retail showrooms is in `assets/showrooms/products.json`. These are curated displays; authoritative pricing, stock, variants and checkout stay in each store.
+Product provenance for the five retail showrooms is in `assets/showrooms/products.json`. These are curated displays; authoritative pricing, stock, variants and checkout stay in each store.
 
 ## Validation
 
 `node --test tests/brand-showroom.test.cjs` covers all three retail showrooms, their product destinations, doorway/collision/movement logic, existing entry/return routes, and canonical destinations for all seven stores. JavaScript syntax and whitespace checks pass.
 
 The cloud browser has WebGL disabled. Product dialogs and images can be inspected there; full 3D rendering and visual movement verification require a WebGL-enabled browser. The room loading fallback keeps the official store links and product browser available.
+
+## BiJaDi and Wanderlust rooms
+
+BiJaDi uses official homepage imagery for B.E. Hoodie, B.E. Jogger, B.E. Essential Tee and the Little B.E. collection. Its current shop renders product cards dynamically with `data-slug` attributes but no product detail URLs or stable fragment anchors. Room cards therefore open the verified shop rather than inventing deep links. Current dispatch timing remains in the shop.
+
+Wanderlust's live collection pages contain named collection listings without verified product photography. Its room uses authored typographic collection cards for Airport Chic, Resort Ready, City Explorer and Night & Day. All four collection URLs returned 200. These are collection portals, not product photos or product availability claims.
+
+All five retail rooms reuse the measured room shell, collision boundaries, touch/keyboard controls and accessible collection dialog. BiJaDi uses pearl and charcoal materials; Wanderlust uses evergreen walls, brass accents and brown floors. Both have Mall directory links, entrance crossings and return spawns outside their thresholds. Eight automated tests pass after adding these rooms.

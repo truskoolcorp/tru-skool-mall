@@ -15,7 +15,11 @@
         if (previous.x > -5 && x <= -5) destination = 'faithfully-faded-showroom.html';
         if (previous.x < 5 && x >= 5) destination = 'hoe-showroom.html';
       }
-      if (inFrontOf(-8) && previous.x > -5 && x <= -5) destination = 'concrete-rose-showroom.html';
+      if (inFrontOf(-8)) {
+        if (previous.x > -5 && x <= -5) destination = 'concrete-rose-showroom.html';
+        if (previous.x < 5 && x >= 5) destination = 'bijadi-showroom.html';
+      }
+      if (inFrontOf(-38) && previous.x > -5 && x <= -5) destination = 'wanderlust-showroom.html';
       if (destination) { this.entering = true; window.location.assign(destination); }
     },
   });

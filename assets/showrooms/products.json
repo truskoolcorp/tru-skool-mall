@@ -96,6 +96,86 @@
       "url": "https://www.concrete-rose.world/product/varsity-complete-look",
       "source": "https://www.concrete-rose.world/images/varsity-full-outfit.png",
       "image": "assets/showrooms/cr-3.jpg"
+    },
+    {
+      "brand": "bijadi",
+      "id": "bj-0",
+      "name": "B.E. Hoodie",
+      "url": "https://www.bijadi.net/shop.html",
+      "source": "https://www.bijadi.net/Hoodie-1.png",
+      "image": "assets/showrooms/bj-0.jpg",
+      "linkLabel": "Shop BiJaDi collection"
+    },
+    {
+      "brand": "bijadi",
+      "id": "bj-1",
+      "name": "B.E. Jogger",
+      "url": "https://www.bijadi.net/shop.html",
+      "source": "https://www.bijadi.net/Jogger-1.png",
+      "image": "assets/showrooms/bj-1.jpg",
+      "linkLabel": "Shop BiJaDi collection"
+    },
+    {
+      "brand": "bijadi",
+      "id": "bj-2",
+      "name": "B.E. Essential Tee",
+      "url": "https://www.bijadi.net/shop.html",
+      "source": "https://www.bijadi.net/Tee-1.png",
+      "image": "assets/showrooms/bj-2.jpg",
+      "linkLabel": "Shop BiJaDi collection"
+    },
+    {
+      "brand": "bijadi",
+      "id": "bj-3",
+      "name": "Little B.E. Collection",
+      "url": "https://www.bijadi.net/shop.html",
+      "source": "https://www.bijadi.net/Little_B.E.png",
+      "image": "assets/showrooms/bj-3.jpg",
+      "linkLabel": "Shop BiJaDi collection"
+    },
+    {
+      "brand": "wanderlust",
+      "id": "wl-0",
+      "name": "Airport Chic",
+      "kind": "collection",
+      "url": "https://wanderlustfashionstore.com/collections/airport-chic",
+      "source": "https://wanderlustfashionstore.com/collections/airport-chic",
+      "sourceType": "collection-type-card",
+      "image": "assets/showrooms/wl-0.svg",
+      "linkLabel": "Explore collection"
+    },
+    {
+      "brand": "wanderlust",
+      "id": "wl-1",
+      "name": "Resort Ready",
+      "kind": "collection",
+      "url": "https://wanderlustfashionstore.com/collections/resort-ready",
+      "source": "https://wanderlustfashionstore.com/collections/resort-ready",
+      "sourceType": "collection-type-card",
+      "image": "assets/showrooms/wl-1.svg",
+      "linkLabel": "Explore collection"
+    },
+    {
+      "brand": "wanderlust",
+      "id": "wl-2",
+      "name": "City Explorer",
+      "kind": "collection",
+      "url": "https://wanderlustfashionstore.com/collections/city-explorer",
+      "source": "https://wanderlustfashionstore.com/collections/city-explorer",
+      "sourceType": "collection-type-card",
+      "image": "assets/showrooms/wl-2.svg",
+      "linkLabel": "Explore collection"
+    },
+    {
+      "brand": "wanderlust",
+      "id": "wl-3",
+      "name": "Night & Day",
+      "kind": "collection",
+      "url": "https://wanderlustfashionstore.com/collections/night-and-day",
+      "source": "https://wanderlustfashionstore.com/collections/night-and-day",
+      "sourceType": "collection-type-card",
+      "image": "assets/showrooms/wl-3.svg",
+      "linkLabel": "Explore collection"
     }
   ]
 }
