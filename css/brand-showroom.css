@@ -1,0 +1,28 @@
+:root { --accent: #ffaded; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #171319; color: #fff7f2; font: 1rem system-ui, sans-serif; }
+header { position: fixed; inset: 0 0 auto; z-index: 3; background: #171319f5; border-bottom: 1px solid var(--accent); padding: .8rem 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+h1 { margin: 0; font: 1.5rem Georgia, serif; } p { margin: .35rem 0; }
+header p, .controls p { font-size: .9rem; }
+nav, .control-buttons { display: flex; flex-wrap: wrap; gap: .4rem; }
+a, button { color: #fff7f2; font: inherit; }
+nav a, button, article a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .55rem .8rem; border: 1px solid var(--accent); border-radius: .3rem; background: #241e25; text-decoration: none; cursor: pointer; }
+button:disabled { opacity: .45; cursor: wait; }
+button:focus-visible, a:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+#showroom-status { position: fixed; z-index: 2; top: 7rem; left: 50%; transform: translateX(-50%); background: #171319e8; padding: .7rem 1rem; text-align: center; width: max-content; max-width: 90%; border-radius: .4rem; }
+.controls { position: fixed; z-index: 3; bottom: max(.6rem, env(safe-area-inset-bottom)); left: .6rem; padding: .7rem; background: #171319ef; border-radius: .5rem; }
+.control-buttons button { min-width: 48px; }
+dialog { max-width: 900px; width: calc(100% - 2rem); max-height: 85dvh; padding: 1.2rem; border: 1px solid var(--accent); border-radius: .6rem; background: #171319; color: #fff7f2; }
+dialog::backdrop { background: #000a; }
+.dialog-heading { display: flex; gap: 1rem; justify-content: space-between; align-items: center; }
+h2 { font-size: 1.4rem; margin: .3rem 0; } h3 { font-size: 1rem; }
+#collection-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.2rem; margin-top: 1rem; }
+article img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #f5f2f3; border-radius: .3rem; }
+article a { width: 100%; }
+noscript p { position: fixed; z-index: 5; top: 45%; background: #171319; padding: 1rem; }
+@media(max-width: 600px) {
+  header { padding: .6rem; } h1 { font-size: 1.25rem; } header p { max-width: 90vw; }
+  #showroom-status { top: 11rem; font-size: .9rem; }
+  .controls { left: .4rem; right: .4rem; padding: .6rem; }
+  .controls p { text-align: center; } .control-buttons { justify-content: center; }
+}

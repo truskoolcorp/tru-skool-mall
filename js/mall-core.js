@@ -20,6 +20,8 @@ const TELEPORT_POSITIONS = {
   'bijadi':           { x: 7,    y: 0,   z: -8,  label: 'BiJaDi' },
   'faithfully-faded': { x: -7,   y: 0,   z: -22, label: 'Faithfully Faded' },
   'hoe':              { x: 7,    y: 0,   z: -22, label: 'H.O.E.' },
+  'faithfully-faded-foyer': { x: -3.8, y: 0, z: -22, yaw: Math.PI / 2, label: 'Faithfully Faded' },
+  'hoe-foyer': { x: 3.8, y: 0, z: -22, yaw: -Math.PI / 2, label: 'H.O.E.' },
   'wanderlust':       { x: -7,   y: 0,   z: -38, label: 'Wanderlust' },
   'cafe-sativa':      { x: 13,   y: 0,   z: -18, yaw: -Math.PI / 2, label: 'Café Sativa®' },
   // Inside the CS foyer near Laviche (foyer footprint x:22-28, z:-24..-17).
