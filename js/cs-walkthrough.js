@@ -1,6 +1,7 @@
 (() => {
   const model = document.getElementById('venue');
   const rig = document.getElementById('tour-rig');
+  const camera = document.getElementById('tour-camera');
   const status = document.getElementById('tour-status');
   const params = new URLSearchParams(location.search);
   const original = params.get('materials') === 'original';
@@ -14,6 +15,7 @@
   const controls = document.querySelectorAll('.tour-controls button');
   let ready = false;
   let timeout;
+  let forward;
 
   const publicFloors = new Set(legacy ? [
     'ENV_floor_corridor', 'ENV_floor_stage', 'ENV_floor_culinary', 'ENV_floor_gallery',
@@ -122,7 +124,7 @@
     previous.z = spawn.z;
     rig.object3D.position.set(previous.x, 0, previous.z);
     rig.object3D.rotation.y = -Math.PI / 2;
-    const look = document.getElementById('tour-camera').components['look-controls'];
+    const look = camera.components['look-controls'];
     if (look?.yawObject && look?.pitchObject) {
       look.yawObject.rotation.y = 0;
       look.pitchObject.rotation.x = 0;
@@ -140,6 +142,7 @@
     fail();
     return;
   }
+  forward = new THREE.Vector3();
   AFRAME.registerComponent('cs-room-bounds', {
     tick() {
       if (ready) resolveMovement();
@@ -229,8 +232,13 @@
       if (button.dataset.turn) rotation.y += Number(button.dataset.turn) * Math.PI / 8;
       if (button.dataset.walk) {
         const step = Number(button.dataset.walk) * 0.65;
-        position.x -= Math.sin(rotation.y) * step;
-        position.z -= Math.cos(rotation.y) * step;
+        // The rendered camera includes phone orientation and touch-drag yaw.
+        // Project its heading onto the floor so looking up cannot lift the rig.
+        camera.getObject3D('camera').getWorldDirection(forward);
+        const horizontal = Math.hypot(forward.x, forward.z);
+        if (horizontal < 0.01) return;
+        position.x += forward.x / horizontal * step;
+        position.z += forward.z / horizontal * step;
         resolveMovement();
       }
     });
