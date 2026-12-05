@@ -160,7 +160,7 @@
         } else {
           // Keep the main practical lights and limit their reach for WebGL.
           object.visible = /spine_sconce|Gallery_bronze|Stage_amber_pool|Lounge_pendant|Cold_Stoned_interior|Show_kitchen_guest/i.test(object.name);
-          object.intensity *= /Stage_amber_pool/i.test(object.name) ? .003 : .022;
+          object.intensity *= /Stage_amber_pool/i.test(object.name) ? .003 : .007;
           object.distance = 8;
           object.castShadow = false;
         }
