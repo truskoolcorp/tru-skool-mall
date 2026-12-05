@@ -7,7 +7,7 @@
    - BiJaDi: bijadi.net/ (root-level images)
    - Faithfully Faded: official store photography (December 2026)
    - H.O.E.: official store photography (December 2026)
-   - Wanderlust: MiniMAX mockups (site is collection-based, no individual SKU photos)
+   - Wanderlust: authored collection cards linking to verified official collection pages
    - Cafe Sativa: MiniMAX mockups (virtual venue, no product imagery)
    - Verse Alkemist: versealkemist.net Shopify CDN
    ═══════════════════════════════════════════════════════════ */
@@ -71,18 +71,55 @@ const ProductCatalog = {
     // BiJaDi — bijadi.net
     // REAL IMAGES from live site
     // ═══════════════════════════════════════════════════
-    'bijadi': {
-      name: 'BiJaDi',
-      tagline: 'Beyond Enough.',
-      url: 'https://www.bijadi.net/shop.html',
-      color: '#d4c0a8',
-      products: [
-        { id: 'bj-001', name: 'B.E. Hoodie', price: 145, category: 'B.E. Collection', img: 'https://www.bijadi.net/Hoodie-1.png', desc: 'Oversized fit with tone-on-tone B.E. embroidery. Gold-tip drawcord, woven hem label. Every garment carries a unique QR code unlocking a private digital family experience.', featured: true },
-        { id: 'bj-002', name: 'B.E. Jogger', price: 110, category: 'B.E. Collection', img: 'https://www.bijadi.net/Jogger-1.png', desc: 'Relaxed fit tapered leg jogger with hidden message tag and gold hardware accents. Part of the B.E. first drop.' },
-        { id: 'bj-003', name: 'B.E. Tee', price: 65, category: 'B.E. Collection', img: 'https://www.bijadi.net/Tee-1.png', desc: 'Breathable cotton with subtle B.E. detail. Ribbed crew neck, woven hem label. Elevated everyday essential.' },
-        { id: 'bj-004', name: 'Little B.E. Collection', price: 85, category: 'Little B.E.', img: 'https://www.bijadi.net/Little_B.E.png', desc: 'For little souls, already enough. Mini Hoodie, Little Jogger, B.E. Tee — sizes 2T-8. QR code inside each garment unlocks digital memory journal for your family.' },
-      ]
+    "bijadi": {
+  "name": "BiJaDi",
+  "tagline": "Beyond Enough.",
+  "color": "#d4c0a8",
+  "url": "https://www.bijadi.net/shop.html",
+  "showroom": "bijadi-showroom.html",
+  "products": [
+    {
+      "id": "bj-0",
+      "name": "B.E. Hoodie",
+      "price": null,
+      "category": "B.E. Collection",
+      "img": "assets/showrooms/bj-0.jpg",
+      "url": "https://www.bijadi.net/shop.html",
+      "desc": "See the official store for current sizes, colors, availability, pricing, and dispatch timing.",
+      "featured": true
     },
+    {
+      "id": "bj-1",
+      "name": "B.E. Jogger",
+      "price": null,
+      "category": "B.E. Collection",
+      "img": "assets/showrooms/bj-1.jpg",
+      "url": "https://www.bijadi.net/shop.html",
+      "desc": "See the official store for current sizes, colors, availability, pricing, and dispatch timing.",
+      "featured": false
+    },
+    {
+      "id": "bj-2",
+      "name": "B.E. Essential Tee",
+      "price": null,
+      "category": "B.E. Collection",
+      "img": "assets/showrooms/bj-2.jpg",
+      "url": "https://www.bijadi.net/shop.html",
+      "desc": "See the official store for current sizes, colors, availability, pricing, and dispatch timing.",
+      "featured": false
+    },
+    {
+      "id": "bj-3",
+      "name": "Little B.E. Collection",
+      "price": null,
+      "category": "B.E. Collection",
+      "img": "assets/showrooms/bj-3.jpg",
+      "url": "https://www.bijadi.net/shop.html",
+      "desc": "See the official store for current sizes, colors, availability, pricing, and dispatch timing.",
+      "featured": false
+    }
+  ]
+},
 
     // Official store photography verified 2026-12-05; purchase data stays in the store.
     "faithfully-faded": {
@@ -190,25 +227,55 @@ const ProductCatalog = {
     // "Roam Free. Stay Rooted."
     // REAL PRODUCTS from live collection pages (32 total across 4 collections)
     // ═══════════════════════════════════════════════════
-    'wanderlust': {
-      name: 'Wanderlust',
-      tagline: 'Roam Free. Stay Rooted.',
-      url: 'https://wanderlustfashionstore.com/collections',
-      color: '#60c890',
-      products: [
-        { id: 'wl-001', name: 'Elevated Lounge Set', price: 185, category: 'Airport Chic', img: 'assets/products/wl-pack.jpg', desc: 'Best seller. Wrinkle-resistant set that blends comfort with sophistication. From check-in to touchdown, you look polished. Airport Chic: 8 pieces from $98.', featured: true },
-        { id: 'wl-002', name: 'Cashmere Travel Wrap', price: 225, category: 'Airport Chic', img: 'assets/products/wl-hoodie.jpg', desc: 'Luxurious cashmere wrap that doubles as a blanket on long-haul flights. Curated by Ginger Pelirroja — European Elegance.' },
-        { id: 'wl-003', name: 'Structured Tote Bag', price: 275, category: 'Airport Chic', img: 'assets/products/wl-hat.jpg', desc: 'Designed to slip under your airline seat while holding everything you need. Structured silhouette, premium materials.' },
-        { id: 'wl-004', name: 'Linen Maxi Dress', price: 175, category: 'Resort Ready', img: 'assets/products/wl-tee.jpg', desc: 'Best seller. From sandy shores to sunset cocktails without missing a beat. Lightweight, breathable linen. Resort Ready: 8 pieces from $68.' },
-        { id: 'wl-005', name: 'Crochet Cover-Up', price: 95, category: 'Resort Ready', img: 'assets/products/wl-joggers.jpg', desc: 'Beach-to-bar transition piece in natural crochet. Curated by Laviche Cardenas — Latin Soul.' },
-        { id: 'wl-006', name: 'Raffia Beach Tote', price: 145, category: 'Resort Ready', img: 'assets/products/wl-hat.jpg', desc: 'Handwoven raffia tote. Oversized for towels, sunscreen, and a good book. Part of the Resort Ready collection.' },
-        { id: 'wl-007', name: 'Tailored Blazer', price: 285, category: 'City Explorer', img: 'assets/products/wl-pack.jpg', desc: 'Best seller. Navigate cobblestone streets and museum halls without sacrificing style. Stretch fabric, hidden comfort features. City Explorer: 8 pieces from $85.' },
-        { id: 'wl-008', name: 'Wool Coat', price: 395, category: 'City Explorer', img: 'assets/products/wl-hoodie.jpg', desc: 'Premium wool coat for European winters. Tailored fit, warm without bulk. Cushioned insoles and pockets where you need them.' },
-        { id: 'wl-009', name: 'Leather Crossbody', price: 295, category: 'City Explorer', img: 'assets/products/wl-tee.jpg', desc: 'Hands-free exploring. Premium leather crossbody sized for wallet, phone, and passport. Part of the City Explorer collection.' },
-        { id: 'wl-010', name: 'Reversible Slip Dress', price: 195, category: 'Night & Day', img: 'assets/products/wl-joggers.jpg', desc: 'Best seller. Two looks in one — day touring to evening dining. Night & Day: 8 pieces from $78. Curated by Ahnika Merlot — Cosmopolitan Chic.' },
-        { id: 'wl-011', name: 'Day-to-Night Jumpsuit', price: 235, category: 'Night & Day', img: 'assets/products/wl-hat.jpg', desc: 'One piece, endless possibilities. Dress it up with heels or down with flats. DoT members get 15% off all Wanderlust collections.' },
-      ]
+    "wanderlust": {
+  "name": "Wanderlust",
+  "tagline": "Roam Free. Stay Rooted.",
+  "color": "#d4a574",
+  "url": "https://wanderlustfashionstore.com/collections",
+  "showroom": "wanderlust-showroom.html",
+  "products": [
+    {
+      "id": "wl-0",
+      "name": "Airport Chic",
+      "price": null,
+      "category": "Collections",
+      "img": "assets/showrooms/wl-0.svg",
+      "url": "https://wanderlustfashionstore.com/collections/airport-chic",
+      "desc": "Explore this collection in the official store.",
+      "featured": true
     },
+    {
+      "id": "wl-1",
+      "name": "Resort Ready",
+      "price": null,
+      "category": "Collections",
+      "img": "assets/showrooms/wl-1.svg",
+      "url": "https://wanderlustfashionstore.com/collections/resort-ready",
+      "desc": "Explore this collection in the official store.",
+      "featured": false
+    },
+    {
+      "id": "wl-2",
+      "name": "City Explorer",
+      "price": null,
+      "category": "Collections",
+      "img": "assets/showrooms/wl-2.svg",
+      "url": "https://wanderlustfashionstore.com/collections/city-explorer",
+      "desc": "Explore this collection in the official store.",
+      "featured": false
+    },
+    {
+      "id": "wl-3",
+      "name": "Night & Day",
+      "price": null,
+      "category": "Collections",
+      "img": "assets/showrooms/wl-3.svg",
+      "url": "https://wanderlustfashionstore.com/collections/night-and-day",
+      "desc": "Explore this collection in the official store.",
+      "featured": false
+    }
+  ]
+},
 
     // ═══════════════════════════════════════════════════
     // CAFE SATIVA — cafe-sativa.com
