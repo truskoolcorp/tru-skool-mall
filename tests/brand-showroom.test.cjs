@@ -23,8 +23,8 @@ async function load(brand='faithfully-faded'){
  vm.runInNewContext(fs.readFileSync('js/brand-showroom.js','utf8'),context);
  await new Promise(setImmediate);return{window,els,controls,components};
 }
-test('both brands load four actual product displays and keyboard-accessible store links',async()=>{
- for(const brand of ['faithfully-faded','hoe']){const{window,els}=await load(brand);assert.equal(window.BrandShowroom.ready,true);assert.equal(els['collection-list'].children.length,4);for(const card of els['collection-list'].children){const img=card.children[0];assert.ok(fs.existsSync(img.src));const link=card.children[2];assert.match(link.href,new RegExp(brand==='hoe'?'^https://hoeonline.us/product/':'^https://faithfully-faded.com/shop/'));}}
+test('all brands load four actual product displays and keyboard-accessible store links',async()=>{
+ for(const brand of ['faithfully-faded','hoe','concrete-rose']){const{window,els}=await load(brand);assert.equal(window.BrandShowroom.ready,true);assert.equal(els['collection-list'].children.length,4);for(const card of els['collection-list'].children){const img=card.children[0];assert.ok(fs.existsSync(img.src));const link=card.children[2];assert.match(link.href,new RegExp(brand==='hoe'?'^https://www.hoeonline.us/product/':brand==='concrete-rose'?'^https://www.concrete-rose.world/product/':'^https://www.faithfully-faded.com/shop/'));}}
 });
 test('entry doorway and aisle remain open, walls and all display plinths block movement',async()=>{
  const{window}=await load();const{canWalk,obstacles}=window.BrandShowroom;
@@ -42,4 +42,18 @@ test('Mall threshold crossings route correctly without redirecting return spawns
  let component;let dest;const ctx={window:{AFRAME:true,location:{assign:x=>dest=x}},AFRAME:{registerComponent:(n,c)=>component=c},document:{getElementById:()=>new Element()},MallState:{mode:'virtual'}};
  vm.runInNewContext(fs.readFileSync('js/brand-showroom-entrances.js','utf8'),ctx);
  for(const side of [-1,1]){dest=null;const instance={el:{object3D:{position:{x:side*3.8,z:-22}}},...component};instance.tick();assert.equal(dest,null);instance.el.object3D.position.x=side*4.8;instance.tick();instance.el.object3D.position.x=side*5.1;instance.tick();assert.equal(dest,side<0?'faithfully-faded-showroom.html':'hoe-showroom.html');}
+});
+
+test('Concrete Rose threshold opens only at its doorway and ignores the adjacent store',()=>{
+ let component;let dest;const ctx={window:{AFRAME:true,location:{assign:x=>dest=x}},AFRAME:{registerComponent:(n,c)=>component=c},document:{getElementById:()=>new Element()},MallState:{mode:'virtual'}};
+ vm.runInNewContext(fs.readFileSync('js/brand-showroom-entrances.js','utf8'),ctx);
+ for(const [side,z,wanted] of [[-1,-8,'concrete-rose-showroom.html'],[1,-8,undefined],[-1,-14,undefined]]){dest=undefined;const instance={el:{object3D:{position:{x:side*3.8,z}}},...component};instance.tick();assert.equal(dest,undefined);instance.el.object3D.position.x=side*4.8;instance.tick();instance.el.object3D.position.x=side*5.1;instance.tick();assert.equal(dest,wanted);}
+});
+
+test('all seven stores use verified current destinations and artist products avoid retired Shopify URLs',()=>{
+ const window={};vm.runInNewContext(fs.readFileSync('js/product-catalog.js','utf8'),{window,document:{addEventListener(){}},console});
+ const wanted={'concrete-rose':'https://www.concrete-rose.world/#shop',bijadi:'https://www.bijadi.net/shop.html','faithfully-faded':'https://www.faithfully-faded.com/#shop',hoe:'https://www.hoeonline.us/shop',wanderlust:'https://wanderlustfashionstore.com/collections','cafe-sativa':'https://www.cafe-sativa.com','verse-alkemist':'https://www.versealkemist.net/shop'};
+ for(const [id,url] of Object.entries(wanted))assert.equal(window.ProductCatalog.stores[id].url,url,id);
+ for(const p of window.ProductCatalog.stores['verse-alkemist'].products){assert.ok(p.url.startsWith('https://www.versealkemist.net/product/'));if(p.img)assert.ok(fs.existsSync(p.img));}
+ assert.ok(!fs.readFileSync('js/product-catalog.js','utf8').includes('/cdn/shop/files/'));
 });

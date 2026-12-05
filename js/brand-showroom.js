@@ -2,8 +2,9 @@
 (() => {
   'use strict';
   const brands = {
-    'faithfully-faded': { name: 'Faithfully Faded®', sign: 'FAITHFULLY FADED', tagline: 'Just be Blunt.', accent: '#FFADED', wall: '#420420', url: 'https://faithfully-faded.com/shop' },
-    hoe: { name: 'H.O.E.™', sign: 'H.O.E.', tagline: 'Happiness Over Everything. Peace on Purpose.', accent: '#ce622f', wall: '#17191b', url: 'https://hoeonline.us/shop' },
+    'concrete-rose': { name: 'Concrete Rose™', sign: 'CONCRETE ROSE', tagline: 'Where Luxury Meets Strength.', accent: '#b98577', wall: '#292628', url: 'https://www.concrete-rose.world/#shop', floor: '#b9b5b2' },
+    'faithfully-faded': { name: 'Faithfully Faded®', sign: 'FAITHFULLY FADED', tagline: 'Just be Blunt.', accent: '#FFADED', wall: '#420420', url: 'https://www.faithfully-faded.com/#shop' },
+    hoe: { name: 'H.O.E.™', sign: 'H.O.E.', tagline: 'Happiness Over Everything. Peace on Purpose.', accent: '#ce622f', wall: '#17191b', url: 'https://www.hoeonline.us/shop' },
   };
   const brandId = document.body.dataset.brand;
   const brand = brands[brandId];
@@ -92,8 +93,8 @@
   }
   function build() {
     // Ten by twelve metre showroom and a three metre entrance vestibule.
-    box(0, -.12, 0, 10.2, .2, 12.2, '#ddd8d3');
-    box(0, -.12, 7.2, 3.6, .2, 2.8, '#ddd8d3');
+    box(0, -.12, 0, 10.2, .2, 12.2, brand.floor || '#ddd8d3');
+    box(0, -.12, 7.2, 3.6, .2, 2.8, brand.floor || '#ddd8d3');
     box(-5.1, 2, 0, .2, 4, 12.2, brand.wall);
     box(5.1, 2, 0, .2, 4, 12.2, brand.wall);
     box(0, 2, -6.1, 10.2, 4, .2, brand.wall);
@@ -109,7 +110,7 @@
     [-4.85, 4.85].forEach(x => box(x, .05, 0, .06, .04, 11.6, brand.accent));
     for (let z = -5; z <= 5; z += 2) box(0, 3.98, z, 7.5, .04, .08, '#fff3df');
     text(brand.sign, 0, 3, -5.94, brandId === 'hoe' ? 5 : 8, brand.accent);
-    text(brandId === 'hoe' ? 'PEACE ON PURPOSE' : 'JUST BE BLUNT.', 0, 2.45, -5.93, 4);
+    text(brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.', 0, 2.45, -5.93, 4);
     text('COLLECTION', 0, 3.65, 5.8, 3, brand.accent);
     text('BACK TO MALL', 0, 2.7, 8.35, 3, '#42382f', 180);
     box(0, .65, -4.8, 2, 1.3, .7, '#353132');
