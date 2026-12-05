@@ -12,7 +12,7 @@ class Element {
  focus(){}
  showModal(){this.open=true;}
  close(){this.open=false;this.handlers.close?.();}
- getObject3D(){return {getWorldDirection(v){v.x=0;v.z=-1;}};}
+ getObject3D(kind){if(kind==='mesh')return null;return {getWorldDirection(v){v.x=0;v.z=-1;}};}
 }
 async function load(brand='faithfully-faded', modelLoads=true){
  const els={};const get=id=>els[id]||=(new Element()); const scene=new Element();scene.hasLoaded=true;

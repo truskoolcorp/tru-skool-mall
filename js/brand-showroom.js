@@ -160,6 +160,78 @@
     status.textContent = brand.collections ? 'Walk through the doorway. Tap a display to explore the collection.' : 'Walk through the doorway. Tap a display to view the product.';
     document.body.dataset.ready = 'true';
   }
+  function textureInterior(root) {
+    // Metre-based box projection keeps material detail consistent across the exported fixtures.
+    const finishes = {
+      'Wall plaster': ['plaster', 2.6, .28],
+      'Brand accent': ['plaster', 1.8, .16],
+      'Ceiling': ['plaster', 3, .15],
+      'Satin flooring': ['wood', 1.8, .38],
+      'Fixture shadow': ['wood', 1.25, .24],
+      'Display surface': ['stone', 1.4, .26],
+      'Brushed fixture trim': ['metal', .6, .15],
+    };
+    const textures = {};
+    const loader = new THREE.TextureLoader();
+    function map(path, color = false) {
+      if (!textures[path]) {
+        const texture = loader.load(path);
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        texture.anisotropy = 4;
+        if (color) texture.colorSpace = THREE.SRGBColorSpace;
+        textures[path] = texture;
+      }
+      return textures[path];
+    }
+    const assets = 'assets/showrooms/materials/';
+    const shared = 'assets/textures/';
+    root.updateMatrixWorld(true);
+    const inverseRoot = root.matrixWorld.clone().invert();
+    root.traverse(mesh => {
+      // Blender's exported punctual lights are much brighter in the Mall renderer.
+      if (mesh.isLight) mesh.intensity = 0;
+      if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+      const finish = finishes[mesh.material.name];
+      if (!finish) return;
+      const [surface, metres, relief] = finish;
+      const material = mesh.material.clone();
+      mesh.material = material;
+      if (surface === 'stone') {
+        material.map = map(shared + 'Marble020_1K-PNG_Color.png', true);
+        material.normalMap = map(shared + 'Marble020_1K-PNG_NormalGL.png');
+        material.roughnessMap = map(shared + 'Marble020_1K-PNG_Roughness.png');
+        material.roughness = .89;
+      } else if (surface === 'metal') {
+        material.bumpMap = map(shared + 'metal.jpg');
+        material.bumpScale = .002;
+      } else {
+        material.map = map(assets + surface + '-diff.jpg', true);
+        material.normalMap = map(assets + surface + '-nor_gl.jpg');
+        material.roughnessMap = map(assets + surface + '-rough.jpg');
+        material.roughness = .96;
+      }
+      material.normalScale.set(relief, relief);
+      const geometry = mesh.geometry.clone();
+      mesh.geometry = geometry;
+      const position = geometry.getAttribute('position');
+      const normal = geometry.getAttribute('normal');
+      const uv = new Float32Array(position.count * 2);
+      const transform = inverseRoot.clone().multiply(mesh.matrixWorld);
+      const normalTransform = new THREE.Matrix3().getNormalMatrix(transform);
+      const point = new THREE.Vector3();
+      const direction = new THREE.Vector3();
+      for (let i = 0; i < position.count; i++) {
+        point.fromBufferAttribute(position, i).applyMatrix4(transform);
+        direction.fromBufferAttribute(normal, i).applyMatrix3(normalTransform);
+        const x = Math.abs(direction.x), y = Math.abs(direction.y), z = Math.abs(direction.z);
+        uv[2 * i] = (x > y && x > z ? point.z : point.x) / metres;
+        uv[2 * i + 1] = (y >= x && y >= z ? point.z : point.y) / metres;
+      }
+      geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      material.needsUpdate = true;
+    });
+  }
+
   function build() {
     if (!modelPath) {
       buildLegacy();
@@ -176,10 +248,12 @@
     model.addEventListener('model-loaded', () => {
       clearTimeout(timer);
       model.removeEventListener('model-error', useLegacy);
+      const interior = model.getObject3D('mesh');
+      if (interior) textureInterior(interior);
       modeled = true;
       box(0, -.10, 7.3, 5.6, .2, 2.8, brand.floor || '#34252b');
-      entity('a-entity', { light: 'type:ambient; color:#fff5ee; intensity:1.05' });
-      entity('a-entity', { light: 'type:directional; color:#fff3ec; intensity:.48', position: '1 5 8' });
+      entity('a-entity', { light: 'type:ambient; color:#fff5ee; intensity:1.25' });
+      entity('a-entity', { light: 'type:directional; color:#fff3ec; intensity:1.15', position: '1 5 8' });
       products.forEach((product, i) => {
         const side = i % 2 ? 1 : -1;
         const z = i < 2 ? 3.9 : .75;
