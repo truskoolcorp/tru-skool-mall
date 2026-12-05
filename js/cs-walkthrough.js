@@ -24,6 +24,7 @@
     'Show kitchen and class floor', 'Beach courtyard floor', 'Restrooms floor',
   ].map(nodeName));
   const structuralWall = /^(Stage rear partition|Stage and Lounge partition|Stage west acoustic walnut|Lounge to (guest spine|courtyard)|Lounge–VIP divider|Guest spine to |Entry (front|north|south|interior)|Gallery (west|rear|\/ Cold Stoned divider)|Cold Stoned (exterior pickup|\/ kitchen divider)|Show \/ production kitchen divider|Show kitchen \/ restroom divider|Restroom partition)/i;
+  const corridorGlazing = /^(Stage rear partition|Lounge to guest spine|Guest spine to (Gallery|Cold Stoned|Show Kitchen))(?:[. ]?\d+)?$/i;
   const signs = document.getElementById('tour-signs');
   const publicSigns = [
     ['The Stage', 6, 2.45, -10.16, 180],
@@ -151,6 +152,10 @@
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
     const venue = model.getObject3D('mesh');
+    const glass = legacy ? null : new THREE.MeshStandardMaterial({
+      color: '#b7c8bf', roughness: .22, metalness: .08,
+      transparent: true, opacity: .25, depthWrite: false,
+    });
     venue.updateWorldMatrix(true, true);
     venue.traverse(object => {
       if (object.isLight) {
@@ -160,7 +165,7 @@
         } else {
           // Keep the main practical lights and limit their reach for WebGL.
           object.visible = /spine_sconce|Gallery_bronze|Stage_amber_pool|Lounge_pendant|Cold_Stoned_interior|Show_kitchen_guest/i.test(object.name);
-          object.intensity *= /Stage_amber_pool/i.test(object.name) ? .003 : .007;
+          object.intensity *= /spine_sconce/i.test(object.name) ? .0018 : .003;
           object.distance = 8;
           object.castShadow = false;
         }
@@ -173,9 +178,13 @@
         // The raised performance platform has no step-free route in this model.
         walls.push(new THREE.Box3().setFromObject(object));
       }
-      if (legacy ? object.name.startsWith('ENV_wall_') : structuralWall.test(object.name.replaceAll('_', ' '))) {
+      const name = object.name.replaceAll('_', ' ');
+      if (legacy ? object.name.startsWith('ENV_wall_') : structuralWall.test(name)) {
         const bounds = new THREE.Box3().setFromObject(object);
-        if (bounds.min.y < .45 && bounds.max.y > .45) walls.push(bounds);
+        if (bounds.min.y < .45 && bounds.max.y > .45) {
+          walls.push(bounds);
+          if (glass && corridorGlazing.test(name)) object.material = glass;
+        }
       }
     });
     if (legacy && !original) finishMaterials(venue);
@@ -193,6 +202,7 @@
   if (legacy) {
     signs.append(document.getElementById('earlier-layout').content.cloneNode(true));
   } else {
+    document.getElementById('tour-ambient').setAttribute('light', 'intensity', .43);
     for (const [label, x, y, z, yaw] of publicSigns) {
       const sign = document.createElement('a-text');
       sign.setAttribute('value', label);
