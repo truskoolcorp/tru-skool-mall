@@ -795,3 +795,38 @@ body {
   max-width: 100%;
 }
 .cs-tour-link { text-decoration: none; }
+
+#btn-directory {
+  width: auto;
+  padding: 0 15px;
+  border-radius: 22px;
+  border-color: #ba8d7e;
+  background: #302326;
+  color: #fff1e9;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#btn-directory:hover, #btn-directory.active {
+  background: #593a3b;
+}
+#btn-directory:focus-visible {
+  outline: 2px solid #fff1e9;
+  outline-offset: 3px;
+}
+
+#mall-touch-controls {
+  display: none;
+  position: absolute;
+  bottom: max(25px, env(safe-area-inset-bottom));
+  left: 16px;
+  gap: 7px;
+  pointer-events: auto;
+  touch-action: none;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  #mall-touch-controls { display: flex; }
+}
+@media (pointer: coarse), (max-width: 700px) {
+  #move-hint, #welcome-tooltip { display: none; }
+}

@@ -24,7 +24,8 @@
   var BOUNDS = {
     xMin: -14,    // Inside left corridor wall (wall at x=-15)
     xMax: 41.5,   // Inside CS wing's east edge (wing xMax=41.7, leaves 0.2m buffer)
-    zMin: -50.8,  // Inside CS wing's south edge (Culinary zMin=-51, leaves buffer)
+    corridorZMin: -69.6,
+    wingZMin: -50.8,
     zMax: 18,     // Past the plaza courtyard (extends to z=+18)
   };
 
@@ -34,7 +35,7 @@
     },
 
     init: function() {
-      console.log('[MallNav] Collision active — bounds: x[' + BOUNDS.xMin + ',' + BOUNDS.xMax + '] z[' + BOUNDS.zMin + ',' + BOUNDS.zMax + ']');
+      console.log('[MallNav] Collision active — bounds: x[' + BOUNDS.xMin + ',' + BOUNDS.xMax + '] z[' + BOUNDS.corridorZMin + ',' + BOUNDS.zMax + ']');
     },
 
     tick: function() {
@@ -49,7 +50,8 @@
       if (pos.x > BOUNDS.xMax) pos.x = BOUNDS.xMax;
 
       // Clamp Z
-      if (pos.z < BOUNDS.zMin) pos.z = BOUNDS.zMin;
+      var zMin = pos.x <= 14.7 ? BOUNDS.corridorZMin : BOUNDS.wingZMin;
+      if (pos.z < zMin) pos.z = zMin;
       if (pos.z > BOUNDS.zMax) pos.z = BOUNDS.zMax;
     },
   });
@@ -137,7 +139,7 @@
       // Pause movement when a modal is open (e.g. concierge directory).
       // Modals set window.__csModalOpen = true; arrow keys then have
       // no effect on the rig.
-      if (window.__csModalOpen) return;
+      if (window.__csModalOpen || document.getElementById("btn-directory")?.getAttribute("aria-expanded") === "true") return;
       var dt = delta / 1000;
       if (dt > 0.1) dt = 0.1;   // cap timestep after tab-switch etc.
 

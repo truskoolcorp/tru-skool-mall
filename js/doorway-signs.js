@@ -31,7 +31,7 @@
     { label: 'Concrete Rose',       pos: [-10, 0, -8],   side: 'left',  color: '#c94060', sub: 'Luxury Streetwear',  name: 'CONCRETE ROSE' },
     { label: 'BiJaDi',              pos: [10, 0, -8],    side: 'right', color: '#d4c0a8', sub: 'Beyond Enough.',     name: 'BiJaDi' },
     { label: 'Faithfully Faded',    pos: [-10, 0, -22],  side: 'left',  color: '#FFADED', sub: 'Just be Blunt.',     name: 'FAITHFULLY FADED' },
-    { label: 'H.O.E.',              pos: [10, 0, -22],   side: 'right', color: '#e8c060', sub: 'Crown Culture',      name: 'H.O.E.' },
+    { label: 'H.O.E.',              pos: [10, 0, -22],   side: 'right', color: '#ef986a', sub: 'Peace on Purpose',      name: 'H.O.E.' },
     { label: 'Wanderlust',          pos: [-10, 0, -38],  side: 'left',  color: '#60c890', sub: 'Travel · Adventure', name: 'WANDERLUST' },
     { label: 'Cafe Sativa',         pos: [10, 0, -38],   side: 'right', color: '#c09060', sub: 'Sip. Smoke. Vibe.',  name: 'CAFE SATIVA' },
     { label: 'The Verse Alkemist',  pos: [0, 0, -58],    side: 'back',  color: '#a060e0', sub: 'Walls of the World', name: 'THE VERSE ALKEMIST' },
@@ -51,20 +51,37 @@
     var strip = document.createElement('a-box');
     var lamp  = document.createElement('a-entity');
 
-    if (def.side === 'left') {
-      text.setAttribute('position', '4.5 5.5 0');   text.setAttribute('rotation', '0 90 0');
-      sub.setAttribute('position', '4.5 4.8 0');    sub.setAttribute('rotation', '0 90 0');
-      strip.setAttribute('position', '4.55 3 0');
-      strip.setAttribute('width', '0.02');
-      strip.setAttribute('depth', '4');
-      lamp.setAttribute('position', '4 5 0');
-    } else if (def.side === 'right') {
-      text.setAttribute('position', '-4.5 5.5 0');  text.setAttribute('rotation', '0 -90 0');
-      sub.setAttribute('position', '-4.5 4.8 0');   sub.setAttribute('rotation', '0 -90 0');
-      strip.setAttribute('position', '-4.55 3 0');
-      strip.setAttribute('width', '0.02');
-      strip.setAttribute('depth', '4');
-      lamp.setAttribute('position', '-4 5 0');
+    if (def.side !== 'back') {
+      var direction = def.side === 'left' ? 1 : -1;
+      var face = direction * 5.02;
+      var yaw = '0 ' + (direction * 90) + ' 0';
+      text.setAttribute('position', (face + direction * .09) + ' 3.03 0');
+      text.setAttribute('rotation', yaw);
+      sub.setAttribute('position', (face + direction * .09) + ' 2.71 0');
+      sub.setAttribute('rotation', yaw);
+      strip.setAttribute('position', (face + direction * .01) + ' 2.5 0');
+      strip.setAttribute('width', '.12');
+      strip.setAttribute('depth', '2.5');
+      lamp.setAttribute('position', (face + direction * .45) + ' 2.35 0');
+
+      if (def.label !== 'Cafe Sativa') {
+        [-1.24, 1.24].forEach(function (z) {
+          var jamb = document.createElement('a-box');
+          jamb.setAttribute('position', face + ' 1.23 ' + z);
+          jamb.setAttribute('width', '.13');
+          jamb.setAttribute('height', '2.46');
+          jamb.setAttribute('depth', '.10');
+          jamb.setAttribute('material', 'color: #ac8476; roughness: .48; metalness: .35');
+          root.appendChild(jamb);
+        });
+        var signboard = document.createElement('a-box');
+        signboard.setAttribute('position', face + ' 2.88 0');
+        signboard.setAttribute('width', '.12');
+        signboard.setAttribute('height', '.61');
+        signboard.setAttribute('depth', '3.2');
+        signboard.setAttribute('material', 'color: #211e20; roughness: .78');
+        root.appendChild(signboard);
+      }
     } else {
       text.setAttribute('position', '0 7 -4.8');
       sub.setAttribute('position', '0 6.2 -4.8');
@@ -77,13 +94,13 @@
     text.setAttribute('value', def.name);
     text.setAttribute('align', 'center');
     text.setAttribute('color', def.color);
-    text.setAttribute('width', def.side === 'back' ? '12' : '8');
+    text.setAttribute('width', def.side === 'back' ? '12' : '5.1');
     text.setAttribute('font', 'mozillavr');
 
     sub.setAttribute('value', def.sub);
     sub.setAttribute('align', 'center');
     sub.setAttribute('color', def.color);
-    sub.setAttribute('width', '5');
+    sub.setAttribute('width', '3.6');
     sub.setAttribute('font', 'mozillavr');
     sub.setAttribute('opacity', '0.75');
 

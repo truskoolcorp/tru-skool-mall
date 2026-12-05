@@ -480,19 +480,32 @@ window.toggleHelp = toggleHelp;
 // STORE DIRECTORY
 // ═══════════════════════════════════════════════════
 
+function setDirectoryOpen(open) {
+  const panel = document.getElementById('directory-panel');
+  const button = document.getElementById('btn-directory');
+  if (!panel || !button) return;
+  panel.classList.toggle('hidden', !open);
+  button.classList.toggle('active', open);
+  button.setAttribute('aria-expanded', String(open));
+  if (open) panel.querySelector('.dir-close')?.focus();
+  else if (panel.contains(document.activeElement)) button.focus();
+}
 function toggleDirectory() {
-  var panel = document.getElementById('directory-panel');
-  if (!panel) return;
-  panel.classList.toggle('hidden');
-  document.getElementById('btn-directory').classList.toggle('active', !panel.classList.contains('hidden'));
+  const panel = document.getElementById('directory-panel');
+  if (panel) setDirectoryOpen(panel.classList.contains('hidden'));
 }
 window.toggleDirectory = toggleDirectory;
 
+document.addEventListener('keydown', event => {
+  const panel = document.getElementById('directory-panel');
+  if (event.key === 'Escape' && panel && !panel.classList.contains('hidden')) {
+    event.preventDefault();
+    setDirectoryOpen(false);
+  }
+}, true);
+
 function teleportToStore(storeId) {
-  // Close directory panel
-  var panel = document.getElementById('directory-panel');
-  if (panel) panel.classList.add('hidden');
-  document.getElementById('btn-directory').classList.remove('active');
+  setDirectoryOpen(false);
 
   // Use existing teleport system
   if (typeof teleportTo === 'function') {
@@ -637,3 +650,29 @@ window.enterMall = function(mode) {
     });
   });
 })();
+
+// The touch pad drives the same movement and collision path as the keyboard.
+document.querySelectorAll('[data-mall-key]').forEach(button => {
+  const key = button.dataset.mallKey;
+  let pressedAt = 0;
+  let pulse;
+  function setPressed(pressed) {
+    const tank = document.getElementById('camera-rig')?.components['tank-controls'];
+    if (tank) tank.keys[key] = pressed;
+  }
+  button.addEventListener('pointerdown', event => {
+    clearTimeout(pulse);
+    pressedAt = performance.now();
+    button.setPointerCapture(event.pointerId);
+    setPressed(true);
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    button.addEventListener(event, () => setPressed(false));
+  }
+  button.addEventListener('click', event => {
+    if (event.detail !== 0 && performance.now() - pressedAt > 180) return;
+    clearTimeout(pulse);
+    setPressed(true);
+    pulse = setTimeout(() => setPressed(false), 180);
+  });
+});

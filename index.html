@@ -65,14 +65,21 @@
   <div id="hud-top">
     <div id="location-label">Grand Entrance</div>
     <div id="hud-controls">
-      <button id="btn-map" class="hud-btn" onclick="toggleMap()" title="Minimap — where am I">🗺</button>
-      <button id="btn-directory" class="hud-btn" onclick="toggleDirectory()" title="Store Directory — take me somewhere">🏪</button>
+      <button id="btn-directory" class="hud-btn" onclick="toggleDirectory()" aria-controls="directory-panel" aria-expanded="false">Store Directory</button>
+      <button id="btn-map" class="hud-btn" onclick="toggleMap()" aria-label="Mall map" title="Mall map">🗺</button>
       <button id="btn-music" class="hud-btn" onclick="toggleMusic()" title="Background Music">🎵</button>
       <button id="btn-voice" class="hud-btn" onclick="toggleVoice()" title="Voice Guide">🔊</button>
       <button id="btn-chat" class="hud-btn" onclick="toggleChat()" title="Chat with Guide">💬</button>
       <button id="btn-help" class="hud-btn" onclick="toggleHelp()" title="Controls Help">❓</button>
       <button id="btn-mode" class="hud-btn" onclick="showModeSelector()" title="Switch Mode">⚙</button>
     </div>
+  </div>
+
+  <div id="mall-touch-controls" role="group" aria-label="Mall movement">
+    <button type="button" class="hud-btn" data-mall-key="ArrowLeft" aria-label="Turn left">↶</button>
+    <button type="button" class="hud-btn" data-mall-key="ArrowUp" aria-label="Walk forward">↑</button>
+    <button type="button" class="hud-btn" data-mall-key="ArrowDown" aria-label="Walk backward">↓</button>
+    <button type="button" class="hud-btn" data-mall-key="ArrowRight" aria-label="Turn right">↷</button>
   </div>
 
   <!-- Mini-map -->
@@ -174,10 +181,10 @@
   <!-- Store Directory Panel -->
   <div id="directory-panel" class="hidden">
     <div class="dir-backdrop" onclick="toggleDirectory()"></div>
-    <div class="dir-card">
-      <button class="dir-close" onclick="toggleDirectory()">&times;</button>
-      <h2 class="dir-title">Store Directory</h2>
-      <p class="dir-subtitle">Choose a store to explore</p>
+    <div class="dir-card" role="dialog" aria-labelledby="directory-title">
+      <button class="dir-close" onclick="toggleDirectory()" aria-label="Close store directory">&times;</button>
+      <h2 class="dir-title" id="directory-title">Store Directory</h2>
+      <p class="dir-subtitle">Open a showroom or continue walking through the Mall.</p>
       <div class="dir-grid">
         <button class="dir-store" onclick="teleportToStore('entrance')" style="--sc: var(--gold)">
           <span class="dir-icon">🚪</span>
@@ -185,7 +192,7 @@
         </button>
         <a class="dir-store cs-tour-link" href="concrete-rose-showroom.html" style="--sc: #b98577">
           <span class="dir-icon">🌹</span>
-          <span class="dir-name">Concrete Rose</span>
+          <span class="dir-name">Concrete Rose™</span>
           <span class="dir-tag">Open walk-in showroom</span>
         </a>
         <a class="dir-store cs-tour-link" href="bijadi-showroom.html" style="--sc: #d4c0a8">
@@ -195,12 +202,12 @@
         </a>
         <a class="dir-store cs-tour-link" href="faithfully-faded-showroom.html" style="--sc: #FFADED">
           <span class="dir-icon">🦋</span>
-          <span class="dir-name">Faithfully Faded</span>
+          <span class="dir-name">Faithfully Faded®</span>
           <span class="dir-tag">Open walk-in showroom</span>
         </a>
         <a class="dir-store cs-tour-link" href="hoe-showroom.html" style="--sc: #ce622f">
           <span class="dir-icon">👑</span>
-          <span class="dir-name">H.O.E.</span>
+          <span class="dir-name">H.O.E.™</span>
           <span class="dir-tag">Open walk-in showroom</span>
         </a>
         <a class="dir-store cs-tour-link" href="wanderlust-showroom.html" style="--sc: #60c890">
@@ -210,7 +217,7 @@
         </a>
         <button class="dir-store" onclick="teleportToStore('cafe-sativa')" style="--sc: #c09060">
           <span class="dir-icon">💨</span>
-          <span class="dir-name">Café Sativa</span>
+          <span class="dir-name">Café Sativa®</span>
           <span class="dir-tag">Mall doorway</span>
         </button>
         <a class="dir-store cs-tour-link" href="cs-walkthrough.html" style="--sc: #c09060">
@@ -219,7 +226,7 @@
         </a>
         <button class="dir-store" onclick="teleportToStore('verse-alkemist')" style="--sc: #a060e0">
           <span class="dir-icon">🎤</span>
-          <span class="dir-name">The Verse Alkemist</span>
+          <span class="dir-name">THE Verse Alkemist™</span>
           <span class="dir-tag">Music &amp; Merch</span>
         </button>
       </div>
@@ -375,13 +382,20 @@ AFRAME.registerComponent('fix-avatar', {
        ═══════════════════════════════════════════════════════════ -->
 
   <!-- ─── Floor ─── -->
-  <!-- repeat 3x8 = 10m per tile (was 4.4m) — less moiré at grazing angle -->
   <a-plane id="corridor-floor"
     position="0 0 -30"
     rotation="-90 0 0"
     width="30" height="80"
-    material="color: #34312f; roughness: 0.82; metalness: 0.04"
+    material="src: assets/textures/Marble020_1K-PNG_Color.png; normalMap: assets/textures/Marble020_1K-PNG_NormalGL.png; normalScale: 0.23 0.23; repeat: 12 32; color: #77706d; roughness: 0.68; metalness: 0.02"
   ></a-plane>
+
+  <!-- Flush aisle inlays and warm overhead coves, outside doorway collision geometry. -->
+  <a-entity id="corridor-wayfinding">
+    <a-box position="-2.7 .009 -29" width=".035" height=".01" depth="73" material="color: #ad7865; roughness: .48"></a-box>
+    <a-box position="2.7 .009 -29" width=".035" height=".01" depth="73" material="color: #ad7865; roughness: .48"></a-box>
+    <a-box position="-4.2 11.92 -29" width=".12" height=".04" depth="73" material="shader: flat; color: #f1d7bc"></a-box>
+    <a-box position="4.2 11.92 -29" width=".12" height=".04" depth="73" material="shader: flat; color: #f1d7bc"></a-box>
+  </a-entity>
 
   <!-- ─── Ceiling ─── -->
   <!-- repeat 2x5 = 16m per tile (was 8m) -->
@@ -389,14 +403,14 @@ AFRAME.registerComponent('fix-avatar', {
     position="0 12 -30"
     rotation="90 0 0"
     width="30" height="80"
-    material="src: #tex-plaster; repeat: 2 5; roughness: 0.9; metalness: 0.05"
+    material="src: assets/showrooms/materials/plaster-diff.jpg; repeat: 8 20; color: #39363c; roughness: 0.92"
   ></a-plane>
 
   <!-- ─── Left Wall (full corridor) ─── -->
   <a-box class="corridor-wall"
     position="-15 6 -30"
     width="0.3" height="12" depth="80"
-    material="src: #tex-concrete; repeat: 2 3; roughness: 0.8; metalness: 0.05; color: #ffffff"
+    material="src: assets/showrooms/materials/plaster-diff.jpg; repeat: 2 3; roughness: 0.8; metalness: 0.05; color: #726a6b"
   ></a-box>
 
   <!-- ─── Right Wall (east corridor wall) — segmented for CS wing entry ─── -->
@@ -409,24 +423,24 @@ AFRAME.registerComponent('fix-avatar', {
   <a-box class="corridor-wall"
     position="15 6 -3.45"
     width="0.3" height="12" depth="26.9"
-    material="src: #tex-concrete; repeat: 1 2; roughness: 0.8; metalness: 0.05; color: #ffffff"
+    material="src: assets/showrooms/materials/plaster-diff.jpg; repeat: 1 2; roughness: 0.8; metalness: 0.05; color: #726a6b"
   ></a-box>
   <a-box class="corridor-wall"
     position="15 6 -44.55"
     width="0.3" height="12" depth="50.9"
-    material="src: #tex-concrete; repeat: 2 2; roughness: 0.8; metalness: 0.05; color: #ffffff"
+    material="src: assets/showrooms/materials/plaster-diff.jpg; repeat: 2 2; roughness: 0.8; metalness: 0.05; color: #726a6b"
   ></a-box>
   <a-box class="corridor-wall"
     position="15 7.3 -18"
     width="0.3" height="9.4" depth="2.2"
-    material="src: #tex-concrete; repeat: 0.1 0.5; roughness: 0.8; metalness: 0.05; color: #ffffff"
+    material="src: assets/showrooms/materials/plaster-diff.jpg; repeat: 0.1 0.5; roughness: 0.8; metalness: 0.05; color: #726a6b"
   ></a-box>
 
   <!-- ─── Back Wall ─── -->
   <a-box class="corridor-wall"
     position="0 6 -70"
     width="30" height="12" depth="0.3"
-    material="src: #tex-concrete; repeat: 3 2; roughness: 0.8; metalness: 0.05; color: #ffffff"
+    material="src: assets/showrooms/materials/plaster-diff.jpg; repeat: 3 2; roughness: 0.8; metalness: 0.05; color: #726a6b"
   ></a-box>
 
   <!-- ═══════════════════════════════════════════════════════════
@@ -434,13 +448,13 @@ AFRAME.registerComponent('fix-avatar', {
        ═══════════════════════════════════════════════════════════ -->
   <a-entity id="zone-entrance" position="0 0 3">
     <!-- Entrance pillars -->
-    <a-cylinder position="-5 4 0" radius="0.6" height="8" material="src: #tex-concrete; repeat: 1 3; roughness: 0.6; metalness: 0.15; color: #ffffff"></a-cylinder>
-    <a-cylinder position="5 4 0" radius="0.6" height="8" material="src: #tex-concrete; repeat: 1 3; roughness: 0.6; metalness: 0.15; color: #ffffff"></a-cylinder>
+    <a-cylinder position="-5 4 0" radius="0.6" height="8" material="src: assets/showrooms/materials/plaster-diff.jpg; repeat: 1 3; roughness: 0.6; metalness: 0.15; color: #726a6b"></a-cylinder>
+    <a-cylinder position="5 4 0" radius="0.6" height="8" material="src: assets/showrooms/materials/plaster-diff.jpg; repeat: 1 3; roughness: 0.6; metalness: 0.15; color: #726a6b"></a-cylinder>
     <!-- Arch top -->
-    <a-box position="0 8.5 0" width="12" height="1" depth="1.5" material="src: #tex-concrete; repeat: 4 1; roughness: 0.5; metalness: 0.2; color: #ffffff"></a-box>
+    <a-box position="0 8.5 0" width="12" height="1" depth="1.5" material="src: assets/showrooms/materials/plaster-diff.jpg; repeat: 4 1; roughness: 0.5; metalness: 0.2; color: #726a6b"></a-box>
     <!-- Mall name -->
-    <a-text value="TRU SKOOL MALL" position="0 9.5 0.8" align="center" color="#e8d0ff" width="12" font="mozillavr"></a-text>
-    <a-text value="Culture. Commerce. Code." position="0 8.8 0.8" align="center" color="#a088c0" width="8" font="mozillavr"></a-text>
+    <a-text value="TRU SKOOL MALL" position="0 9.5 0.8" align="center" color="#f5e1d8" width="12" font="mozillavr"></a-text>
+    <a-text value="Culture. Commerce. Code." position="0 8.8 0.8" align="center" color="#d6b2a1" width="8" font="mozillavr"></a-text>
 
     <!-- Gold accent strips on floor -->
     <a-box position="-3 0.01 0" width="0.1" height="0.02" depth="4" material="color: #c9a84c; emissive: #c9a84c; emissiveIntensity: 0.3"></a-box>
