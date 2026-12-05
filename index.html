@@ -177,17 +177,17 @@
     <div class="dir-card">
       <button class="dir-close" onclick="toggleDirectory()">&times;</button>
       <h2 class="dir-title">Store Directory</h2>
-      <p class="dir-subtitle">Tap a store to teleport there instantly</p>
+      <p class="dir-subtitle">Choose a store to explore</p>
       <div class="dir-grid">
         <button class="dir-store" onclick="teleportToStore('entrance')" style="--sc: var(--gold)">
           <span class="dir-icon">🚪</span>
           <span class="dir-name">Grand Entrance</span>
         </button>
-        <button class="dir-store" onclick="teleportToStore('concrete-rose')" style="--sc: #c94060">
+        <a class="dir-store cs-tour-link" href="concrete-rose-showroom.html" style="--sc: #b98577">
           <span class="dir-icon">🌹</span>
           <span class="dir-name">Concrete Rose</span>
-          <span class="dir-tag">Luxury Streetwear</span>
-        </button>
+          <span class="dir-tag">Open walk-in showroom</span>
+        </a>
         <button class="dir-store" onclick="teleportToStore('bijadi')" style="--sc: #d4c0a8">
           <span class="dir-icon">💎</span>
           <span class="dir-name">BiJaDi</span>

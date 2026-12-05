@@ -16,22 +16,56 @@ const ProductCatalog = {
 
   stores: {
 
-    // ═══════════════════════════════════════════════════
-    // CONCRETE ROSE — concrete-rose.world
-    // REAL IMAGES from live site
-    // ═══════════════════════════════════════════════════
-    'concrete-rose': {
-      name: 'Concrete Rose',
-      tagline: 'Where Luxury Meets Strength.',
-      url: 'https://concrete-rose.world',
-      color: '#c94060',
-      products: [
-        { id: 'cr-001', name: 'Corset Dress', price: 220, category: 'Corset Dresses', img: 'https://www.concrete-rose.world/images/cream-corset-dress.png', desc: 'From the Corset Dresses collection. Sculpted bodice with flowing skirt, embodying the resilience and elegance at the heart of Concrete Rose.', featured: true },
-        { id: 'cr-002', name: 'Two-Tone Trench Coat', price: 285, category: 'Outerwear', img: 'https://www.concrete-rose.world/images/trench-featured.png', desc: 'The Resilience Collection centerpiece. A dramatic two-tone trench coat that commands attention — strength and grace in perfect harmony.' },
-        { id: 'cr-003', name: 'Varsity Set', price: 165, category: 'Varsity Edit', img: 'https://www.concrete-rose.world/images/varsity-set.png', desc: 'From the Varsity Edit collection. 3-piece set blending athletic heritage with luxury streetwear. Cream and rose colorway.' },
-        { id: 'cr-004', name: 'Lace Hoodie Dress', price: 195, category: 'Romantic Lace', img: 'https://www.concrete-rose.world/images/lace-hoodie-dress.png', desc: 'The Romantic Lace collection. A hoodie dress reimagined with delicate lace overlays — street comfort meets runway elegance.' },
-      ]
+    // Concrete Rose: current store photography and verified product destinations.
+    "concrete-rose": {
+  "name": "Concrete Rose™",
+  "tagline": "Where Luxury Meets Strength.",
+  "url": "https://www.concrete-rose.world/#shop",
+  "showroom": "concrete-rose-showroom.html",
+  "color": "#b98577",
+  "products": [
+    {
+      "id": "cr-0",
+      "name": "Concrete Rose Dress",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/cr-0.jpg",
+      "url": "https://www.concrete-rose.world/product/concrete-rose-dress",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": true
     },
+    {
+      "id": "cr-1",
+      "name": "Varsity Jacket",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/cr-1.jpg",
+      "url": "https://www.concrete-rose.world/product/varsity-jacket",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    },
+    {
+      "id": "cr-2",
+      "name": "Varsity Jacket & Skirt Set",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/cr-2.jpg",
+      "url": "https://www.concrete-rose.world/product/varsity-jacket-skirt-set",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    },
+    {
+      "id": "cr-3",
+      "name": "Varsity Complete Look",
+      "price": null,
+      "category": "Collection",
+      "img": "assets/showrooms/cr-3.jpg",
+      "url": "https://www.concrete-rose.world/product/varsity-complete-look",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    }
+  ]
+},
 
     // ═══════════════════════════════════════════════════
     // BiJaDi — bijadi.net
@@ -40,7 +74,7 @@ const ProductCatalog = {
     'bijadi': {
       name: 'BiJaDi',
       tagline: 'Beyond Enough.',
-      url: 'https://bijadi.net',
+      url: 'https://www.bijadi.net/shop.html',
       color: '#d4c0a8',
       products: [
         { id: 'bj-001', name: 'B.E. Hoodie', price: 145, category: 'B.E. Collection', img: 'https://www.bijadi.net/Hoodie-1.png', desc: 'Oversized fit with tone-on-tone B.E. embroidery. Gold-tip drawcord, woven hem label. Every garment carries a unique QR code unlocking a private digital family experience.', featured: true },
@@ -55,7 +89,7 @@ const ProductCatalog = {
   "name": "Faithfully Faded®",
   "tagline": "Just be Blunt.",
   "color": "#FFADED",
-  "url": "https://faithfully-faded.com/shop",
+  "url": "https://www.faithfully-faded.com/#shop",
   "showroom": "faithfully-faded-showroom.html",
   "products": [
     {
@@ -64,7 +98,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/ff-0.jpg",
-      "url": "https://faithfully-faded.com/shop/hooded-baseball-jersey-dress",
+      "url": "https://www.faithfully-faded.com/shop/hooded-baseball-jersey-dress",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": true
     },
@@ -74,7 +108,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/ff-1.jpg",
-      "url": "https://faithfully-faded.com/shop/signature-crop-hoodie",
+      "url": "https://www.faithfully-faded.com/shop/signature-crop-hoodie",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": false
     },
@@ -84,7 +118,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/ff-2.jpg",
-      "url": "https://faithfully-faded.com/shop/butterfly-varsity-tee",
+      "url": "https://www.faithfully-faded.com/shop/butterfly-varsity-tee",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": false
     },
@@ -94,7 +128,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/ff-3.jpg",
-      "url": "https://faithfully-faded.com/shop/ff-dad-cap",
+      "url": "https://www.faithfully-faded.com/shop/ff-dad-cap",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": false
     }
@@ -105,7 +139,7 @@ const ProductCatalog = {
   "name": "H.O.E.™",
   "tagline": "Happiness Over Everything. Peace on Purpose.",
   "color": "#ce622f",
-  "url": "https://hoeonline.us/shop",
+  "url": "https://www.hoeonline.us/shop",
   "showroom": "hoe-showroom.html",
   "products": [
     {
@@ -114,7 +148,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/hoe-0.jpg",
-      "url": "https://hoeonline.us/product/hoe-tee-owned",
+      "url": "https://www.hoeonline.us/product/hoe-tee-owned",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": true
     },
@@ -124,7 +158,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/hoe-1.jpg",
-      "url": "https://hoeonline.us/product/hoe-hoodie-owned",
+      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": false
     },
@@ -134,7 +168,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/hoe-2.jpg",
-      "url": "https://hoeonline.us/product/hoe-tee-owned",
+      "url": "https://www.hoeonline.us/product/hoe-tee-owned",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": false
     },
@@ -144,7 +178,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/hoe-3.jpg",
-      "url": "https://hoeonline.us/product/hoe-hoodie-owned",
+      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": false
     }
@@ -159,7 +193,7 @@ const ProductCatalog = {
     'wanderlust': {
       name: 'Wanderlust',
       tagline: 'Roam Free. Stay Rooted.',
-      url: 'https://wanderlustfashionstore.com',
+      url: 'https://wanderlustfashionstore.com/collections',
       color: '#60c890',
       products: [
         { id: 'wl-001', name: 'Elevated Lounge Set', price: 185, category: 'Airport Chic', img: 'assets/products/wl-pack.jpg', desc: 'Best seller. Wrinkle-resistant set that blends comfort with sophistication. From check-in to touchdown, you look polished. Airport Chic: 8 pieces from $98.', featured: true },
@@ -185,7 +219,7 @@ const ProductCatalog = {
     'cafe-sativa': {
       name: 'Cafe Sativa',
       tagline: 'Sip. Smoke. Vibe.',
-      url: 'https://cafe-sativa.com',
+      url: 'https://www.cafe-sativa.com',
       color: '#c09060',
       products: [
         { id: 'cs-001', name: 'VIP Membership', price: 24.99, category: 'Membership', img: 'assets/products/cs-candle.jpg', desc: 'Monthly VIP. All live events, exclusive VIP-only experiences, priority guest Q&A, 20% merch discount, priority seating when Tenerife opens 2026. 2.1K+ community members.', featured: true },
@@ -202,20 +236,55 @@ const ProductCatalog = {
     // THE VERSE ALKEMIST — versealkemist.net (Shopify)
     // REAL IMAGES from Shopify CDN
     // ═══════════════════════════════════════════════════
-    'verse-alkemist': {
-      name: 'The Verse Alkemist',
-      tagline: 'Craft Your Sonic Journey.',
-      url: 'https://versealkemist.net',
-      color: '#a060e0',
-      products: [
-        { id: 'va-001', name: 'H.O.E. Crop Hoodie', price: 54.99, category: 'Merch', img: 'https://versealkemist.net/cdn/shop/files/womens-cropped-hoodie-black-front-6870da349bea6.jpg?v=1752226370&width=600', desc: 'H.O.E. Crop Hoodie — bold Happiness Over Everything branding on premium cropped fit. Available on the Verse Alkemist Shopify store.', featured: true },
-        { id: 'va-002', name: 'H.O.E. Leggings with Pockets', price: 41.53, category: 'Merch', img: 'https://versealkemist.net/cdn/shop/files/all-over-print-recycled-leggings-with-pockets-white-front-69ab0b9cc32b7.jpg?v=1772817335&width=600', desc: 'Recycled all-over-print leggings with functional pockets. H.O.E. pattern throughout.' },
-        { id: 'va-003', name: 'H.O.E. Dad Hat', price: 27, category: 'Accessories', img: 'https://versealkemist.net/cdn/shop/files/classic-dad-hat-black-front-6876b687aaba2.png?v=1752610455&width=600', desc: 'Classic dad hat with H.O.E. embroidered logo. Adjustable strap, unstructured fit.' },
-        { id: 'va-004', name: 'H.O.E. Shorts', price: 27.06, category: 'Merch', img: 'https://versealkemist.net/cdn/shop/files/all-over-print-shorts-white-front-69ab086a2a7c4.jpg?v=1772816517&width=600', desc: 'All-over-print shorts with H.O.E. pattern. Lightweight, breathable.' },
-        { id: 'va-005', name: 'H.O.E. Racerback Tank', price: 19.47, category: 'Merch', img: 'https://versealkemist.net/cdn/shop/files/womens-ideal-racerback-tank-top-black-front-69ab06a76d801.jpg?v=1772816063&width=600', desc: 'Women\'s fitted racerback tank top with H.O.E. branding. Clean, minimal, powerful.' },
-        { id: 'va-006', name: 'Nah Imma Stay — Rusu Collection', price: 45, category: 'Collections', img: 'assets/products/va-stickers.jpg', desc: 'The Rusu Collection exclusive collaboration. Limited availability only at versealkemist.net.' },
-      ]
+    "verse-alkemist": {
+  "name": "THE Verse Alkemist™",
+  "tagline": "Alchemy in every verse.",
+  "url": "https://www.versealkemist.net/shop",
+  "color": "#c9a84c",
+  "products": [
+    {
+      "id": "va-current-0",
+      "name": "The Verse Alkemist™ Unisex Softstyle T-Shirt",
+      "price": null,
+      "category": "Merch",
+      "url": "https://www.versealkemist.net/product/the-verse-alkemist-unisex-softstyle-t-shirt",
+      "img": "assets/showrooms/tva-0.jpg",
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": true
     },
+    {
+      "id": "va-current-1",
+      "name": "Country Drip / City Flex Letterman Jacket",
+      "price": null,
+      "category": "Merch",
+      "url": "https://www.versealkemist.net/product/country-drip-city-flex-letterman-jacket",
+      "img": null,
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    },
+    {
+      "id": "va-current-2",
+      "name": "Country Drip / City Flex Snapback Trucker Cap",
+      "price": null,
+      "category": "Merch",
+      "url": "https://www.versealkemist.net/product/country-drip-city-flex-snapback-trucker-cap",
+      "img": null,
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    },
+    {
+      "id": "va-current-3",
+      "name": "Country Drip, City Flex Women's Varsity Jacket",
+      "price": null,
+      "category": "Merch",
+      "url": "https://www.versealkemist.net/product/country-drip-city-flex-women-s-varsity-jacket",
+      "img": null,
+      "desc": "See the official store for current sizes, colors, availability, and pricing.",
+      "featured": false
+    }
+  ]
+}
+
   },
 
   _panelOpen: false,

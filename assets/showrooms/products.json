@@ -5,7 +5,7 @@
       "brand": "faithfully-faded",
       "id": "ff-0",
       "name": "Hooded Baseball Jersey Dress",
-      "url": "https://faithfully-faded.com/shop/hooded-baseball-jersey-dress",
+      "url": "https://www.faithfully-faded.com/shop/hooded-baseball-jersey-dress",
       "source": "https://faithfully-faded.com/images/products/hooded-baseball-jersey-dress-front-back-v2.jpg",
       "image": "assets/showrooms/ff-0.jpg"
     },
@@ -13,7 +13,7 @@
       "brand": "faithfully-faded",
       "id": "ff-1",
       "name": "Signature Crop Hoodie",
-      "url": "https://faithfully-faded.com/shop/signature-crop-hoodie",
+      "url": "https://www.faithfully-faded.com/shop/signature-crop-hoodie",
       "source": "https://faithfully-faded.com/images/products/signature-crop-hoodie.webp",
       "image": "assets/showrooms/ff-1.jpg"
     },
@@ -21,7 +21,7 @@
       "brand": "faithfully-faded",
       "id": "ff-2",
       "name": "Butterfly Varsity Tee",
-      "url": "https://faithfully-faded.com/shop/butterfly-varsity-tee",
+      "url": "https://www.faithfully-faded.com/shop/butterfly-varsity-tee",
       "source": "https://faithfully-faded.com/images/products/butterfly-varsity-tee.png",
       "image": "assets/showrooms/ff-2.jpg"
     },
@@ -29,7 +29,7 @@
       "brand": "faithfully-faded",
       "id": "ff-3",
       "name": "FF Butterfly Dad Cap",
-      "url": "https://faithfully-faded.com/shop/ff-dad-cap",
+      "url": "https://www.faithfully-faded.com/shop/ff-dad-cap",
       "source": "https://faithfully-faded.com/images/products/ff-butterfly-dad-cap.png",
       "image": "assets/showrooms/ff-3.jpg"
     },
@@ -37,7 +37,7 @@
       "brand": "hoe",
       "id": "hoe-0",
       "name": "H.O.E. Premium Unisex T-Shirt / Burnt Orange",
-      "url": "https://hoeonline.us/product/hoe-tee-owned",
+      "url": "https://www.hoeonline.us/product/hoe-tee-owned",
       "source": "https://hoeonline.us/images/hoe-premium-tee-burnt-orange.jpg",
       "image": "assets/showrooms/hoe-0.jpg"
     },
@@ -45,7 +45,7 @@
       "brand": "hoe",
       "id": "hoe-1",
       "name": "H.O.E. Premium Unisex Hoodie / Black",
-      "url": "https://hoeonline.us/product/hoe-hoodie-owned",
+      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned",
       "source": "https://hoeonline.us/images/hoe-premium-hoodie-black.jpg",
       "image": "assets/showrooms/hoe-1.jpg"
     },
@@ -53,7 +53,7 @@
       "brand": "hoe",
       "id": "hoe-2",
       "name": "H.O.E. Premium Unisex T-Shirt / Burgundy/Maroon",
-      "url": "https://hoeonline.us/product/hoe-tee-owned",
+      "url": "https://www.hoeonline.us/product/hoe-tee-owned",
       "source": "https://hoeonline.us/images/hoe-premium-tee-maroon.jpg",
       "image": "assets/showrooms/hoe-2.jpg"
     },
@@ -61,9 +61,41 @@
       "brand": "hoe",
       "id": "hoe-3",
       "name": "H.O.E. Premium Unisex Hoodie / Burgundy/Maroon",
-      "url": "https://hoeonline.us/product/hoe-hoodie-owned",
+      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned",
       "source": "https://hoeonline.us/images/hoe-premium-hoodie-maroon.jpg",
       "image": "assets/showrooms/hoe-3.jpg"
+    },
+    {
+      "brand": "concrete-rose",
+      "id": "cr-0",
+      "name": "Concrete Rose Dress",
+      "url": "https://www.concrete-rose.world/product/concrete-rose-dress",
+      "source": "https://www.concrete-rose.world/images/cream-corset-dress.png",
+      "image": "assets/showrooms/cr-0.jpg"
+    },
+    {
+      "brand": "concrete-rose",
+      "id": "cr-1",
+      "name": "Varsity Jacket",
+      "url": "https://www.concrete-rose.world/product/varsity-jacket",
+      "source": "https://www.concrete-rose.world/images/CR_Jacket.png",
+      "image": "assets/showrooms/cr-1.jpg"
+    },
+    {
+      "brand": "concrete-rose",
+      "id": "cr-2",
+      "name": "Varsity Jacket & Skirt Set",
+      "url": "https://www.concrete-rose.world/product/varsity-jacket-skirt-set",
+      "source": "https://www.concrete-rose.world/images/Burgundy%20Varsity%20Set.png",
+      "image": "assets/showrooms/cr-2.jpg"
+    },
+    {
+      "brand": "concrete-rose",
+      "id": "cr-3",
+      "name": "Varsity Complete Look",
+      "url": "https://www.concrete-rose.world/product/varsity-complete-look",
+      "source": "https://www.concrete-rose.world/images/varsity-full-outfit.png",
+      "image": "assets/showrooms/cr-3.jpg"
     }
   ]
 }
