@@ -43,3 +43,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
   padding: .8rem 1rem;
   background: #171410;
 }
+
+@media (max-width: 480px) {
+  .tour-header, .tour-controls { padding: .6rem; }
+  .tour-controls {
+    inset: auto .5rem max(.5rem, env(safe-area-inset-bottom)) .5rem;
+  }
+  .tour-controls div { justify-content: center; }
+}
