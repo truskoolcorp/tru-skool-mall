@@ -650,3 +650,24 @@ window.enterMall = function(mode) {
     });
   });
 })();
+
+// The touch pad drives the same movement and collision path as the keyboard.
+document.querySelectorAll('[data-mall-key]').forEach(button => {
+  const key = button.dataset.mallKey;
+  function setPressed(pressed) {
+    const tank = document.getElementById('camera-rig')?.components['tank-controls'];
+    if (tank) tank.keys[key] = pressed;
+  }
+  button.addEventListener('pointerdown', event => {
+    button.setPointerCapture(event.pointerId);
+    setPressed(true);
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    button.addEventListener(event, () => setPressed(false));
+  }
+  button.addEventListener('click', event => {
+    if (event.detail !== 0) return;
+    setPressed(true);
+    setTimeout(() => setPressed(false), 180);
+  });
+});
