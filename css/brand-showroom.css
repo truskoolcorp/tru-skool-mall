@@ -36,4 +36,3 @@ noscript p { position: fixed; z-index: 5; top: 45%; background: #171319; padding
 .showroom-host-dialog button { min-height: 44px; }
 .showroom-host-dialog .hidden { display: none; }
 
-.showroom-host-dialog [data-host-voice] { margin-top: .5rem; }
