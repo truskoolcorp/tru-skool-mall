@@ -18,7 +18,7 @@ async function load(brand='faithfully-faded', modelLoads=true){
  const els={};const get=id=>els[id]||=(new Element()); const scene=new Element();scene.hasLoaded=true;
  const controls=['forward','back','left','right','reset-view'].map(get);
  controls[0].dataset.walk='1';controls[1].dataset.walk='-1';controls[2].dataset.turn='1';controls[3].dataset.turn='-1';controls[4].id='reset-view';
- const components={};const window={};const document={body:{dataset:{brand}},documentElement:{style:{setProperty(){}}},getElementById:get,querySelector:()=>scene,querySelectorAll:()=>controls,createElement:()=>{
+ const components={};const window={location:{assign(url){window.destination=url;}}};const document={body:{dataset:{brand}},documentElement:{style:{setProperty(){}}},getElementById:get,querySelector:()=>scene,querySelectorAll:()=>controls,createElement:()=>{
    const element=new Element();
    element.setAttribute=(key,value)=>{
      element.attrs[key]=value;
@@ -84,4 +84,13 @@ test('geometry load errors fall back to the original walkable room',async()=>{
  assert.equal(window.BrandShowroom.ready,true);
  for(let i=0;i<8;i++)controls[0].handlers.click();
  assert.ok(els['showroom-rig'].object3D.position.z<6);
+});
+
+test('walking out the entrance returns to the matching Mall foyer', async () => {
+ for (const brand of ['faithfully-faded', 'hoe', 'concrete-rose', 'bijadi', 'wanderlust']) {
+   const { window, controls } = await load(brand);
+   for (let i = 0; i < 5; i++) controls[0].handlers.click();
+   for (let i = 0; i < 8; i++) controls[1].handlers.click();
+   assert.equal(window.destination, 'index.html#' + brand + '-foyer');
+ }
 });

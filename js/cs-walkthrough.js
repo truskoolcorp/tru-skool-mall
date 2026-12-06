@@ -8,6 +8,7 @@
   let ready = false;
   let timeout;
   let forward;
+  let leaving = false;
 
   const publicFloors = new Set([
     'Entry and host floor', 'Guest spine floor', 'Stage and cabaret floor',
@@ -18,6 +19,7 @@
   const corridorGlazing = /^(Stage rear partition|Lounge to guest spine|Guest spine to (Gallery|Cold Stoned|Show Kitchen))(?:[. ]?\d+)?$/i;
   const signs = document.getElementById('tour-signs');
   const publicSigns = [
+    ['EXIT TO MALL', -3.9, 2.42, -11.57, 90],
     ['The Stage', 6, 2.45, -10.16, 180],
     ['Main Lounge', 17.6, 2.45, -10.08, 180],
     ['The Gallery', 3.55, 2.45, -12.32, 0],
@@ -47,6 +49,7 @@
   }
 
   function resolveMovement() {
+    if (leaving) return;
     const position = rig.object3D.position;
     const dx = position.x - previous.x;
     const dz = position.z - previous.z;
@@ -54,6 +57,12 @@
     for (let step = 0; step < steps; step++) {
       const x = previous.x + dx / steps;
       const z = previous.z + dz / steps;
+      // The entrance floor ends at x=-4. Trigger before the body reaches its collision edge.
+      if (previous.x >= -3.72 && x < -3.72 && previous.z > -12.64 && previous.z < -10.49) {
+        leaving = true;
+        window.location.assign('index.html#cafe-sativa');
+        return;
+      }
       if (canWalk(x, previous.z)) previous.x = x;
       if (canWalk(previous.x, z)) previous.z = z;
     }
