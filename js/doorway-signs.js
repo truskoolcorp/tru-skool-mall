@@ -166,15 +166,18 @@
 
   function buildRetailWalls(scene) {
     var wall = 'src: assets/showrooms/materials/plaster-diff.jpg; color: #777071; roughness: .88';
-    function section(x, from, to, bottom, top) {
+    function wallBox(x, y, z, width, height, depth, solid) {
       var element = document.createElement('a-box');
-      element.setAttribute('position', [x, (bottom + top) / 2, (from + to) / 2].join(' '));
-      element.setAttribute('width', '.18');
-      element.setAttribute('height', top - bottom);
-      element.setAttribute('depth', to - from);
+      element.setAttribute('position', [x, y, z].join(' '));
+      element.setAttribute('width', width);
+      element.setAttribute('height', height);
+      element.setAttribute('depth', depth);
       element.setAttribute('material', wall);
-      element.setAttribute('solid-wall', '');
+      if (solid) element.setAttribute('solid-wall', '');
       scene.appendChild(element);
+    }
+    function section(x, from, to, bottom, top) {
+      wallBox(x, (bottom + top) / 2, (from + to) / 2, .18, top - bottom, to - from, true);
     }
     [-1, 1].forEach(function (side) {
       var x = side * 4.98;
@@ -189,6 +192,22 @@
         end = to;
       });
       section(x, end, -2.5, 0, 4.4);
+      // Close the retail volumes so their backs and ends read as finished walls.
+      var rear = side * 6.35;
+      if (side < 0) section(rear, -45, -2.5, 0, 4.4);
+      else {
+        section(rear, -45, -19.1, 0, 4.4);
+        section(rear, -16.9, -2.5, 0, 4.4);
+        section(rear, -19.1, -16.9, 3.3, 4.4);
+      }
+      var center = (x + rear) / 2;
+      [-45, -2.5].forEach(function (z) {
+        wallBox(center, 2.2, z, 1.55, 4.4, .18, true);
+      });
+      wallBox(center, 4.31, -23.75, 1.55, .18, 42.5, false);
+    });
+    [-18.89, -17.11].forEach(function (z) {
+      wallBox(5.66, 1.65, z, 1.38, 3.3, .18, true);
     });
   }
 
