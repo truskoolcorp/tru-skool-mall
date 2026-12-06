@@ -245,12 +245,7 @@
       </div>
       <button class="chat-close" onclick="toggleChat()">×</button>
     </div>
-    <div id="chat-messages">
-      <div class="msg guide">
-        <div class="msg-avatar laviche"></div>
-        <div class="msg-body">Welcome to the Tru Skool Mall, darling. I'm Laviche — your guide through culture, commerce, and code. Where shall we start? 💎</div>
-      </div>
-    </div>
+    <div id="chat-messages"></div>
     <div id="chat-input-area">
       <input type="text" id="chat-input" placeholder="Ask Laviche anything..." onkeydown="if(event.key==='Enter')sendChat()">
       <button id="chat-send" onclick="sendChat()">→</button>
@@ -469,7 +464,7 @@ AFRAME.registerComponent('fix-avatar', {
 
   <!-- LAVICHE — Grand Entrance, facing into mall -->
   <a-entity id="glb-laviche" position="2 0 0" rotation="0 0 0"
-    gltf-model="assets/models/laviche.glb"
+    gltf-model="assets/models/laviche-concrete-rose.glb"
     animation-mixer="clip: Idle_4; loop: repeat; timeScale: 1"
     fix-avatar="laviche-avatar"
     avatar-interact="name: Laviche Cárdenas; color: #c9a84c; range: 10; guide: laviche"
@@ -716,7 +711,7 @@ AFRAME.registerComponent('fix-avatar', {
 <script src="js/loading-screen.js"></script>
 <script src="js/mall-core.js"></script>
 <script src="js/brand-showroom-entrances.js"></script>
-<script src="js/guide-system.js"></script>
+<script src="js/guide-system.js?v=laviche-guide-1"></script>
 <script src="js/chat-engine.js"></script>
 <script src="js/voice-narration.js"></script>
 <script src="js/product-catalog.js"></script>
