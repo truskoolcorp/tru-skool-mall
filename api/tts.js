@@ -1,10 +1,13 @@
-const LAVICHE_MALL_VOICE = 'moss_audio_15d1d287-2b81-11f1-9471-ba789c2c93f8';
+const elevenLabsVoices = new Map([
+  ['moss_audio_15d1d287-2b81-11f1-9471-ba789c2c93f8', process.env.ELEVENLABS_VOICE_LAVICHE || 'oNYzGfXKQJfjG1yEuJe9'],
+  ['moss_audio_9ea095c1-2b81-11f1-bc09-de09dc3c9ac4', process.env.ELEVENLABS_VOICE_AHNIKA || 'ZTp59GvWj2JAdhZtFpDn'],
+  ['moss_audio_2d1fd811-2819-11f1-8a04-b60a20904c95', process.env.ELEVENLABS_VOICE_GINGER || 'hROPTUoViDvDwonZteKF'],
+]);
 
-async function speakLaviche(text, res) {
+async function speakHost(text, voiceId, res) {
   const apiKey = process.env.ELEVENLABS_API_KEY;
-  const voiceId = process.env.ELEVENLABS_VOICE_LAVICHE || 'oNYzGfXKQJfjG1yEuJe9';
   if (!apiKey) {
-    return res.status(503).json({ error: 'Laviche voice is not configured' });
+    return res.status(503).json({ error: 'Showroom voice is not configured' });
   }
 
   const response = await fetch(
@@ -50,11 +53,12 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    if (voice_id === LAVICHE_MALL_VOICE) {
+    const canonicalVoice = elevenLabsVoices.get(voice_id);
+    if (canonicalVoice) {
       if (text.length > 2000) {
-        return res.status(400).json({ error: 'Laviche voice accepts up to 2000 characters' });
+        return res.status(400).json({ error: 'Host voice accepts up to 2000 characters' });
       }
-      return await speakLaviche(text, res);
+      return await speakHost(text, canonicalVoice, res);
     }
 
     if (!process.env.MINIMAX_API_KEY) {
