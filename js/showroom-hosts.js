@@ -8,8 +8,6 @@
   if (!host) return;
   const scene = document.querySelector('a-scene');
   const camera = document.getElementById('showroom-camera');
-  const rig = document.getElementById('showroom-rig');
-  const roomStatus = document.getElementById('showroom-status');
   const nav = document.querySelector('header nav');
   const openButton = document.createElement('button');
   openButton.type = 'button';
@@ -20,14 +18,12 @@
   dialog.className = 'showroom-host-dialog';
   dialog.innerHTML = `
     <div class="dialog-heading"><h2 id="showroom-host-title"></h2><button type="button" data-host-close>Close</button></div>
-    <div class="host-tools"><button type="button" data-host-walk>Walk me through</button>
-    <button type="button" data-host-browse>Show me the collection</button>
-    <button type="button" data-host-voice aria-pressed="false">Voice off</button></div>
     <div data-host-messages role="log" aria-live="polite"></div>
     <p id="voice-status" class="hidden" role="status"><span id="voice-text"></span></p>
     <form><label for="showroom-host-question">Ask about this showroom</label>
     <div class="host-form"><input id="showroom-host-question" maxlength="500" required>
-    <button type="submit">Ask</button></div></form>`;
+    <button type="submit">Send</button></div></form>
+    <button type="button" data-host-voice aria-pressed="false">Voice off</button>`;
   dialog.setAttribute('aria-labelledby', 'showroom-host-title');
   dialog.querySelector('h2').textContent = host.name;
   document.body.appendChild(dialog);
@@ -51,10 +47,6 @@
   }
   openButton.addEventListener('click', open);
   dialog.querySelector('[data-host-close]').addEventListener('click', () => dialog.close());
-  dialog.querySelector('[data-host-browse]').addEventListener('click', () => {
-    dialog.close();
-    document.getElementById('browse-collection').click();
-  });
   const microphone = window.MallVoiceInput?.attach({
     controls: dialog.querySelector('.host-form'),
     available: () => dialog.open && !submit.disabled,
@@ -74,8 +66,7 @@
     const enabled = window.MallState.voiceEnabled = !window.MallState.voiceEnabled;
     voice.setAttribute('aria-pressed', String(enabled));
     voice.textContent = enabled ? 'Voice on' : 'Voice off';
-    if (enabled) window.VoiceNarration?.speak(host.welcome, host.id);
-    else window.VoiceNarration?.stop();
+    if (!enabled) window.VoiceNarration?.stop();
   });
 
   dialog.querySelector('form').addEventListener('submit', event => {
@@ -93,13 +84,13 @@
     try {
       const roomId = document.getElementById('brand-name').textContent;
       const directions = /\b(where|how|show me)\b/i.test(question) && /\b(collection|products?|browse|shop)\b/i.test(question);
-      let reply = directions ? 'Walk down the center aisle and tap a display, or choose Show me the collection to browse the items and open their store pages.' : null;
+      let reply = directions ? 'Walk down the center aisle and tap a display, or use the browse button at the top of the showroom.' : null;
       if (!reply) {
         const result = await ChatEngine.callConcierge({ hostId: host.id, message: question, roomId });
         ChatEngine.setConversationId(host.id, result.conversationId);
         reply = result.text;
       }
-      if (!reply) reply = 'Try asking about this showroom or choose Show me the collection.';
+      if (!reply) reply = 'Try asking about this showroom or the collection.';
       addLine(host.name, reply);
       if (dialog.open) window.VoiceNarration?.speak(reply, host.id);
     } catch (error) {
@@ -140,67 +131,4 @@
   camera.setAttribute('raycaster', 'objects', '.product-display, .showroom-host-avatar');
   scene.appendChild(avatar);
 
-  let route = [];
-  let moving = false;
-  function setMotion(walking) {
-    if (walking === moving) return;
-    moving = walking;
-    avatar.setAttribute('animation-mixer', {
-      clip: walking ? 'Walking' : host.clip,
-      loop: 'repeat',
-      crossFadeDuration: .25,
-    });
-  }
-  function status(text) {
-    if (roomStatus.textContent !== text) roomStatus.textContent = text;
-  }
-  AFRAME.registerComponent('showroom-host-walk', {
-    tick(_time, delta) {
-      if (!route.length) return;
-      const position = avatar.object3D.position;
-      const guest = rig.object3D.position;
-      if (dialog.open || Math.hypot(position.x - guest.x, position.z - guest.z) > 3.6) {
-        setMotion(false);
-        status(host.name + ' will wait here. Walk closer to continue.');
-        return;
-      }
-      const [x, z] = route[0];
-      const dx = x - position.x;
-      const dz = z - position.z;
-      const remaining = Math.hypot(dx, dz);
-      if (remaining < .07) {
-        route.shift();
-        if (!route.length) {
-          setMotion(false);
-          avatar.object3D.rotation.y = Math.atan2(guest.x - position.x, guest.z - position.z);
-          const line = 'The displays are on both sides. Tap one to see current details, or ask me about the collection.';
-          status(line);
-          addLine(host.name, line);
-          window.VoiceNarration?.speak(line, host.id);
-        }
-        return;
-      }
-      setMotion(true);
-      status('Follow ' + host.name + ' down the aisle.');
-      const rotation = avatar.object3D.rotation;
-      const yaw = Math.atan2(dx, dz);
-      const change = Math.atan2(Math.sin(yaw - rotation.y), Math.cos(yaw - rotation.y));
-      rotation.y += change * Math.min(delta / 140, 1);
-      const step = Math.min(remaining, 1.05 * Math.min(delta, 60) / 1000);
-      position.x += dx * step / remaining;
-      position.z += dz * step / remaining;
-    },
-  });
-  avatar.setAttribute('showroom-host-walk', '');
-  dialog.querySelector('[data-host-walk]').addEventListener('click', () => {
-    if (!window.BrandShowroom?.ready || !avatar.getObject3D('mesh')) {
-      addLine(host.name, 'The showroom is still loading. Try the walkthrough again in a moment.');
-      return;
-    }
-    const position = avatar.object3D.position;
-    route = [[0, position.z], [0, 1.75]];
-    dialog.close();
-    status('Follow ' + host.name + ' down the aisle.');
-    window.VoiceNarration?.speak('Come with me. I’ll show you where to browse the displays.', host.id);
-  });
 })();
