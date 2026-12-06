@@ -296,13 +296,12 @@
       image.src = product.image; image.alt = product.name; image.width = 300; image.height = 300;
       const name = document.createElement('h3'); name.textContent = product.name;
       const link = document.createElement('a'); link.href = product.url; link.textContent = product.linkLabel || 'View product in store';
-      card.append(image, name);
+      card.append(image, name, link);
       if (product.availability === 'pre-order') {
         const label = document.createElement('strong');
         label.textContent = 'Pre-order';
         card.append(label);
       }
-      card.append(link);
       list.append(card);
     });
     if (!window.AFRAME) { fail(); return; }
