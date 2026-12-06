@@ -1,11 +1,11 @@
 (() => {
-  function attach({ controls, send, available = () => true }) {
+  function attach({ controls, send, available = () => true, label = 'Mic' }) {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const button = document.createElement('button');
     const status = document.createElement('p');
     button.type = 'button';
     button.className = 'voice-input-button';
-    button.textContent = 'Mic';
+    button.textContent = label;
     button.setAttribute('aria-label', 'Ask by microphone');
     button.setAttribute('aria-pressed', 'false');
     button.title = 'Speak a question and send it to the host';
@@ -24,7 +24,7 @@
 
     function reset() {
       recognition = null;
-      button.textContent = 'Mic';
+      button.textContent = label;
       button.setAttribute('aria-label', 'Ask by microphone');
       button.setAttribute('aria-pressed', 'false');
     }
@@ -84,7 +84,7 @@
         if (['not-allowed', 'service-not-allowed'].includes(event.error)) {
           showUnavailable('Microphone access was blocked. Check your browser permissions or type your question.');
         } else {
-          report(event.error === 'no-speech' ? 'No speech detected. Tap Mic to try again.' : 'Speech recognition is unavailable right now. Try again or type your question.');
+          report(event.error === 'no-speech' ? `No speech detected. Tap ${label} to try again.` : 'Speech recognition is unavailable right now. Try again or type your question.');
         }
       };
       current.onend = () => {
@@ -92,7 +92,7 @@
         reset();
         const question = transcript.trim().slice(0, 500);
         if (!question) {
-          report('No speech detected. Tap Mic to try again.');
+          report(`No speech detected. Tap ${label} to try again.`);
           return;
         }
         if (!available()) {

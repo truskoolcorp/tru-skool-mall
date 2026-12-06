@@ -22,8 +22,7 @@
     <p id="voice-status" class="hidden" role="status"><span id="voice-text"></span></p>
     <form><label for="showroom-host-question">Ask about this showroom</label>
     <div class="host-form"><input id="showroom-host-question" maxlength="500" required>
-    <button type="submit">Send</button></div></form>
-    <button type="button" data-host-voice aria-pressed="false">Voice off</button>`;
+    <button type="submit">Send</button></div></form>`;
   dialog.setAttribute('aria-labelledby', 'showroom-host-title');
   dialog.querySelector('h2').textContent = host.name;
   document.body.appendChild(dialog);
@@ -31,7 +30,6 @@
   const messages = dialog.querySelector('[data-host-messages]');
   const input = dialog.querySelector('input');
   const submit = dialog.querySelector('[type=submit]');
-  const voice = dialog.querySelector('[data-host-voice]');
   window.MallState = { voiceEnabled: false };
   function addLine(label, text) {
     const row = document.createElement('p');
@@ -50,23 +48,13 @@
   const microphone = window.MallVoiceInput?.attach({
     controls: dialog.querySelector('.host-form'),
     available: () => dialog.open && !submit.disabled,
-    send(question) {
-      window.MallState.voiceEnabled = true;
-      voice.setAttribute('aria-pressed', 'true');
-      voice.textContent = 'Voice on';
-      sendQuestion(question);
-    },
+    label: 'Voice',
+    send: question => sendQuestion(question, true),
   });
   dialog.addEventListener('close', () => {
     microphone?.cancel();
     window.VoiceNarration?.stop();
     openButton.focus();
-  });
-  voice.addEventListener('click', () => {
-    const enabled = window.MallState.voiceEnabled = !window.MallState.voiceEnabled;
-    voice.setAttribute('aria-pressed', String(enabled));
-    voice.textContent = enabled ? 'Voice on' : 'Voice off';
-    if (!enabled) window.VoiceNarration?.stop();
   });
 
   dialog.querySelector('form').addEventListener('submit', event => {
@@ -78,7 +66,9 @@
     sendQuestion(question);
   });
 
-  async function sendQuestion(question) {
+  async function sendQuestion(question, spoken = false) {
+    window.VoiceNarration?.stop();
+    window.MallState.voiceEnabled = spoken;
     addLine('You', question);
     submit.disabled = true;
     try {
