@@ -15,7 +15,8 @@
       "name": "Signature Crop Hoodie",
       "url": "https://www.faithfully-faded.com/shop/signature-crop-hoodie",
       "source": "https://faithfully-faded.com/images/products/signature-crop-hoodie.webp",
-      "image": "assets/showrooms/ff-1.jpg"
+      "image": "assets/showrooms/ff-1.jpg",
+      "availability": "pre-order"
     },
     {
       "brand": "faithfully-faded",
@@ -23,7 +24,8 @@
       "name": "Butterfly Varsity Tee",
       "url": "https://www.faithfully-faded.com/shop/butterfly-varsity-tee",
       "source": "https://faithfully-faded.com/images/products/butterfly-varsity-tee.png",
-      "image": "assets/showrooms/ff-2.jpg"
+      "image": "assets/showrooms/ff-2.jpg",
+      "availability": "pre-order"
     },
     {
       "brand": "faithfully-faded",
@@ -31,7 +33,8 @@
       "name": "FF Butterfly Dad Cap",
       "url": "https://www.faithfully-faded.com/shop/ff-dad-cap",
       "source": "https://faithfully-faded.com/images/products/ff-butterfly-dad-cap.png",
-      "image": "assets/showrooms/ff-3.jpg"
+      "image": "assets/showrooms/ff-3.jpg",
+      "availability": "pre-order"
     },
     {
       "brand": "hoe",
@@ -71,7 +74,8 @@
       "name": "Concrete Rose Dress",
       "url": "https://www.concrete-rose.world/product/concrete-rose-dress",
       "source": "https://www.concrete-rose.world/images/cream-corset-dress.png",
-      "image": "assets/showrooms/cr-0.jpg"
+      "image": "assets/showrooms/cr-0.jpg",
+      "availability": "pre-order"
     },
     {
       "brand": "concrete-rose",
@@ -95,7 +99,8 @@
       "name": "Varsity Complete Look",
       "url": "https://www.concrete-rose.world/product/varsity-complete-look",
       "source": "https://www.concrete-rose.world/images/varsity-full-outfit.png",
-      "image": "assets/showrooms/cr-3.jpg"
+      "image": "assets/showrooms/cr-3.jpg",
+      "availability": "pre-order"
     },
     {
       "brand": "bijadi",
@@ -104,7 +109,8 @@
       "url": "https://www.bijadi.net/shop.html",
       "source": "https://www.bijadi.net/Hoodie-1.png",
       "image": "assets/showrooms/bj-0.jpg",
-      "linkLabel": "Shop BiJaDi collection"
+      "linkLabel": "Shop BiJaDi collection",
+      "availability": "pre-order"
     },
     {
       "brand": "bijadi",
@@ -113,7 +119,8 @@
       "url": "https://www.bijadi.net/shop.html",
       "source": "https://www.bijadi.net/Jogger-1.png",
       "image": "assets/showrooms/bj-1.jpg",
-      "linkLabel": "Shop BiJaDi collection"
+      "linkLabel": "Shop BiJaDi collection",
+      "availability": "pre-order"
     },
     {
       "brand": "bijadi",
@@ -122,7 +129,8 @@
       "url": "https://www.bijadi.net/shop.html",
       "source": "https://www.bijadi.net/Tee-1.png",
       "image": "assets/showrooms/bj-2.jpg",
-      "linkLabel": "Shop BiJaDi collection"
+      "linkLabel": "Shop BiJaDi collection",
+      "availability": "pre-order"
     },
     {
       "brand": "bijadi",
@@ -131,7 +139,8 @@
       "url": "https://www.bijadi.net/shop.html",
       "source": "https://www.bijadi.net/Little_B.E.png",
       "image": "assets/showrooms/bj-3.jpg",
-      "linkLabel": "Shop BiJaDi collection"
+      "linkLabel": "Shop BiJaDi collection",
+      "availability": "pre-order"
     },
     {
       "brand": "wanderlust",
@@ -142,7 +151,8 @@
       "source": "https://wanderlustfashionstore.com/collections/airport-chic",
       "sourceType": "original-collection-design-preview",
       "image": "assets/showrooms/wl-0.svg",
-      "linkLabel": "Explore collection"
+      "linkLabel": "Explore collection",
+      "availability": "pre-order"
     },
     {
       "brand": "wanderlust",
@@ -153,7 +163,8 @@
       "source": "https://wanderlustfashionstore.com/collections/resort-ready",
       "sourceType": "original-collection-design-preview",
       "image": "assets/showrooms/wl-1.svg",
-      "linkLabel": "Explore collection"
+      "linkLabel": "Explore collection",
+      "availability": "pre-order"
     },
     {
       "brand": "wanderlust",
@@ -164,7 +175,8 @@
       "source": "https://wanderlustfashionstore.com/collections/city-explorer",
       "sourceType": "original-collection-design-preview",
       "image": "assets/showrooms/wl-2.svg",
-      "linkLabel": "Explore collection"
+      "linkLabel": "Explore collection",
+      "availability": "pre-order"
     },
     {
       "brand": "wanderlust",
@@ -175,7 +187,8 @@
       "source": "https://wanderlustfashionstore.com/collections/night-and-day",
       "sourceType": "original-collection-design-preview",
       "image": "assets/showrooms/wl-3.svg",
-      "linkLabel": "Explore collection"
+      "linkLabel": "Explore collection",
+      "availability": "pre-order"
     }
   ]
 }
