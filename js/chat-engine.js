@@ -72,6 +72,12 @@ const ChatEngine = {
       this.history = this.history.slice(-this.maxHistory);
     }
 
+    const directions = this.getStoreDirections(userMessage);
+    if (directions) {
+      this.showReply(hostId, directions);
+      return;
+    }
+
     try {
       this.showTyping();
       const { text: responseText, conversationId } = await this.callConcierge({
@@ -84,18 +90,29 @@ const ChatEngine = {
 
       if (conversationId) this.setConversationId(hostId, conversationId);
 
-      if (responseText) {
-        addChatMessage(hostId, responseText);
-        this.history.push({ role: 'assistant', content: responseText });
-
-        if (window.MallState && window.MallState.voiceEnabled && GuideSystem._currentGuide === hostId && typeof VoiceNarration !== 'undefined') {
-          VoiceNarration.speak(responseText, hostId);
-        }
-      }
+      if (responseText) this.showReply(hostId, responseText);
     } catch (err) {
       this.hideTyping();
       console.error('[ChatEngine] Concierge call failed', err);
       if (err.message !== 'rate_limited' && err.message !== 'not_configured') this.fallbackResponse(userMessage, hostId);
+    }
+  },
+
+  getStoreDirections(message) {
+    const query = message.toLowerCase();
+    const asksLocation = /\b(where|directions?|how (?:do i|can i|to) (?:get to|find|reach|enter|visit))\b/.test(query);
+    if (asksLocation && /\bconcrete rose\b/.test(query)) {
+      return 'From the Grand Entrance, Concrete Rose™ is the first storefront on your left. Walk through its doorway, or open Store Directory and choose Concrete Rose.';
+    }
+    return null;
+  },
+
+  showReply(hostId, responseText) {
+    addChatMessage(hostId, responseText);
+    this.history.push({ role: 'assistant', content: responseText });
+
+    if (window.MallState?.voiceEnabled && GuideSystem._currentGuide === hostId && typeof VoiceNarration !== 'undefined') {
+      VoiceNarration.speak(responseText, hostId);
     }
   },
 
