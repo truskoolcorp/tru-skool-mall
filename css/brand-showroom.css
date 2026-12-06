@@ -30,8 +30,10 @@ noscript p { position: fixed; z-index: 5; top: 45%; background: #171319; padding
 .showroom-host-dialog { max-width: min(36rem, calc(100vw - 2rem)); }
 .showroom-host-dialog::backdrop { background: #000a; }
 .showroom-host-dialog [role=log] { max-height: 34vh; overflow: auto; margin: .75rem 0; }
-.showroom-host-dialog .host-tools, .showroom-host-dialog .host-form { display: flex; flex-wrap: wrap; gap: .5rem; }
+.showroom-host-dialog .host-form { display: flex; flex-wrap: wrap; gap: .5rem; }
 .showroom-host-dialog .host-form input { flex: 1 1 12rem; min-width: 0; padding: .6rem; font: inherit; }
 .showroom-host-dialog label { display: block; margin-bottom: .35rem; }
 .showroom-host-dialog button { min-height: 44px; }
 .showroom-host-dialog .hidden { display: none; }
+
+.showroom-host-dialog [data-host-voice] { margin-top: .5rem; }
