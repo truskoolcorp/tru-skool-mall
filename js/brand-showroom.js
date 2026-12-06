@@ -137,8 +137,9 @@
     text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, 2.45, -5.93, 4);
     text('COLLECTION', 0, 3.65, 5.8, 3, brand.accent);
     text('BACK TO MALL', 0, 2.7, 8.35, 3, '#42382f', 180);
-    box(0, .65, -4.8, 2, 1.3, .7, '#353132');
-    box(0, 1.33, -4.8, 2.1, .06, .8, brand.accent, .35);
+    const counterHeight = ['wanderlust', 'concrete-rose'].includes(brandId) ? 1.0 : 1.3;
+    box(0, counterHeight / 2, -4.8, 2, counterHeight, .7, '#353132');
+    box(0, counterHeight + .03, -4.8, 2.1, .06, .8, brand.accent, .35);
     // Side bays are separate from the open aisle. Product images retain aspect ratio.
     products.forEach((product, i) => {
       const x = i % 2 ? 3.8 : -3.8;
