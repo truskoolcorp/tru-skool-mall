@@ -55,7 +55,18 @@
     dialog.close();
     document.getElementById('browse-collection').click();
   });
+  const microphone = window.MallVoiceInput?.attach({
+    controls: dialog.querySelector('.host-form'),
+    available: () => dialog.open && !submit.disabled,
+    send(question) {
+      window.MallState.voiceEnabled = true;
+      voice.setAttribute('aria-pressed', 'true');
+      voice.textContent = 'Voice on';
+      sendQuestion(question);
+    },
+  });
   dialog.addEventListener('close', () => {
+    microphone?.cancel();
     window.VoiceNarration?.stop();
     openButton.focus();
   });
@@ -67,12 +78,17 @@
     else window.VoiceNarration?.stop();
   });
 
-  dialog.querySelector('form').addEventListener('submit', async event => {
+  dialog.querySelector('form').addEventListener('submit', event => {
     event.preventDefault();
     const question = input.value.trim();
     if (!question || submit.disabled) return;
-    addLine('You', question);
+    microphone?.cancel();
     input.value = '';
+    sendQuestion(question);
+  });
+
+  async function sendQuestion(question) {
+    addLine('You', question);
     submit.disabled = true;
     try {
       const roomId = document.getElementById('brand-name').textContent;
@@ -93,7 +109,7 @@
     } finally {
       submit.disabled = false;
     }
-  });
+  }
 
   const avatar = document.createElement('a-entity');
   avatar.setAttribute('position', host.position);

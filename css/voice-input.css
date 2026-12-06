@@ -1,0 +1,17 @@
+.voice-input-button {
+  flex: none;
+  min-height: 44px;
+  min-width: 48px;
+  color: #fff;
+  border: 1px solid #b59463;
+  background: #2a2424;
+  border-radius: .5rem;
+  padding: .35rem .55rem;
+  font: inherit;
+  cursor: pointer;
+}
+.voice-input-button[aria-pressed="true"] { background: #623c45; }
+.voice-input-status { margin: .25rem .75rem .65rem; font-size: .85rem; }
+.voice-input-status a { color: inherit; text-decoration: underline; }
+#chat-input { min-width: 0; }
+#chat-send { flex: none; }
