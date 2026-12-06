@@ -252,7 +252,7 @@ function startZoneDetection() {
 
       // Switch chat persona
       if (typeof GuideSystem !== 'undefined') {
-        GuideSystem.switchGuide(detectedZone.guide, detectedZone.id);
+        if (!MallState.selectedGuide) GuideSystem.switchGuide(detectedZone.guide, detectedZone.id);
       }
 
       // Transition ambient audio
@@ -273,6 +273,8 @@ function toggleChat() {
   const panel = document.getElementById('chat-panel');
   MallState.chatOpen = !MallState.chatOpen;
   panel.classList.toggle('chat-open', MallState.chatOpen);
+  panel.inert = !MallState.chatOpen;
+  if (!MallState.chatOpen) MallState.selectedGuide = null;
   document.getElementById('btn-chat').classList.toggle('active', MallState.chatOpen);
 
   // When the user opens chat for the first time, greet them from the
@@ -285,6 +287,19 @@ function toggleChat() {
     if (zone) GuideSystem.greet(zone.id);
   }
 }
+
+window.openAvatarChat = function (guide) {
+  if (typeof GuideSystem === 'undefined' || !GuideSystem.personas[guide]) return;
+  if (MallState.selectedGuide !== guide) window.VoiceNarration?.stop();
+  MallState.selectedGuide = guide;
+  GuideSystem.switchGuide(guide, '');
+  MallState.chatOpen = true;
+  const panel = document.getElementById('chat-panel');
+  panel.inert = false;
+  panel.classList.add('chat-open');
+  document.getElementById('btn-chat').classList.add('active');
+  GuideSystem.greetAvatar(guide);
+};
 
 function toggleMap() {
   // Option B: 🗺 button shows the minimap ("where am I"), 🏪 shows the

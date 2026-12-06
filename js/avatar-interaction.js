@@ -44,18 +44,19 @@ AFRAME.registerComponent('avatar-interact', {
     this.el.appendChild(ring);
     this.ring = ring;
 
-    // Click → switch to this guide
-    var guide = this.data.guide;
     this.el.classList.add('clickable');
-    this.el.addEventListener('click', function() {
-      if (typeof GuideSystem !== 'undefined') {
-        GuideSystem.switchGuide(guide, '');
-      }
-      var panel = document.getElementById('chat-panel');
-      if (panel) panel.classList.remove('hidden');
-    });
+    this.onAvatarClick = () => {
+      if (typeof window.openAvatarChat === 'function') window.openAvatarChat(this.data.guide);
+    };
+    this.el.addEventListener('click', this.onAvatarClick);
 
     console.log('[AvatarInteract] Init: ' + this.data.name);
+  },
+
+  remove: function() {
+    this.el.removeEventListener('click', this.onAvatarClick);
+    this.label.remove();
+    this.ring.remove();
   },
 
   tick: function(time, delta) {

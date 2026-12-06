@@ -16,7 +16,7 @@ const GuideSystem = {
 - Concrete Rose: Luxury streetwear brand. Gritty elegance. "Where concrete meets couture."
 - BiJaDi: Luxury family lifestyle. Platinum aesthetic. Tagline "Beyond Enough." Founded by Diana Ingram.
 - Faithfully Faded: Fashion brand. Colors #420420 and #FFADED. Tagline "Just be Blunt." AI style curator Ahnika Merlot helps in that store.
-- H.O.E.: Bold fashion brand. Regal gold aesthetic.
+- H.O.E.: Happiness Over Everything. Burnt-orange and white lifestyle apparel. Peace on Purpose.
 - Wanderlust: Travel and adventure brand. Ginger Pelirroja is the adventure guide there.
 - Café Sativa: Future hospitality concept. "Sip. Smoke. Vibe." Four pillars: music, cuisine, art, smoke.
 - The Verse Alkemist: Hip hop music production. Keith Ingram's music persona.
@@ -54,13 +54,13 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
       ahnika: 'Hey love! Welcome to Faithfully Faded. I\'m Ahnika — your style curator. Whether you want something bold or an everyday essential, I got you. Just be Blunt. 🦋',
     },
     'hoe': {
-      laviche: 'H.O.E. — bold, regal, unapologetic. This brand crowns you, darling. Every piece is a statement of sovereignty. 👑',
+      laviche: 'H.O.E. stands for Happiness Over Everything, darling. Explore the apparel collection and its Peace on Purpose message.',
     },
     'wanderlust': {
       ginger: 'Hey there, explorer! Welcome to Wanderlust. I\'m Ginger, and this is where adventure begins. Grab a passport and let\'s go somewhere amazing! 🌍',
     },
     'cafe-sativa': {
-      laviche: 'Café Sativa — Sip. Smoke. Vibe. This is where culture, cuisine, and creativity converge. The Tenerife flagship is coming soon, darling. Imagine this atmosphere with an ocean view. ☕',
+      laviche: 'Café Sativa — Sip. Smoke. Vibe. This is where culture, cuisine, and creativity converge. Start with the virtual venue to explore the stage, gallery, lounges and kitchen. ☕',
     },
     // Foyer-specific greeting — fires when patron enters the CS foyer
     // proper (vs the wing/store entrance). Used by the hash-route
@@ -81,7 +81,7 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
 
   greet(zoneId) {
     const zoneGreetings = this.greetings[zoneId];
-    if (!zoneGreetings) return;
+    if (!zoneGreetings || window.MallState?.selectedGuide) return;
 
     // Find the right guide for this zone
     const guide = Object.keys(zoneGreetings)[0];
@@ -97,6 +97,7 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
 
     // Add greeting to chat
     setTimeout(() => {
+      if (window.MallState?.selectedGuide && window.MallState.selectedGuide !== guide) return;
       addChatMessage(guide, message);
 
       // Trigger voice narration
@@ -104,6 +105,19 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
         VoiceNarration.speak(message, guide);
       }
     }, 800);
+  },
+
+  greetAvatar(guide) {
+    const welcome = {
+      laviche: 'Welcome, darling. I’m Laviche Cárdenas. Ask me about a brand or where to go next.',
+      ahnika: 'Hey, love. I’m Ahnika Merlot. Ask me about Faithfully Faded® or music at Café Sativa®.',
+      ginger: 'Hey, explorer! I’m Ginger Pelirroja. Ask me about Wanderlust or where to start exploring.',
+    };
+    const key = 'avatar:' + guide;
+    if (this._visitedZones.has(key)) return;
+    this._visitedZones.add(key);
+    addChatMessage(guide, welcome[guide]);
+    if (window.MallState?.voiceEnabled) window.VoiceNarration?.speak(welcome[guide], guide);
   },
 
   switchGuide(guideId, zoneId) {

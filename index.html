@@ -234,7 +234,7 @@
   </div>
 
   <!-- Chat panel (hidden by default — user clicks 💬 to open) -->
-  <div id="chat-panel">
+  <div id="chat-panel" inert>
     <div id="chat-header">
       <div class="chat-persona">
         <div class="persona-avatar laviche"></div>
@@ -294,7 +294,8 @@ AFRAME.registerComponent('fix-avatar', {
         if (child.isMesh) {
           child.frustumCulled = false;
           var mats = Array.isArray(child.material) ? child.material : [child.material];
-          mats.forEach(m => { m.metalness = 0; m.roughness = 0.7; m.needsUpdate = true; });
+          // Retain authored textile and skin roughness while suppressing metallic skin.
+          mats.forEach(m => { if (!m.metalnessMap) m.metalness = 0; });
         }
         if (child.scale && child.scale.x > 10) {
           child.scale.set(1, 1, 1);
@@ -469,7 +470,7 @@ AFRAME.registerComponent('fix-avatar', {
   <!-- LAVICHE — Grand Entrance, facing into mall -->
   <a-entity id="glb-laviche" position="2 0 0" rotation="0 0 0"
     gltf-model="assets/models/laviche.glb"
-    animation-mixer="loop: repeat; timeScale: 1"
+    animation-mixer="clip: Idle_4; loop: repeat; timeScale: 1"
     fix-avatar="laviche-avatar"
     avatar-interact="name: Laviche Cárdenas; color: #c9a84c; range: 10; guide: laviche"
     class="clickable" data-guide="laviche">

@@ -88,14 +88,14 @@ const ChatEngine = {
         addChatMessage(hostId, responseText);
         this.history.push({ role: 'assistant', content: responseText });
 
-        if (window.MallState && window.MallState.voiceEnabled && typeof VoiceNarration !== 'undefined') {
+        if (window.MallState && window.MallState.voiceEnabled && GuideSystem._currentGuide === hostId && typeof VoiceNarration !== 'undefined') {
           VoiceNarration.speak(responseText, hostId);
         }
       }
     } catch (err) {
       this.hideTyping();
       console.error('[ChatEngine] Concierge call failed', err);
-      this.fallbackResponse(userMessage);
+      if (err.message !== 'rate_limited' && err.message !== 'not_configured') this.fallbackResponse(userMessage, hostId);
     }
   },
 
@@ -156,33 +156,32 @@ const ChatEngine = {
   // already handled (network drop, Vercel cold-start 502, etc), the
   // chat panel still feels alive via keyword matching. Better to
   // degrade gracefully than to show a spinner and then silence.
-  fallbackResponse(userMessage) {
-    const guide = GuideSystem._currentGuide;
+  fallbackResponse(userMessage, guide = GuideSystem._currentGuide) {
     const zone = (window.MallState && window.MallState.currentZone) || 'the mall';
     const msg = userMessage.toLowerCase();
 
     let response;
 
     if (msg.includes('concrete rose') || msg.includes('streetwear')) {
-      response = 'Concrete Rose is just ahead on the left, darling — luxury streetwear that speaks volumes. The Rose Emblem Bomber at $185 is the featured piece right now. Press T to teleport. 🌹';
+      response = 'Concrete Rose is just ahead on the left, darling — luxury streetwear that speaks volumes. Open its showroom in the Store Directory to see current pieces. 🌹';
     } else if (msg.includes('bijadi') || msg.includes('luxury') || msg.includes('family')) {
-      response = 'BiJaDi is on your right near the entrance — "Beyond Enough." The Family Series hoodie is a must-see, and Little B.E. has the cutest pieces for the little ones. 💎';
+      response = 'BiJaDi is on your right near the entrance — "Beyond Enough." Open the BiJaDi showroom for its current collection. 💎';
     } else if (msg.includes('faithfully') || msg.includes('faded') || msg.includes('ahnika')) {
-      response = 'Faithfully Faded is mid-corridor on the left. The Hooded Baseball Jersey Dress is the statement piece — Ahnika says it runs oversized, so size down one. Just be Blunt. 🦋';
+      response = 'Faithfully Faded is mid-corridor on the left. The Hooded Baseball Jersey Dress is featured in the showroom; check the store for its size guide. Just be Blunt. 🦋';
     } else if (msg.includes('hoe') || msg.includes('crown') || msg.includes('bold')) {
-      response = 'H.O.E. is across from Faithfully Faded — the Crown Royal Jacket at $210 is everything. Bold, regal, unapologetic. 👑';
+      response = 'H.O.E. is across from Faithfully Faded — Happiness Over Everything. Explore the collection and its Peace on Purpose message.';
     } else if (msg.includes('wanderlust') || msg.includes('travel') || msg.includes('ginger')) {
-      response = 'Wanderlust is down the corridor on the left. The Globe Trotter Pack is perfect for your next adventure — weather-resistant with a padded laptop sleeve. Ginger approved. 🌍';
+      response = 'Wanderlust is down the corridor on the left. Open its showroom to explore the current collections. 🌍';
     } else if (msg.includes('cafe') || msg.includes('sativa') || msg.includes('coffee') || msg.includes('vibe')) {
-      response = 'Café Sativa is across from Wanderlust — the Cloud Nine blend is our signature. Try the Smoke Ring candle too — tobacco flower and cedar. Sip. Smoke. Vibe. ☕';
+      response = 'Open Café Sativa® in the Store Directory to explore the venue. Sip. Smoke. Vibe. ☕';
     } else if (msg.includes('verse') || msg.includes('music') || msg.includes('hip hop') || msg.includes('alkemist')) {
-      response = 'The Verse Alkemist studio is at the end of the mall — the Walls of the World EP is available for digital download. Pure lyrical alchemy. 🎤';
+      response = 'The Verse Alkemist studio is at the end of the mall — Visit the artist’s store from the studio for current music and merch. 🎤';
     } else if (msg.includes('browse') || msg.includes('shop') || msg.includes('buy') || msg.includes('product')) {
-      response = `Click on any store's "TAP TO BROWSE" sign to see their full product lineup, darling. Every brand has featured pieces waiting for you. 💎`;
+      response = `Open the Store Directory and choose a showroom to see their full product lineup, darling. Every brand has featured pieces waiting for you. 💎`;
     } else if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
       response = `Welcome, darling! You're currently at ${zone}. I can guide you to any store — just ask, or press T to see the full map. 💎`;
     } else {
-      response = `I'd love to help with that, darling. Try asking about any of our stores, or press T to see the full mall map. You're currently at ${zone}. 💎`;
+      response = `I'd love to help with that, darling. Try asking about any of our stores, or open the Store Directory. You're currently at ${zone}. 💎`;
     }
 
     addChatMessage(guide, response);
