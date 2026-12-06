@@ -1,5 +1,21 @@
 (() => {
-  function attach({ controls, send, available = () => true, label = 'Mic' }) {
+  const preferenceKey = 'mall:spoken-replies';
+  let spokenReplies = false;
+  try { spokenReplies = localStorage.getItem(preferenceKey) === 'true'; } catch {}
+
+  function getSpokenReplies() { return spokenReplies; }
+  function setSpokenReplies(enabled) {
+    spokenReplies = enabled;
+    try { localStorage.setItem(preferenceKey, String(enabled)); } catch {}
+    window.dispatchEvent(new Event('mall:voice-preference'));
+  }
+  window.addEventListener('storage', event => {
+    if (event.key !== preferenceKey) return;
+    spokenReplies = event.newValue === 'true';
+    window.dispatchEvent(new Event('mall:voice-preference'));
+  });
+
+  function attach({ controls, send, available = () => true, label = 'Voice' }) {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const button = document.createElement('button');
     const status = document.createElement('p');
@@ -13,7 +29,21 @@
     status.setAttribute('role', 'status');
     status.hidden = true;
     controls.append(button);
-    controls.after(status);
+    const preference = document.createElement('button');
+    preference.type = 'button';
+    preference.className = 'voice-input-button';
+    preference.setAttribute('aria-label', 'Spoken replies across all rooms');
+    function updatePreference() {
+      preference.textContent = spokenReplies ? 'Spoken replies: on' : 'Spoken replies: off';
+      preference.setAttribute('aria-pressed', String(spokenReplies));
+      if (!spokenReplies) {
+        cancel();
+        window.VoiceNarration?.stop();
+      }
+    }
+    preference.addEventListener('click', () => setSpokenReplies(!spokenReplies));
+    window.addEventListener('mall:voice-preference', updatePreference);
+    controls.after(status, preference);
 
     let recognition = null;
     let transcript = '';
@@ -100,6 +130,7 @@
           return;
         }
         report();
+        setSpokenReplies(true);
         send(question);
       };
 
@@ -116,7 +147,8 @@
       }
     });
     window.addEventListener('pagehide', cancel);
+    updatePreference();
     return { cancel };
   }
-  window.MallVoiceInput = { attach };
+  window.MallVoiceInput = { attach, getSpokenReplies };
 })();

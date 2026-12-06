@@ -60,7 +60,7 @@
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════
-     HUD — Navigation, Chat Toggle, Voice Toggle, Map
+     HUD — Navigation, Chat Toggle, Map
      ═══════════════════════════════════════════════════════════════ -->
 <div id="hud" class="hidden">
   <!-- Top bar -->
@@ -70,7 +70,6 @@
       <button id="btn-directory" class="hud-btn" onclick="toggleDirectory()" aria-controls="directory-panel" aria-expanded="false">Store Directory</button>
       <button id="btn-map" class="hud-btn" onclick="toggleMap()" aria-label="Mall map" title="Mall map">🗺</button>
       <button id="btn-music" class="hud-btn" onclick="toggleMusic()" title="Background Music">🎵</button>
-      <button id="btn-voice" class="hud-btn" onclick="toggleVoice()" title="Voice Guide">🔊</button>
       <button id="btn-chat" class="hud-btn" onclick="toggleChat()" title="Chat with Guide">💬</button>
       <button id="btn-help" class="hud-btn" onclick="toggleHelp()" title="Controls Help">❓</button>
       <button id="btn-mode" class="hud-btn" onclick="showModeSelector()" title="Switch Mode">⚙</button>
@@ -727,8 +726,8 @@ AFRAME.registerComponent('fix-avatar', {
 <script src="js/plaza-courtyard.js"></script>
 
 <script src="js/loading-screen.js"></script>
-<script src="js/voice-input.js"></script>
-<script src="js/mall-core.js?v=mic-1"></script>
+<script src="js/voice-input.js?v=shared-voice-1"></script>
+<script src="js/mall-core.js?v=shared-voice-1"></script>
 <script src="js/brand-showroom-entrances.js"></script>
 <script src="js/guide-system.js?v=concrete-rose-1"></script>
 <script src="js/chat-engine.js?v=concrete-rose-1"></script>

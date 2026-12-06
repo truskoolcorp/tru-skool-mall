@@ -8,7 +8,7 @@ const MallState = {
   mode: null,          // 'virtual' | 'ar' | 'vr'
   currentZone: 'Grand Entrance',
   currentGuide: 'laviche',
-  voiceEnabled: false,   // opt-in — user clicks 🔊 to enable
+  get voiceEnabled() { return window.MallVoiceInput?.getSpokenReplies() ?? false; },
   chatOpen: false,       // opt-in — user clicks 💬 to open
   mapOpen: false,
 };
@@ -272,7 +272,6 @@ function startZoneDetection() {
 const mallMicrophone = window.MallVoiceInput?.attach({
   controls: document.getElementById('chat-input-area'),
   send(question) {
-    if (!MallState.voiceEnabled) toggleVoice();
     window.ChatEngine.send(question);
   },
   available: () => MallState.chatOpen,
@@ -324,15 +323,6 @@ function toggleMap() {
   const mm = document.getElementById('minimap');
   if (mm) mm.classList.toggle('hidden', !MallState.mapOpen);
   document.getElementById('btn-map').classList.toggle('active', MallState.mapOpen);
-}
-
-function toggleVoice() {
-  MallState.voiceEnabled = !MallState.voiceEnabled;
-  document.getElementById('btn-voice').classList.toggle('active', MallState.voiceEnabled);
-  const status = document.getElementById('voice-status');
-  if (!MallState.voiceEnabled) {
-    status.classList.add('hidden');
-  }
 }
 
 function toggleMusic() {
@@ -439,13 +429,11 @@ document.addEventListener('keydown', (e) => {
     //   Shift+T or Shift+M → toggle minimap ("where am I")
     //   Shift+D            → toggle store directory ("take me somewhere")
     //   Shift+C            → toggle chat
-    //   Shift+V            → toggle voice
     //   Shift+N            → toggle music
     case 't': toggleMap(); e.preventDefault(); break;
     case 'm': toggleMap(); e.preventDefault(); break;
     case 'd': toggleDirectory(); e.preventDefault(); break;
     case 'c': toggleChat(); e.preventDefault(); break;
-    case 'v': toggleVoice(); e.preventDefault(); break;
     case 'n': toggleMusic(); e.preventDefault(); break;
   }
 });
@@ -489,7 +477,6 @@ window.showModeSelector = showModeSelector;
 window.teleportTo = teleportTo;
 window.toggleChat = toggleChat;
 window.toggleMap = toggleMap;
-window.toggleVoice = toggleVoice;
 window.toggleMusic = toggleMusic;
 window.addChatMessage = addChatMessage;
 window.addUserMessage = addUserMessage;
