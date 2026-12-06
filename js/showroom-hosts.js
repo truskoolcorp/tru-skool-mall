@@ -1,8 +1,8 @@
 (() => {
   const hosts = {
-    'concrete-rose': { id: 'laviche', name: 'Laviche Cárdenas', model: 'laviche-concrete-rose', clip: 'Idle_4', position: '1.32 0 -5.42', rotation: '0 -8 0', counterExit: [[1.55, -5.42], [1.55, -3.85]], welcome: 'Welcome to Concrete Rose™. I can show you the collection and help you find a piece.' },
+    'concrete-rose': { id: 'laviche', name: 'Laviche Cárdenas', model: 'laviche-concrete-rose', clip: 'Idle_4', position: '1.55 0 -4.10', rotation: '0 -12 0', welcome: 'Welcome to Concrete Rose™. I can show you the collection and help you find a piece.' },
     'faithfully-faded': { id: 'ahnika', name: 'Ahnika Merlot', model: 'ahnika-faithfully-faded', clip: 'Idle_4', position: '0.95 0 -0.65', rotation: '0 -8 0', welcome: 'Welcome to Faithfully Faded®! Tell me what you’re looking for, or let’s browse the collection together.' },
-    wanderlust: { id: 'ginger', name: 'Ginger Pelirroja', model: 'ginger-wanderlust', clip: 'Idle_4', position: '1.32 0 -5.42', rotation: '0 -8 0', counterExit: [[1.55, -5.42], [1.55, -3.85]], welcome: 'Welcome to Wanderlust! I can help you explore the collections and find something for your next adventure.' },
+    wanderlust: { id: 'ginger', name: 'Ginger Pelirroja', model: 'ginger-wanderlust', clip: 'Idle_4', position: '1.55 0 -4.10', height: 1.76, rotation: '0 -16 0', welcome: 'Welcome to Wanderlust! I can help you explore the collections and find something for your next adventure.' },
   };
   const host = hosts[document.body.dataset.brand];
   if (!host) return;
@@ -99,7 +99,7 @@
   avatar.setAttribute('position', host.position);
   avatar.setAttribute('rotation', host.rotation || '0 -28 0');
   avatar.setAttribute('visible', false);
-  avatar.setAttribute('gltf-model', 'assets/models/' + host.model + '.glb?v=host-counter-2');
+  avatar.setAttribute('gltf-model', 'assets/models/' + host.model + '.glb?v=host-fit-3');
   avatar.setAttribute('animation-mixer', { clip: host.clip, loop: 'repeat' });
   avatar.classList.add('showroom-host-avatar');
   avatar.addEventListener('click', open);
@@ -112,7 +112,7 @@
       const pose = new THREE.Box3().setFromObject(model, true);
       const height = pose.max.y - pose.min.y;
       if (Number.isFinite(height) && height > 0) {
-        model.scale.multiplyScalar(1.65 / height);
+        model.scale.multiplyScalar((host.height || 1.65) / height);
         model.updateWorldMatrix(true, true);
         model.traverse(node => { if (node.isSkinnedMesh) node.skeleton.update(); });
         const adjusted = new THREE.Box3().setFromObject(model, true);
@@ -166,7 +166,10 @@
       }
       setMotion(true);
       status('Follow ' + host.name + ' down the aisle.');
-      avatar.object3D.rotation.y = Math.atan2(dx, dz);
+      const rotation = avatar.object3D.rotation;
+      const yaw = Math.atan2(dx, dz);
+      const change = Math.atan2(Math.sin(yaw - rotation.y), Math.cos(yaw - rotation.y));
+      rotation.y += change * Math.min(delta / 140, 1);
       const step = Math.min(remaining, 1.05 * Math.min(delta, 60) / 1000);
       position.x += dx * step / remaining;
       position.z += dz * step / remaining;
@@ -179,10 +182,7 @@
       return;
     }
     const position = avatar.object3D.position;
-    const fromCounter = host.counterExit && position.z < -5.1;
-    route = fromCounter
-      ? [...host.counterExit, [0, -3.85], [0, 1.75]]
-      : [[0, position.z], [0, 1.75]];
+    route = [[0, position.z], [0, 1.75]];
     dialog.close();
     status('Follow ' + host.name + ' down the aisle.');
     window.VoiceNarration?.speak('Come with me. I’ll show you where to browse the displays.', host.id);
