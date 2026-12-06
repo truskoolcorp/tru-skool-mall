@@ -244,6 +244,50 @@ const ProductCatalog = {
   "showroom": "wanderlust-showroom.html",
   "products": [
     {
+      "id": "wl-capsule-0",
+      "name": "The Layover Hooded Dress",
+      "availability": "pre-order",
+      "price": null,
+      "category": "Dresses",
+      "img": "assets/showrooms/wl-capsule-0.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/layover-hooded-dress",
+      "desc": "A relaxed hooded knit dress with a flowing asymmetric hem. Proposed travel details include concealed zip pockets, ribbed cuffs and a neatly finished hem. Matching logo travel pouch included. Design preview; final pricing and dispatch timing to be confirmed.",
+      "featured": true
+    },
+    {
+      "id": "wl-capsule-1",
+      "name": "The Layover Set",
+      "availability": "pre-order",
+      "price": null,
+      "category": "Sets",
+      "img": "assets/showrooms/wl-capsule-1.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/layover-set",
+      "desc": "A coordinated ribbed zip-front top and wide-leg drawstring trousers, designed for comfortable travel and easy outfit changes. Matching logo travel pouch included. Design preview; final pricing and dispatch timing to be confirmed.",
+      "featured": true
+    },
+    {
+      "id": "wl-capsule-2",
+      "name": "Santorini Drift Dress",
+      "availability": "pre-order",
+      "price": null,
+      "category": "Dresses",
+      "img": "assets/showrooms/wl-capsule-2.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/santorini-drift-dress",
+      "desc": "A flowing halter maxi dress with an open back and front slit, inspired by relaxed resort days and evenings. Matching logo travel pouch included. Design preview; final pricing and dispatch timing to be confirmed.",
+      "featured": true
+    },
+    {
+      "id": "wl-capsule-3",
+      "name": "Midnight in Tenerife Dress",
+      "availability": "pre-order",
+      "price": null,
+      "category": "Dresses",
+      "img": "assets/showrooms/wl-capsule-3.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/midnight-in-tenerife-dress",
+      "desc": "A black strappy maxi dress with a gathered front, cutout detail and leg slit for evenings at your destination. Matching logo travel pouch included. Design preview; final pricing and dispatch timing to be confirmed.",
+      "featured": true
+    },
+    {
       "id": "wl-0",
       "name": "Airport Chic",
       "availability": "pre-order",
@@ -252,7 +296,7 @@ const ProductCatalog = {
       "img": "assets/showrooms/wl-0.svg",
       "url": "https://wanderlustfashionstore.com/collections/airport-chic",
       "desc": "Explore this collection in the official store.",
-      "featured": true
+      "featured": false
     },
     {
       "id": "wl-1",
