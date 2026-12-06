@@ -97,8 +97,12 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
 
     // Add greeting to chat
     setTimeout(() => {
-      if (window.MallState?.selectedGuide && window.MallState.selectedGuide !== guide) return;
+      if (window.MallState?.selectedGuide) {
+        this._visitedZones.delete(key);
+        return;
+      }
       addChatMessage(guide, message);
+      if (zoneId === 'entrance') this._visitedZones.add('avatar:' + guide);
 
       // Trigger voice narration
       if (window.MallState.voiceEnabled && typeof VoiceNarration !== 'undefined') {
