@@ -1,3 +1,40 @@
+const LAVICHE_MALL_VOICE = 'moss_audio_15d1d287-2b81-11f1-9471-ba789c2c93f8';
+
+async function speakLaviche(text, res) {
+  const apiKey = process.env.ELEVENLABS_API_KEY;
+  const voiceId = process.env.ELEVENLABS_VOICE_LAVICHE || 'oNYzGfXKQJfjG1yEuJe9';
+  if (!apiKey) {
+    return res.status(503).json({ error: 'Laviche voice is not configured' });
+  }
+
+  const response = await fetch(
+    'https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(voiceId) +
+      '?output_format=mp3_44100_128',
+    {
+      method: 'POST',
+      signal: AbortSignal.timeout(12000),
+      headers: {
+        'xi-api-key': apiKey,
+        'Content-Type': 'application/json',
+        Accept: 'audio/mpeg',
+      },
+      body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2' }),
+    },
+  );
+
+  if (!response.ok || !response.headers.get('content-type')?.startsWith('audio/mpeg')) {
+    console.warn('ElevenLabs TTS failed', { httpStatus: response.status });
+    return res.status(502).json({ error: 'Voice audio is temporarily unavailable' });
+  }
+
+  const audio = Buffer.from(await response.arrayBuffer());
+  if (!audio.length) {
+    return res.status(502).json({ error: 'Voice audio is temporarily unavailable' });
+  }
+
+  return res.status(200).json({ audio: audio.toString('hex') });
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -6,17 +43,24 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { text, voice_id, speed, pitch, emotion } = req.body;
+  const { text, voice_id, speed, pitch, emotion } = req.body ?? {};
 
-  if (!text || text.length > 5000) {
+  if (typeof text !== 'string' || !text.trim() || text.length > 5000) {
     return res.status(400).json({ error: 'Text required (max 5000 chars)' });
   }
 
-  if (!process.env.MINIMAX_API_KEY) {
-    return res.status(503).json({ error: 'Voice service is not configured' });
-  }
-
   try {
+    if (voice_id === LAVICHE_MALL_VOICE) {
+      if (text.length > 2000) {
+        return res.status(400).json({ error: 'Laviche voice accepts up to 2000 characters' });
+      }
+      return await speakLaviche(text, res);
+    }
+
+    if (!process.env.MINIMAX_API_KEY) {
+      return res.status(503).json({ error: 'Voice service is not configured' });
+    }
+
     const response = await fetch('https://api.minimax.io/v1/t2a_v2', {
       method: 'POST',
       signal: AbortSignal.timeout(12000),
