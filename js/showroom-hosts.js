@@ -1,8 +1,8 @@
 (() => {
   const hosts = {
-    'concrete-rose': { id: 'laviche', name: 'Laviche Cárdenas', model: 'laviche-concrete-rose', clip: 'Idle_4', position: '2.5 0 3.75', welcome: 'Welcome to Concrete Rose™. I can show you the collection and help you find a piece.' },
-    'faithfully-faded': { id: 'ahnika', name: 'Ahnika Merlot', model: 'ahnika-faithfully-faded', clip: 'Idle_4', position: '2.55 0 5.25', welcome: 'Welcome to Faithfully Faded®! Tell me what you’re looking for, or let’s browse the collection together.' },
-    wanderlust: { id: 'ginger', name: 'Ginger Pelirroja', model: 'ginger-wanderlust', clip: 'Idle_4', position: '2.65 0 3.3', welcome: 'Welcome to Wanderlust! I can help you explore the collections and find something for your next adventure.' },
+    'concrete-rose': { id: 'laviche', name: 'Laviche Cárdenas', model: 'laviche-concrete-rose', clip: 'Idle_4', position: '1.32 0 -5.42', rotation: '0 -8 0', counterExit: [[1.55, -5.42], [1.55, -3.85]], welcome: 'Welcome to Concrete Rose™. I can show you the collection and help you find a piece.' },
+    'faithfully-faded': { id: 'ahnika', name: 'Ahnika Merlot', model: 'ahnika-faithfully-faded', clip: 'Idle_4', position: '0.95 0 -0.65', rotation: '0 -8 0', welcome: 'Welcome to Faithfully Faded®! Tell me what you’re looking for, or let’s browse the collection together.' },
+    wanderlust: { id: 'ginger', name: 'Ginger Pelirroja', model: 'ginger-wanderlust', clip: 'Idle_4', position: '1.32 0 -5.42', rotation: '0 -8 0', counterExit: [[1.55, -5.42], [1.55, -3.85]], welcome: 'Welcome to Wanderlust! I can help you explore the collections and find something for your next adventure.' },
   };
   const host = hosts[document.body.dataset.brand];
   if (!host) return;
@@ -97,9 +97,9 @@
 
   const avatar = document.createElement('a-entity');
   avatar.setAttribute('position', host.position);
-  avatar.setAttribute('rotation', '0 -28 0');
+  avatar.setAttribute('rotation', host.rotation || '0 -28 0');
   avatar.setAttribute('visible', false);
-  avatar.setAttribute('gltf-model', 'assets/models/' + host.model + '.glb?v=photoreal-hosts-1');
+  avatar.setAttribute('gltf-model', 'assets/models/' + host.model + '.glb?v=host-counter-2');
   avatar.setAttribute('animation-mixer', { clip: host.clip, loop: 'repeat' });
   avatar.classList.add('showroom-host-avatar');
   avatar.addEventListener('click', open);
@@ -179,7 +179,10 @@
       return;
     }
     const position = avatar.object3D.position;
-    route = [[0, position.z], [0, 1.75]];
+    const fromCounter = host.counterExit && position.z < -5.1;
+    route = fromCounter
+      ? [...host.counterExit, [0, -3.85], [0, 1.75]]
+      : [[0, position.z], [0, 1.75]];
     dialog.close();
     status('Follow ' + host.name + ' down the aisle.');
     window.VoiceNarration?.speak('Come with me. I’ll show you where to browse the displays.', host.id);
