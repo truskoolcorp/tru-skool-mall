@@ -30,7 +30,7 @@
   const messages = dialog.querySelector('[data-host-messages]');
   const input = dialog.querySelector('input');
   const submit = dialog.querySelector('[type=submit]');
-  window.MallState = { voiceEnabled: false };
+  window.MallState = { get voiceEnabled() { return window.MallVoiceInput?.getSpokenReplies() ?? false; } };
   function addLine(label, text) {
     const row = document.createElement('p');
     row.textContent = label + ': ' + text;
@@ -49,7 +49,7 @@
     controls: dialog.querySelector('.host-form'),
     available: () => dialog.open && !submit.disabled,
     label: 'Voice',
-    send: question => sendQuestion(question, true),
+    send: sendQuestion,
   });
   dialog.addEventListener('close', () => {
     microphone?.cancel();
@@ -66,9 +66,8 @@
     sendQuestion(question);
   });
 
-  async function sendQuestion(question, spoken = false) {
+  async function sendQuestion(question) {
     window.VoiceNarration?.stop();
-    window.MallState.voiceEnabled = spoken;
     addLine('You', question);
     submit.disabled = true;
     try {
