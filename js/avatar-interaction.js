@@ -23,11 +23,27 @@ AFRAME.registerComponent('avatar-interact', {
     var label = document.createElement('a-entity');
     label.setAttribute('position', '0 2.2 0');
     label.setAttribute('visible', false);
-    label.innerHTML =
-      '<a-text value="' + this.data.name + '" align="center" color="' + this.data.color + '" ' +
-      'width="6" font="mozillavr" opacity="0.9"></a-text>' +
-      '<a-text value="Click to chat" align="center" color="#aaa" ' +
-      'width="3" font="mozillavr" position="0 -0.3 0" opacity="0.6"></a-text>';
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 256;
+    const context = canvas.getContext('2d');
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.font = 'bold 100px Georgia, serif';
+    context.fillStyle = this.data.color;
+    context.fillText(this.data.name, 512, 92, 940);
+    context.font = '48px sans-serif';
+    context.fillStyle = '#dddddd';
+    context.fillText('Tap or click to chat', 512, 195);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const geometry = new THREE.PlaneGeometry(1.9, 0.475);
+    const material = new THREE.MeshBasicMaterial({
+      map: texture, transparent: true, depthWrite: false, toneMapped: false,
+    });
+    this.nameplate = new THREE.Mesh(geometry, material);
+    label.setObject3D('nameplate', this.nameplate);
     this.el.appendChild(label);
     this.label = label;
 
@@ -55,6 +71,9 @@ AFRAME.registerComponent('avatar-interact', {
 
   remove: function() {
     this.el.removeEventListener('click', this.onAvatarClick);
+    this.nameplate.material.map.dispose();
+    this.nameplate.material.dispose();
+    this.nameplate.geometry.dispose();
     this.label.remove();
     this.ring.remove();
   },
