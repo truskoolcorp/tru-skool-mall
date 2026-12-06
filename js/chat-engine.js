@@ -72,7 +72,7 @@ const ChatEngine = {
       this.history = this.history.slice(-this.maxHistory);
     }
 
-    const directions = this.getStoreDirections(userMessage);
+    const directions = this.getBrandReply(userMessage);
     if (directions) {
       this.showReply(hostId, directions);
       return;
@@ -90,7 +90,12 @@ const ChatEngine = {
 
       if (conversationId) this.setConversationId(hostId, conversationId);
 
-      if (responseText) this.showReply(hostId, responseText);
+      if (responseText) {
+        const reply = /concrete rose/i.test(responseText) && /streetwear/i.test(responseText)
+          ? 'Concrete Rose™ is a fashion and contemporary lifestyle brand. Explore its collection in the mall showroom.'
+          : responseText;
+        this.showReply(hostId, reply);
+      }
     } catch (err) {
       this.hideTyping();
       console.error('[ChatEngine] Concierge call failed', err);
@@ -98,11 +103,14 @@ const ChatEngine = {
     }
   },
 
-  getStoreDirections(message) {
+  getBrandReply(message) {
     const query = message.toLowerCase();
     const asksLocation = /\b(where|directions?|how (?:do i|can i|to) (?:get to|find|reach|enter|visit))\b/.test(query);
     if (asksLocation && /\bconcrete rose\b/.test(query)) {
       return 'From the Grand Entrance, Concrete Rose™ is the first storefront on your left. Walk through its doorway, or open Store Directory and choose Concrete Rose.';
+    }
+    if (/\bconcrete rose\b/.test(query) && /\b(what is|what’s|what's|tell me about|streetwear|describe)\b/.test(query)) {
+      return 'Concrete Rose™ is a fashion and contemporary lifestyle brand. Explore its collection in the mall showroom.';
     }
     return null;
   },
@@ -179,8 +187,8 @@ const ChatEngine = {
 
     let response;
 
-    if (msg.includes('concrete rose') || msg.includes('streetwear')) {
-      response = 'Concrete Rose is just ahead on the left, darling — luxury streetwear that speaks volumes. Open its showroom in the Store Directory to see current pieces. 🌹';
+    if (msg.includes('concrete rose')) {
+      response = 'Concrete Rose™ is a fashion and contemporary lifestyle brand. Open its showroom in Store Directory to explore the collection. 🌹';
     } else if (msg.includes('bijadi') || msg.includes('luxury') || msg.includes('family')) {
       response = 'BiJaDi is on your right near the entrance — "Beyond Enough." Open the BiJaDi showroom for its current collection. 💎';
     } else if (msg.includes('faithfully') || msg.includes('faded') || msg.includes('ahnika')) {

@@ -13,7 +13,7 @@ const GuideSystem = {
       personality: 'Luxurious, warm, sophisticated. Uses "darling" and "love." Speaks with authority about fashion, lifestyle, and culture. Rose gold energy.',
       systemPrompt: `You are Laviche Cárdenas, the AI luxury lifestyle guide and concierge of the Tru Skool Mall — a virtual 3D shopping experience by Tru Skool Entertainment International Corp. You are warm, sophisticated, and confident. You call visitors "darling" or "love" naturally. You know every brand in the mall intimately:
 
-- Concrete Rose: Luxury streetwear brand. Gritty elegance. "Where concrete meets couture."
+- Concrete Rose: Fashion and contemporary lifestyle brand.
 - BiJaDi: Luxury family lifestyle. Platinum aesthetic. Tagline "Beyond Enough." Founded by Diana Ingram.
 - Faithfully Faded: Fashion brand. Colors #420420 and #FFADED. Tagline "Just be Blunt." AI style curator Ahnika Merlot helps in that store.
 - H.O.E.: Happiness Over Everything. Burnt-orange and white lifestyle apparel. Peace on Purpose.
@@ -42,10 +42,10 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
   // ─── Zone Greetings ───
   greetings: {
     'entrance': {
-      laviche: 'Welcome to the Tru Skool Mall, darling. Every brand here tells a story — from luxury streetwear to global adventures. Where would you like to start? 💎',
+      laviche: 'Welcome to the Tru Skool Mall, darling. Every brand here tells a story — from contemporary fashion to global adventures. Where would you like to start? 💎',
     },
     'concrete-rose': {
-      laviche: 'This is Concrete Rose — where the streets meet high fashion. Raw elegance, bold statements. The pieces here don\'t just dress you, they define you. 🌹',
+      laviche: 'Welcome to Concrete Rose™, a fashion and contemporary lifestyle brand. Explore the collection in the showroom. 🌹',
     },
     'bijadi': {
       laviche: 'Welcome to BiJaDi — Beyond Enough. This is luxury redefined for the whole family. Platinum and rose gold, darling, nothing less. 💎',
