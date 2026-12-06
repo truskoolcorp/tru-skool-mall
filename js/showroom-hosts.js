@@ -1,8 +1,8 @@
 (() => {
   const hosts = {
-    'concrete-rose': { id: 'laviche', name: 'Laviche Cárdenas', model: 'laviche-concrete-rose', clip: 'Idle_4', welcome: 'Welcome to Concrete Rose™. I can show you the collection and help you find a piece.' },
-    'faithfully-faded': { id: 'ahnika', name: 'Ahnika Merlot', model: 'ahnika', clip: 'mixamo.com', welcome: 'Welcome to Faithfully Faded®! Tell me what you’re looking for, or let’s browse the collection together.' },
-    wanderlust: { id: 'ginger', name: 'Ginger Pelirroja', model: 'ginger', clip: 'Armature|Idle_4|baselayer', welcome: 'Welcome to Wanderlust! I can help you explore the collections and find something for your next adventure.' },
+    'concrete-rose': { id: 'laviche', name: 'Laviche Cárdenas', model: 'laviche-concrete-rose', clip: 'Idle_4', position: '2.5 0 3.75', welcome: 'Welcome to Concrete Rose™. I can show you the collection and help you find a piece.' },
+    'faithfully-faded': { id: 'ahnika', name: 'Ahnika Merlot', model: 'ahnika', clip: 'mixamo.com', position: '2.55 0 5.25', soften: true, welcome: 'Welcome to Faithfully Faded®! Tell me what you’re looking for, or let’s browse the collection together.' },
+    wanderlust: { id: 'ginger', name: 'Ginger Pelirroja', model: 'ginger', clip: 'Armature|Idle_4|baselayer', position: '2.65 0 3.3', soften: true, welcome: 'Welcome to Wanderlust! I can help you explore the collections and find something for your next adventure.' },
   };
   const host = hosts[document.body.dataset.brand];
   if (!host) return;
@@ -93,18 +93,41 @@
   });
 
   const avatar = document.createElement('a-entity');
-  avatar.setAttribute('position', '1.1 0 4.65');
+  avatar.setAttribute('position', host.position);
+  avatar.setAttribute('rotation', '0 -28 0');
+  avatar.setAttribute('visible', false);
   avatar.setAttribute('gltf-model', 'assets/models/' + host.model + '.glb?v=showroom-hosts-1');
   avatar.setAttribute('animation-mixer', { clip: host.clip, loop: 'repeat' });
   avatar.classList.add('showroom-host-avatar');
   avatar.addEventListener('click', open);
   avatar.addEventListener('model-loaded', () => {
     const model = avatar.getObject3D('mesh');
-    const box = new THREE.Box3().setFromObject(model);
-    const height = box.max.y - box.min.y;
-    if (height > 0) model.scale.multiplyScalar(1.7 / height);
-    const adjusted = new THREE.Box3().setFromObject(model);
-    model.position.y -= adjusted.min.y;
+    if (host.soften) {
+      model.traverse(node => {
+        if (!node.isMesh) return;
+        const materials = Array.isArray(node.material) ? node.material : [node.material];
+        for (const material of materials) {
+          if (!material?.isMeshStandardMaterial) continue;
+          material.metalness = 0;
+          material.roughness = Math.max(material.roughness, .72);
+        }
+      });
+    }
+    // Wait for the default idle pose before measuring the skinned vertices.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      model.updateWorldMatrix(true, true);
+      model.traverse(node => { if (node.isSkinnedMesh) node.skeleton.update(); });
+      const pose = new THREE.Box3().setFromObject(model, true);
+      const height = pose.max.y - pose.min.y;
+      if (Number.isFinite(height) && height > 0) {
+        model.scale.multiplyScalar(1.65 / height);
+        model.updateWorldMatrix(true, true);
+        model.traverse(node => { if (node.isSkinnedMesh) node.skeleton.update(); });
+        const adjusted = new THREE.Box3().setFromObject(model, true);
+        model.position.y -= adjusted.min.y;
+      }
+      avatar.setAttribute('visible', true);
+    }));
   }, { once: true });
   camera.setAttribute('raycaster', 'objects', '.product-display, .showroom-host-avatar');
   scene.appendChild(avatar);
