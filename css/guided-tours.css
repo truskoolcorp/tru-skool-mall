@@ -1,0 +1,29 @@
+.tour-picker { margin-top: 1rem; }
+.tour-picker summary { cursor: pointer; color: #e2c47a; }
+.tour-destinations, #guided-tour-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.tour-destinations { margin-top: .65rem; }
+.tour-destinations button, #guided-tour-actions :is(a, button) {
+  min-height: 44px;
+  padding: .5rem .75rem;
+  color: #fff;
+  background: #2a2424;
+  border: 1px solid #b59463;
+  border-radius: .45rem;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  align-content: center;
+}
+#guided-tour {
+  position: fixed;
+  top: 6.5rem;
+  right: .75rem;
+  z-index: 20;
+  width: min(25rem, calc(100vw - 1.5rem));
+  padding: .8rem;
+  border: 1px solid #b59463;
+  border-radius: .65rem;
+  color: #fff;
+  background: #19171c;
+}
+#guided-tour-status { margin: 0 0 .55rem; }

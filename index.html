@@ -23,6 +23,7 @@
 
   <link rel="stylesheet" href="css/ui.css">
   <link rel="stylesheet" href="css/product-panel.css">
+<link rel="stylesheet" href="css/guided-tours.css">
 </head>
 <body>
 
@@ -230,9 +231,25 @@
           <span class="dir-tag">Music &amp; Merch</span>
         </button>
       </div>
+      <details class="tour-picker">
+        <summary>Walk with Laviche</summary>
+        <div class="tour-destinations">
+          <button data-tour-destination="concrete-rose">Concrete Rose™</button>
+          <button data-tour-destination="bijadi">BiJaDi</button>
+          <button data-tour-destination="faithfully-faded">Faithfully Faded®</button>
+          <button data-tour-destination="hoe">H.O.E.™</button>
+          <button data-tour-destination="wanderlust">Wanderlust</button>
+          <button data-tour-destination="cafe-sativa">Café Sativa®</button>
+          <button data-tour-destination="verse-alkemist">THE Verse Alkemist™</button>
+        </div>
+      </details>
     </div>
   </div>
 
+  <section id="guided-tour" hidden aria-label="Guided mall tour">
+    <p id="guided-tour-status" role="status"></p>
+    <div id="guided-tour-actions"></div>
+  </section>
   <!-- Chat panel (hidden by default — user clicks 💬 to open) -->
   <div id="chat-panel" inert>
     <div id="chat-header">
@@ -272,7 +289,7 @@
 <!-- ═══════════════════════════════════════════════════════════════
      A-FRAME 3D SCENE
      ═══════════════════════════════════════════════════════════════ -->
-<script src="js/avatar-interaction.js?v=nameplate-1"></script>
+<script src="js/avatar-interaction.js?v=tours-1"></script>
 <script src="js/music-player.js"></script>
 <script src="js/interactive-panels.js"></script>
 <script src="js/mall-nav.js"></script>
@@ -736,5 +753,6 @@ AFRAME.registerComponent('fix-avatar', {
      then visit with ?debug=collision or call DebugCollision.enable()
      from the console. See the file header for details. -->
 <script src="js/legacy-shim.js"></script>
+<script src="js/guided-tours.js"></script>
 </body>
 </html>

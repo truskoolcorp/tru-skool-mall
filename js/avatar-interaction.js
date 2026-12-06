@@ -109,7 +109,8 @@ AFRAME.registerComponent('avatar-interact', {
     }
 
     // Rotate to face camera when within range
-    if (this.isNear && dist > 1.5) {
+    if (this.isNear && dist > 1.5 &&
+        (this.data.guide !== 'laviche' || !window.MallTours?.walking)) {
       this.targetY = Math.atan2(dx, dz) * (180 / Math.PI);
 
       // Direct rotation on object3D (bypasses A-Frame attribute system for smoothness)
