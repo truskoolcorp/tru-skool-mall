@@ -1,13 +1,15 @@
 (() => {
   const hosts = {
     'concrete-rose': { id: 'laviche', name: 'Laviche Cárdenas', model: 'laviche-concrete-rose', clip: 'Idle_4', position: '2.5 0 3.75', welcome: 'Welcome to Concrete Rose™. I can show you the collection and help you find a piece.' },
-    'faithfully-faded': { id: 'ahnika', name: 'Ahnika Merlot', model: 'ahnika', clip: 'mixamo.com', position: '2.55 0 5.25', soften: true, welcome: 'Welcome to Faithfully Faded®! Tell me what you’re looking for, or let’s browse the collection together.' },
-    wanderlust: { id: 'ginger', name: 'Ginger Pelirroja', model: 'ginger', clip: 'Armature|Idle_4|baselayer', position: '2.65 0 3.3', soften: true, welcome: 'Welcome to Wanderlust! I can help you explore the collections and find something for your next adventure.' },
+    'faithfully-faded': { id: 'ahnika', name: 'Ahnika Merlot', model: 'ahnika-faithfully-faded', clip: 'Idle_4', position: '2.55 0 5.25', welcome: 'Welcome to Faithfully Faded®! Tell me what you’re looking for, or let’s browse the collection together.' },
+    wanderlust: { id: 'ginger', name: 'Ginger Pelirroja', model: 'ginger-wanderlust', clip: 'Idle_4', position: '2.65 0 3.3', welcome: 'Welcome to Wanderlust! I can help you explore the collections and find something for your next adventure.' },
   };
   const host = hosts[document.body.dataset.brand];
   if (!host) return;
   const scene = document.querySelector('a-scene');
   const camera = document.getElementById('showroom-camera');
+  const rig = document.getElementById('showroom-rig');
+  const roomStatus = document.getElementById('showroom-status');
   const nav = document.querySelector('header nav');
   const openButton = document.createElement('button');
   openButton.type = 'button';
@@ -18,7 +20,8 @@
   dialog.className = 'showroom-host-dialog';
   dialog.innerHTML = `
     <div class="dialog-heading"><h2 id="showroom-host-title"></h2><button type="button" data-host-close>Close</button></div>
-    <div class="host-tools"><button type="button" data-host-browse>Show me the collection</button>
+    <div class="host-tools"><button type="button" data-host-walk>Walk me through</button>
+    <button type="button" data-host-browse>Show me the collection</button>
     <button type="button" data-host-voice aria-pressed="false">Voice off</button></div>
     <div data-host-messages role="log" aria-live="polite"></div>
     <p id="voice-status" class="hidden" role="status"><span id="voice-text"></span></p>
@@ -96,23 +99,12 @@
   avatar.setAttribute('position', host.position);
   avatar.setAttribute('rotation', '0 -28 0');
   avatar.setAttribute('visible', false);
-  avatar.setAttribute('gltf-model', 'assets/models/' + host.model + '.glb?v=showroom-hosts-1');
+  avatar.setAttribute('gltf-model', 'assets/models/' + host.model + '.glb?v=photoreal-hosts-1');
   avatar.setAttribute('animation-mixer', { clip: host.clip, loop: 'repeat' });
   avatar.classList.add('showroom-host-avatar');
   avatar.addEventListener('click', open);
   avatar.addEventListener('model-loaded', () => {
     const model = avatar.getObject3D('mesh');
-    if (host.soften) {
-      model.traverse(node => {
-        if (!node.isMesh) return;
-        const materials = Array.isArray(node.material) ? node.material : [node.material];
-        for (const material of materials) {
-          if (!material?.isMeshStandardMaterial) continue;
-          material.metalness = 0;
-          material.roughness = Math.max(material.roughness, .72);
-        }
-      });
-    }
     // Wait for the default idle pose before measuring the skinned vertices.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       model.updateWorldMatrix(true, true);
@@ -131,4 +123,65 @@
   }, { once: true });
   camera.setAttribute('raycaster', 'objects', '.product-display, .showroom-host-avatar');
   scene.appendChild(avatar);
+
+  let route = [];
+  let moving = false;
+  function setMotion(walking) {
+    if (walking === moving) return;
+    moving = walking;
+    avatar.setAttribute('animation-mixer', {
+      clip: walking ? 'Walking' : host.clip,
+      loop: 'repeat',
+      crossFadeDuration: .25,
+    });
+  }
+  function status(text) {
+    if (roomStatus.textContent !== text) roomStatus.textContent = text;
+  }
+  AFRAME.registerComponent('showroom-host-walk', {
+    tick(_time, delta) {
+      if (!route.length) return;
+      const position = avatar.object3D.position;
+      const guest = rig.object3D.position;
+      if (dialog.open || Math.hypot(position.x - guest.x, position.z - guest.z) > 3.6) {
+        setMotion(false);
+        status(host.name + ' will wait here. Walk closer to continue.');
+        return;
+      }
+      const [x, z] = route[0];
+      const dx = x - position.x;
+      const dz = z - position.z;
+      const remaining = Math.hypot(dx, dz);
+      if (remaining < .07) {
+        route.shift();
+        if (!route.length) {
+          setMotion(false);
+          avatar.object3D.rotation.y = Math.atan2(guest.x - position.x, guest.z - position.z);
+          const line = 'The displays are on both sides. Tap one to see current details, or ask me about the collection.';
+          status(line);
+          addLine(host.name, line);
+          window.VoiceNarration?.speak(line, host.id);
+        }
+        return;
+      }
+      setMotion(true);
+      status('Follow ' + host.name + ' down the aisle.');
+      avatar.object3D.rotation.y = Math.atan2(dx, dz);
+      const step = Math.min(remaining, 1.05 * Math.min(delta, 60) / 1000);
+      position.x += dx * step / remaining;
+      position.z += dz * step / remaining;
+    },
+  });
+  avatar.setAttribute('showroom-host-walk', '');
+  dialog.querySelector('[data-host-walk]').addEventListener('click', () => {
+    if (!window.BrandShowroom?.ready || !avatar.getObject3D('mesh')) {
+      addLine(host.name, 'The showroom is still loading. Try the walkthrough again in a moment.');
+      return;
+    }
+    const position = avatar.object3D.position;
+    route = [[0, position.z], [0, 1.75]];
+    dialog.close();
+    status('Follow ' + host.name + ' down the aisle.');
+    window.VoiceNarration?.speak('Come with me. I’ll show you where to browse the displays.', host.id);
+  });
 })();
