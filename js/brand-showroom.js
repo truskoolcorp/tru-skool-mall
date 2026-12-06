@@ -152,7 +152,7 @@
       const image = entity('a-image', { src: product.image, position: '0 .08 .061', width: 1.65, height: 1.65,
         class: 'product-display', 'data-product': product.id, material: 'shader:flat; side:double' }, display);
       image.addEventListener('click', () => openCollection(product.id));
-      entity('a-text', { value: product.name, position: '0 -.86 .07', width: 1.6, align: 'center', color: '#251b20', wrapCount: 26 }, display);
+      entity('a-text', { value: product.availability === 'pre-order' ? product.name + '\nPRE-ORDER' : product.name, position: '0 -.86 .07', width: 1.6, align: 'center', color: '#251b20', wrapCount: 26 }, display);
     });
     entity('a-entity', { light: 'type:ambient; color:#fff5ee; intensity:1.1' });
     entity('a-entity', { light: 'type:directional; color:#fff0df; intensity:.6', position: '1 6 4' });
@@ -272,7 +272,7 @@
           width: .88, height: .88, class: 'product-display', 'data-product': product.id,
           material: 'shader:flat; side:double' }, display);
         image.addEventListener('click', () => openCollection(product.id));
-        entity('a-text', { value: product.name, position: '0 -.45 .035', width: .88,
+        entity('a-text', { value: product.availability === 'pre-order' ? product.name + '\nPRE-ORDER' : product.name, position: '0 -.45 .035', width: .88,
           align: 'center', color: '#251b20', wrapCount: 28 }, display);
       });
       document.body.dataset.showroomModel = 'true';
@@ -284,7 +284,7 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json').then(r => {
+  fetch('assets/showrooms/products.json?v=preorder-1').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {
@@ -296,7 +296,14 @@
       image.src = product.image; image.alt = product.name; image.width = 300; image.height = 300;
       const name = document.createElement('h3'); name.textContent = product.name;
       const link = document.createElement('a'); link.href = product.url; link.textContent = product.linkLabel || 'View product in store';
-      card.append(image, name, link); list.append(card);
+      card.append(image, name);
+      if (product.availability === 'pre-order') {
+        const label = document.createElement('strong');
+        label.textContent = 'Pre-order';
+        card.append(label);
+      }
+      card.append(link);
+      list.append(card);
     });
     if (!window.AFRAME) { fail(); return; }
     AFRAME.registerComponent('showroom-movement', {

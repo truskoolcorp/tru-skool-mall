@@ -27,6 +27,7 @@ const ProductCatalog = {
     {
       "id": "cr-0",
       "name": "Concrete Rose Dress",
+      "availability": "pre-order",
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/cr-0.jpg",
@@ -57,6 +58,7 @@ const ProductCatalog = {
     {
       "id": "cr-3",
       "name": "Varsity Complete Look",
+      "availability": "pre-order",
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/cr-3.jpg",
@@ -81,6 +83,7 @@ const ProductCatalog = {
     {
       "id": "bj-0",
       "name": "B.E. Hoodie",
+      "availability": "pre-order",
       "price": null,
       "category": "B.E. Collection",
       "img": "assets/showrooms/bj-0.jpg",
@@ -91,6 +94,7 @@ const ProductCatalog = {
     {
       "id": "bj-1",
       "name": "B.E. Jogger",
+      "availability": "pre-order",
       "price": null,
       "category": "B.E. Collection",
       "img": "assets/showrooms/bj-1.jpg",
@@ -101,6 +105,7 @@ const ProductCatalog = {
     {
       "id": "bj-2",
       "name": "B.E. Essential Tee",
+      "availability": "pre-order",
       "price": null,
       "category": "B.E. Collection",
       "img": "assets/showrooms/bj-2.jpg",
@@ -111,6 +116,7 @@ const ProductCatalog = {
     {
       "id": "bj-3",
       "name": "Little B.E. Collection",
+      "availability": "pre-order",
       "price": null,
       "category": "B.E. Collection",
       "img": "assets/showrooms/bj-3.jpg",
@@ -142,6 +148,7 @@ const ProductCatalog = {
     {
       "id": "ff-1",
       "name": "Signature Crop Hoodie",
+      "availability": "pre-order",
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/ff-1.jpg",
@@ -152,6 +159,7 @@ const ProductCatalog = {
     {
       "id": "ff-2",
       "name": "Butterfly Varsity Tee",
+      "availability": "pre-order",
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/ff-2.jpg",
@@ -162,6 +170,7 @@ const ProductCatalog = {
     {
       "id": "ff-3",
       "name": "FF Butterfly Dad Cap",
+      "availability": "pre-order",
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/ff-3.jpg",
@@ -237,6 +246,7 @@ const ProductCatalog = {
     {
       "id": "wl-0",
       "name": "Airport Chic",
+      "availability": "pre-order",
       "price": null,
       "category": "Collections",
       "img": "assets/showrooms/wl-0.svg",
@@ -247,6 +257,7 @@ const ProductCatalog = {
     {
       "id": "wl-1",
       "name": "Resort Ready",
+      "availability": "pre-order",
       "price": null,
       "category": "Collections",
       "img": "assets/showrooms/wl-1.svg",
@@ -257,6 +268,7 @@ const ProductCatalog = {
     {
       "id": "wl-2",
       "name": "City Explorer",
+      "availability": "pre-order",
       "price": null,
       "category": "Collections",
       "img": "assets/showrooms/wl-2.svg",
@@ -267,6 +279,7 @@ const ProductCatalog = {
     {
       "id": "wl-3",
       "name": "Night & Day",
+      "availability": "pre-order",
       "price": null,
       "category": "Collections",
       "img": "assets/showrooms/wl-3.svg",
@@ -441,7 +454,7 @@ const ProductCatalog = {
           'class="clickable"></a-plane>';
       }
 
-      var priceText = featured.price == null ? 'VIEW IN STORE' : (featured.price > 0 ? '$' + featured.price : 'FREE');
+      var priceText = featured.availability === 'pre-order' ? 'PRE-ORDER' : featured.price == null ? 'VIEW IN STORE' : (featured.price > 0 ? '$' + featured.price : 'FREE');
 
       sign.innerHTML =
         '<a-plane width="2.5" height="2" rotation="0 ' + rotY + ' 0" ' +
@@ -496,7 +509,7 @@ const ProductCatalog = {
       } else {
         visualContent = '<div class="pp-item-icon">' + self.getCategoryIcon(p.category) + '</div>';
       }
-      var priceLabel = p.price > 0 ? '$' + p.price : (p.price === 0 ? 'FREE' : '');
+      var priceLabel = p.availability === 'pre-order' ? 'Pre-order' : p.price > 0 ? '$' + p.price : (p.price === 0 ? 'FREE' : '');
 
       return '<div class="pp-grid-item" onclick="ProductCatalog.showProduct(\'' + p.id + '\')" style="--accent: ' + store.color + '">' +
         '<div class="pp-item-visual" style="background: linear-gradient(135deg, ' + store.color + '22, ' + store.color + '08);">' +
@@ -526,11 +539,12 @@ const ProductCatalog = {
     document.getElementById('pp-detail-cat').style.background = store.color + '22';
     document.getElementById('pp-detail-cat').style.color = store.color;
     document.getElementById('pp-detail-desc').textContent = product.desc;
-    var priceLabel = product.price > 0 ? '$' + product.price : (product.price === 0 ? 'FREE' : '');
+    var priceLabel = product.availability === 'pre-order' ? 'Pre-order' : product.price > 0 ? '$' + product.price : (product.price === 0 ? 'FREE' : '');
     document.getElementById('pp-detail-price').textContent = priceLabel;
     document.getElementById('pp-detail-price').style.color = store.color;
     var link = document.getElementById('pp-detail-link');
     link.href = product.url || store.url;
+    link.textContent = product.availability === 'pre-order' ? 'View pre-order in store →' : 'Shop Now →';
     link.style.background = store.color;
     var visual = document.getElementById('pp-detail-visual');
     if (product.img) {
