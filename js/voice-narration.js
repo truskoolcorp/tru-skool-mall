@@ -23,6 +23,8 @@ const VoiceNarration = {
   _currentAudio: null,
   _queue: [],
   _speaking: false,
+  _request: null,
+  _finishAudio: null,
   _enabled: true,
   _userInteracted: false,
 
@@ -59,6 +61,8 @@ const VoiceNarration = {
     }
 
     this._speaking = true;
+    const request = new AbortController();
+    this._request = request;
     this.showVoiceUI(persona);
 
     try {
@@ -69,6 +73,7 @@ const VoiceNarration = {
 
       const response = await fetch('/api/tts', {
         method: 'POST',
+        signal: request.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text: cleanText,
@@ -87,6 +92,7 @@ const VoiceNarration = {
 
       const data = await response.json();
 
+      if (this._request !== request) return;
       if (data.audio) {
         // Decode hex audio to binary
         const audioHex = data.audio;
@@ -97,67 +103,52 @@ const VoiceNarration = {
         const audioUrl = URL.createObjectURL(audioBlob);
 
         // Play audio
-        await this.playAudio(audioUrl);
-        console.log('[Voice] Playback complete');
+        if (await this.playAudio(audioUrl)) console.log('[Voice] Playback complete');
       } else {
         console.warn('[Voice] No audio data in response');
       }
 
     } catch (err) {
-      console.error('[Voice] TTS error:', err.message);
+      if (!request.signal.aborted) console.error('[Voice] TTS error:', err.message);
     } finally {
-      this._speaking = false;
-      this.hideVoiceUI();
-
-      // Process queue
-      if (this._queue.length > 0) {
+      if (this._request === request) {
+        this._request = null;
+        this._speaking = false;
+        this.hideVoiceUI();
         const next = this._queue.shift();
-        setTimeout(function() {
-          VoiceNarration.speak(next.text, next.persona);
-        }, 300);
+        if (next) this.speak(next.text, next.persona);
       }
     }
   },
 
-  // ─── Audio Playback ───
   playAudio(url) {
-    var self = this;
-    return new Promise(function(resolve) {
-      // Stop current audio
-      if (self._currentAudio) {
-        self._currentAudio.pause();
-        self._currentAudio = null;
-      }
-
-      var audio = new Audio(url);
-      self._currentAudio = audio;
-
-      audio.onended = function() {
+    return new Promise(resolve => {
+      const audio = new Audio(url);
+      this._currentAudio = audio;
+      const finish = played => {
+        if (this._currentAudio !== audio) return;
+        audio.onended = null;
+        audio.onerror = null;
         URL.revokeObjectURL(url);
-        self._currentAudio = null;
-        resolve();
+        this._currentAudio = null;
+        this._finishAudio = null;
+        resolve(played);
       };
-
-      audio.onerror = function(e) {
-        console.error('[Voice] Audio playback error:', e);
-        self._currentAudio = null;
-        resolve();
-      };
-
-      audio.play().catch(function(err) {
-        console.warn('[Voice] Autoplay blocked — click anywhere first:', err.message);
-        self._currentAudio = null;
-        resolve();
+      this._finishAudio = finish;
+      audio.onended = () => finish(true);
+      audio.onerror = () => finish(false);
+      audio.play().catch(err => {
+        console.warn('[Voice] Audio could not start:', err.message);
+        finish(false);
       });
     });
   },
 
-  // ─── Stop ───
   stop() {
-    if (this._currentAudio) {
-      this._currentAudio.pause();
-      this._currentAudio = null;
-    }
+    this._request?.abort();
+    this._request = null;
+    this._currentAudio?.pause();
+    this._finishAudio?.(false);
     this._queue = [];
     this._speaking = false;
     this.hideVoiceUI();

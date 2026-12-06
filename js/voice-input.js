@@ -1,0 +1,122 @@
+(() => {
+  function attach({ controls, send, available = () => true }) {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const button = document.createElement('button');
+    const status = document.createElement('p');
+    button.type = 'button';
+    button.className = 'voice-input-button';
+    button.textContent = 'Mic';
+    button.setAttribute('aria-label', 'Ask by microphone');
+    button.setAttribute('aria-pressed', 'false');
+    button.title = 'Speak a question and send it to the host';
+    status.className = 'voice-input-status';
+    status.setAttribute('role', 'status');
+    status.hidden = true;
+    controls.append(button);
+    controls.after(status);
+
+    let recognition = null;
+    let transcript = '';
+    function report(message = '') {
+      status.textContent = message;
+      status.hidden = !message;
+    }
+
+    function reset() {
+      recognition = null;
+      button.textContent = 'Mic';
+      button.setAttribute('aria-label', 'Ask by microphone');
+      button.setAttribute('aria-pressed', 'false');
+    }
+
+    function cancel() {
+      const current = recognition;
+      reset();
+      report();
+      current?.abort();
+    }
+
+    function showUnavailable(message) {
+      report(message);
+      if (window.self === window.top) return;
+      const link = document.createElement('a');
+      link.textContent = 'Open this room directly';
+      link.href = window.location.href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      status.append(' ', link);
+    }
+
+    button.addEventListener('click', () => {
+      if (recognition) {
+        recognition.stop();
+        return;
+      }
+      if (!available()) {
+        report('Wait for the current reply, then try the microphone again.');
+        return;
+      }
+      if (!Recognition) {
+        showUnavailable('Microphone input is unavailable in this browser. You can still type a question.');
+        return;
+      }
+      const policy = document.permissionsPolicy || document.featurePolicy;
+      if (policy?.allowsFeature('microphone') === false) {
+        showUnavailable('This embedded page cannot use the microphone.');
+        return;
+      }
+      const current = new Recognition();
+      recognition = current;
+      transcript = '';
+      current.lang = document.documentElement.lang || 'en-US';
+      current.continuous = false;
+      current.interimResults = false;
+      current.maxAlternatives = 1;
+      current.onresult = event => {
+        if (recognition !== current) return;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) transcript += ' ' + event.results[i][0].transcript;
+        }
+      };
+      current.onerror = event => {
+        if (recognition !== current) return;
+        reset();
+        if (['not-allowed', 'service-not-allowed'].includes(event.error)) {
+          showUnavailable('Microphone access was blocked. Check your browser permissions or type your question.');
+        } else {
+          report(event.error === 'no-speech' ? 'No speech detected. Tap Mic to try again.' : 'Speech recognition is unavailable right now. Try again or type your question.');
+        }
+      };
+      current.onend = () => {
+        if (recognition !== current) return;
+        reset();
+        const question = transcript.trim().slice(0, 500);
+        if (!question) {
+          report('No speech detected. Tap Mic to try again.');
+          return;
+        }
+        if (!available()) {
+          report('Wait for the current reply, then try the microphone again.');
+          return;
+        }
+        report();
+        send(question);
+      };
+
+      try {
+        window.VoiceNarration?.stop();
+        current.start();
+        button.textContent = 'Stop';
+        button.setAttribute('aria-label', 'Stop listening and send');
+        button.setAttribute('aria-pressed', 'true');
+        report('Listening… Your question sends when you stop speaking.');
+      } catch {
+        reset();
+        showUnavailable('The microphone couldn’t start. Try again or type your question.');
+      }
+    });
+    window.addEventListener('pagehide', cancel);
+    return { cancel };
+  }
+  window.MallVoiceInput = { attach };
+})();

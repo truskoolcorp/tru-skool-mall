@@ -269,12 +269,24 @@ function startZoneDetection() {
 // UI TOGGLES
 // ═══════════════════════════════════════════════════
 
+const mallMicrophone = window.MallVoiceInput?.attach({
+  controls: document.getElementById('chat-input-area'),
+  send(question) {
+    if (!MallState.voiceEnabled) toggleVoice();
+    window.ChatEngine.send(question);
+  },
+  available: () => MallState.chatOpen,
+});
+
 function toggleChat() {
   const panel = document.getElementById('chat-panel');
   MallState.chatOpen = !MallState.chatOpen;
   panel.classList.toggle('chat-open', MallState.chatOpen);
   panel.inert = !MallState.chatOpen;
-  if (!MallState.chatOpen) MallState.selectedGuide = null;
+  if (!MallState.chatOpen) {
+    MallState.selectedGuide = null;
+    mallMicrophone?.cancel();
+  }
   document.getElementById('btn-chat').classList.toggle('active', MallState.chatOpen);
 
   // When the user opens chat for the first time, greet them from the
@@ -290,7 +302,10 @@ function toggleChat() {
 
 window.openAvatarChat = function (guide) {
   if (typeof GuideSystem === 'undefined' || !GuideSystem.personas[guide]) return;
-  if (MallState.selectedGuide !== guide) window.VoiceNarration?.stop();
+  if (MallState.selectedGuide !== guide) {
+    mallMicrophone?.cancel();
+    window.VoiceNarration?.stop();
+  }
   MallState.selectedGuide = guide;
   GuideSystem.switchGuide(guide, '');
   MallState.chatOpen = true;
@@ -459,9 +474,10 @@ function addUserMessage(text) {
 
   const msg = document.createElement('div');
   msg.className = 'msg user';
-  msg.innerHTML = `
-    <div class="msg-body">${text}</div>
-  `;
+  const body = document.createElement('div');
+  body.className = 'msg-body';
+  body.textContent = text;
+  msg.appendChild(body);
   container.appendChild(msg);
   container.scrollTop = container.scrollHeight;
 }
