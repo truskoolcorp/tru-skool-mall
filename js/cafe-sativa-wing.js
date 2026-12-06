@@ -336,6 +336,16 @@
     });
     parent.appendChild(sign);
 
+    const entryTarget = makeBox(14.55, 1.24, -18, .025, 2.45, 1.9,
+      'shader: flat; opacity: 0; transparent: true; depthWrite: false');
+    entryTarget.classList.add('clickable');
+    entryTarget.addEventListener('click', () => {
+      if (typeof MallState !== 'undefined' && MallState.mode === 'virtual') {
+        window.location.assign('cs-walkthrough.html');
+      }
+    });
+    parent.appendChild(entryTarget);
+
     const sconceMat = 'color: #c9a84c; emissive: #c9a84c; emissiveIntensity: 0.7';
     parent.appendChild(makeBox(14.8, 2.2, -16.5, 0.2, 0.4, 0.2, sconceMat));
     parent.appendChild(makeBox(14.8, 2.2, -19.5, 0.2, 0.4, 0.2, sconceMat));

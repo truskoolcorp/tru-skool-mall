@@ -64,7 +64,7 @@
       this.previousX = x;
       if (this.entering || Math.abs(z + 18) > 0.8) return;
       if (typeof MallState === 'undefined' || MallState.mode !== 'virtual') return;
-      if (previousX >= 14 && previousX < 14.85 && x >= 14.85 && x - previousX < .5) {
+      if (previousX >= 13 && previousX < 13.85 && x >= 13.85 && x - previousX < .5) {
         this.entering = true;
         window.location.assign('cs-walkthrough.html');
       }
