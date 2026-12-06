@@ -28,7 +28,7 @@
   ];
 
   var SIGNS = [
-    { room: 'concrete-rose', label: 'Concrete Rose',       pos: [-10, 0, -8],   side: 'left',  color: '#c94060', sub: 'Luxury Streetwear',  name: 'CONCRETE ROSE' },
+    { room: 'concrete-rose', label: 'Concrete Rose',       pos: [-10, 0, -8],   side: 'left',  color: '#c94060', sub: 'Fashion & Lifestyle',  name: 'CONCRETE ROSE' },
     { room: 'bijadi', label: 'BiJaDi',              pos: [10, 0, -8],    side: 'right', color: '#d4c0a8', sub: 'Beyond Enough.',     name: 'BiJaDi' },
     { room: 'faithfully-faded', label: 'Faithfully Faded',    pos: [-10, 0, -22],  side: 'left',  color: '#FFADED', sub: 'Just be Blunt.',     name: 'FAITHFULLY FADED' },
     { room: 'hoe', label: 'H.O.E.',              pos: [10, 0, -22],   side: 'right', color: '#ef986a', sub: 'Peace on Purpose',      name: 'H.O.E.' },
