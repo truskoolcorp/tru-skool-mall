@@ -56,8 +56,7 @@
     },
   });
 
-  // Cross the existing arcade into the R22 tour in browser mode. Returning
-  // to the concierge lands beyond this plane and keeps its directory usable.
+  // Cross the framed Mall entrance into the venue walkthrough.
   AFRAME.registerComponent('cafe-sativa-threshold', {
     tick() {
       const { x, z } = this.el.object3D.position;
@@ -65,7 +64,7 @@
       this.previousX = x;
       if (this.entering || Math.abs(z + 18) > 0.8) return;
       if (typeof MallState === 'undefined' || MallState.mode !== 'virtual') return;
-      if (previousX >= 20.5 && previousX < 21.8 && x >= 21.8 && x < 22.25) {
+      if (previousX >= 14 && previousX < 14.85 && x >= 14.85 && x - previousX < .5) {
         this.entering = true;
         window.location.assign('cs-walkthrough.html');
       }

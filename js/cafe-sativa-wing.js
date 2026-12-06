@@ -310,7 +310,7 @@
   // ─── Signage at the corridor entry ────────────────────────────────────
   function buildCorridorEntry(parent) {
     const sign = makeEntity({
-      position: '14.7 3.2 -18',
+      position: '14.66 3.18 -18',
       rotation: '0 -90 0',
     });
     const text = document.createElement('a-text');
@@ -329,6 +329,11 @@
     tag.setAttribute('width', 4);
     sign.appendChild(tag);
 
+    const frame = 'src: assets/textures/Marble020_1K-PNG_Color.png; color: #927465; roughness: .7';
+    parent.appendChild(makeBox(14.86, 2.85, -18, .35, .50, 2.65, frame));
+    [-19.21, -16.79].forEach(z => {
+      parent.appendChild(makeBox(14.86, 1.28, z, .35, 2.56, .20, frame));
+    });
     parent.appendChild(sign);
 
     const sconceMat = 'color: #c9a84c; emissive: #c9a84c; emissiveIntensity: 0.7';

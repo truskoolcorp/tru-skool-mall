@@ -31,6 +31,7 @@
     ...[1.7, 3.9, 6.1].map(y => ({ x: side * 3.49, z: 6 - y, w: .8, d: 1.77 })),
   ]).concat({ x: 0, z: -1.46, w: 4.4, d: .78 });
   let modeled = false;
+  let leaving = false;
   let ready = false;
   let products = [];
   let priorFocus;
@@ -66,7 +67,7 @@
     return !obstacles.some(o => Math.abs(x - o.x) < o.w / 2 + r && Math.abs(z - o.z) < o.d / 2 + r);
   }
   function walk(distance) {
-    if (!ready || dialog.open) return;
+    if (!ready || dialog.open || leaving) return;
     const v = new THREE.Vector3();
     camera.getObject3D('camera').getWorldDirection(v);
     const length = Math.hypot(v.x, v.z);
@@ -77,6 +78,11 @@
       const x = p.x + v.x / length * distance / steps;
       const z = p.z + v.z / length * distance / steps;
       if (canWalk(x, p.z)) p.x = x;
+      if (p.z <= 8.15 && z > 8.15 && Math.abs(p.x) < 1.25) {
+        leaving = true;
+        window.location.assign(document.getElementById('return-link').href);
+        return;
+      }
       if (canWalk(p.x, z)) p.z = z;
     }
   }
@@ -153,11 +159,12 @@
     finish();
   }
   function finish() {
+    text('EXIT TO MALL', 0, 2.45, 8.18, 3.2, '#fff1e9', 180);
     reset();
     ready = true;
     clearTimeout(deadline);
     controls.forEach(button => { button.disabled = false; });
-    status.textContent = brand.collections ? 'Walk through the doorway. Tap a display to explore the collection.' : 'Walk through the doorway. Tap a display to view the product.';
+    status.textContent = brand.collections ? 'Walk through the doorway. Tap a display to explore the collection.' : 'Tap a display to view the product. Walk out through the entrance to return to the Mall.';
     document.body.dataset.ready = 'true';
   }
   function textureInterior(root) {

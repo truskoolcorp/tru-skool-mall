@@ -33,7 +33,6 @@
     { room: 'faithfully-faded', label: 'Faithfully Faded',    pos: [-10, 0, -22],  side: 'left',  color: '#FFADED', sub: 'Just be Blunt.',     name: 'FAITHFULLY FADED' },
     { room: 'hoe', label: 'H.O.E.',              pos: [10, 0, -22],   side: 'right', color: '#ef986a', sub: 'Peace on Purpose',      name: 'H.O.E.' },
     { room: 'wanderlust', label: 'Wanderlust',          pos: [-10, 0, -38],  side: 'left',  color: '#60c890', sub: 'Travel · Adventure', name: 'WANDERLUST' },
-    { label: 'Cafe Sativa',         pos: [10, 0, -38],   side: 'right', color: '#c09060', sub: 'Sip. Smoke. Vibe.',  name: 'CAFE SATIVA' },
     { label: 'The Verse Alkemist',  pos: [0, 0, -58],    side: 'back',  color: '#a060e0', sub: 'Walls of the World', name: 'THE VERSE ALKEMIST' },
   ];
 
@@ -165,9 +164,46 @@
     if (n) console.log('[DoorwaySigns] Removed ' + n + ' store primitives');
   }
 
+  function buildRetailWalls(scene) {
+    var wall = 'src: assets/showrooms/materials/plaster-diff.jpg; color: #777071; roughness: .88';
+    function section(x, from, to, bottom, top) {
+      var element = document.createElement('a-box');
+      element.setAttribute('position', [x, (bottom + top) / 2, (from + to) / 2].join(' '));
+      element.setAttribute('width', '.18');
+      element.setAttribute('height', top - bottom);
+      element.setAttribute('depth', to - from);
+      element.setAttribute('material', wall);
+      element.setAttribute('solid-wall', '');
+      scene.appendChild(element);
+    }
+    [-1, 1].forEach(function (side) {
+      var x = side * 4.98;
+      var openings = side < 0 ? [[-38, 3.2], [-22, 3.2], [-8, 3.2]]
+        : [[-22, 3.2], [-18, .8], [-8, 3.2]];
+      var end = -45;
+      openings.forEach(function (opening) {
+        var from = opening[0] - opening[1];
+        var to = opening[0] + opening[1];
+        if (from > end) section(x, end, from, 0, 4.4);
+        section(x, from, to, 3.3, 4.4);
+        end = to;
+      });
+      section(x, end, -2.5, 0, 4.4);
+    });
+  }
+
   function injectSigns() {
     var scene = document.querySelector('a-scene');
     if (!scene) return;
+    buildRetailWalls(scene);
+    var cafe = document.createElement('a-text');
+    cafe.setAttribute('value', 'CAFE SATIVA');
+    cafe.setAttribute('position', '4.87 3.65 -18');
+    cafe.setAttribute('rotation', '0 -90 0');
+    cafe.setAttribute('align', 'center');
+    cafe.setAttribute('width', '3.2');
+    cafe.setAttribute('color', '#f4d4a9');
+    scene.appendChild(cafe);
     SIGNS.forEach(function (def) {
       var sign = buildSign(def);
       scene.appendChild(sign);
