@@ -65,7 +65,7 @@
   if (!scene) return;
 
   function improveTextureFiltering() {
-    const maxAnisotropy = scene.renderer.capabilities.getMaxAnisotropy();
+    const maxAnisotropy = scene.renderer?.capabilities.getMaxAnisotropy() ?? 0;
     const budget = matchMedia('(pointer: coarse)').matches ? 4 : 8;
     const anisotropy = Math.min(maxAnisotropy, budget);
     if (anisotropy < 2) return;
@@ -86,7 +86,7 @@
                 texture.isRenderTargetTexture || texture.isDataTexture || filtered.has(texture)) continue;
             const mipmapped = texture.minFilter === THREE.LinearMipmapLinearFilter ||
               texture.minFilter === THREE.LinearMipmapNearestFilter;
-            if (!mipmapped || (!texture.generateMipmaps && texture.mipmaps.length < 2) ||
+            if (!mipmapped || (!texture.generateMipmaps && (texture.mipmaps?.length ?? 0) < 2) ||
                 !texture.image) continue;
             filtered.add(texture);
             if (texture.anisotropy >= anisotropy) continue;
@@ -162,9 +162,12 @@
   }
 
   function scheduleLoad() {
-    improveTextureFiltering();
-    if (window.requestIdleCallback) requestIdleCallback(loadProbe, { timeout: 1800 });
-    else setTimeout(loadProbe, 50);
+    function initialize() {
+      improveTextureFiltering();
+      loadProbe();
+    }
+    if (window.requestIdleCallback) requestIdleCallback(initialize, { timeout: 1800 });
+    else setTimeout(initialize, 50);
   }
   if (scene.renderer) scheduleLoad();
   else scene.addEventListener('render-target-loaded', scheduleLoad, { once: true });
