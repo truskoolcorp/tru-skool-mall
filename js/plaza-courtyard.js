@@ -127,7 +127,7 @@
     schema: { ocean: { default: false }, color: { default: '#4a8fb4' } },
     init() {
       const ocean = this.data.ocean;
-      const geometry = new THREE.CircleGeometry(ocean ? 330 : 1.98, ocean ? 64 : 48);
+      const geometry = new THREE.CircleGeometry(ocean ? 330 : 1.868, ocean ? 64 : 48);
       geometry.rotateX(-Math.PI / 2);
       this.material = new THREE.ShaderMaterial({
         uniforms: {
@@ -378,8 +378,18 @@
       this.points = new Float32Array(count * 3);
       this.geometry = new THREE.BufferGeometry();
       this.geometry.setAttribute('position', new THREE.BufferAttribute(this.points, 3));
+      const dot = document.createElement('canvas');
+      dot.width = dot.height = 32;
+      const context = dot.getContext('2d');
+      const gradient = context.createRadialGradient(14, 14, 1, 16, 16, 15);
+      gradient.addColorStop(0, 'rgba(255,255,255,.92)');
+      gradient.addColorStop(.52, 'rgba(220,240,246,.48)');
+      gradient.addColorStop(1, 'rgba(220,240,246,0)');
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 32, 32);
       this.material = new THREE.PointsMaterial({
-        color: '#d9eef4', size: .022, transparent: true, opacity: .68, depthWrite: false,
+        map: new THREE.CanvasTexture(dot), color: '#e5f6f7', size: .038,
+        transparent: true, opacity: .78, depthWrite: false,
       });
       const shower = new THREE.Points(this.geometry, this.material);
       shower.frustumCulled = false;
@@ -388,11 +398,11 @@
     tick(time) {
       const seconds = time / 1000;
       for (let i = 0; i < this.points.length / 3; i++) {
-        const angle = i * 2.39996;
-        const age = (seconds * (.61 + (i % 5) * .014) + i * .618034) % 1;
-        const spread = age * (.64 + (i % 11) * .073);
+        const angle = (i % 6) * Math.PI / 3 + Math.sin(i * 5.6) * .042;
+        const age = (seconds * (.94 + (i % 4) * .018) + i * .618034) % 1;
+        const spread = .08 + age * (.86 + (i % 5) * .044);
         this.points[i * 3] = Math.cos(angle) * spread;
-        this.points[i * 3 + 1] = 1.86 + 3.08 * age - 4.25 * age * age;
+        this.points[i * 3 + 1] = .89 + 1.76 * age - 2.18 * age * age;
         this.points[i * 3 + 2] = Math.sin(angle) * spread;
       }
       this.geometry.attributes.position.needsUpdate = true;
@@ -400,6 +410,7 @@
     remove() {
       this.el.removeObject3D('spray');
       this.geometry.dispose();
+      this.material.map.dispose();
       this.material.dispose();
     },
   });
@@ -408,30 +419,34 @@
     const f = document.createElement('a-entity');
     f.setAttribute('position', `${PLAZA.centerX} 0 ${PLAZA.centerZ}`);
 
-    // Stone basin
-    const basin = document.createElement('a-cylinder');
-    basin.setAttribute('radius', 2.2);
-    basin.setAttribute('height', 0.6);
-    basin.setAttribute('position', '0 0.3 0');
-    basin.setAttribute('material',
-      `color: ${theme.waterFeature === 'fountain' ? '#c8bfa8' : '#6a625a'}; roughness: 0.9`);
-    f.appendChild(basin);
-
-    const water = el('a-entity', {
-      position: '0 .62 0',
-      'plaza-water-surface': 'color: ' + theme.waterColor,
+    const group = new THREE.Group();
+    f.setObject3D('fountain-body', group);
+    const stone = new THREE.MeshStandardMaterial({
+      color: theme.waterFeature === 'fountain' ? '#bcb09d' : '#686560',
+      roughness: .82,
     });
-    f.appendChild(water);
+    const section = [
+      [0,.045],[1.94,.045],[2.12,.065],[2.18,.10],[2.18,.16],
+      [2.10,.19],[2.03,.22],[2.03,.42],[2.12,.46],[2.14,.51],
+      [2.10,.55],[1.91,.55],[1.87,.49],[1.87,.36],[1.82,.31],[0,.31],
+    ].map(profile => new THREE.Vector2(...profile));
+    group.add(new THREE.Mesh(new THREE.LatheGeometry(section, 56), stone));
 
-    // Center pedestal + spout (fountain only)
+    f.appendChild(el('a-entity', {
+      position: '0 .465 0',
+      'plaza-water-surface': 'color: ' + theme.waterColor,
+    }));
+
     if (theme.waterFeature === 'fountain') {
-      const ped = document.createElement('a-cylinder');
-      ped.setAttribute('radius', 0.35);
-      ped.setAttribute('height', 1.2);
-      ped.setAttribute('position', '0 1.25 0');
-      ped.setAttribute('material', 'color: #c8bfa8; roughness: 0.8');
-      f.appendChild(ped);
-
+      const bronze = new THREE.MeshStandardMaterial({ color: '#6e4d32', metalness: .53, roughness: .41 });
+      const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(.13,.25,.31,24), stone);
+      pedestal.position.y = .61;
+      group.add(pedestal);
+      const nozzle = new THREE.Mesh(new THREE.LatheGeometry([
+        new THREE.Vector2(0,.72), new THREE.Vector2(.15,.72), new THREE.Vector2(.16,.76),
+        new THREE.Vector2(.09,.86), new THREE.Vector2(.061,.9), new THREE.Vector2(0,.9),
+      ],24), bronze);
+      group.add(nozzle);
       const spray = el('a-entity', { 'plaza-fountain-spray': '' });
       f.appendChild(spray);
     }
