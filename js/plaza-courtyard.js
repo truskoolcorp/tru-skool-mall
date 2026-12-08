@@ -454,8 +454,73 @@
     return f;
   }
 
+  function makeTenerifeGround() {
+    const ground = el('a-entity');
+    const group = new THREE.Group();
+    ground.setObject3D('sand-and-basalt', group);
+    const geometry = new THREE.PlaneGeometry(PLAZA.width, PLAZA.depth, 48, 22);
+    geometry.rotateX(-Math.PI / 2);
+    geometry.translate(PLAZA.centerX, 0, PLAZA.centerZ);
+    const positions = geometry.attributes.position;
+    const uvs = geometry.attributes.uv;
+    const colors = [];
+    const grain = new THREE.Color();
+    const dry = new THREE.Color('#fff1d2');
+    const wet = new THREE.Color('#baa68d');
+    const front = PLAZA.centerZ + PLAZA.depth / 2;
+
+    function groundHeight(x, z) {
+      const edge = THREE.MathUtils.smoothstep(Math.abs(x), 5, 12);
+      const nearWater = THREE.MathUtils.smoothstep(z, front - 4.5, front);
+      const shape = Math.sin(x * .81 + z * .51) * Math.cos(z * .87 - x * .26);
+      return .014 + edge * (.025 + .055 * shape) - .025 * nearWater;
+    }
+
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i), z = positions.getZ(i);
+      positions.setY(i, groundHeight(x,z));
+      uvs.setXY(i, x / 2.15, z / 2.15);
+      const moisture = THREE.MathUtils.smoothstep(z + Math.sin(x * .36) * .40, front - 2.3, front + .3);
+      grain.copy(dry).lerp(wet, moisture);
+      colors.push(grain.r, grain.g, grain.b);
+    }
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    const sand = new THREE.Mesh(geometry, window.MallCoastalMaterials.sandMaterial({ vertexColors: true }));
+    sand.name = 'Grand Entrance beach sand';
+    group.add(sand);
+
+    const basalt = new THREE.InstancedMesh(window.MallCoastalMaterials.basaltGeometry(),
+      new THREE.MeshStandardMaterial({ color: '#b2a399', roughness: .95 }), 30);
+    basalt.name = 'Grand Entrance volcanic rock';
+    const positionsByCluster = [[-10.1, 9.0], [9.5, 8.6], [-11.4, 14.2], [11.4, 14]];
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < basalt.count; i++) {
+      const [cx, cz] = positionsByCluster[i % positionsByCluster.length];
+      const spread = .35 + (i % 7) * .19;
+      const x = cx + Math.sin(i * 2.4) * spread * 1.6;
+      const z = cz + Math.cos(i * 1.94) * spread;
+      const scale = i < 5 ? .47 : .075 + .24 * (.5 + .5 * Math.cos(i * 5.2));
+      dummy.position.set(x, groundHeight(x,z) + scale * .24, z);
+      dummy.rotation.set(i * .15, i * 1.13, i * .24);
+      dummy.scale.set(scale * 1.62, scale * .7, scale);
+      dummy.updateMatrix();
+      basalt.setMatrixAt(i, dummy.matrix);
+      grain.setHSL(.055 + i % 3 * .018, .10, .22 + i % 6 * .024);
+      basalt.setColorAt(i, grain);
+      if (i < 5) ground.appendChild(el('a-box', {
+        position: { x, y: scale * .41, z },
+        width: scale * 2.3, height: scale * .82, depth: scale * 1.5,
+        visible: false, 'solid-wall': '',
+      }));
+    }
+    group.add(basalt);
+    return ground;
+  }
+
   // Paving — a big plane under the plaza
   function makePaving(theme) {
+    if (theme.tree === 'palm' && window.MallCoastalMaterials) return makeTenerifeGround();
     const p = document.createElement('a-plane');
     p.setAttribute('rotation', '-90 0 0');
     p.setAttribute('position', `${PLAZA.centerX} 0.01 ${PLAZA.centerZ}`);
