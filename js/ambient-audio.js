@@ -8,7 +8,7 @@
 const AmbientAudio = {
 
   // ─── Configuration ───
-  masterVolume: 0.25,
+  masterVolume: 0.09,
   crossfadeDuration: 2000,  // ms
   enabled: true,
 
