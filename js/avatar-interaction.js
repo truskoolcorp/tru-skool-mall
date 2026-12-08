@@ -54,6 +54,8 @@ AFRAME.registerComponent('avatar-interact', {
     label.setObject3D('nameplate', this.nameplate);
     this.el.appendChild(label);
     this.label = label;
+    this.contactShadow = this.createContactShadow();
+    this.el.object3D.add(this.contactShadow);
 
     this.el.classList.add('clickable');
     this.onAvatarClick = () => {
@@ -71,6 +73,37 @@ AFRAME.registerComponent('avatar-interact', {
     this.nameplate.material.dispose();
     this.nameplate.geometry.dispose();
     this.label.remove();
+    this.contactShadow.removeFromParent();
+    this.contactShadow.geometry.dispose();
+    this.contactShadow.material.map.dispose();
+    this.contactShadow.material.dispose();
+  },
+
+  createContactShadow: function() {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 96;
+    const context = canvas.getContext('2d');
+    for (const x of [32, 63]) {
+      context.save();
+      context.translate(x, 52);
+      context.scale(.74, 1.15);
+      const gradient = context.createRadialGradient(0, 0, 1, 0, 0, 28);
+      gradient.addColorStop(0, 'rgba(0,0,0,.51)');
+      gradient.addColorStop(.42, 'rgba(0,0,0,.29)');
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      context.fillStyle = gradient;
+      context.fillRect(-28, -28, 56, 56);
+      context.restore();
+    }
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(.90, .66),
+      new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false,
+        opacity: .7, polygonOffset: true, polygonOffsetFactor: -1,
+      }));
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = .008;
+    shadow.raycast = () => {};
+    return shadow;
   },
 
   preparePosture: function() {
