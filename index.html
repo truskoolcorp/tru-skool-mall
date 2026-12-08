@@ -117,7 +117,7 @@
       <p class="environment-credits">
         Coastal sound by <a href="https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus" target="_blank" rel="noopener">Mnalis</a>
         (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>), looped and volume-adjusted.
-        Sand, bark and plaster textures from <a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven</a>.
+        Footsteps by <a href="https://commons.wikimedia.org/wiki/File:Concrete_Steps_2.ogg" target="_blank" rel="noopener">Pwaivers</a> and <a href="https://commons.wikimedia.org/wiki/File:Walkingongravel.ogg" target="_blank" rel="noopener">Secretlondon</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), excerpted in playback. Sand, bark and plaster textures from <a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven</a>.
       </p>
 
       <div class="help-section">
@@ -388,6 +388,7 @@ AFRAME.registerComponent('fix-avatar', {
   <a-entity id="camera-rig" position="0 0 0"
     tank-controls
     mall-nav
+    visitor-footsteps="plaza: true"
     cafe-sativa-threshold
     vip-gate>
     <a-entity id="camera"
@@ -721,14 +722,15 @@ AFRAME.registerComponent('fix-avatar', {
 <script src="js/member-pill.js"></script>
 <!-- Mall collision system (solid-wall + rig-collider components) -->
 <script src="js/mall-collision.js"></script>
+<script src="js/visitor-footsteps.js"></script>
 <script src="js/concourse-furniture.js"></script>
 <!-- Courtyard plaza in front of Grand Entrance (Tenerife/Dallas themes) -->
 <script src="js/coastal-materials.js"></script>
-<script src="js/plaza-courtyard.js?v=grand-entrance-beach"></script>
+<script src="js/plaza-courtyard.js?v=plaza-collision"></script>
 
 <script src="js/loading-screen.js"></script>
 <script src="js/voice-input.js?v=shared-voice-1"></script>
-<script src="js/mall-core.js?v=canonical-cafe"></script>
+<script src="js/mall-core.js?v=entrance-approach"></script>
 <script src="js/brand-showroom-entrances.js"></script>
 <script src="js/guide-system.js?v=concrete-rose-1"></script>
 <script src="js/chat-engine.js?v=concrete-rose-1"></script>
