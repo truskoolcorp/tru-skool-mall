@@ -41,7 +41,8 @@
       this.runningClips = new Set();
       this.samples = {};
       this.distance = 0;
-      this.next = 0;
+      this.leftFoot = true;
+      this.lastClip = {};
       this.unlock = () => {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!AudioContext) return;
@@ -78,13 +79,20 @@
       }
       this.lastMovement = time;
       this.distance += moved;
-      if (this.distance < .83) return;
-      this.distance %= .83;
-
       const gravel = this.data.plaza && p.z > 3.65 && window.PlazaCourtyard?.currentTheme() === 'tenerife';
-      const sample = this.samples[gravel ? 'gravel' : 'stone'];
+      const stride = gravel ? .74 : .79;
+      if (this.distance < stride) return;
+      this.distance %= stride;
+      const material = gravel ? 'gravel' : 'stone';
+      const sample = this.samples[material];
       if (!sample) return;
-      const clip = sample.clips[this.next++ % sample.clips.length];
+      const previous = this.lastClip[material];
+      const count = sample.clips.length;
+      const index = count > 1 && previous !== undefined
+        ? (previous + 1 + Math.floor(Math.random() * (count - 1))) % count
+        : Math.floor(Math.random() * count);
+      this.lastClip[material] = index;
+      const clip = sample.clips[index];
       const source = this.context.createBufferSource();
       source.buffer = sample.buffer;
       source.playbackRate.value = .94 + Math.random() * .12;
@@ -92,16 +100,22 @@
       const now = this.context.currentTime;
       const length = clip.duration / source.playbackRate.value;
       const speaking = window.VoiceNarration?._currentAudio?.paused === false;
-      const volume = (gravel ? .086 : .055) * (speaking ? .38 : 1);
+      const volume = (gravel ? .070 : .050) * (.88 + Math.random() * .24) * (speaking ? .38 : 1);
+      const pan = this.context.createStereoPanner?.();
+      if (pan) pan.pan.value = this.leftFoot ? -.12 : .12;
+      this.leftFoot = !this.leftFoot;
       gain.gain.setValueAtTime(0, now);
       gain.gain.linearRampToValueAtTime(volume, now + .016);
       gain.gain.setValueAtTime(volume, now + Math.max(.017, length - .04));
       gain.gain.linearRampToValueAtTime(0, now + length);
-      source.connect(gain).connect(this.context.destination);
+      source.connect(gain);
+      if (pan) gain.connect(pan).connect(this.context.destination);
+      else gain.connect(this.context.destination);
       this.runningClips.add(source);
       source.onended = () => {
         source.disconnect();
         gain.disconnect();
+        pan?.disconnect();
         this.runningClips.delete(source);
       };
       source.start(now, clip.start, clip.duration);
