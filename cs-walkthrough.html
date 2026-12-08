@@ -17,7 +17,7 @@
     <div><h1>Café Sativa®</h1><p>SIP | SMOKE | VIBE</p></div>
     <nav aria-label="Exit walkthrough">
       <button type="button" id="tour-experiences">Explore rooms</button>
-      <a href="index.html#cafe-sativa-foyer">Concierge</a>
+      <button type="button" id="walkthrough-ask-laviche">Ask Laviche</button>
       <a href="index.html#cafe-sativa">Back to Mall</a>
     </nav>
   </header>
@@ -29,6 +29,7 @@
     loading-screen="enabled: false"
     xr-mode-ui="enabled: false">
     <a-entity id="venue"></a-entity>
+    <a-entity cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .walkthrough-concierge; far: 4"></a-entity>
     <a-entity id="tour-ambient" light="type: ambient; color: #fff0dc; intensity: 0.62"></a-entity>
     <a-entity light="type: directional; color: #fff3e4; intensity: 0.32" position="-5 8 -6"></a-entity>
     <a-entity id="tour-signs"></a-entity>
@@ -53,6 +54,21 @@
       <form method="dialog"><button type="submit">Close</button></form>
     </div>
     <div id="tour-experience-content"></div>
+  </dialog>
+  <dialog id="walkthrough-concierge" class="tour-dialog" aria-labelledby="walkthrough-concierge-title">
+    <div class="tour-experience-heading">
+      <h2 id="walkthrough-concierge-title">Laviche Cárdenas</h2>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+    <p id="walkthrough-reply" role="status">Welcome to Café Sativa®. What can I help you with before you head inside?</p>
+    <form id="walkthrough-ask">
+      <label for="walkthrough-question">Ask Laviche a question</label>
+      <div class="tour-experience-actions">
+        <input id="walkthrough-question" name="question" maxlength="800" required>
+        <button type="submit">Send</button>
+      </div>
+    </form>
+    <button id="walkthrough-enter-venue" type="button">Face the venue entrance</button>
   </dialog>
   <noscript><p class="tour-error">Enable JavaScript for the 3D walkthrough, or use the links above to return.</p></noscript>
 </body>
