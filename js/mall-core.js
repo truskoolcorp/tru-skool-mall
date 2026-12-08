@@ -15,7 +15,7 @@ const MallState = {
 
 // ─── Teleport Positions ───
 const TELEPORT_POSITIONS = {
-  'entrance':         { x: 0,    y: 0,   z: 14,  label: 'Grand Entrance' },
+  'entrance':         { x: 3.2,  y: 0,   z: 14, yaw: 0, label: 'Grand Entrance' },
   'concrete-rose':    { x: -7,   y: 0,   z: -8,  label: 'Concrete Rose™' },
   'concrete-rose-foyer': { x: -2.9, y: 0, z: -8, yaw: Math.PI / 2, label: 'Concrete Rose™' },
   'bijadi-foyer': { x: 2.9, y: 0, z: -8, yaw: -Math.PI / 2, label: 'BiJaDi' },
