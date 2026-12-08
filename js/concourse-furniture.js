@@ -66,11 +66,36 @@
     return group;
   }
 
+  const shadeCanvas = document.createElement('canvas');
+  shadeCanvas.width = shadeCanvas.height = 64;
+  const shadeContext = shadeCanvas.getContext('2d');
+  const shade = shadeContext.createRadialGradient(32, 32, 0, 32, 32, 32);
+  shade.addColorStop(0, 'rgba(0,0,0,.58)');
+  shade.addColorStop(.45, 'rgba(0,0,0,.30)');
+  shade.addColorStop(1, 'rgba(0,0,0,0)');
+  shadeContext.fillStyle = shade;
+  shadeContext.fillRect(0, 0, 64, 64);
+  const shadowGeometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const shadowMaterial = new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(shadeCanvas), transparent: true, depthWrite: false,
+  });
+
+  function contactShadow(group, x, z, width, depth, height = .006) {
+    const shadow = mesh(group, shadowGeometry, shadowMaterial, x, height, z);
+    shadow.name = 'Furniture contact shadow';
+    shadow.scale.set(width, 1, depth);
+    shadow.raycast = () => {};
+  }
+
   function bench(x, z, index) {
     const group = fixture('concourse-bench-' + index, x, z, 2.2, .49, .6);
+    contactShadow(group, 0, 0, 2.85, 1.12);
     for (let i = 0; i < 5; i++) mesh(group, seat, walnut, 0, .455, (i - 2) * .119);
     for (const x of [-.84, .84]) {
-      for (const z of [-.227, .227]) mesh(group, leg, brass, x, .215, z);
+      for (const z of [-.227, .227]) {
+        contactShadow(group, x, z, .24, .24, .008);
+        mesh(group, leg, brass, x, .215, z);
+      }
       mesh(group, brace, brass, x, .39, 0);
     }
     for (const z of [-.23, .23]) mesh(group, longRail, brass, 0, .39, z);
@@ -119,6 +144,7 @@
   const stalk = new THREE.CylinderGeometry(.026, .04, .75, 7);
   function planter(x, z, index) {
     const group = fixture('concourse-planter-' + index, x, z, .89, 1.34, .89);
+    contactShadow(group, 0, 0, 1.14, 1.14);
     mesh(group, pot, ceramic, 0, 0, 0);
     mesh(group, dirt, soil, 0, .64, 0);
     mesh(group, stalk, walnut, 0, .96, 0);
