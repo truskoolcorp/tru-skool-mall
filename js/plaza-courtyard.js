@@ -387,12 +387,16 @@
   }
 
   const oakLeaf = new THREE.BufferGeometry();
-  oakLeaf.setAttribute('position', new THREE.Float32BufferAttribute([
-    0,0,0, -.38,.03,.43, 0,.12,.52,
-    0,0,0, 0,.12,.52, .38,.03,.43,
-    -.38,.03,.43, 0,0,1, 0,.12,.52,
-    0,.12,.52, 0,0,1, .38,.03,.43,
-  ], 3));
+  const outline = [[0,0],[-.20,.12],[-.32,.30],[-.34,.50],[-.24,.72],[-.11,.90],
+    [0,1],[.12,.87],[.26,.70],[.33,.48],[.30,.27],[.18,.11]];
+  const blade = [0,.086,.51];
+  const bladeFaces = [];
+  outline.forEach(([x, z], i) => {
+    blade.push(x, .033 * Math.sin(z * Math.PI), z);
+    bladeFaces.push(0, i + 1, (i + 1) % outline.length + 1);
+  });
+  oakLeaf.setAttribute('position', new THREE.Float32BufferAttribute(blade, 3));
+  oakLeaf.setIndex(bladeFaces);
   oakLeaf.computeVertexNormals();
   const oakFoliage = new THREE.MeshStandardMaterial({ roughness: .82, side: THREE.DoubleSide });
   let oakBark;
@@ -434,7 +438,7 @@
         pose.position.set(center.x + ring * Math.cos(angle), center.y + height * spread * .71,
           center.z + ring * Math.sin(angle));
         pose.rotation.set(variation(sample + .13) * 2.2 - 1.1, angle, variation(sample + 7.3) - .5);
-        pose.scale.setScalar(.23 + variation(sample + 3.2) * .22);
+        pose.scale.setScalar(.20 + variation(sample + 3.2) * .20);
         pose.updateMatrix();
         leaves.setMatrixAt(leafIndex, pose.matrix);
         color.setHSL(.21 + variation(sample + 1.1) * .07, .27 + variation(sample + 4.1) * .20,
@@ -616,9 +620,53 @@
     return ground;
   }
 
+  function brickPaving(width, depth) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#83786c';
+    context.fillRect(0, 0, 512, 512);
+    for (let row = 0; row < 8; row++) {
+      for (let col = -1; col < 4; col++) {
+        const x = col * 128 + (row % 2) * 64;
+        const y = row * 64;
+        const tone = Math.sin(row * 12.79 + col * 8.53);
+        context.fillStyle = `hsl(${21 + tone * 5} 32% ${44 + tone * 6}%)`;
+        context.fillRect(x + 2, y + 2, 124, 60);
+        context.fillStyle = '#ffffff22';
+        context.fillRect(x + 2, y + 2, 124, 2);
+        context.fillStyle = '#2c1f1950';
+        context.fillRect(x + 2, y + 60, 124, 2);
+      }
+    }
+    const pixels = context.getImageData(0, 0, 512, 512);
+    let seed = 59;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const grain = (seed / 4294967296 - .5) * 26;
+      for (let channel = 0; channel < 3; channel++) pixels.data[i + channel] += grain;
+    }
+    context.putImageData(pixels, 0, 0);
+
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(width / 1.6, depth / 1.6);
+    map.anisotropy = 4;
+    return new THREE.MeshStandardMaterial({ map, roughness: .88 });
+  }
+
   // Paving — a big plane under the plaza
   function makePaving(theme) {
     if (theme.tree === 'palm' && window.MallCoastalMaterials) return makeTenerifeGround();
+    if (theme.tree === 'oak') {
+      const paving = el('a-entity', { position: `${PLAZA.centerX} 0.01 ${PLAZA.centerZ}` });
+      const geometry = new THREE.PlaneGeometry(PLAZA.width, PLAZA.depth).rotateX(-Math.PI / 2);
+      const brick = new THREE.Mesh(geometry, brickPaving(PLAZA.width, PLAZA.depth));
+      brick.name = 'Dallas brick paving';
+      paving.setObject3D('mesh', brick);
+      return paving;
+    }
     const p = document.createElement('a-plane');
     p.setAttribute('rotation', '-90 0 0');
     p.setAttribute('position', `${PLAZA.centerX} 0.01 ${PLAZA.centerZ}`);
