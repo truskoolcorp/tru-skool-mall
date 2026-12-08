@@ -39,7 +39,7 @@
   document.getElementById('brand-name').textContent = brand.name;
   document.getElementById('brand-tagline').textContent = brand.tagline;
   document.getElementById('shop-link').href = brand.url;
-  document.getElementById('return-link').href = 'index.html#' + brandId + '-foyer';
+  document.getElementById('return-link').href = 'index.html#' + brandId + '-exit';
 
   function openCollection(id) {
     priorFocus = document.activeElement;
