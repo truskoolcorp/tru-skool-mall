@@ -326,8 +326,7 @@
   });
 
   function buildMallSightline() {
-    // The Café is loaded as a separate scene. The connects-to-mall vestibule
-    // provides the view beyond its doorway until the exit threshold hands off.
+    // A short vestibule frames the mall concourse until the exit takes over.
     const passage = new THREE.Group();
     passage.name = 'Mall entrance sightline';
     passage.position.set(-4.02, 0, -11.565);
@@ -342,7 +341,7 @@
       return new THREE.MeshStandardMaterial({ color: tint, map, roughness });
     }
 
-    const paving = surface('/assets/textures/Marble020_1K-PNG_Color.png', 5, 2, '#8e8179', .61);
+    const paving = surface('/assets/textures/Marble020_1K-PNG_Color.png', 2, 2, '#8e8179', .61);
     const plaster = surface('/environment/wall-color.jpg', 3, 1, '#ac9b8e', .86);
     const bronze = new THREE.MeshStandardMaterial({ color: '#987267', roughness: .48, metalness: .32 });
     const dark = new THREE.MeshStandardMaterial({ color: '#333036', roughness: .94 });
@@ -354,21 +353,28 @@
       passage.add(part);
     }
 
-    block(paving, -4.65, -.045, 0, 9.35, .08, 3.1);
-    block(dark, -4.65, 2.65, 0, 9.35, .10, 3.1);
-    block(plaster, -4.65, 1.28, -1.23, 9.35, 2.62, .18);
-    block(plaster, -4.65, 1.28, 1.23, 9.35, 2.62, .18);
-    block(plaster, -9.29, 1.3, 0, .14, 2.7, 3.1);
+    // The door opens through a two-metre alcove onto the crosswise concourse.
+    block(paving, -1.02, -.045, 0, 2.08, .08, 2.6);
+    block(dark, -1.02, 2.66, 0, 2.08, .10, 2.6);
+    block(plaster, -1.02, 1.28, -1.22, 2.08, 2.62, .18);
+    block(plaster, -1.02, 1.28, 1.22, 2.08, 2.62, .18);
+
+    block(paving, -3.08, -.045, 0, 2.15, .08, 8);
+    block(dark, -3.08, 2.66, 0, 2.15, .10, 8);
+    block(plaster, -4.13, 1.28, 0, .14, 2.68, 8);
+    for (const z of [-3.92, 3.92]) block(plaster, -3.08, 1.28, z, 2.15, 2.62, .18);
     for (const z of [-.79, .79]) {
-      block(bronze, -4.65, .006, z, 9.26, .014, .023);
-      block(trimLight, -4.65, 2.58, z, 9.23, .024, .053);
+      block(bronze, -1.02, .006, z, 2.07, .014, .023);
+      block(trimLight, -1.02, 2.58, z, 2.07, .024, .053);
     }
-    const entranceLight = new THREE.PointLight('#f0d7b5', 8, 8, 2);
-    entranceLight.position.set(-3.2, 2.38, 0);
+    block(bronze, -3.18, .005, 0, .022, .014, 7.72);
+    block(trimLight, -3.18, 2.58, 0, .055, .024, 7.72);
+    const entranceLight = new THREE.PointLight('#f0d7b5', 3.5, 6, 2);
+    entranceLight.position.set(-2.8, 2.36, 0);
     passage.add(entranceLight);
     model.sceneEl.object3D.add(passage);
     const label = document.createElement('a-entity');
-    label.setAttribute('position', { x: -13.18, y: 1.96, z: -11.565 });
+    label.setAttribute('position', { x: -8.05, y: 1.96, z: -11.565 });
     label.setAttribute('rotation', { x: 0, y: 90, z: 0 });
     label.setAttribute('text', { value: 'TRU SKOOL MALL', align: 'center', color: '#e8d0ae', width: 3.2 });
     model.sceneEl.appendChild(label);
@@ -498,10 +504,14 @@
     placeConcierge(venue);
     lightGallery(venue);
     resetView();
-    ready = true;
-    rig.setAttribute('tank-controls', 'enabled', true);
-    controls.forEach(button => { button.disabled = false; });
-    status.hidden = true;
+    // Paint the completed reception scene before exposing the canvas.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      ready = true;
+      rig.setAttribute('tank-controls', 'enabled', true);
+      controls.forEach(button => { button.disabled = false; });
+      document.body.removeAttribute('data-tour-loading');
+      status.hidden = true;
+    }));
   }
   document.getElementById('tour-ambient').setAttribute('light', 'intensity', .43);
   for (const [label, x, y, z, yaw] of publicSigns) {
