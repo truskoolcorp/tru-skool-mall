@@ -100,6 +100,11 @@
       this.base = new THREE.Quaternion();
       this.gaze = new THREE.Quaternion();
       this.angles = new THREE.Euler(0, 0, 0, 'YXZ');
+      this.posture = [];
+      this.axis = new THREE.Vector3();
+      this.hostRotation = new THREE.Quaternion();
+      this.parentRotation = new THREE.Quaternion();
+      this.correction = new THREE.Quaternion();
       this.reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
     },
 
@@ -112,19 +117,49 @@
         this.mixer.clipAction(clip).play();
         this.mixer.update(0);
       }
+      window.relaxHostHands?.(model);
+      const offsets = [
+        ['leftarm', [0, 0, 1], -.09, .012],
+        ['rightarm', [0, 0, 1], .13, .014],
+        ['leftforearm', [-1, 0, 0], .32, .045],
+        ['rightforearm', [-1, 0, 0], .19, .035],
+        ['lefthand', [0, 1, 0], -.12, .02],
+        ['righthand', [0, 1, 0], .09, .018],
+        ['spine1', [0, 0, 1], .04, .016],
+      ];
       model.traverse(bone => {
-        if (bone.isBone && /head$/i.test(bone.name)) this.head = bone;
+        if (!bone.isBone) return;
+        const name = bone.name.toLowerCase();
+        if (name.endsWith('head')) this.head = bone;
+        const offset = offsets.find(([suffix]) => name.endsWith(suffix));
+        if (!offset) return;
+        const [, axis, angle, sway] = offset;
+        this.posture.push({ bone, axis: new THREE.Vector3(...axis), angle, sway, base: bone.quaternion.clone() });
       });
+      this.el.dataset.hostPosture = String(this.posture.length);
       if (this.head) this.base.copy(this.head.quaternion);
       this.el.dataset.hostAttention = this.head ? 'ready' : 'idle-only';
     },
 
-    tick(_time, delta) {
+    applyPosture(time) {
+      this.el.object3D.getWorldQuaternion(this.hostRotation);
+      for (const { bone, axis, angle, sway, base } of this.posture) {
+        base.copy(bone.quaternion);
+        bone.parent.getWorldQuaternion(this.parentRotation).invert();
+        this.axis.copy(axis).applyQuaternion(this.hostRotation).applyQuaternion(this.parentRotation);
+        const motion = this.reduceMotion.matches ? 0 : sway * Math.sin(time / 1550 + angle * 9);
+        bone.quaternion.premultiply(this.correction.setFromAxisAngle(this.axis, angle + motion));
+      }
+    },
+
+    tick(time, delta) {
       if (!delta) return;
       const dt = Math.min(delta, 100) / 1000;
       const head = this.head;
       if (head) head.quaternion.copy(this.base);
+      for (const { bone, base } of this.posture) bone.quaternion.copy(base);
       this.mixer?.update(dt);
+      this.applyPosture(time);
       if (!head) return;
       this.base.copy(head.quaternion);
       if (this.reduceMotion.matches) return;
@@ -150,6 +185,7 @@
 
     remove() {
       if (this.head) this.head.quaternion.copy(this.base);
+      for (const { bone, base } of this.posture) bone.quaternion.copy(base);
       this.mixer?.stopAllAction();
     },
   });
