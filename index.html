@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tru Skool Mall — Culture. Commerce. Code.</title>
   <meta name="description" content="The Tru Skool Entertainment virtual mall — shop brands, meet AI guides, explore in 3D, AR, or VR.">
 
@@ -21,7 +21,7 @@
   <!-- 8th Wall Engine — uncomment when deploying with AR mode -->
   <!-- <script async src="./xr/xr.js" data-preload-chunks="slam"></script> -->
 
-  <link rel="stylesheet" href="css/ui.css">
+  <link rel="stylesheet" href="css/ui.css?v=phone-layout">
   <link rel="stylesheet" href="css/product-panel.css">
 <link rel="stylesheet" href="css/guided-tours.css">
 <link rel="stylesheet" href="css/voice-input.css">
@@ -67,7 +67,7 @@
   <div id="hud-top">
     <div id="location-label">Grand Entrance</div>
     <div id="hud-controls">
-      <button id="btn-directory" class="hud-btn" onclick="toggleDirectory()" aria-controls="directory-panel" aria-expanded="false">Store Directory</button>
+      <button id="btn-directory" class="hud-btn" onclick="toggleDirectory()" aria-controls="directory-panel" aria-expanded="false" aria-label="Store Directory"><span class="desktop-label">Store Directory</span><span class="mobile-label">Stores</span></button>
       <button id="btn-map" class="hud-btn" onclick="toggleMap()" aria-label="Mall map" title="Mall map">🗺</button>
       <button id="btn-music" class="hud-btn" onclick="toggleMusic()" title="Background Music">🎵</button>
       <button id="btn-chat" class="hud-btn" onclick="toggleChat()" title="Chat with Guide">💬</button>
