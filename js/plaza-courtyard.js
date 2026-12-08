@@ -176,6 +176,23 @@
             float nearShore = smoothstep(-.4,.15,band) * (1.-smoothstep(.2,3.8,band));
             float foam = smoothstep(.70, .97, crest) * breakup + smoothstep(.92, .99, crest) * .28;
             color = mix(color, vec3(.70,.77,.75), ocean * nearShore * foam * .52);
+            if (ocean < .5) {
+              vec2 local = p - basinCenter;
+              float edge = smoothstep(1.43, 1.86, length(local));
+              vec3 reflected = reflect(-view, normal);
+              float skyHeight = clamp(reflected.y, 0.0, 1.0);
+              vec3 sky = mix(vec3(.48,.53,.52), vec3(.23,.39,.50), sqrt(skyHeight));
+              vec2 bottom = local + view.xz * (.06 / max(.30, view.y)) + normal.xz * .19;
+              float latticeA = sin(dot(bottom, vec2(15.7,8.4)) + .61 * sin(b) + clock * .66);
+              float latticeB = sin(dot(bottom, vec2(-7.8,17.4)) + .68 * sin(c) - clock * .51);
+              float caustic = pow(clamp(1.0 - abs(latticeA + latticeB) * .63, 0.0, 1.0), 6.0);
+              vec3 bed = mix(vec3(.17,.24,.21), deep * .65, .42);
+              bed *= 1.0 - .41 * edge;
+              bed += vec3(.18,.22,.17) * caustic * (1.0 - edge * .66) * .32;
+              float reflection = .025 + .82 * pow(1.0 - clamp(dot(view,normal), 0.0, 1.0), 4.5);
+              color = mix(bed, sky, reflection);
+              color += vec3(.90,.82,.66) * glint * .23;
+            }
             if (jets > .5) {
               float ripple = 0.0;
               for (int i = 0; i < 6; i++) {
