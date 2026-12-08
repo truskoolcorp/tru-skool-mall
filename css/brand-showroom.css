@@ -36,3 +36,16 @@ noscript p { position: fixed; z-index: 5; top: 45%; background: #171319; padding
 .showroom-host-dialog button { min-height: 44px; }
 .showroom-host-dialog .hidden { display: none; }
 
+
+html, body { overflow: hidden; overscroll-behavior: none; }
+a-scene canvas, .control-buttons button { touch-action: none; }
+@media (max-width: 600px), (pointer: coarse) and (max-height: 550px) {
+  header { gap: .35rem; padding: max(.4rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) .4rem max(.5rem, env(safe-area-inset-left)); }
+  header p, .controls p { display: none; }
+  header nav { flex: 1 1 18rem; gap: .25rem; flex-wrap: nowrap; }
+  header nav > * { flex: 1 1 0; min-width: 0; padding: .25rem; text-align: center; font-size: .78rem; line-height: 1.12; }
+  #showroom-status { top: 5.4rem; padding: .35rem .5rem; font-size: .75rem; pointer-events: none; }
+  .controls { inset: auto max(.5rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left)); padding: .35rem; }
+  .control-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; }
+  .control-buttons button { min-width: 44px; padding: .15rem; font-size: .78rem; }
+}
