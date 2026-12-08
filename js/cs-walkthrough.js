@@ -461,14 +461,63 @@
     scene.object3D.add(contacts);
   }
 
+  function makeCorridorGlass() {
+    return new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      forceSinglePass: true,
+      vertexShader: `
+        varying vec3 panePoint;
+        varying vec3 paneNormal;
+        void main() {
+          vec4 world = modelMatrix * vec4(position,1.);
+          panePoint = world.xyz;
+          paneNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * world;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 panePoint;
+        varying vec3 paneNormal;
+        void main() {
+          vec3 direction = normalize(cameraPosition - panePoint);
+          vec3 normal = normalize(paneNormal);
+          if (dot(normal, direction) < 0.) normal = -normal;
+          float facing = max(0.,dot(normal, direction));
+          float grazing = pow(1.-facing, 4.);
+          vec3 reflected = reflect(-direction, normal);
+          float lamp = 0.;
+
+          // Reflect the ceiling lights along the guest corridor. The
+          // highlights travel as the viewer moves rather than being painted on.
+          if (reflected.y > .025) {
+            float reach = (3.3 - panePoint.y) / reflected.y;
+            vec3 ceiling = panePoint + reflected * reach;
+            float xOffset = abs(mod(ceiling.x + 1.15, 2.3) - 1.15);
+            float zOffset = abs(ceiling.z + 11.2);
+            lamp = (1.-smoothstep(.10,.24,xOffset)) *
+                   (1.-smoothstep(.10,.2,zOffset)) *
+                   (1.-smoothstep(3.,16.,reach));
+          }
+          vec3 clearTint = vec3(.38,.47,.45);
+          vec3 ambientReflection = vec3(.47,.40,.32);
+          vec3 color = mix(clearTint,ambientReflection,grazing*.72);
+          color = mix(color,vec3(.86,.74,.57),lamp*.64);
+          float alpha = .085 + .21*grazing + .22*lamp;
+          gl_FragColor = vec4(color,alpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+  }
+
   function startTour() {
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
     const venue = model.getObject3D('mesh');
-    const glass = new THREE.MeshStandardMaterial({
-      color: '#b7c8bf', roughness: .22, metalness: .08,
-      transparent: true, opacity: .25, depthWrite: false,
-    });
+    const glass = makeCorridorGlass();
     venue.updateWorldMatrix(true, true);
     venue.traverse(object => {
       if (object.isLight) {
