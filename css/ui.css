@@ -830,3 +830,15 @@ body {
 @media (pointer: coarse), (max-width: 700px) {
   #move-hint, #welcome-tooltip { display: none; }
 }
+
+#btn-directory .mobile-label { display: none; }
+@media (max-width: 600px) {
+  #hud-top { padding: max(8px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 8px max(6px, env(safe-area-inset-left)); gap: 5px; pointer-events: none; }
+  #hud-controls { display: grid; grid-template-columns: minmax(64px, 1fr) repeat(5, 44px); gap: 4px; pointer-events: auto; }
+  #location-label { font-size: 15px; line-height: 1.25; }
+  #btn-directory { padding: 0 6px; font-size: 13px; }
+  #btn-directory .desktop-label { display: none; }
+  #btn-directory .mobile-label { display: inline; }
+  #mall-touch-controls { bottom: max(12px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
+  #mall-scene canvas { touch-action: none; }
+}
