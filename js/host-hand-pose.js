@@ -2,7 +2,7 @@
 (() => {
   const posed = new WeakSet();
 
-  function relaxHostHands(root) {
+  function relaxHostHands(root, curlScale = 1) {
     root?.traverse(mesh => {
       if (!mesh.isSkinnedMesh || posed.has(mesh)) return;
       const { bones, boneInverses } = mesh.skeleton;
@@ -21,7 +21,7 @@
         return {
           index, toHand, toMesh, length,
           axis: new THREE.Vector3(0, 1, 0).cross(palm).normalize(),
-          curl: sideIndex === 0 ? .62 : .51,
+          curl: (sideIndex === 0 ? .62 : .51) * curlScale,
           normalToHand: new THREE.Matrix3().getNormalMatrix(toHand),
           normalToMesh: new THREE.Matrix3().getNormalMatrix(toMesh),
         };
