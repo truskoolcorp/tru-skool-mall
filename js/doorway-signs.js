@@ -84,9 +84,59 @@
           panel(face, 1.65, side * 2.26, .18, 3.3, 1.9, stone);
           panel((face + recess) / 2, 1.26, side * 1.24, .9, 2.52, .12, wall);
         });
-        var portal = panel(recess, 1.24, 0, .14, 2.48, 2.46,
-          'color: #211b20; roughness: .63');
-        portal.classList.add('clickable');
+        // A shallow lit vestibule gives the two glazed leaves something
+        // physical to reveal when viewed from the main concourse.
+        const bronzeFrame = 'color: #68514b; metalness: .48; roughness: .4';
+        const lacquer = 'color: #352a27; roughness: .73';
+        const backstage = recess - direction * .49;
+        panel(backstage, 1.24, 0, .09, 2.48, 2.46, lacquer);
+        for (const z of [-1.22, 1.22]) {
+          panel(recess, 1.24, z, .065, 2.52, .065, bronzeFrame);
+          panel((backstage + recess) / 2, 1.24, z, .53, 2.48, .05, lacquer);
+        }
+        panel(recess, 2.48, 0, .064, .06, 2.46, bronzeFrame);
+        panel(recess, .055, 0, .064, .09, 2.46, bronzeFrame);
+        panel(backstage + direction * .1, 2.32, 0, .045, .032, 2.22, 'shader: flat; color: #dec2a1');
+        panel(backstage + direction * .12, 1.06, 0, .25, .075, 1.76, stone);
+        panel(backstage + direction * .12, .33, 0, .25, .07, 1.76, bronzeFrame);
+        for (const z of [-.61, .61]) {
+          const glass = document.createElement('a-entity');
+          const surface = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 2.34), new THREE.ShaderMaterial({
+            uniforms: { tint: { value: new THREE.Color(def.color) } },
+            transparent: true,
+            depthWrite: false,
+            vertexShader: `
+              varying vec3 worldPoint;
+              varying vec2 uvPoint;
+              void main() {
+                uvPoint = uv;
+                vec4 world = modelMatrix * vec4(position,1.);
+                worldPoint = world.xyz;
+                gl_Position = projectionMatrix * viewMatrix * world;
+              }
+            `,
+            fragmentShader: `
+              uniform vec3 tint;
+              varying vec3 worldPoint;
+              varying vec2 uvPoint;
+              void main() {
+                vec3 view = normalize(cameraPosition-worldPoint);
+                float reflected = pow(1.-abs(view.x),3.);
+                float stripe = 1.-smoothstep(.007,.039,abs(uvPoint.y-.87+view.z*.075));
+                vec3 color = mix(vec3(.32,.33,.32),tint,.21);
+                color = mix(color,vec3(.73,.65,.56),stripe*.66);
+                gl_FragColor = vec4(color, .13+reflected*.34+stripe*.10);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+              }
+            `,
+          }));
+          glass.setAttribute('position', [recess + direction * .037, 1.24, z].join(' '));
+          glass.setAttribute('rotation', yaw);
+          glass.setObject3D('mesh', surface);
+          glass.classList.add('clickable');
+          root.appendChild(glass);
+        }
         [-1.12, 1.12].forEach(function (z) {
           panel(recess + direction * .09, 1.24, z, .025, 2.32, .025,
             'shader: flat; color: ' + def.color);
