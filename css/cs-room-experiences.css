@@ -11,6 +11,7 @@
 }
 .tour-room-tag [role="tooltip"] {
   display: none;
+  pointer-events: none;
   position: absolute;
   bottom: calc(100% + .35rem);
   left: 50%;
