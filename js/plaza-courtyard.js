@@ -431,6 +431,13 @@
       [2.10,.55],[1.91,.55],[1.87,.49],[1.87,.36],[1.82,.31],[0,.31],
     ].map(profile => new THREE.Vector2(...profile));
     group.add(new THREE.Mesh(new THREE.LatheGeometry(section, 56), stone));
+    // Three overlapping strips approximate the round basin for the rig collider.
+    for (const [z, width, depth] of [[0, 4.2, 1.65], [-1.40, 3.08, 1.15], [1.40, 3.08, 1.15]]) {
+      f.appendChild(el('a-box', {
+        position: { x: 0, y: .28, z }, width, height: .56, depth,
+        visible: false, 'solid-wall': '',
+      }));
+    }
 
     f.appendChild(el('a-entity', {
       position: '0 .465 0',
