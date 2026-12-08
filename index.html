@@ -102,7 +102,7 @@
       <span class="wt-icon">👋</span>
       <div class="wt-text">
         <strong>Welcome to Tru Skool Mall</strong>
-        <span>Use <b>W S</b> to walk, <b>A D</b> to turn. Arrow keys also work. Tap <b>❓</b> for full controls.</span>
+        <span>Use <b>W/S</b> to walk, <b>A/D</b> to turn, or drag to look around.</span>
       </div>
       <button class="wt-close" onclick="dismissWelcome()">&times;</button>
     </div>
@@ -140,8 +140,8 @@
         <div class="help-grid">
           <div class="help-key">👆 Swipe</div>
           <div class="help-desc">Look around</div>
-          <div class="help-key">🕹 Virtual Joystick</div>
-          <div class="help-desc">Walk (bottom-left of screen)</div>
+          <div class="help-key">Movement buttons</div>
+          <div class="help-desc">Walk or turn using the controls at the bottom of the screen</div>
           <div class="help-key">👆 Tap on store sign</div>
           <div class="help-desc">Browse products</div>
         </div>
@@ -282,7 +282,7 @@
 
   <!-- Movement hint -->
   <div id="move-hint">
-    <span>WASD to move · Mouse to look · Click stores to enter · T for teleport</span>
+    <span>W/S walk · A/D turn · Drag to look · Shift+D opens the directory</span>
   </div>
 </div>
 
@@ -292,7 +292,7 @@
 <script src="js/avatar-interaction.js?v=tours-1"></script>
 <script src="js/music-player.js"></script>
 <script src="js/interactive-panels.js"></script>
-<script src="js/mall-nav.js"></script>
+<script src="js/mall-nav.js?v=walk-look"></script>
 <script src="js/vip-gate.js"></script>
 <script>
 // Fix FBX→GLB 100x scale and metallic materials
@@ -351,9 +351,9 @@ AFRAME.registerComponent('fix-avatar', {
 
   <!-- ─── Lighting ─── -->
   <!-- Ambient — base illumination so nothing is pitch black -->
-  <a-entity light="type: ambient; color: #ddd4c6; intensity: 0.72"></a-entity>
+  <a-entity light="type: ambient; color: #dedce1; intensity: 0.62"></a-entity>
   <!-- Directional — sun-like fill from above -->
-  <a-entity light="type: directional; color: #fff3e1; intensity: 0.55" position="10 20 5"></a-entity>
+  <a-entity light="type: directional; color: #fff3e1; intensity: 0.47" position="10 20 5"></a-entity>
   <!-- Secondary fill from the other side -->
   <a-entity light="type: directional; color: #ccd5dc; intensity: 0.22" position="-8 15 -10"></a-entity>
 
@@ -377,7 +377,7 @@ AFRAME.registerComponent('fix-avatar', {
     vip-gate>
     <a-entity id="camera"
       camera
-      look-controls="enabled: false; pointerLockEnabled: false"
+      look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: false"
       position="0 1.6 0"
     >
       <!-- Cursor for click interactions -->
