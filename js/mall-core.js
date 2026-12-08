@@ -33,6 +33,14 @@ const TELEPORT_POSITIONS = {
   // the west arcade door at z=-18, facing east into the room interior.
   'cafe-sativa-foyer':{ x: 23,   y: 0,   z: -20, yaw: -Math.PI / 2, label: 'Café Sativa — Concierge' },
   'verse-alkemist':   { x: 0,    y: 0,   z: -55, label: 'The Verse Alkemist' },
+
+  // Exit routes land on the corridor side and face along the concourse.
+  'concrete-rose-exit':    { x: -2.9, y: 0, z: -8,  yaw: 0, label: 'Mall Corridor' },
+  'bijadi-exit':           { x: 2.9,  y: 0, z: -8,  yaw: 0, label: 'Mall Corridor' },
+  'faithfully-faded-exit': { x: -2.9, y: 0, z: -22, yaw: 0, label: 'Mall Corridor' },
+  'hoe-exit':              { x: 2.9,  y: 0, z: -22, yaw: 0, label: 'Mall Corridor' },
+  'wanderlust-exit':       { x: -2.9, y: 0, z: -38, yaw: 0, label: 'Mall Corridor' },
+  'cafe-sativa-exit':      { x: 11.6, y: 0, z: -18, yaw: 0, label: 'Mall Corridor' },
 };
 
 // ─── Zone Trigger Definitions ───
