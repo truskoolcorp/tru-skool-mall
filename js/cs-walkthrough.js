@@ -364,8 +364,8 @@
       polygonOffsetFactor: -1,
     });
     const contactGeometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const contactGroup = new THREE.Group();
-    contactGroup.name = 'Venue contact shadows';
+    const contactTransforms = [];
+    const transform = new THREE.Object3D();
 
     venue.traverse(object => {
       if (!object.isMesh) return;
@@ -393,13 +393,17 @@
       if (box.min.y > .05) return;
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
-      const decal = new THREE.Mesh(contactGeometry, contactMaterial);
-      decal.position.set(center.x, .006, center.z);
-      decal.scale.set(size.x + .26, 1, size.z + .26);
-      decal.raycast = () => {};
-      contactGroup.add(decal);
+      transform.position.set(center.x, .006, center.z);
+      transform.scale.set(size.x + .26, 1, size.z + .26);
+      transform.updateMatrix();
+      contactTransforms.push(transform.matrix.clone());
     });
-    scene.object3D.add(contactGroup);
+    const contacts = new THREE.InstancedMesh(contactGeometry, contactMaterial, contactTransforms.length);
+    contacts.name = 'Venue contact shadows';
+    contacts.raycast = () => {};
+    contactTransforms.forEach((matrix, index) => contacts.setMatrixAt(index, matrix));
+    contacts.instanceMatrix.needsUpdate = true;
+    scene.object3D.add(contacts);
   }
 
   function startTour() {
