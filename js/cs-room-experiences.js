@@ -144,6 +144,7 @@
     ['Cold_Stoned_floor', .5, 'Freya’s flavor board'],
   ];
   const exhibits = [];
+  const sightlineGeometry = [];
   let mounted = false;
 
   function makeLabel(room, index, artwork) {
@@ -312,6 +313,10 @@
     if (!model || mounted) return;
     mounted = true;
     model.updateWorldMatrix(true, true);
+    model.traverse(object => {
+      if (!object.isMesh || !/wall|partition|divider|facade|façade|glazing|exterior|guest.spine.to|lounge.to|vip.to|display.wall/i.test(object.name)) return;
+      sightlineGeometry.push({ object, bounds: new THREE.Box3().setFromObject(object) });
+    });
     mountGalleryCollection(model);
 
     rooms.forEach((room, index) => {
@@ -469,18 +474,41 @@
     init() {
       this.view = new THREE.Vector3();
       this.screen = new THREE.Vector3();
+      this.eye = new THREE.Vector3();
+      this.direction = new THREE.Vector3();
+      this.facing = new THREE.Vector3();
+      this.hit = new THREE.Vector3();
+      this.sightline = new THREE.Raycaster();
     },
     tick() {
       const camera = scene.camera;
       const canvas = scene.canvas;
       if (!camera || !canvas) return;
       const bounds = canvas.getBoundingClientRect();
-      for (const { marker, point } of exhibits) {
+      this.eye.setFromMatrixPosition(camera.matrixWorld);
+      for (const { marker, point, face } of exhibits) {
         this.view.copy(point).applyMatrix4(camera.matrixWorldInverse);
         this.screen.copy(this.view).applyMatrix4(camera.projectionMatrix);
         const { x, y } = this.screen;
         marker.hidden = this.view.z >= -.25 || this.view.lengthSq() > 64 ||
           Math.abs(x) > .84 || Math.abs(y) > .65;
+        if (marker.hidden) continue;
+        this.direction.subVectors(point, this.eye);
+        if (face.geometry.type === 'PlaneGeometry') {
+          this.facing.set(0, 0, 1).transformDirection(face.matrixWorld);
+          if (this.facing.dot(this.direction) >= 0) {
+            marker.hidden = true;
+            continue;
+          }
+        }
+        const distance = this.direction.length();
+        this.sightline.set(this.eye, this.direction.normalize());
+        this.sightline.far = Math.max(0, distance - .04);
+        marker.hidden = sightlineGeometry.some(({ object, bounds: box }) =>
+          object.visible && this.sightline.ray.intersectBox(box, this.hit) &&
+          this.hit.distanceToSquared(this.eye) < this.sightline.far ** 2 &&
+          this.sightline.intersectObject(object, false).length > 0
+        );
         if (marker.hidden) continue;
         marker.style.left = bounds.left + (x + 1) * bounds.width / 2 + 'px';
         marker.style.top = bounds.top + (1 - y) * bounds.height / 2 + 'px';
