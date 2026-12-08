@@ -199,7 +199,15 @@
       const isArt = index === 0;
       const x = THREE.MathUtils.lerp(bounds.min.x, bounds.max.x, xFraction);
       const y = bounds.max.y + (isArt ? 1.65 : 1.45);
-      const z = isArt ? bounds.min.z + .16 : bounds.min.z + Math.min(.95, (bounds.max.z - bounds.min.z) * .22);
+      let z = bounds.min.z + Math.min(.95, (bounds.max.z - bounds.min.z) * .22);
+      if (isArt) {
+        // The modeled floor extends under the wall. Find the visible wall
+        // face from inside the room so the canvas sits in front of it.
+        const origin = new THREE.Vector3(x, y, (bounds.min.z + bounds.max.z) / 2);
+        const wallRay = new THREE.Raycaster(origin, new THREE.Vector3(0, 0, -1));
+        const surface = wallRay.intersectObject(model, true)[0];
+        if (surface) z = surface.point.z + .065;
+      }
       const width = isArt ? 1.65 : 1.05;
 
       function place(texture) {
