@@ -224,6 +224,7 @@
     host.addEventListener('click', openConcierge);
     host.setAttribute('position', { x: hostX, y: .035, z: hostZ });
     host.setAttribute('rotation', { x: 0, y: -12, z: 0 });
+    host.setAttribute('walkthrough-host-idle', '');
     if (!desk.isEmpty()) walls.push(desk.clone());
     arrivalYaw = Math.atan2(spawn.x - hostX, spawn.z - hostZ);
     model.sceneEl.append(host);
@@ -242,7 +243,7 @@
           host.setObject3D('mesh', gltf.scene);
           const idle = gltf.animations.find(clip => clip.name === 'Idle_4') ||
             gltf.animations.find(clip => /idle|stand/i.test(clip.name));
-          if (idle) host.setAttribute('walkthrough-host-idle', idle.name);
+          host.components['walkthrough-host-idle']?.prepare(gltf.scene, idle);
         }, undefined, error => console.error('Unable to load Laviche at reception', error)
       );
     }
@@ -254,17 +255,63 @@
   }
 
   AFRAME.registerComponent('walkthrough-host-idle', {
-    schema: { type: 'string' },
     init() {
-      const mesh = this.el.getObject3D('mesh');
-      this.mixer = new THREE.AnimationMixer(mesh);
-      this.mixer.clipAction(THREE.AnimationClip.findByName(mesh.animations, this.data)).play();
+      this.restYaw = this.el.object3D.rotation.y;
+      this.eye = new THREE.Vector3();
+      this.relative = new THREE.Vector3();
+      this.localHead = new THREE.Quaternion();
+      this.gaze = new THREE.Quaternion();
+      this.gazeEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+      this.attention = 0;
+      this.speech = 0;
+    },
+    prepare(mesh, idle) {
+      if (idle) {
+        this.mixer = new THREE.AnimationMixer(mesh);
+        this.mixer.clipAction(idle).play();
+      }
+      mesh.traverse(object => {
+        if (object.isBone && /head$/i.test(object.name)) {
+          this.head = object;
+          this.localHead.copy(object.quaternion);
+        }
+      });
     },
     tick(time, delta) {
-      this.mixer.update(Math.min(delta, 100) / 1000);
+      if (!delta) return;
+      const dt = Math.min(delta, 100) / 1000;
+      if (this.head) this.head.quaternion.copy(this.localHead);
+      this.mixer?.update(dt);
+      if (this.head) this.localHead.copy(this.head.quaternion);
+
+      const host = this.el.object3D;
+      camera.object3D.getWorldPosition(this.eye);
+      this.relative.copy(this.eye).sub(host.position);
+      const distance = Math.hypot(this.relative.x, this.relative.z);
+      const offset = Math.atan2(this.relative.x, this.relative.z) - this.restYaw;
+      const angle = Math.atan2(Math.sin(offset), Math.cos(offset));
+      const attending = distance < 3.6 && Math.abs(angle) < Math.PI * .48;
+      const bodyTurn = attending ? THREE.MathUtils.clamp(angle * .46, -.3, .3) : 0;
+      const ease = 1 - Math.exp(-dt * 4);
+      host.rotation.y = THREE.MathUtils.lerp(host.rotation.y, this.restYaw + bodyTurn, ease);
+      this.attention = THREE.MathUtils.lerp(this.attention, Number(attending), ease);
+
+      const audio = window.VoiceNarration?._currentAudio;
+      const speaking = concierge?.open && audio && !audio.paused && !audio.ended;
+      this.speech = THREE.MathUtils.lerp(this.speech, speaking ? 1 : 0, ease);
+      if (this.head) {
+        const eyeLevel = this.head.getWorldPosition(this.relative).y;
+        const pitch = THREE.MathUtils.clamp(Math.atan2(eyeLevel - this.eye.y, Math.max(.45, distance)), -.13, .13);
+        this.gazeEuler.set(
+          pitch * this.attention + Math.sin(time / 310) * .035 * this.speech,
+          THREE.MathUtils.clamp(angle - bodyTurn, -.3, .3) * this.attention,
+          Math.sin(time / 640) * .018 * this.speech
+        );
+        this.head.quaternion.multiply(this.gaze.setFromEuler(this.gazeEuler));
+      }
     },
     remove() {
-      this.mixer.stopAllAction();
+      this.mixer?.stopAllAction();
     },
   });
 
