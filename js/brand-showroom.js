@@ -157,6 +157,39 @@
     scene.object3D.add(group);
   }
 
+  function buildProductFixture(product, x, height, z, yaw, scale) {
+    const display = entity('a-entity', {
+      position: `${x} ${height} ${z}`, rotation: `0 ${yaw} 0`, scale: `${scale} ${scale} ${scale}`,
+    });
+    function fixturePart(y, depth, width, tall, thick, finish, offset = 0) {
+      return entity('a-box', {
+        position: `${offset} ${y} ${depth}`,
+        width, height: tall, depth: thick, material: finish,
+      }, display);
+    }
+    const finish = 'color: #50413a; metalness: .48; roughness: .34';
+    const matte = 'color: #ebded2; roughness: .86';
+    const accent = `color: ${brand.accent}; metalness: .26; roughness: .48`;
+    const base = 'color: #433530; roughness: .57; metalness: .16';
+    fixturePart(0, 0, .99, 1.14, .041, finish);
+    fixturePart(0, .024, .936, 1.086, .013, matte);
+    fixturePart(.553, .039, .965, .022, .017, accent);
+    fixturePart(-.552, .039, .965, .022, .017, accent);
+    for (const edge of [-.472, .472]) fixturePart(0, .039, .022, 1.085, .017, accent, edge);
+    fixturePart(-.568, -.032, 1.02, .036, .17, base);
+    for (const foot of [-.33, .33]) fixturePart(-.54, -.085, .053, .085, .065, finish, foot);
+    const image = entity('a-image', {
+      src: product.image, position: '0 .055 .035', width: .87, height: .87,
+      class: 'product-display', 'data-product': product.id, material: 'shader:flat; side:double',
+    }, display);
+    image.addEventListener('click', () => openCollection(product.id));
+    const label = product.availability === 'pre-order' ? product.name + '\nPRE-ORDER' : product.name;
+    entity('a-text', {
+      value: label, position: '0 -.448 .038', width: .9, align: 'center',
+      color: '#251b20', wrapCount: 37,
+    }, display);
+  }
+
   function buildLegacy() {
     // Ten by twelve metre showroom and a three metre entrance vestibule.
     const paving = 'src: assets/textures/Marble020_1K-PNG_Color.png; normalMap: assets/textures/Marble020_1K-PNG_NormalGL.png; normalScale: .24 .24; roughness: .67; color: ' + (brand.floor || '#ddd8d3');
@@ -191,12 +224,7 @@
       box(x, .35, z, 1.6, .7, 1.3, '#2b272b');
       box(x, .73, z, 1.68, .06, 1.38, brand.accent, .4);
       const yaw = x > 0 ? -28 : 28;
-      const display = entity('a-entity', { position: `${x} 1.9 ${z}`, rotation: `0 ${yaw} 0` });
-      entity('a-box', { width: 1.78, height: 2.0, depth: .1, material: `color:${brand.accent}; metalness:.45; roughness:.3` }, display);
-      const image = entity('a-image', { src: product.image, position: '0 .08 .061', width: 1.65, height: 1.65,
-        class: 'product-display', 'data-product': product.id, material: 'shader:flat; side:double' }, display);
-      image.addEventListener('click', () => openCollection(product.id));
-      entity('a-text', { value: product.availability === 'pre-order' ? product.name + '\nPRE-ORDER' : product.name, position: '0 -.86 .07', width: 1.6, align: 'center', color: '#251b20', wrapCount: 26 }, display);
+      buildProductFixture(product, x, 1.70, z, yaw, 1.65);
     });
     lightRetailDisplays(products.map((_item, index) => [index % 2 ? 3.8 : -3.8, index < 2 ? -1.4 : -4.4]), false);
     finish();
@@ -306,15 +334,7 @@
       products.forEach((product, i) => {
         const side = i % 2 ? 1 : -1;
         const z = i < 2 ? 3.9 : .75;
-        const display = entity('a-entity', { position: `${side * 2.05} 1.49 ${z}`, rotation: `0 ${-side * 42} 0` });
-        entity('a-box', { width: .96, height: 1.11, depth: .05,
-          material: `color:${brand.accent}; roughness:.5` }, display);
-        const image = entity('a-image', { src: product.image, position: '0 .05 .034',
-          width: .88, height: .88, class: 'product-display', 'data-product': product.id,
-          material: 'shader:flat; side:double' }, display);
-        image.addEventListener('click', () => openCollection(product.id));
-        entity('a-text', { value: product.availability === 'pre-order' ? product.name + '\nPRE-ORDER' : product.name, position: '0 -.45 .035', width: .88,
-          align: 'center', color: '#251b20', wrapCount: 28 }, display);
+        buildProductFixture(product, side * 2.05, 1.49, z, -side * 42, 1);
       });
       document.body.dataset.showroomModel = 'true';
       finish();
