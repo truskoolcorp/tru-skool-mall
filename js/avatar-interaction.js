@@ -19,6 +19,13 @@ AFRAME.registerComponent('avatar-interact', {
     this._vec1 = new THREE.Vector3();
     this._vec2 = new THREE.Vector3();
     this._frameCount = 0;
+    this._posture = [];
+    this._axis = new THREE.Vector3();
+    this._parentRotation = new THREE.Quaternion();
+    this._poseDelta = new THREE.Quaternion();
+    this._scanPosture = () => this.preparePosture();
+    this.el.addEventListener('model-loaded', this._scanPosture);
+    this.preparePosture();
 
     // Create floating name label (above avatar head)
     var label = document.createElement('a-entity');
@@ -59,13 +66,50 @@ AFRAME.registerComponent('avatar-interact', {
 
   remove: function() {
     this.el.removeEventListener('click', this.onAvatarClick);
+    this.el.removeEventListener('model-loaded', this._scanPosture);
     this.nameplate.material.map.dispose();
     this.nameplate.material.dispose();
     this.nameplate.geometry.dispose();
     this.label.remove();
   },
 
+  preparePosture: function() {
+    this._posture.length = 0;
+    this.el.getObject3D('mesh')?.traverse(bone => {
+      if (!bone.isBone) return;
+      const name = bone.name.toLowerCase();
+      const poses = [
+        ['leftforearm', [-1, 0, 0], .24, .035],
+        ['rightforearm', [-1, 0, 0], .11, .025],
+        ['spine1', [0, 0, 1], .056, .025],
+        ['head', [0, 0, 1], -.045, .023],
+      ];
+      const pose = poses.find(([suffix]) => name.endsWith(suffix));
+      if (!pose) return;
+      const [, axis, amount, sway] = pose;
+      this._posture.push({
+        bone, axis: new THREE.Vector3(...axis), amount, sway,
+        base: bone.quaternion.clone(), applied: new THREE.Quaternion(),
+      });
+    });
+  },
+
+  relaxPosture: function(time) {
+    if (this.data.guide === 'laviche' && window.MallTours?.walking) return;
+    this.el.object3D.getWorldQuaternion(this._hostRotation || (this._hostRotation = new THREE.Quaternion()));
+    for (const pose of this._posture) {
+      const { bone, axis, amount, sway, base, applied } = pose;
+      if (Math.abs(bone.quaternion.dot(applied)) < .9999998) base.copy(bone.quaternion);
+      bone.parent.getWorldQuaternion(this._parentRotation).invert();
+      this._axis.copy(axis).applyQuaternion(this._hostRotation).applyQuaternion(this._parentRotation);
+      this._poseDelta.setFromAxisAngle(this._axis, amount + sway * Math.sin(time / 1140));
+      bone.quaternion.copy(base).premultiply(this._poseDelta);
+      applied.copy(bone.quaternion);
+    }
+  },
+
   tick: function(time, delta) {
+    this.relaxPosture(time);
     // Only check every 3rd frame for performance
     this.elapsed += Math.min(delta || 0, 100);
     this._frameCount++;
