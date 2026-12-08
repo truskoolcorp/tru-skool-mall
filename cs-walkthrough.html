@@ -12,6 +12,7 @@
   <script src="js/voice-narration.js" defer></script>
   <script src="js/voice-input.js?v=concierge-mode" defer></script>
   <script src="js/host-hand-pose.js" defer></script>
+  <script src="js/visitor-footsteps.js" defer></script>
   <script src="js/cs-walkthrough.js?v=mall-sightline" defer></script>
   <script src="js/cs-room-experiences.js?v=coastal-credits" defer></script>
   <script src="js/coastal-materials.js" defer></script>
@@ -39,7 +40,7 @@
     <a-entity id="tour-ambient" light="type: ambient; color: #fff0dc; intensity: 0.62"></a-entity>
     <a-entity light="type: directional; color: #fff3e4; intensity: 0.32" position="-5 8 -6"></a-entity>
     <a-entity id="tour-signs"></a-entity>
-    <a-entity id="tour-rig" tank-controls="walkSpeed: 2; turnSpeed: 1.6; enabled: false">
+    <a-entity id="tour-rig" visitor-footsteps tank-controls="walkSpeed: 2; turnSpeed: 1.6; enabled: false">
       <a-entity id="tour-camera" camera look-controls="pointerLockEnabled: false" position="0 1.62 0"></a-entity>
     </a-entity>
   </a-scene>
