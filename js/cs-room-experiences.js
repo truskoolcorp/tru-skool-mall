@@ -10,21 +10,21 @@
       links: [['View artwork', '/gallery/where-the-brass-meets-the-tide'], ['Explore the collection', '/gallery']],
     },
     {
-      room: 'Show Kitchen', point: [17.45, 2.12, -12.32],
+      room: 'Show Kitchen',
       title: 'Five Tables, One Kitchen',
       tag: 'Andromeda Zouganelis · Digital cookbook',
       description: 'Explore Andromeda’s 20 plant-forward recipes and two menus for sharing. Preview the cookbook and see the current price on its product page.',
       links: [['Preview or buy the cookbook', '/kitchen/five-tables-one-kitchen?from=kitchen'], ['Explore The Kitchen', '/kitchen']],
     },
     {
-      room: 'Stage', point: [6, 2.12, -10.16],
+      room: 'Stage',
       title: 'What’s on stage',
       tag: 'Live music, comedy and spoken word',
       description: 'See confirmed sessions, past programming and entry details on the Stage and events pages.',
       links: [['See Stage programming', '/stage'], ['View the event calendar', '/events']],
     },
     {
-      room: 'Main Lounge & Bar', point: [17.6, 2.12, -10.08],
+      room: 'Main Lounge & Bar',
       title: 'From behind the bar',
       tag: 'Mixology and menu previews',
       description: 'Explore Café Sativa’s bar menu and mixology programming.',
@@ -45,14 +45,14 @@
       links: [['Visit At the Table', '/at-the-table'], ['View the event calendar', '/events']],
     },
     {
-      room: 'Beach Courtyard', point: [18, 2.32, -0.15],
+      room: 'Beach Courtyard',
       title: 'Courtyard events',
       tag: 'Calendar and event inquiries',
       description: 'See what’s on across Café Sativa or ask about hosting, sponsoring or vending at a future gathering.',
       links: [['View the event calendar', '/events'], ['Contact Café Sativa', '/contact']],
     },
     {
-      room: 'Cold Stoned', point: [9.78, 2.12, -12.32],
+      room: 'Cold Stoned',
       title: 'Freya’s gelato counter',
       tag: 'Tenerife opening menu preview',
       description: 'Explore the planned tasting flight, pineapple-lime sorbet and other flavors. The menu is a preview.',
@@ -131,106 +131,26 @@
   dialog.addEventListener('close', () => { window.__csModalOpen = false; });
 
   if (!window.AFRAME) return;
-  const gallery = rooms[0];
   const venue = document.getElementById('venue');
-  const wallLabel = document.createElement('div');
-  wallLabel.className = 'tour-room-tag';
-  wallLabel.hidden = true;
-  const artworkButton = button('View artwork', () => open(() => showRoom(gallery)));
-  const artworkTip = document.createElement('span');
-  artworkTip.id = 'gallery-wall-tip';
-  artworkTip.setAttribute('role', 'tooltip');
-  artworkTip.textContent = gallery.title + ' · ' + gallery.tag;
-  artworkButton.setAttribute('aria-describedby', artworkTip.id);
-  wallLabel.append(artworkButton, artworkTip);
-  tags.append(wallLabel);
+  const exhibitLocations = [
+    ['Gallery_floor', .5, 'Featured artwork'],
+    ['Show_kitchen_and_class_floor', .5, 'Andromeda’s cookbook'],
+    ['Stage_and_cabaret_floor', .5, 'Stage program'],
+    ['Main_Lounge_and_Horseshoe_Bar_floor', .2, 'Bar menu'],
+    ['Main_Lounge_and_Horseshoe_Bar_floor', .5, 'Cigar Lounge listening station'],
+    ['Main_Lounge_and_Horseshoe_Bar_floor', .8, 'At the Table program'],
+    ['Beach_courtyard_floor', .5, 'Courtyard events board'],
+    ['Cold_Stoned_floor', .5, 'Freya’s flavor board'],
+  ];
+  const exhibits = [];
+  let mounted = false;
 
-  let artwork;
-  const artworkLabelPoint = new THREE.Vector3();
-
-  function mountGalleryArt() {
-    if (artwork) return;
-    const model = venue.getObject3D('mesh');
-    const floor = model?.getObjectByName('Gallery_floor');
-    if (!floor) return;
-    model.updateWorldMatrix(true, true);
-    const bounds = new THREE.Box3().setFromObject(floor);
-    const rear = model.getObjectByName('Gallery_rear');
-    const rearBounds = rear && new THREE.Box3().setFromObject(rear);
-    const x = (bounds.min.x + bounds.max.x) / 2;
-    const y = bounds.max.y + 1.65;
-    const z = Math.max(bounds.min.z, rearBounds?.max.z ?? bounds.min.z) + .065;
-    const width = 1.55;
-    new THREE.TextureLoader().load('/exhibits/where-the-brass-meets-the-tide.webp', texture => {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      const height = width * texture.image.height / texture.image.width;
-      const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(width + .075, height + .075, .035),
-        new THREE.MeshStandardMaterial({ color: '#36271d', roughness: .8 })
-      );
-      frame.position.set(x, y, z);
-      artwork = new THREE.Mesh(
-        new THREE.PlaneGeometry(width, height),
-        new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
-      );
-      artwork.position.z = .019;
-      frame.add(artwork);
-      scene.object3D.add(frame);
-      artworkLabelPoint.set(x, y - height / 2 - .18, z + .025);
-    });
-  }
-
-  venue.addEventListener('model-loaded', mountGalleryArt);
-  mountGalleryArt();
-
-  function enableArtworkPointer() {
-    const canvas = scene.canvas;
-    const pointer = new THREE.Vector2();
-    const ray = new THREE.Raycaster();
-    let press;
-
-    function hitsArtwork(event) {
-      if (!artwork || wallLabel.hidden || dialog.open || !scene.camera) return false;
-      const bounds = canvas.getBoundingClientRect();
-      pointer.set(
-        (event.clientX - bounds.left) / bounds.width * 2 - 1,
-        1 - (event.clientY - bounds.top) / bounds.height * 2
-      );
-      ray.setFromCamera(pointer, scene.camera);
-      return ray.intersectObject(artwork, false).length > 0;
-    }
-
-    canvas.addEventListener('pointermove', event => {
-      const hover = hitsArtwork(event);
-      wallLabel.classList.toggle('is-artwork-hovered', hover);
-      canvas.style.cursor = hover ? 'pointer' : '';
-    });
-    canvas.addEventListener('pointerleave', () => {
-      wallLabel.classList.remove('is-artwork-hovered');
-      canvas.style.cursor = '';
-      press = null;
-    });
-    canvas.addEventListener('pointercancel', () => { press = null; });
-    canvas.addEventListener('pointerdown', event => {
-      if (event.button === 0 && hitsArtwork(event)) press = event;
-    });
-    canvas.addEventListener('pointerup', event => {
-      const start = press;
-      press = null;
-      if (start?.pointerId === event.pointerId &&
-          Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) < 7 &&
-          hitsArtwork(event)) open(() => showRoom(gallery));
-    });
-  }
-
-  if (scene.canvas) enableArtworkPointer();
-  else scene.addEventListener('render-target-loaded', enableArtworkPointer, { once: true });
-
-  const markers = rooms.filter(room => room.point).map((room, index) => {
+  function makeLabel(room, index, artwork) {
     const marker = document.createElement('div');
     marker.className = 'tour-room-tag';
     marker.hidden = true;
-    const trigger = button(room.room, () => open(() => showRoom(room)));
+    const trigger = button(artwork ? 'View artwork' : 'Explore ' + room.room,
+      () => open(() => showRoom(room)));
     const tip = document.createElement('span');
     tip.id = 'tour-room-tip-' + index;
     tip.setAttribute('role', 'tooltip');
@@ -238,8 +158,147 @@
     trigger.setAttribute('aria-describedby', tip.id);
     marker.append(trigger, tip);
     tags.append(marker);
-    return { marker, point: new THREE.Vector3(...room.point) };
-  });
+    return marker;
+  }
+
+  function printDisplay(title, roomName) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 768;
+    canvas.height = 384;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#211b16';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.strokeStyle = '#ab8d62';
+    context.lineWidth = 6;
+    context.strokeRect(17, 17, 734, 350);
+    context.textAlign = 'center';
+    context.fillStyle = '#e5cda9';
+    context.font = '26px sans-serif';
+    context.fillText(roomName.toUpperCase(), 384, 99, 630);
+    context.fillStyle = '#fff4df';
+    context.font = '53px Georgia';
+    context.fillText(title, 384, 220, 650);
+    context.font = '24px sans-serif';
+    context.fillText('Select to explore', 384, 298);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
+
+  function mountExhibits() {
+    const model = venue.getObject3D('mesh');
+    if (!model || mounted) return;
+    mounted = true;
+    model.updateWorldMatrix(true, true);
+
+    rooms.forEach((room, index) => {
+      const [floorName, xFraction, displayTitle] = exhibitLocations[index];
+      const floor = model.getObjectByName(floorName);
+      if (!floor) return;
+      const bounds = new THREE.Box3().setFromObject(floor);
+      const isArt = index === 0;
+      const x = THREE.MathUtils.lerp(bounds.min.x, bounds.max.x, xFraction);
+      const y = bounds.max.y + (isArt ? 1.65 : 1.45);
+      const z = isArt ? bounds.min.z + .16 : bounds.min.z + Math.min(.95, (bounds.max.z - bounds.min.z) * .22);
+      const width = isArt ? 1.65 : 1.05;
+
+      function place(texture) {
+        const height = width * texture.image.height / texture.image.width;
+        const frame = new THREE.Mesh(
+          new THREE.BoxGeometry(width + .075, height + .075, .035),
+          new THREE.MeshStandardMaterial({ color: '#36271d', roughness: .8 })
+        );
+        frame.position.set(x, y, z);
+        const face = new THREE.Mesh(
+          new THREE.PlaneGeometry(width, height),
+          new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
+        );
+        face.position.z = .019;
+        frame.add(face);
+        if (!isArt) {
+          const stand = new THREE.Mesh(
+            new THREE.BoxGeometry(.09, y - bounds.max.y, .09),
+            new THREE.MeshStandardMaterial({ color: '#36271d' })
+          );
+          stand.position.y = -(y - bounds.max.y) / 2;
+          frame.add(stand);
+        }
+        scene.object3D.add(frame);
+        exhibits.push({
+          room, face, marker: makeLabel(room, index, isArt),
+          point: new THREE.Vector3(x, y - height / 2 - .18, z + .025),
+        });
+      }
+
+      if (isArt) {
+        new THREE.TextureLoader().load('/exhibits/where-the-brass-meets-the-tide.webp', texture => {
+          texture.colorSpace = THREE.SRGBColorSpace;
+          place(texture);
+        });
+      } else {
+        place(printDisplay(displayTitle, room.room));
+      }
+    });
+  }
+
+  venue.addEventListener('model-loaded', mountExhibits);
+  mountExhibits();
+
+  function enableExhibitPointer() {
+    const canvas = scene.canvas;
+    const pointer = new THREE.Vector2();
+    const ray = new THREE.Raycaster();
+    let press;
+    let hovered;
+
+    function hitExhibit(event) {
+      if (dialog.open || !scene.camera) return;
+      const bounds = canvas.getBoundingClientRect();
+      pointer.set(
+        (event.clientX - bounds.left) / bounds.width * 2 - 1,
+        1 - (event.clientY - bounds.top) / bounds.height * 2
+      );
+      ray.setFromCamera(pointer, scene.camera);
+      const visible = exhibits.filter(exhibit => !exhibit.marker.hidden);
+      const hit = ray.intersectObjects(visible.map(exhibit => exhibit.face), false)[0];
+      if (!hit) return;
+      // Do not select displays through the room walls or furniture.
+      const model = venue.getObject3D('mesh');
+      const obstruction = model && ray.intersectObject(model, true)[0];
+      if (obstruction && obstruction.distance < hit.distance - .025) return;
+      return visible.find(exhibit => exhibit.face === hit.object);
+    }
+
+    function setHover(next) {
+      if (hovered === next) return;
+      hovered?.marker.classList.remove('is-artwork-hovered');
+      hovered = next;
+      hovered?.marker.classList.add('is-artwork-hovered');
+      canvas.style.cursor = hovered ? 'pointer' : '';
+    }
+
+    canvas.addEventListener('pointermove', event => setHover(hitExhibit(event)));
+    canvas.addEventListener('pointerleave', () => {
+      setHover(undefined);
+      press = null;
+    });
+    canvas.addEventListener('pointercancel', () => { press = null; });
+    canvas.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      const exhibit = hitExhibit(event);
+      if (exhibit) press = { event, exhibit };
+    });
+    canvas.addEventListener('pointerup', event => {
+      const start = press;
+      press = null;
+      if (start?.event.pointerId === event.pointerId &&
+          Math.hypot(event.clientX - start.event.clientX, event.clientY - start.event.clientY) < 7 &&
+          hitExhibit(event) === start.exhibit) open(() => showRoom(start.exhibit.room));
+    });
+  }
+
+  if (scene.canvas) enableExhibitPointer();
+  else scene.addEventListener('render-target-loaded', enableExhibitPointer, { once: true });
 
   AFRAME.registerComponent('cs-room-tags', {
     init() {
@@ -251,12 +310,11 @@
       const canvas = scene.canvas;
       if (!camera || !canvas) return;
       const bounds = canvas.getBoundingClientRect();
-      const visibleMarkers = artwork ? [...markers, { marker: wallLabel, point: artworkLabelPoint }] : markers;
-      for (const { marker, point } of visibleMarkers) {
+      for (const { marker, point } of exhibits) {
         this.view.copy(point).applyMatrix4(camera.matrixWorldInverse);
         this.screen.copy(this.view).applyMatrix4(camera.projectionMatrix);
         const { x, y } = this.screen;
-        marker.hidden = this.view.z >= -.25 || this.view.lengthSq() > (marker === wallLabel ? 64 : 25) ||
+        marker.hidden = this.view.z >= -.25 || this.view.lengthSq() > 64 ||
           Math.abs(x) > .84 || Math.abs(y) > .65;
         if (marker.hidden) continue;
         marker.style.left = bounds.left + (x + 1) * bounds.width / 2 + 'px';
