@@ -102,6 +102,53 @@
   rig.setAttribute('cs-room-bounds', '');
   timeout = setTimeout(fail, 45000);
   model.addEventListener('model-error', fail);
+  function placeConcierge(venue) {
+    const desk = new THREE.Box3();
+    const partBounds = new THREE.Box3();
+    venue.traverse(object => {
+      if (!object.isMesh || !/(reception|concierge|host.?desk|entry.?desk)/i.test(object.name)) return;
+      partBounds.setFromObject(object);
+      const center = partBounds.getCenter(new THREE.Vector3());
+      if (Math.hypot(center.x - spawn.x, center.z - spawn.z) < 6 && partBounds.max.y < 1.5) {
+        desk.union(partBounds);
+      }
+    });
+    const center = desk.getCenter(new THREE.Vector3());
+    // The guest path is on the south side of the reception desk.
+    const hostX = desk.isEmpty() ? -1.65 : center.x;
+    const hostZ = desk.isEmpty() ? -12.86 : desk.min.z - .28;
+    const host = document.createElement('a-entity');
+    host.id = 'walkthrough-laviche';
+    host.setAttribute('position', { x: hostX, y: .035, z: hostZ });
+    host.setAttribute('rotation', { x: 0, y: -25, z: 0 });
+    host.setAttribute('gltf-model', 'url(assets/models/props/concierge-laviche.glb)');
+    host.addEventListener('model-loaded', () => {
+      const idle = host.getObject3D('mesh').animations.find(clip => /idle|stand/i.test(clip.name));
+      if (idle) host.setAttribute('walkthrough-host-idle', idle.name);
+    }, { once: true });
+    model.sceneEl.append(host);
+
+    const light = document.createElement('a-entity');
+    light.setAttribute('position', { x: hostX - .5, y: 2.45, z: hostZ + .85 });
+    light.setAttribute('light', 'type: point; color: #fff0dd; intensity: 1.2; distance: 4; decay: 2');
+    model.sceneEl.append(light);
+  }
+
+  AFRAME.registerComponent('walkthrough-host-idle', {
+    schema: { type: 'string' },
+    init() {
+      const mesh = this.el.getObject3D('mesh');
+      this.mixer = new THREE.AnimationMixer(mesh);
+      this.mixer.clipAction(THREE.AnimationClip.findByName(mesh.animations, this.data)).play();
+    },
+    tick(time, delta) {
+      this.mixer.update(Math.min(delta, 100) / 1000);
+    },
+    remove() {
+      this.mixer.stopAllAction();
+    },
+  });
+
   function startTour() {
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
@@ -140,6 +187,7 @@
       return;
     }
     clearTimeout(timeout);
+    placeConcierge(venue);
     resetView();
     ready = true;
     rig.setAttribute('tank-controls', 'enabled', true);
