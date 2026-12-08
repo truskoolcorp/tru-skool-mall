@@ -101,35 +101,25 @@
     return e;
   }
 
-  // Simple vertical gradient skybox using a large sphere with custom shader.
-  // Falls back to solid color if shader support is questionable.
   function makeSkybox(theme) {
-    const sky = document.createElement('a-entity');
-    sky.id = 'plaza-sky';
-
-    // Big sphere, rendered inside
-    const sphere = document.createElement('a-sphere');
-    sphere.setAttribute('radius', 500);
-    sphere.setAttribute('segments-height', 32);
-    sphere.setAttribute('segments-width', 32);
-    // Use a material with vertex-color gradient by setting back-facing
-    // material. A-Frame's 'a-sky' supports `color` only, so we emulate
-    // a gradient using a 1px tall CSS canvas texture.
+    const sky = el('a-entity', { id: 'plaza-sky' });
     const canvas = document.createElement('canvas');
-    canvas.width = 4; canvas.height = 256;
-    const ctx = canvas.getContext('2d');
-    const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, theme.skyTop);
-    grad.addColorStop(0.55, theme.skyMid);
-    grad.addColorStop(1, theme.skyBottom);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 4, 256);
-    const dataUrl = canvas.toDataURL('image/png');
-    sphere.setAttribute('material',
-      `shader: flat; src: ${dataUrl}; side: back; fog: false`);
-    sphere.setAttribute('scale', '-1 1 1'); // flip so we see inside
-    sky.appendChild(sphere);
-
+    canvas.width = 8;
+    canvas.height = 256;
+    const context = canvas.getContext('2d');
+    const gradient = context.createLinearGradient(0, 0, 0, 256);
+    gradient.addColorStop(0, theme.skyTop);
+    gradient.addColorStop(.4, theme.skyMid);
+    gradient.addColorStop(.53, theme.skyBottom);
+    gradient.addColorStop(1, theme.skyBottom);
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 8, 256);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(460, 40, 24),
+      new THREE.MeshBasicMaterial({ map: texture, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false }));
+    mesh.renderOrder = -10;
+    sky.setObject3D('mesh', mesh);
     return sky;
   }
 
@@ -196,29 +186,75 @@
     return g;
   }
 
-  // Palm tree — simple trunk + fronds at top. Purely decorative, not solid.
+  let bark;
   function makePalm(x, z) {
-    const tree = document.createElement('a-entity');
-    tree.setAttribute('position', `${x} 0 ${z}`);
-
-    const trunk = document.createElement('a-cylinder');
-    trunk.setAttribute('position', '0 3 0');
-    trunk.setAttribute('radius', 0.2);
-    trunk.setAttribute('height', 6);
-    trunk.setAttribute('material', 'color: #6b4a2a; roughness: 0.9');
-    tree.appendChild(trunk);
-
-    // Fronds — 6 radial planes angled down
-    for (let i = 0; i < 6; i++) {
-      const frond = document.createElement('a-plane');
-      frond.setAttribute('width', 3);
-      frond.setAttribute('height', 0.8);
-      frond.setAttribute('position', `0 6 0`);
-      frond.setAttribute('rotation', `-30 ${i * 60} 0`);
-      frond.setAttribute('material', 'color: #3a7a3a; side: double; opacity: 0.9; transparent: true');
-      tree.appendChild(frond);
+    const tree = el('a-entity', { position: `${x} 0 ${z}` });
+    const group = new THREE.Group();
+    tree.setObject3D('mesh', group);
+    if (!bark) {
+      bark = new THREE.TextureLoader().load('/environment/palm-bark.jpg');
+      bark.colorSpace = THREE.SRGBColorSpace;
+      bark.wrapT = THREE.RepeatWrapping;
+      bark.repeat.y = 3;
+      bark.anisotropy = 4;
     }
+    const height = 5.65 + .52 * Math.cos(x * 1.7);
+    const lean = .58 * Math.sin(x * 1.72);
+    const trunkGeometry = new THREE.CylinderGeometry(.13, .25, height, 12, 19);
+    const trunkVertices = trunkGeometry.attributes.position;
+    for (let i = 0; i < trunkVertices.count; i++) {
+      const t = (trunkVertices.getY(i) + height / 2) / height;
+      trunkVertices.setX(i, trunkVertices.getX(i) + lean * t * t);
+      trunkVertices.setZ(i, trunkVertices.getZ(i) + .24 * t * t);
+    }
+    trunkGeometry.computeVertexNormals();
+    const trunk = new THREE.Mesh(trunkGeometry, new THREE.MeshStandardMaterial({
+      color: '#b7a08a', map: bark, roughness: .92,
+    }));
+    trunk.position.y = height / 2;
+    group.add(trunk);
 
+    const foliage = [];
+    const colors = [];
+    const shade = new THREE.Color();
+    const stalks = [];
+    const crown = new THREE.Vector3(lean, height, .24);
+    for (let i = 0; i < 16; i++) {
+      const angle = i * 2.39996 + x;
+      const front = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+      const side = new THREE.Vector3(-front.z, 0, front.x);
+      const length = 2.25 + .65 * Math.sin(i * 3.17 + z);
+      const rise = .58 + .5 * Math.cos(i * 1.6);
+      const curve = t => crown.clone().addScaledVector(front, length * t)
+        .add(new THREE.Vector3(0, rise * Math.sin(t * Math.PI) - t * t * (.37 + (i % 4) * .19), 0));
+      for (let j = 0; j < 19; j++) stalks.push(...curve(j / 19).toArray(), ...curve((j + 1) / 19).toArray());
+      for (let j = 2; j < 19; j++) {
+        const t = j / 20;
+        const base = curve(t);
+        const width = .53 * Math.sin(Math.PI * t) + .05;
+        for (const sign of [-1, 1]) {
+          const tip = base.clone().addScaledVector(side, width * sign).addScaledVector(front, .28);
+          tip.y -= .21 + .12 * t;
+          const ridge = base.clone().lerp(tip, .54);
+          ridge.y += .035;
+          const edge = base.clone().addScaledVector(front, .105);
+          foliage.push(...base.toArray(), ...edge.toArray(), ...ridge.toArray(),
+            ...edge.toArray(), ...tip.toArray(), ...ridge.toArray());
+          shade.setHSL(.23 + .035 * Math.sin(i), .39 + .12 * (j % 2), .21 + .095 * t + .025 * sign);
+          for (let k = 0; k < 6; k++) colors.push(shade.r, shade.g, shade.b);
+        }
+      }
+    }
+    const leafGeometry = new THREE.BufferGeometry();
+    leafGeometry.setAttribute('position', new THREE.Float32BufferAttribute(foliage, 3));
+    leafGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    leafGeometry.computeVertexNormals();
+    group.add(new THREE.Mesh(leafGeometry, new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: .73, side: THREE.DoubleSide,
+    })));
+    const ribs = new THREE.BufferGeometry();
+    ribs.setAttribute('position', new THREE.Float32BufferAttribute(stalks, 3));
+    group.add(new THREE.LineSegments(ribs, new THREE.LineBasicMaterial({ color: '#5d6940' })));
     return tree;
   }
 
@@ -308,8 +344,9 @@
     p.setAttribute('position', `${PLAZA.centerX} 0.01 ${PLAZA.centerZ}`);
     p.setAttribute('width', PLAZA.width);
     p.setAttribute('height', PLAZA.depth);
-    p.setAttribute('material',
-      `color: ${theme.pavingColor}; roughness: ${theme.pavingRoughness}; metalness: 0.05`);
+    p.setAttribute('material', theme.tree === 'palm'
+      ? 'src: /environment/sand-color.jpg; normalMap: /environment/sand-normal.jpg; normalScale: .42 .42; repeat: 12 7; color: #decdb6; roughness: .96'
+      : `color: ${theme.pavingColor}; roughness: ${theme.pavingRoughness}; metalness: 0.05`);
     return p;
   }
 
@@ -356,87 +393,40 @@
     return g;
   }
 
-  // ═══ Ambient audio — lightweight synthesized (no network fetch) ═══
-  let _audioCtx = null;
-  let _audioNode = null;
+  let coastAudio;
+  let coastTimer;
+  let unlockCoast;
+
+  function stopAmbient() {
+    if (unlockCoast) document.removeEventListener('pointerdown', unlockCoast);
+    clearInterval(coastTimer);
+    coastAudio?.pause();
+    coastAudio = null;
+  }
 
   function startAmbient(type) {
     stopAmbient();
-    try {
-      _audioCtx = _audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    } catch (e) {
-      return;  // silent if audio not supported
+    if (type !== 'surf') return;
+    const audio = new Audio('/environment/coastal-waves.opus');
+    audio.loop = true;
+    audio.preload = 'none';
+    audio.volume = 0;
+    coastAudio = audio;
+
+    function updateVolume() {
+      const position = document.getElementById('camera-rig')?.object3D.position;
+      const outside = THREE.MathUtils.smoothstep(position?.z ?? 0, 2.5, 15);
+      const duck = window.VoiceNarration?._currentAudio?.paused === false ? .25 : 1;
+      const target = document.hidden ? 0 : outside * .095 * duck;
+      audio.volume = THREE.MathUtils.lerp(audio.volume, target, .22);
     }
-    const ctx = _audioCtx;
-    if (ctx.state === 'suspended') {
-      ctx.resume();
-    }
 
-    if (type === 'surf') {
-      // Soft low-frequency noise + filtered hiss = distant surf
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
-      const d = buffer.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      const src = ctx.createBufferSource();
-      src.buffer = buffer;
-      src.loop = true;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 380;
-      filter.Q.value = 0.7;
-
-      const gain = ctx.createGain();
-      gain.gain.value = 0.08;
-
-      // Slow amplitude LFO for wave rhythm
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = 0.18;
-      const lfoGain = ctx.createGain();
-      lfoGain.gain.value = 0.04;
-      lfo.connect(lfoGain);
-      lfoGain.connect(gain.gain);
-      lfo.start();
-
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start();
-
-      _audioNode = { src, filter, gain, lfo };
-    } else if (type === 'cityhum') {
-      // Low steady drone + occasional distant horn
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
-      const d = buffer.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      const src = ctx.createBufferSource();
-      src.buffer = buffer;
-      src.loop = true;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 180;
-      filter.Q.value = 0.4;
-
-      const gain = ctx.createGain();
-      gain.gain.value = 0.06;
-
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start();
-
-      _audioNode = { src, filter, gain };
-    }
-  }
-
-  function stopAmbient() {
-    if (!_audioNode) return;
-    try {
-      if (_audioNode.src) _audioNode.src.stop();
-      if (_audioNode.lfo) _audioNode.lfo.stop();
-    } catch (e) {}
-    _audioNode = null;
+    unlockCoast = () => {
+      audio.play().then(() => document.removeEventListener('pointerdown', unlockCoast)).catch(() => {});
+    };
+    document.addEventListener('pointerdown', unlockCoast);
+    unlockCoast();
+    coastTimer = setInterval(updateVolume, 150);
   }
 
   // ═══ Plaza render / rerender ═══
@@ -455,7 +445,8 @@
 
     clearPlaza();
 
-    // Sky
+    // Keep a single sky dome to avoid depth interference at the horizon.
+    scene.querySelector('a-sky')?.setAttribute('visible', false);
     scene.appendChild(makeSkybox(theme));
 
     // Distant scenery silhouette
