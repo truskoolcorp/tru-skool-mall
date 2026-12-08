@@ -16,15 +16,17 @@
     const uvs = geometry.attributes.uv;
     const colors = [];
     const color = new THREE.Color();
+    const wet = new THREE.Color('#a78e69');
     for (let i = 0; i < positions.count; i++) {
       const x = positions.getX(i);
       const z = positions.getZ(i);
       const shore = shoreline(x);
       const slope = (z - terraceEdge) / (shore - terraceEdge);
       const detail = Math.sin(x * .43 + z * .68) * Math.sin(z * .42 - x * .26) * .075;
-      positions.setY(i, -.09 - slope * 1.05 + detail * Math.min(1, Math.max(0, slope * 4)));
+      const dunes = Math.max(0, Math.sin(x * .12 + .7)) * Math.exp(-((z - 9.5) ** 2) / 15) * .29;
+      positions.setY(i, -.09 - slope * 1.05 + detail * Math.min(1, Math.max(0, slope * 4)) + dunes);
       uvs.setXY(i, x / 2.15, z / 2.15);
-      color.set('#fff2d6').lerp(new THREE.Color('#a78e69'), THREE.MathUtils.smoothstep(slope, .68, 1));
+      color.set('#fff2d6').lerp(wet, THREE.MathUtils.smoothstep(slope, .68, 1));
       colors.push(color.r, color.g, color.b);
     }
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -40,10 +42,52 @@
     const finish = new THREE.MeshStandardMaterial({
       map: albedo, normalMap: normal, normalScale: new THREE.Vector2(.27, .27),
       roughness: .94, vertexColors: true,
+      emissiveMap: albedo, emissive: '#e8d4b0', emissiveIntensity: .34,
     });
     const beach = new THREE.Mesh(geometry, finish);
     beach.name = 'Café Sativa sloping sand shore';
     return beach;
+  }
+
+  function makeShoreDetails(sand) {
+    const details = new THREE.Group();
+    const ground = new THREE.PlaneGeometry(154, 80).rotateX(-Math.PI / 2);
+    ground.translate(22, -.31, terraceEdge - 40);
+    const baseMaterial = sand.material.clone();
+    baseMaterial.vertexColors = false;
+    const groundUVs = ground.attributes.uv;
+    for (let i = 0; i < groundUVs.count; i++) {
+      groundUVs.setXY(i, groundUVs.getX(i) * 62, groundUVs.getY(i) * 34);
+    }
+    details.add(new THREE.Mesh(ground, baseMaterial));
+
+    const basalt = new THREE.IcosahedronGeometry(1, 2);
+    const vertices = basalt.attributes.position;
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
+      const scale = 1 + .13 * Math.sin(x * 13 + y * 18 + z * 7) + .09 * Math.cos(x * 9 - z * 21);
+      vertices.setXYZ(i, x * scale, y * scale, z * scale);
+    }
+    basalt.computeVertexNormals();
+    const stones = new THREE.InstancedMesh(basalt, new THREE.MeshStandardMaterial({
+      color: '#b2a399', roughness: .95,
+    }), 24);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < stones.count; i++) {
+      const cluster = i % 2 ? 39 : 2;
+      const x = cluster + Math.sin(i * 2.4) * (1.3 + i * .12);
+      const z = 13 + Math.cos(i * 1.94) * (1 + i * .09);
+      const height = -.09 - (z - terraceEdge) / (shoreline(x) - terraceEdge) * 1.05;
+      const scale = .11 + .16 * (1 + Math.cos(i * 5.2));
+      dummy.position.set(x, height + scale * .22, z);
+      dummy.rotation.set(i * .15, i * 1.13, i * .24);
+      dummy.scale.set(scale * 1.9, scale * .66, scale);
+      dummy.updateMatrix();
+      stones.setMatrixAt(i, dummy.matrix);
+      stones.setColorAt(i, new THREE.Color().setHSL(.055 + i % 3 * .018, .10, .22 + i % 6 * .024));
+    }
+    details.add(stones);
+    return details;
   }
 
   const surfaceVertex = `
@@ -71,13 +115,13 @@
           float depth = pos.y-shore;
           float nearWater = smoothstep(-1.,15.,depth);
           float drift = sin(pos.x*.23 + pos.y*.13)*.67 + sin(pos.x*.47-pos.y*.26)*.23;
-          float u = dot(pos,vec2(.34,.94))*1.12 + seconds*1.35 + drift;
-          float v = dot(pos,vec2(-.61,.79))*1.87 - seconds*.79 + drift*.8;
+          float u = dot(pos,vec2(.34,.94))*1.12 + seconds*1.35 + drift*1.45;
+          float v = dot(pos,vec2(-.61,.79))*1.87 - seconds*.79 + drift*1.22;
           float w = dot(pos,vec2(.83,.56))*3.27 + seconds*1.77;
           vec3 observer = cameraPosition-worldPoint;
           float distanceToEye = length(observer);
           vec3 eye = normalize(observer);
-          float detail = 1.-smoothstep(80.,290.,distanceToEye);
+          float detail = 1.-smoothstep(34.,200.,distanceToEye);
           vec3 normal = normalize(vec3((.07*cos(u)-.042*cos(v)+.02*sin(w))*detail,1.,
             (.1*cos(u)+.054*cos(v)+.019*sin(w))*detail));
           float reflection = pow(1.-clamp(dot(eye,normal),0.,1.),4.0);
@@ -88,9 +132,9 @@
           color = mix(color,vec3(.39,.55,.63),reflection*.70);
           vec3 sun = normalize(vec3(-.44,.32,.75));
           color += vec3(.76,.67,.53)*pow(max(0.,dot(normal,normalize(eye+sun))),70.)*.32*detail;
-          float wave = sin(depth*2.9 + drift - seconds*1.35);
+          float wave = sin(depth*2.55 + drift*1.3 - seconds*1.18);
           float foam = smoothstep(.83,1.,wave)*smoothstep(-2.,0.,depth)*(1.-smoothstep(2.,6.5,depth));
-          color = mix(color,vec3(.73,.80,.76),foam*(.37+.20*sin(u*2.)));
+          color = mix(color,vec3(.73,.80,.76),foam*(.42+.24*sin(u*2.+v)));
           color = mix(color,vec3(.53,.63,.66),smoothstep(120.,860.,distanceToEye)*.81);
           gl_FragColor = vec4(color,1.);
           #include <tonemapping_fragment>
@@ -141,13 +185,39 @@
   AFRAME.registerComponent('cs-beach-view', {
     init() {
       const coast = new THREE.Group();
-      coast.add(makeBeach(), makeSky());
+      const sand = makeBeach();
+      coast.add(sand, makeSky(), makeShoreDetails(sand));
       this.sea = makeSea();
       coast.add(this.sea);
       this.el.setObject3D('coastline', coast);
+      this.rig = document.getElementById('tour-rig');
+      this.surf = new Audio('/environment/coastal-waves.opus');
+      this.surf.loop = true;
+      this.surf.volume = 0;
+      this.surf.preload = 'none';
+      this.trySurf = () => this.surf.play().then(() => {
+        document.removeEventListener('pointerdown', this.trySurf);
+        document.removeEventListener('keydown', this.trySurf);
+      }).catch(() => {});
+      this.stopSurf = () => this.surf.pause();
+      document.addEventListener('pointerdown', this.trySurf);
+      document.addEventListener('keydown', this.trySurf);
+      window.addEventListener('pagehide', this.stopSurf);
     },
     tick(time) {
       this.sea.material.uniforms.seconds.value = time / 1000;
+      if (time - (this.lastMix || 0) < 120) return;
+      this.lastMix = time;
+      const z = this.rig?.object3D.position.z;
+      const duck = window.VoiceNarration?._currentAudio?.paused === false ? .22 : 1;
+      const level = document.hidden ? 0 : THREE.MathUtils.smoothstep(z ?? -10, -.25, 4.5) * .075 * duck;
+      this.surf.volume = THREE.MathUtils.lerp(this.surf.volume, level, .24);
+    },
+    remove() {
+      document.removeEventListener('pointerdown', this.trySurf);
+      document.removeEventListener('keydown', this.trySurf);
+      window.removeEventListener('pagehide', this.stopSurf);
+      this.stopSurf();
     },
   });
 })();
