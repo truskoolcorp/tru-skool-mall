@@ -23,7 +23,6 @@
     ['EXIT TO MALL', -3.9, 2.42, -11.57, 90],
     ['The Stage', 6, 2.45, -10.16, 180],
     ['Main Lounge', 17.6, 2.45, -10.08, 180],
-    ['The Gallery', 3.55, 2.45, -12.32, 0],
     ['Cold Stoned', 9.78, 2.45, -12.32, 0],
     ['Show Kitchen', 17.45, 2.45, -12.32, 0],
     ['Beach Courtyard', 18, 2.65, -0.15, 180],
@@ -268,6 +267,19 @@
     },
   });
 
+  function lightGallery(venue) {
+    const mounts = ['Gallery_art_mounting_panel', 'Gallery_art_mounting_panel001', 'Gallery_art_mounting_panel002'];
+    for (const name of mounts) {
+      const mount = venue.getObjectByName(name);
+      if (!mount) continue;
+      const center = new THREE.Box3().setFromObject(mount).getCenter(new THREE.Vector3());
+      const wash = new THREE.SpotLight('#ffe3bd', 2.2, 4.5, Math.PI / 7, .8, 2);
+      wash.position.set(center.x, center.y + 1.45, center.z + 1.25);
+      wash.target.position.copy(center);
+      model.sceneEl.object3D.add(wash, wash.target);
+    }
+  }
+
   function startTour() {
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
@@ -307,6 +319,7 @@
     }
     clearTimeout(timeout);
     placeConcierge(venue);
+    lightGallery(venue);
     resetView();
     ready = true;
     rig.setAttribute('tank-controls', 'enabled', true);
