@@ -61,7 +61,7 @@
       // The entrance floor ends at x=-4. Trigger before the body reaches its collision edge.
       if (previous.x >= -3.72 && x < -3.72 && previous.z > -12.64 && previous.z < -10.49) {
         leaving = true;
-        window.location.assign('index.html#cafe-sativa');
+        window.location.assign('index.html#cafe-sativa-exit');
         return;
       }
       if (canWalk(x, previous.z)) previous.x = x;
