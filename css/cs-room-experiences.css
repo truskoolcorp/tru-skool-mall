@@ -87,3 +87,9 @@
   color: #f3eadc;
   font: inherit;
 }
+
+[data-concierge-mode][aria-pressed="true"], #walkthrough-mic button {
+  background: #f6dbac;
+  color: #251e16;
+}
+#walkthrough-concierge .voice-input-status { margin: .55rem 0; }
