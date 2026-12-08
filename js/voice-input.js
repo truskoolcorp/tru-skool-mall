@@ -15,7 +15,7 @@
     window.dispatchEvent(new Event('mall:voice-preference'));
   });
 
-  function attach({ controls, send, available = () => true, label = 'Voice' }) {
+  function attach({ controls, send, available = () => true, label = 'Voice', showPreference = true }) {
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const button = document.createElement('button');
     const status = document.createElement('p');
@@ -41,9 +41,12 @@
         window.VoiceNarration?.stop();
       }
     }
-    preference.addEventListener('click', () => setSpokenReplies(!spokenReplies));
-    window.addEventListener('mall:voice-preference', updatePreference);
-    controls.after(status, preference);
+    if (showPreference) {
+      preference.addEventListener('click', () => setSpokenReplies(!spokenReplies));
+      window.addEventListener('mall:voice-preference', updatePreference);
+    }
+    if (showPreference) controls.after(status, preference);
+    else controls.after(status);
 
     let recognition = null;
     let transcript = '';
@@ -147,7 +150,7 @@
       }
     });
     window.addEventListener('pagehide', cancel);
-    updatePreference();
+    if (showPreference) updatePreference();
     return { cancel };
   }
   window.MallVoiceInput = { attach, getSpokenReplies };
