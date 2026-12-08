@@ -231,11 +231,20 @@
     if (window.MeshoptDecoder) {
       new THREE.GLTFLoader().setMeshoptDecoder(window.MeshoptDecoder).load(
         'assets/models/laviche-concrete-rose.glb?v=natural-idle-3', gltf => {
+          const anisotropy = Math.min(4, host.sceneEl.renderer.capabilities.getMaxAnisotropy());
           gltf.scene.traverse(object => {
             if (object.isMesh) {
               object.frustumCulled = false;
               const materials = Array.isArray(object.material) ? object.material : [object.material];
-              materials.forEach(material => { if (!material.metalnessMap) material.metalness = 0; });
+              materials.forEach(material => {
+                if (!material.metalnessMap) material.metalness = 0;
+                for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
+                  if (texture && texture.anisotropy < anisotropy) {
+                    texture.anisotropy = anisotropy;
+                    texture.needsUpdate = true;
+                  }
+                }
+              });
             }
             if (object.scale.x > 10) object.scale.set(1, 1, 1);
           });
