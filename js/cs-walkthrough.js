@@ -250,6 +250,7 @@
           });
           gltf.scene.animations = gltf.animations;
           host.setObject3D('mesh', gltf.scene);
+          window.relaxHostHands?.(gltf.scene);
           const idle = gltf.animations.find(clip => clip.name === 'Idle_4') ||
             gltf.animations.find(clip => /idle|stand/i.test(clip.name));
           host.components['walkthrough-host-idle']?.prepare(gltf.scene, idle);
