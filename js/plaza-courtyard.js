@@ -418,6 +418,34 @@
   const oakFoliage = new THREE.MeshStandardMaterial({ roughness: .82, side: THREE.DoubleSide });
   let oakBark;
 
+  const courtyardShadowPlane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  let courtyardShadowMaterial;
+
+  function addCourtyardShadow(group, x, z, width, depth, opacity) {
+    if (!courtyardShadowMaterial) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+      gradient.addColorStop(0, 'rgba(0,0,0,1)');
+      gradient.addColorStop(.38, 'rgba(0,0,0,.62)');
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 64);
+      courtyardShadowMaterial = new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false,
+      });
+    }
+    const material = courtyardShadowMaterial.clone();
+    material.opacity = opacity;
+    const shadow = new THREE.Mesh(courtyardShadowPlane, material);
+    shadow.name = 'Courtyard contact shade';
+    shadow.position.set(x, .018, z);
+    shadow.scale.set(width, 1, depth);
+    shadow.raycast = () => {};
+    group.add(shadow);
+  }
+
   function makeOak(x, z) {
     const tree = el('a-entity', { position: `${x} 0 ${z}` });
     const group = new THREE.Group();
@@ -481,6 +509,8 @@
       cluster(twig, .65 + .24 * variation(i + 5), i * 2 + 1);
     }
     group.add(leaves);
+    addCourtyardShadow(group, -.52, .47, 5.2, 4.1, .27);
+    addCourtyardShadow(group, 0, 0, 1.24, 1.1, .45);
     return tree;
   }
 
@@ -533,6 +563,7 @@
 
     const group = new THREE.Group();
     f.setObject3D('fountain-body', group);
+    addCourtyardShadow(group, -.23, .19, 5.35, 5.05, .46);
     const stone = new THREE.MeshStandardMaterial({
       color: theme.waterFeature === 'fountain' ? '#bcb09d' : '#686560',
       roughness: .82,
