@@ -113,9 +113,12 @@
           color = mix(color,vec3(.39,.55,.63),reflection*.70);
           vec3 sun = normalize(vec3(-.44,.32,.75));
           color += vec3(.76,.67,.53)*pow(max(0.,dot(normal,normalize(eye+sun))),70.)*.32*detail;
-          float wave = sin(depth*2.55 + drift*1.3 - seconds*1.18);
-          float foam = smoothstep(.83,1.,wave)*smoothstep(-2.,0.,depth)*(1.-smoothstep(2.,6.5,depth));
-          color = mix(color,vec3(.73,.80,.76),foam*(.42+.24*sin(u*2.+v)));
+          // Incoming breakers fragment along the curve of the beach.
+          float crest = sin(depth * 2.55 + drift * 1.3 + seconds * 1.18 + .28 * sin(pos.x * 1.6));
+          float breakup = .53 + .30 * sin(pos.x * 3.2 + depth * 2.9) * cos(pos.x * 6.7 - depth * 4.1 + seconds * .4);
+          float wash = smoothstep(-1.6, -.15, depth) * (1. - smoothstep(2., 6.5, depth));
+          float foam = smoothstep(.68, .96, crest) * breakup + smoothstep(.92, .99, crest) * .28;
+          color = mix(color, vec3(.73,.80,.76), foam * wash * .64);
           color = mix(color,vec3(.53,.63,.66),smoothstep(120.,860.,distanceToEye)*.81);
           gl_FragColor = vec4(color,1.);
           #include <tonemapping_fragment>
