@@ -293,6 +293,38 @@
     return tree;
   }
 
+  AFRAME.registerComponent('plaza-fountain-spray', {
+    init() {
+      const count = 108;
+      this.points = new Float32Array(count * 3);
+      this.geometry = new THREE.BufferGeometry();
+      this.geometry.setAttribute('position', new THREE.BufferAttribute(this.points, 3));
+      this.material = new THREE.PointsMaterial({
+        color: '#d9eef4', size: .022, transparent: true, opacity: .68, depthWrite: false,
+      });
+      const shower = new THREE.Points(this.geometry, this.material);
+      shower.frustumCulled = false;
+      this.el.setObject3D('spray', shower);
+    },
+    tick(time) {
+      const seconds = time / 1000;
+      for (let i = 0; i < this.points.length / 3; i++) {
+        const angle = i * 2.39996;
+        const age = (seconds * (.61 + (i % 5) * .014) + i * .618034) % 1;
+        const spread = age * (.64 + (i % 11) * .073);
+        this.points[i * 3] = Math.cos(angle) * spread;
+        this.points[i * 3 + 1] = 1.86 + 3.08 * age - 4.25 * age * age;
+        this.points[i * 3 + 2] = Math.sin(angle) * spread;
+      }
+      this.geometry.attributes.position.needsUpdate = true;
+    },
+    remove() {
+      this.el.removeObject3D('spray');
+      this.geometry.dispose();
+      this.material.dispose();
+    },
+  });
+
   function makeFountain(theme) {
     const f = document.createElement('a-entity');
     f.setAttribute('position', `${PLAZA.centerX} 0 ${PLAZA.centerZ}`);
@@ -324,14 +356,8 @@
       ped.setAttribute('material', 'color: #c8bfa8; roughness: 0.8');
       f.appendChild(ped);
 
-      // Water jet (tapered cone, emissive light blue)
-      const jet = document.createElement('a-cone');
-      jet.setAttribute('radius-bottom', 0.12);
-      jet.setAttribute('radius-top', 0.25);
-      jet.setAttribute('height', 1.6);
-      jet.setAttribute('position', '0 2.65 0');
-      jet.setAttribute('material', `color: ${theme.waterColor}; opacity: 0.5; transparent: true; emissive: ${theme.waterColor}; emissiveIntensity: 0.15`);
-      f.appendChild(jet);
+      const spray = el('a-entity', { 'plaza-fountain-spray': '' });
+      f.appendChild(spray);
     }
 
     return f;
@@ -345,7 +371,7 @@
     p.setAttribute('width', PLAZA.width);
     p.setAttribute('height', PLAZA.depth);
     p.setAttribute('material', theme.tree === 'palm'
-      ? 'src: /environment/sand-color.jpg; normalMap: /environment/sand-normal.jpg; normalScale: .42 .42; repeat: 12 7; color: #decdb6; roughness: .96'
+      ? 'src: /environment/sand-color.jpg; normalMap: /environment/sand-normal.jpg; normalScale: .42 .42; repeat: 12 7; color: #f9eddb; roughness: .96'
       : `color: ${theme.pavingColor}; roughness: ${theme.pavingRoughness}; metalness: 0.05`);
     return p;
   }
@@ -421,11 +447,12 @@
       audio.volume = THREE.MathUtils.lerp(audio.volume, target, .22);
     }
 
-    unlockCoast = () => {
-      audio.play().then(() => document.removeEventListener('pointerdown', unlockCoast)).catch(() => {});
+    const unlock = () => {
+      audio.play().then(() => document.removeEventListener('pointerdown', unlock)).catch(() => {});
     };
-    document.addEventListener('pointerdown', unlockCoast);
-    unlockCoast();
+    unlockCoast = unlock;
+    document.addEventListener('pointerdown', unlock);
+    unlock();
     coastTimer = setInterval(updateVolume, 150);
   }
 
