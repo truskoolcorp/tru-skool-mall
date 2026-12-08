@@ -20,6 +20,14 @@
     {
       "source": "/environment/coastal-waves.opus",
       "destination": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Small_sea_waves_at_rocky_beach.opus"
+    },
+    {
+      "source": "/environment/wall-color.jpg",
+      "destination": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_02/plastered_wall_02_diff_1k.jpg"
+    },
+    {
+      "source": "/environment/wall-normal.jpg",
+      "destination": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_02/plastered_wall_02_nor_gl_1k.jpg"
     }
   ]
 }
