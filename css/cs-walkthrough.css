@@ -53,3 +53,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
   }
   .tour-controls div { justify-content: center; }
 }
+
+/* Hide the exterior until the reception model and arrival camera are ready. */
+body[data-tour-loading] #tour-scene canvas,
+body[data-tour-loading] #tour-room-tags { visibility: hidden; }
