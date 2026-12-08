@@ -116,9 +116,50 @@
     window.__csModalOpen = true;
   }
 
-  if (concierge) {
+  if (concierge && document.getElementById('walkthrough-mic')) {
     document.getElementById('walkthrough-ask-laviche').addEventListener('click', openConcierge);
-    concierge.addEventListener('close', () => { window.__csModalOpen = false; });
+    const micControls = document.getElementById('walkthrough-mic');
+    const modeButtons = concierge.querySelectorAll('[data-concierge-mode]');
+    const send = ask.querySelector('button');
+    window.MallState ||= {};
+    let mode = 'voice';
+    try {
+      if (localStorage.getItem('mall:walkthrough-concierge-mode') === 'text') mode = 'text';
+    } catch {}
+    const microphone = window.MallVoiceInput?.attach({
+      controls: micControls,
+      send: sendQuestion,
+      available: () => concierge.open && mode === 'voice' && !send.disabled,
+      label: 'Speak to Laviche',
+      showPreference: false,
+    });
+
+    function selectMode(next) {
+      mode = next;
+      try { localStorage.setItem('mall:walkthrough-concierge-mode', mode); } catch {}
+      const voice = mode === 'voice';
+      window.MallState.voiceEnabled = voice;
+      for (const button of modeButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.conciergeMode === mode));
+      }
+      ask.hidden = voice;
+      micControls.hidden = !voice;
+      if (!voice) {
+        microphone?.cancel();
+        window.VoiceNarration?.stop();
+      }
+    }
+
+    for (const button of modeButtons) {
+      button.addEventListener('click', () => selectMode(button.dataset.conciergeMode));
+    }
+    selectMode(mode);
+
+    concierge.addEventListener('close', () => {
+      window.__csModalOpen = false;
+      microphone?.cancel();
+      window.VoiceNarration?.stop();
+    });
     document.getElementById('walkthrough-enter-venue').addEventListener('click', () => {
       concierge.close();
       if (!ready) return;
@@ -129,10 +170,12 @@
         look.pitchObject.rotation.x = 0;
       }
     });
-    ask.addEventListener('submit', async event => {
+    ask.addEventListener('submit', event => {
       event.preventDefault();
-      const message = question.value.trim();
-      const send = ask.querySelector('button');
+      sendQuestion(question.value.trim());
+    });
+
+    async function sendQuestion(message) {
       if (!message || send.disabled) return;
       reply.textContent = 'Laviche is answering…';
       send.disabled = true;
@@ -151,12 +194,13 @@
         if (!result.message) throw new Error('Empty concierge response');
         conversationId = result.conversation_id;
         reply.textContent = result.message;
+        if (concierge.open && mode === 'voice') window.VoiceNarration?.speak(result.message, 'laviche');
       } catch {
         reply.textContent = 'I’m briefly unavailable. The venue entrance is to your right, and Explore rooms lists everything you can visit.';
       } finally {
         send.disabled = false;
       }
-    });
+    }
   }
 
   function placeConcierge(venue) {
