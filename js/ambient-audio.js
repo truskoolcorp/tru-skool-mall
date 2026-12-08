@@ -1,8 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
    TRU SKOOL MALL — Ambient Audio System
    Zone-based background music with smooth crossfading
-   Uses MiniMAX Music 2.0/2.5 generated tracks or fallback
-   Web Audio API oscillator-based ambience as placeholder
+   Plays configured background tracks when available
    ═══════════════════════════════════════════════════════════ */
 
 const AmbientAudio = {
@@ -13,60 +12,51 @@ const AmbientAudio = {
   enabled: true,
 
   // ─── Zone Audio Profiles ───
-  // Each zone has a mood that the synthesizer creates
-  // Replace 'synth' entries with 'url' entries pointing to MiniMAX-generated tracks
+  // A zone stays quiet until it has a configured recording.
   zones: {
     'Grand Entrance': {
-      type: 'synth',
       mood: 'elegant',
       bpm: 72,
       key: 'Dm',
       description: 'Luxurious ambient pad — platinum energy',
     },
     'Concrete Rose': {
-      type: 'synth',
       mood: 'gritty',
       bpm: 90,
       key: 'Am',
       description: 'Dark lo-fi beat with subtle bass — streetwear energy',
     },
     'BiJaDi': {
-      type: 'synth',
       mood: 'elegant',
       bpm: 68,
       key: 'C',
       description: 'Warm ambient chords — luxury family lifestyle',
     },
     'Faithfully Faded': {
-      type: 'synth',
       mood: 'chill',
       bpm: 85,
       key: 'Fm',
       description: 'Hazy lo-fi with vinyl texture — blunt vibes',
     },
     'H.O.E.': {
-      type: 'synth',
       mood: 'regal',
       bpm: 95,
       key: 'Gm',
       description: 'Bold, regal trap-adjacent beat — crown energy',
     },
     'Wanderlust': {
-      type: 'synth',
       mood: 'adventure',
       bpm: 110,
       key: 'G',
       description: 'Uplifting world music fusion — exploration vibes',
     },
     'Cafe Sativa': {
-      type: 'synth',
       mood: 'cafe',
       bpm: 75,
       key: 'Eb',
       description: 'Warm jazz-lounge with cafe ambience — Sip. Smoke. Vibe.',
     },
     'The Verse Alkemist': {
-      type: 'synth',
       mood: 'hiphop',
       bpm: 92,
       key: 'Cm',
@@ -123,198 +113,11 @@ const AmbientAudio = {
     // Create new ambient
     this._currentZone = zoneName;
 
-    if (zoneConfig.type === 'synth') {
+    if (zoneConfig.type === 'url' && zoneConfig.url) {
       setTimeout(() => {
-        this.playSynthAmbient(zoneConfig);
-      }, this.crossfadeDuration / 2);
-    } else if (zoneConfig.type === 'url' && zoneConfig.url) {
-      setTimeout(() => {
-        this.playTrack(zoneConfig.url);
+        if (this.enabled && this._currentZone === zoneName) this.playTrack(zoneConfig.url);
       }, this.crossfadeDuration / 2);
     }
-  },
-
-  // ─── Synthesized Ambient Generator ───
-  playSynthAmbient(config) {
-    if (!this._ctx) return;
-
-    const ctx = this._ctx;
-    const now = ctx.currentTime;
-    const nodes = [];
-
-    // Note frequencies for different keys
-    const keys = {
-      'C':  [261.63, 329.63, 392.00, 523.25],
-      'Dm': [293.66, 349.23, 440.00, 587.33],
-      'Am': [220.00, 261.63, 329.63, 440.00],
-      'Fm': [174.61, 220.00, 261.63, 349.23],
-      'Gm': [196.00, 233.08, 293.66, 392.00],
-      'G':  [196.00, 246.94, 293.66, 392.00],
-      'Eb': [155.56, 196.00, 233.08, 311.13],
-      'Cm': [130.81, 155.56, 196.00, 261.63],
-    };
-
-    const freqs = keys[config.key] || keys['C'];
-
-    // Create ambient pad based on mood
-    switch (config.mood) {
-      case 'elegant':
-      case 'regal':
-        // Warm pad with slow LFO
-        freqs.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          const lfo = ctx.createOscillator();
-          const lfoGain = ctx.createGain();
-
-          osc.type = 'sine';
-          osc.frequency.value = freq * 0.5; // One octave lower for warmth
-          lfo.type = 'sine';
-          lfo.frequency.value = 0.1 + i * 0.05; // Slow modulation
-          lfoGain.gain.value = freq * 0.01;
-
-          lfo.connect(lfoGain);
-          lfoGain.connect(osc.frequency);
-          osc.connect(gain);
-
-          // Fade in
-          gain.gain.setValueAtTime(0, now);
-          gain.gain.linearRampToValueAtTime(0.06 / freqs.length, now + 2);
-
-          gain.connect(this._masterGain);
-          osc.start(now);
-          lfo.start(now);
-
-          nodes.push({ osc, gain, lfo, lfoGain });
-        });
-        break;
-
-      case 'gritty':
-      case 'hiphop':
-        // Dark pad with subtle distortion feel
-        freqs.slice(0, 2).forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-
-          osc.type = 'sawtooth';
-          osc.frequency.value = freq * 0.25;
-
-          // Filter for warmth
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.value = 400;
-          filter.Q.value = 2;
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.gain.setValueAtTime(0, now);
-          gain.gain.linearRampToValueAtTime(0.04, now + 2);
-          gain.connect(this._masterGain);
-          osc.start(now);
-
-          nodes.push({ osc, gain, filter });
-        });
-
-        // Sub bass pulse
-        const sub = ctx.createOscillator();
-        const subGain = ctx.createGain();
-        sub.type = 'sine';
-        sub.frequency.value = freqs[0] * 0.25;
-        sub.connect(subGain);
-        subGain.gain.setValueAtTime(0, now);
-        subGain.gain.linearRampToValueAtTime(0.08, now + 2);
-        subGain.connect(this._masterGain);
-        sub.start(now);
-        nodes.push({ osc: sub, gain: subGain });
-        break;
-
-      case 'chill':
-        // Lo-fi warm tones
-        freqs.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-
-          osc.type = 'triangle';
-          osc.frequency.value = freq * 0.5;
-
-          osc.connect(gain);
-          gain.gain.setValueAtTime(0, now);
-          gain.gain.linearRampToValueAtTime(0.04 / freqs.length, now + 3);
-          gain.connect(this._masterGain);
-          osc.start(now);
-
-          nodes.push({ osc, gain });
-        });
-        break;
-
-      case 'adventure':
-        // Bright, uplifting tones
-        freqs.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          const lfo = ctx.createOscillator();
-          const lfoGain = ctx.createGain();
-
-          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
-          osc.frequency.value = freq;
-          lfo.type = 'sine';
-          lfo.frequency.value = 0.2 + i * 0.1;
-          lfoGain.gain.value = 3;
-
-          lfo.connect(lfoGain);
-          lfoGain.connect(osc.frequency);
-          osc.connect(gain);
-          gain.gain.setValueAtTime(0, now);
-          gain.gain.linearRampToValueAtTime(0.04 / freqs.length, now + 2);
-          gain.connect(this._masterGain);
-          osc.start(now);
-          lfo.start(now);
-
-          nodes.push({ osc, gain, lfo, lfoGain });
-        });
-        break;
-
-      case 'cafe':
-        // Warm jazz-like tones with gentle movement
-        freqs.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-
-          osc.type = 'sine';
-          osc.frequency.value = freq * 0.5;
-
-          // Warm filter
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.value = 800;
-          filter.Q.value = 0.5;
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.gain.setValueAtTime(0, now);
-          gain.gain.linearRampToValueAtTime(0.05 / freqs.length, now + 3);
-          gain.connect(this._masterGain);
-          osc.start(now);
-
-          nodes.push({ osc, gain, filter });
-        });
-        break;
-
-      default:
-        // Generic ambient
-        const defOsc = ctx.createOscillator();
-        const defGain = ctx.createGain();
-        defOsc.type = 'sine';
-        defOsc.frequency.value = freqs[0] * 0.5;
-        defOsc.connect(defGain);
-        defGain.gain.setValueAtTime(0, now);
-        defGain.gain.linearRampToValueAtTime(0.05, now + 2);
-        defGain.connect(this._masterGain);
-        defOsc.start(now);
-        nodes.push({ osc: defOsc, gain: defGain });
-    }
-
-    this._activeNodes = nodes;
   },
 
   // ─── Play Audio Track (for MiniMAX-generated music) ───
@@ -342,9 +145,7 @@ const AmbientAudio = {
       this._activeNodes = [{ source, gain }];
 
     } catch (err) {
-      console.warn('[Audio] Track load failed, using synth fallback:', err);
-      const zoneConfig = this.zones[this._currentZone];
-      if (zoneConfig) this.playSynthAmbient(zoneConfig);
+      console.warn('[Audio] Track load failed:', err);
     }
   },
 
