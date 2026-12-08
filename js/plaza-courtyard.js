@@ -810,41 +810,91 @@
     return g;
   }
 
-  let coastAudio;
-  let coastTimer;
-  let unlockCoast;
+  let stopPlazaAudio;
+  let fountainContext;
+  let fountainSample;
 
-  function stopAmbient() {
-    if (unlockCoast) document.removeEventListener('pointerdown', unlockCoast);
-    clearInterval(coastTimer);
-    coastAudio?.pause();
-    coastAudio = null;
+  function makeFountainAudio() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return null;
+    fountainContext ??= new AudioContext();
+    const context = fountainContext;
+    if (!fountainSample) {
+      fountainSample = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
+      const samples = fountainSample.getChannelData(0);
+      let noise = 0;
+      for (let i = 0; i < samples.length; i++) {
+        noise = .68 * noise + .32 * (Math.random() * 2 - 1);
+        samples[i] = noise * (.85 + .15 * Math.sin(i / samples.length * Math.PI * 8));
+      }
+    }
+    const source = context.createBufferSource();
+    source.buffer = fountainSample;
+    source.loop = true;
+    const splash = context.createBiquadFilter();
+    splash.type = 'bandpass';
+    splash.frequency.value = 980;
+    splash.Q.value = .58;
+    const gain = context.createGain();
+    gain.gain.value = 0;
+    source.connect(splash);
+    splash.connect(gain);
+    gain.connect(context.destination);
+    source.start();
+    return { context, source, splash, gain };
   }
 
   function startAmbient(type) {
-    stopAmbient();
-    if (type !== 'surf') return;
-    const audio = new Audio('/environment/coastal-waves.opus');
-    audio.loop = true;
-    audio.preload = 'none';
-    audio.volume = 0;
-    coastAudio = audio;
-
-    function updateVolume() {
-      const position = document.getElementById('camera-rig')?.object3D.position;
-      const outside = THREE.MathUtils.smoothstep(position?.z ?? 0, 2.5, 15);
-      const duck = window.VoiceNarration?._currentAudio?.paused === false ? .25 : 1;
-      const target = document.hidden ? 0 : outside * .095 * duck;
-      audio.volume = THREE.MathUtils.lerp(audio.volume, target, .22);
+    stopPlazaAudio?.();
+    const coast = type === 'surf' ? new Audio('/environment/coastal-waves.opus') : null;
+    if (coast) {
+      coast.loop = true;
+      coast.preload = 'none';
+      coast.volume = 0;
     }
-
-    const unlock = () => {
-      audio.play().then(() => document.removeEventListener('pointerdown', unlock)).catch(() => {});
-    };
-    unlockCoast = unlock;
+    let fountain;
+    function unlock() {
+      if (coast?.paused) coast.play().catch(() => {});
+      try {
+        fountain ??= makeFountainAudio();
+        fountain?.context.resume().catch(() => {});
+      } catch {
+        // The coastal recording still works if Web Audio is unavailable.
+      }
+    }
     document.addEventListener('pointerdown', unlock);
-    unlock();
-    coastTimer = setInterval(updateVolume, 150);
+    document.addEventListener('keydown', unlock);
+    if (coast) coast.play().catch(() => {});
+
+    const timer = setInterval(() => {
+      const position = document.getElementById('camera-rig')?.object3D.position;
+      const z = position?.z ?? 0;
+      const outside = THREE.MathUtils.smoothstep(z, 2.5, 15);
+      const duck = window.VoiceNarration?._currentAudio?.paused === false ? .25 : 1;
+      const audible = document.hidden ? 0 : duck;
+      if (coast) coast.volume = THREE.MathUtils.lerp(coast.volume, outside * .095 * audible, .22);
+      if (fountain) {
+        const distance = Math.hypot((position?.x ?? 0) - PLAZA.centerX, z - PLAZA.centerZ);
+        const proximity = (1 - THREE.MathUtils.smoothstep(distance, 1.8, 8)) *
+          THREE.MathUtils.smoothstep(z, 3, 5);
+        const now = fountain.context.currentTime;
+        fountain.gain.gain.setTargetAtTime(proximity * .13 * audible, now, .15);
+        fountain.splash.frequency.setTargetAtTime(560 + proximity * 800, now, .18);
+      }
+    }, 140);
+
+    stopPlazaAudio = () => {
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+      clearInterval(timer);
+      coast?.pause();
+      if (fountain) {
+        fountain.source.stop();
+        fountain.source.disconnect();
+        fountain.splash.disconnect();
+        fountain.gain.disconnect();
+      }
+    };
   }
 
   // ═══ Plaza render / rerender ═══
