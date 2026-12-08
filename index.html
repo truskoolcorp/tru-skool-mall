@@ -298,7 +298,7 @@
 <script src="js/avatar-interaction.js?v=relaxed-hands"></script>
 <script src="js/music-player.js"></script>
 <script src="js/interactive-panels.js"></script>
-<script src="js/mall-nav.js?v=walk-look"></script>
+<script src="js/mall-nav.js?v=canonical-cafe"></script>
 <script src="js/vip-gate.js"></script>
 <script>
 // Fix FBX→GLB 100x scale and metallic materials
@@ -448,8 +448,7 @@ AFRAME.registerComponent('fix-avatar', {
 
   <!-- ─── Right Wall (east corridor wall) — segmented for CS wing entry ─── -->
   <!-- Door opening centered at z=-18, width 2.2m, height 2.6m.
-       Split into three pieces. The CS wing (js/cafe-sativa-wing.js) starts
-       at x=16 through this opening.
+       The portal through this opening leads to the current Café Sativa walkthrough.
          North-of-door (z from +10 to -16.9): depth 26.9, center -3.45
          South-of-door (z from -19.1 to -70): depth 50.9, center -44.55
          Lintel above door (y from 2.6 to 12): height 9.4, center y=7.3 -->
@@ -468,6 +467,20 @@ AFRAME.registerComponent('fix-avatar', {
     width="0.3" height="9.4" depth="2.2"
     material="src: /environment/wall-color.jpg; normalMap: /environment/wall-normal.jpg; normalScale: .32 .32; repeat: 0.1 0.5; roughness: 0.8; metalness: 0.05; color: #b6aaa0"
   ></a-box>
+
+  <a-entity id="cafe-sativa-entry" position="14.8 0 -18">
+    <a-box class="clickable" cafe-sativa-portal solid-wall
+      position=".25 1.28 0" width=".14" height="2.56" depth="2.19"
+      material="color: #291f20; roughness: .69"></a-box>
+    <a-box position=".01 2.71 0" width=".16" height=".32" depth="2.39"
+      material="color: #3a2a27; roughness: .68"></a-box>
+    <a-text value="CAFÉ SATIVA®" align="center" width="4.3" color="#f0d7ae"
+      position="-.09 2.72 0" rotation="0 -90 0"></a-text>
+    <a-box position=".08 1.28 -.99" width=".035" height="2.42" depth=".035"
+      material="color: #a78057; roughness: .4; metalness: .42"></a-box>
+    <a-box position=".08 1.28 .99" width=".035" height="2.42" depth=".035"
+      material="color: #a78057; roughness: .4; metalness: .42"></a-box>
+  </a-entity>
 
   <!-- ─── Back Wall ─── -->
   <a-box class="corridor-wall"
@@ -714,7 +727,7 @@ AFRAME.registerComponent('fix-avatar', {
 
 <script src="js/loading-screen.js"></script>
 <script src="js/voice-input.js?v=shared-voice-1"></script>
-<script src="js/mall-core.js?v=outbound-routes"></script>
+<script src="js/mall-core.js?v=canonical-cafe"></script>
 <script src="js/brand-showroom-entrances.js"></script>
 <script src="js/guide-system.js?v=concrete-rose-1"></script>
 <script src="js/chat-engine.js?v=concrete-rose-1"></script>
@@ -728,14 +741,6 @@ AFRAME.registerComponent('fix-avatar', {
 <!-- Furniture tuner — only active when the URL contains ?tuner=1. Zero cost otherwise. -->
 <script src="js/furniture-tuner.js"></script>
 <script src="js/doorway-signs.js?v=bronze-hardware"></script>
-<!-- Café Sativa wing — programmatic 6-room build from official floor plan -->
-<script src="js/cafe-sativa-wing.js"></script>
-<!-- Interiors (lean rebuild) — ~64 primitives, zero point lights, 3 text nodes -->
-<script src="js/cafe-sativa-interiors.js"></script>
-<!-- Props loader — Meshy-generated furniture GLBs, manifest-driven, instance-aware -->
-<script src="js/cafe-sativa-props.js"></script>
-<!-- Concierge — Laviche hotspot + directory modal for routing to per-room scenes -->
-<script src="js/cafe-sativa-concierge.js"></script>
 <!-- js/debug-collision.js is available but not auto-loaded. To use:
      add <script src="js/debug-collision.js"></script> temporarily,
      then visit with ?debug=collision or call DebugCollision.enable()
