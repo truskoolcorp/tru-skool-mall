@@ -1,4 +1,6 @@
 * { box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#tour-scene canvas, .tour-controls button { touch-action: none; }
 body { margin: 0; background: #24211d; color: #f3eadc; font: 1rem system-ui, sans-serif; }
 .tour-header, .tour-controls {
   position: fixed;
