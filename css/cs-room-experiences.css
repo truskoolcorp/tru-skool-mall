@@ -1,4 +1,5 @@
 .tour-room-tag {
+  pointer-events: none;
   position: fixed;
   z-index: 2;
   transform: translate(-50%, -50%);
