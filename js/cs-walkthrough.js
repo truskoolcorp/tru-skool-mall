@@ -103,6 +103,62 @@
   rig.setAttribute('cs-room-bounds', '');
   timeout = setTimeout(fail, 45000);
   model.addEventListener('model-error', fail);
+  const concierge = document.getElementById('walkthrough-concierge');
+  const question = document.getElementById('walkthrough-question');
+  const reply = document.getElementById('walkthrough-reply');
+  const ask = document.getElementById('walkthrough-ask');
+  let sessionId;
+  let conversationId;
+
+  function openConcierge() {
+    if (!concierge || concierge.open) return;
+    concierge.showModal();
+    window.__csModalOpen = true;
+  }
+
+  if (concierge) {
+    document.getElementById('walkthrough-ask-laviche').addEventListener('click', openConcierge);
+    concierge.addEventListener('close', () => { window.__csModalOpen = false; });
+    document.getElementById('walkthrough-enter-venue').addEventListener('click', () => {
+      concierge.close();
+      if (!ready) return;
+      rig.object3D.rotation.y = -Math.PI / 2;
+      const look = camera.components['look-controls'];
+      if (look?.yawObject && look?.pitchObject) {
+        look.yawObject.rotation.y = 0;
+        look.pitchObject.rotation.x = 0;
+      }
+    });
+    ask.addEventListener('submit', async event => {
+      event.preventDefault();
+      const message = question.value.trim();
+      const send = ask.querySelector('button');
+      if (!message || send.disabled) return;
+      reply.textContent = 'Laviche is answering…';
+      send.disabled = true;
+      sessionId ||= crypto.randomUUID();
+      try {
+        const response = await fetch('https://www.cafe-sativa.com/api/concierge', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            host: 'laviche', message, session_id: sessionId,
+            conversation_id: conversationId, surface: 'mall-3d', room_id: 'cafe-sativa-foyer',
+          }),
+        });
+        if (!response.ok) throw new Error('Concierge response unavailable');
+        const result = await response.json();
+        if (!result.message) throw new Error('Empty concierge response');
+        conversationId = result.conversation_id;
+        reply.textContent = result.message;
+      } catch {
+        reply.textContent = 'I’m briefly unavailable. The venue entrance is to your right, and Explore rooms lists everything you can visit.';
+      } finally {
+        send.disabled = false;
+      }
+    });
+  }
+
   function placeConcierge(venue) {
     const desk = new THREE.Box3();
     const partBounds = new THREE.Box3();
@@ -120,6 +176,8 @@
     const hostZ = desk.isEmpty() ? -12.86 : desk.min.z - .28;
     const host = document.createElement('a-entity');
     host.id = 'walkthrough-laviche';
+    host.classList.add('walkthrough-concierge');
+    host.addEventListener('click', openConcierge);
     host.setAttribute('position', { x: hostX, y: .035, z: hostZ });
     host.setAttribute('rotation', { x: 0, y: -12, z: 0 });
     if (!desk.isEmpty()) walls.push(desk.clone());
@@ -127,10 +185,19 @@
     model.sceneEl.append(host);
     if (window.MeshoptDecoder) {
       new THREE.GLTFLoader().setMeshoptDecoder(window.MeshoptDecoder).load(
-        'assets/models/props/concierge-laviche.glb', gltf => {
+        'assets/models/laviche-concrete-rose.glb?v=natural-idle-3', gltf => {
+          gltf.scene.traverse(object => {
+            if (object.isMesh) {
+              object.frustumCulled = false;
+              const materials = Array.isArray(object.material) ? object.material : [object.material];
+              materials.forEach(material => { if (!material.metalnessMap) material.metalness = 0; });
+            }
+            if (object.scale.x > 10) object.scale.set(1, 1, 1);
+          });
           gltf.scene.animations = gltf.animations;
           host.setObject3D('mesh', gltf.scene);
-          const idle = gltf.animations.find(clip => /idle|stand/i.test(clip.name));
+          const idle = gltf.animations.find(clip => clip.name === 'Idle_4') ||
+            gltf.animations.find(clip => /idle|stand/i.test(clip.name));
           if (idle) host.setAttribute('walkthrough-host-idle', idle.name);
         }, undefined, error => console.error('Unable to load Laviche at reception', error)
       );
