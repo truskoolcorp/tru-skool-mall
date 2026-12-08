@@ -1,4 +1,4 @@
-/* A small, captured indoor light probe for reflective surfaces. */
+/* Surface texture filtering and a captured indoor light probe. */
 (() => {
   function readRadiance(buffer) {
     const bytes = new Uint8Array(buffer);
@@ -64,6 +64,51 @@
   const scene = document.querySelector('a-scene');
   if (!scene) return;
 
+  function improveTextureFiltering() {
+    const maxAnisotropy = scene.renderer.capabilities.getMaxAnisotropy();
+    const budget = matchMedia('(pointer: coarse)').matches ? 4 : 8;
+    const anisotropy = Math.min(maxAnisotropy, budget);
+    if (anisotropy < 2) return;
+
+    const filtered = new WeakSet();
+    const surfaceMaps = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'bumpMap'];
+    let pending = false;
+    function apply() {
+      pending = false;
+      scene.object3D.traverse(object => {
+        if (!object.isMesh) return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of materials) {
+          if (!material?.isMeshStandardMaterial) continue;
+          for (const slot of surfaceMaps) {
+            const texture = material[slot];
+            if (!texture?.isTexture || texture.isVideoTexture || texture.isCanvasTexture ||
+                texture.isRenderTargetTexture || texture.isDataTexture || filtered.has(texture)) continue;
+            const mipmapped = texture.minFilter === THREE.LinearMipmapLinearFilter ||
+              texture.minFilter === THREE.LinearMipmapNearestFilter;
+            if (!mipmapped || (!texture.generateMipmaps && texture.mipmaps.length < 2) ||
+                !texture.image) continue;
+            filtered.add(texture);
+            if (texture.anisotropy >= anisotropy) continue;
+            texture.anisotropy = anisotropy;
+            texture.needsUpdate = true;
+          }
+        }
+      });
+      scene.dataset.surfaceTextureFiltering = String(anisotropy);
+    }
+
+    function schedule() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(apply);
+    }
+    scene.addEventListener('model-loaded', schedule, true);
+    scene.addEventListener('object3dset', schedule, true);
+    scene.addEventListener('materialtextureloaded', schedule, true);
+    schedule();
+  }
+
   function outdoor(object) {
     for (let node = object; node; node = node.parent) {
       if (/^(plaza-|coastline)/i.test(node.el?.id || '') ||
@@ -117,6 +162,7 @@
   }
 
   function scheduleLoad() {
+    improveTextureFiltering();
     if (window.requestIdleCallback) requestIdleCallback(loadProbe, { timeout: 1800 });
     else setTimeout(loadProbe, 50);
   }
