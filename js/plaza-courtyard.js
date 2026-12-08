@@ -124,7 +124,7 @@
   }
 
   AFRAME.registerComponent('plaza-water-surface', {
-    schema: { ocean: { default: false }, color: { default: '#4a8fb4' } },
+    schema: { ocean: { default: false }, jets: { default: false }, color: { default: '#4a8fb4' } },
     init() {
       const ocean = this.data.ocean;
       const geometry = new THREE.CircleGeometry(ocean ? 330 : 1.868, ocean ? 64 : 48);
@@ -135,6 +135,8 @@
           deep: { value: new THREE.Color(this.data.color) },
           shore: { value: PLAZA.centerZ + PLAZA.depth / 2 },
           ocean: { value: ocean ? 1 : 0 },
+          jets: { value: this.data.jets ? 1 : 0 },
+          basinCenter: { value: new THREE.Vector2(PLAZA.centerX, PLAZA.centerZ) },
         },
         vertexShader: `
           varying vec3 surface;
@@ -148,6 +150,8 @@
           uniform float clock;
           uniform float shore;
           uniform float ocean;
+          uniform float jets;
+          uniform vec2 basinCenter;
           uniform vec3 deep;
           varying vec3 surface;
           void main() {
@@ -172,6 +176,19 @@
             float nearShore = smoothstep(-.4,.15,band) * (1.-smoothstep(.2,3.8,band));
             float foam = smoothstep(.70, .97, crest) * breakup + smoothstep(.92, .99, crest) * .28;
             color = mix(color, vec3(.70,.77,.75), ocean * nearShore * foam * .52);
+            if (jets > .5) {
+              float ripple = 0.0;
+              for (int i = 0; i < 6; i++) {
+                float heading = float(i) * 1.04719755;
+                vec2 impact = basinCenter + vec2(cos(heading), sin(heading)) * 1.03;
+                float distanceToImpact = length(p - impact);
+                float rings = sin(distanceToImpact * 51.0 - clock * 12.0);
+                float falloff = (1.0 - smoothstep(.10,.51,distanceToImpact)) * smoothstep(.01,.08,distanceToImpact);
+                ripple += rings * falloff;
+              }
+              color *= 1.0 + ripple * .13;
+              color += vec3(.32,.43,.45) * max(0.0,ripple) * .10;
+            }
             gl_FragColor = vec4(color,1.0);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
@@ -444,7 +461,7 @@
 
     f.appendChild(el('a-entity', {
       position: '0 .465 0',
-      'plaza-water-surface': 'color: ' + theme.waterColor,
+      'plaza-water-surface': 'color: ' + theme.waterColor + '; jets: ' + (theme.waterFeature === 'fountain'),
     }));
 
     if (theme.waterFeature === 'fountain') {
