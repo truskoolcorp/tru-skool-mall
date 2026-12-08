@@ -274,10 +274,37 @@
       const crown = this.el.getObject3D('mesh')?.getObjectByName('Palm crown');
       if (!crown) return;
       const phase = this.data;
+      if (reducedPalmMotion.matches) {
+        crown.userData.wind.value = 0;
+        crown.rotation.set(0, 0, 0);
+        return;
+      }
+      crown.userData.wind.value = time / 1000;
       crown.rotation.z = .014 * Math.sin(time / 1720 + phase) + .007 * Math.sin(time / 645 + phase);
       crown.rotation.x = .012 * Math.sin(time / 1560 + phase + 1.4);
     },
   });
+
+  const reducedPalmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function bendFronds(material, wind) {
+    material.onBeforeCompile = shader => {
+      shader.uniforms.palmWindTime = wind;
+      shader.vertexShader = 'uniform float palmWindTime;\n' + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        float reach = length(position.xz);
+        float flex = smoothstep(.18, 2.85, reach);
+        float phase = position.x * 1.37 + position.z * .91;
+        float gust = sin(palmWindTime * 1.9 - reach * 2.1 + phase);
+        float flutter = sin(palmWindTime * 4.1 + phase * 2.2);
+        transformed.y += flex * (.080 * gust + .026 * flutter);
+        transformed.x += flex * .042 * gust;
+        transformed.z -= flex * .020 * gust;
+      `);
+    };
+    return material;
+  }
 
   let bark;
   function makePalm(x, z) {
@@ -345,15 +372,17 @@
     const crownGroup = new THREE.Group();
     crownGroup.position.copy(crown);
     crownGroup.name = 'Palm crown';
+    const wind = { value: 0 };
+    crownGroup.userData.wind = wind;
     group.add(crownGroup);
     leafGeometry.translate(-crown.x, -crown.y, -crown.z);
-    crownGroup.add(new THREE.Mesh(leafGeometry, new THREE.MeshStandardMaterial({
+    crownGroup.add(new THREE.Mesh(leafGeometry, bendFronds(new THREE.MeshStandardMaterial({
       vertexColors: true, roughness: .73, side: THREE.DoubleSide,
-    })));
+    }), wind)));
     const ribs = new THREE.BufferGeometry();
     ribs.setAttribute('position', new THREE.Float32BufferAttribute(stalks, 3));
     ribs.translate(-crown.x, -crown.y, -crown.z);
-    crownGroup.add(new THREE.LineSegments(ribs, new THREE.LineBasicMaterial({ color: '#5d6940' })));
+    crownGroup.add(new THREE.LineSegments(ribs, bendFronds(new THREE.LineBasicMaterial({ color: '#5d6940' }), wind)));
     return tree;
   }
 
