@@ -93,14 +93,15 @@
         });
         panel((face + recess) / 2, 2.5, 0, .9, .14, 2.5, wall);
         panel((face + recess) / 2, .02, 0, .9, .04, 2.5, stone);
-        var entry = document.createElement('a-text');
-        entry.setAttribute('value', 'ENTER SHOWROOM');
-        entry.setAttribute('position', (recess + direction * .09) + ' 1.52 0');
-        entry.setAttribute('rotation', yaw);
-        entry.setAttribute('align', 'center');
-        entry.setAttribute('width', '3.25');
-        entry.setAttribute('color', '#fff1e9');
-        root.appendChild(entry);
+        const hardwareX = recess + direction * .11;
+        const bronze = 'color: #ac8476; roughness: .36; metalness: .58';
+        panel(recess + direction * .073, 1.24, 0, .012, 2.45, .012,
+          'color: #766362; roughness: .8');
+        for (const z of [-.16, .16]) {
+          panel(hardwareX + direction * .027, 1.16, z, .04, .42, .038, bronze);
+          panel(hardwareX, 1.32, z, .055, .025, .025, bronze);
+          panel(hardwareX, 1.00, z, .055, .025, .025, bronze);
+        }
 
         [-1.24, 1.24].forEach(function (z) {
           var jamb = document.createElement('a-box');
