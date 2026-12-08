@@ -133,15 +133,17 @@
 
   if (!window.AFRAME) return;
   const venue = document.getElementById('venue');
+  // Surveyed mounting points on the venue model. Each display belongs to
+  // its room geometry, including the program laid on the outdoor long table.
   const exhibitLocations = [
-    ['Gallery_floor', .5, 'Featured artwork'],
-    ['Show_kitchen_and_class_floor', .5, 'Andromeda’s cookbook'],
-    ['Stage_and_cabaret_floor', .5, 'Stage program'],
-    ['Main_Lounge_and_Horseshoe_Bar_floor', .2, 'Bar menu'],
-    ['Main_Lounge_and_Horseshoe_Bar_floor', .5, 'Cigar Lounge listening station'],
-    ['Main_Lounge_and_Horseshoe_Bar_floor', .8, 'At the Table program'],
-    ['Beach_courtyard_floor', .5, 'Courtyard events board'],
-    ['Cold_Stoned_floor', .5, 'Freya’s flavor board'],
+    null,
+    { position: [18.5, 1.59, -17.32], title: 'Andromeda’s cookbook' },
+    { position: [11.99, 1.61, -9.18], yaw: -Math.PI / 2, title: 'Stage program' },
+    { position: [20.4, 1.59, -9.916], title: 'Bar menu' },
+    { position: [26.3, 1.56, .082], title: 'Cigar Lounge listening station' },
+    { position: [39, .808, 2.16], pitch: -Math.PI / 2, width: .56, title: 'At the Table program' },
+    { position: [24.42, 1.58, .082], width: .68, title: 'Courtyard events' },
+    { position: [12.92, 1.59, -15.1], yaw: -Math.PI / 2, title: 'Freya’s flavor board' },
   ];
   const exhibits = [];
   const sightlineGeometry = [];
@@ -320,64 +322,12 @@
     mountGalleryCollection(model);
 
     rooms.forEach((room, index) => {
-      const [floorName, xFraction, displayTitle] = exhibitLocations[index];
-      const floor = model.getObjectByName(floorName);
-      if (!floor) return;
-      const bounds = new THREE.Box3().setFromObject(floor);
+      const mount = exhibitLocations[index];
       const isArt = index === 0;
-      const isStage = room.room === 'Stage';
-      let x = THREE.MathUtils.lerp(bounds.min.x, bounds.max.x, xFraction);
-      const y = bounds.max.y + 1.65;
-      let yaw = isStage ? Math.PI : 0;
-      let z = bounds.min.z + Math.min(.95, (bounds.max.z - bounds.min.z) * .22);
-      if (isArt) {
-        // The modeled floor extends under the wall. Find the visible wall
-        // face from inside the room so the canvas sits in front of it.
-        const origin = new THREE.Vector3(x, y, (bounds.min.z + bounds.max.z) / 2);
-        const wallRay = new THREE.Raycaster(origin, new THREE.Vector3(0, 0, -1));
-        const surface = wallRay.intersectObject(model, true)[0];
-        if (surface) z = surface.point.z + .065;
-      }
-      if (isStage) {
-        // Mount along the corridor-facing partition beside the Stage opening.
-        const inward = new THREE.Vector3(0, 0, 1);
-        for (const candidate of [8.05, 3.95, 8.6, 3.4]) {
-          const wallRay = new THREE.Raycaster(new THREE.Vector3(candidate, y, -11.2), inward, 0, 1.9);
-          const surface = wallRay.intersectObject(model, true)[0];
-          if (!surface) continue;
-          x = candidate;
-          z = surface.point.z - .055;
-          break;
-        }
-        // Keep the doorway clear if the venue model changes.
-        if (x === THREE.MathUtils.lerp(bounds.min.x, bounds.max.x, xFraction)) return;
-      }
-      if (!isArt && !isStage) {
-        const centerZ = (bounds.min.z + bounds.max.z) / 2;
-        const origin = new THREE.Vector3(x, y, centerZ);
-        // Prefer a broad north-facing room partition, then another wall
-        // or the building frontage for the open courtyard.
-        const directions = room.room === 'Cigar Lounge'
-          ? [[0, 1], [-1, 0], [1, 0]]
-          : [[0, -1], [0, 1], [-1, 0], [1, 0]];
-        let mount;
-        for (const [dx, dz] of directions) {
-          const direction = new THREE.Vector3(dx, 0, dz);
-          const ray = new THREE.Raycaster(origin, direction, .25, 28);
-          const hit = ray.intersectObject(model, true).find(({ object, normal }) =>
-            normal && Math.abs(normal.y) < .25 &&
-            /wall|partition|divider|facade|façade|glazing|exterior|guest.spine.to|lounge.to/i.test(object.name)
-          );
-          if (!hit) continue;
-          mount = hit.point.addScaledVector(direction, -.06);
-          yaw = Math.atan2(-dx, -dz);
-          break;
-        }
-        if (!mount) return;
-        x = mount.x;
-        z = mount.z;
-      }
-      const width = isArt ? 1.65 : 1.05;
+      const [x, y, z] = isArt ? [3.75, 1.65, -20.67] : mount.position;
+      const yaw = mount?.yaw ?? 0;
+      const pitch = mount?.pitch ?? 0;
+      const width = isArt ? 1.65 : mount.width ?? .78;
 
       function place(texture) {
         const height = width * texture.image.height / texture.image.width;
@@ -386,7 +336,7 @@
           new THREE.MeshStandardMaterial({ color: '#36271d', roughness: .8 })
         );
         frame.position.set(x, y, z);
-        frame.rotation.y = yaw;
+        frame.rotation.set(pitch, yaw, 0);
         const face = new THREE.Mesh(
           new THREE.PlaneGeometry(width, height),
           new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
@@ -396,7 +346,8 @@
         scene.object3D.add(frame);
         exhibits.push({
           room, face, marker: makeLabel(room, index, isArt),
-          point: new THREE.Vector3(x + Math.sin(yaw) * .025, y - height / 2 - .18, z + Math.cos(yaw) * .025),
+          point: pitch ? new THREE.Vector3(x, y + .09, z) :
+            new THREE.Vector3(x + Math.sin(yaw) * .025, y - height / 2 - .11, z + Math.cos(yaw) * .025),
         });
       }
 
@@ -406,7 +357,7 @@
           place(texture);
         });
       } else {
-        place(printDisplay(displayTitle, room.room));
+        place(printDisplay(mount.title, room.room));
       }
     });
   }
