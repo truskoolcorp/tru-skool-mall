@@ -338,6 +338,70 @@
     }
   }
 
+  function refineVenueSurfaces(venue) {
+    const scene = model.sceneEl;
+    const maxAnisotropy = scene.renderer.capabilities.getMaxAnisotropy();
+    const desktop = window.matchMedia('(pointer: fine)').matches;
+    const anisotropy = Math.min(maxAnisotropy, desktop ? 8 : 4);
+    const finishes = new Set();
+
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 96;
+    const context = canvas.getContext('2d');
+    const shadow = context.createRadialGradient(48, 48, 6, 48, 48, 47);
+    shadow.addColorStop(0, 'rgba(0,0,0,.62)');
+    shadow.addColorStop(.48, 'rgba(0,0,0,.36)');
+    shadow.addColorStop(1, 'rgba(0,0,0,0)');
+    context.fillStyle = shadow;
+    context.fillRect(0, 0, 96, 96);
+    const contactTexture = new THREE.CanvasTexture(canvas);
+    const contactMaterial = new THREE.MeshBasicMaterial({
+      map: contactTexture,
+      opacity: .48,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+    const contactGeometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    const contactGroup = new THREE.Group();
+    contactGroup.name = 'Venue contact shadows';
+
+    venue.traverse(object => {
+      if (!object.isMesh) return;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) {
+        if (finishes.has(material)) continue;
+        finishes.add(material);
+        const name = material.name;
+        if (!/limestone|volcanic stone|concrete|walnut|painted plaster/i.test(name)) continue;
+        for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
+          if (texture && texture.anisotropy < anisotropy) {
+            texture.anisotropy = anisotropy;
+            texture.needsUpdate = true;
+          }
+        }
+        // Keep the authored maps. Distinguish the soft sheen of honed stone
+        // and oiled wood from the dry plaster and exterior paving.
+        if (/limestone|volcanic stone/i.test(name)) material.roughness *= .79;
+        else if (/walnut/i.test(name)) material.roughness *= .85;
+        if (/plaster|concrete/i.test(name)) material.normalScale?.multiplyScalar(1.18);
+      }
+
+      if (!/^(Host_desk|Gallery_low_installation_plinth|Table_Talks_bronze_trestle_floor_shoe|Dining_table_bronze_floor_plate|At_the_Table_chair_front_leg)(?:\d*)$/i.test(object.name)) return;
+      const box = new THREE.Box3().setFromObject(object);
+      if (box.min.y > .05) return;
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const decal = new THREE.Mesh(contactGeometry, contactMaterial);
+      decal.position.set(center.x, .006, center.z);
+      decal.scale.set(size.x + .26, 1, size.z + .26);
+      decal.raycast = () => {};
+      contactGroup.add(decal);
+    });
+    scene.object3D.add(contactGroup);
+  }
+
   function startTour() {
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
@@ -376,6 +440,7 @@
       return;
     }
     clearTimeout(timeout);
+    refineVenueSurfaces(venue);
     placeConcierge(venue);
     lightGallery(venue);
     resetView();
