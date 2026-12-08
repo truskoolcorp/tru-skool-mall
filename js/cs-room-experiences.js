@@ -161,7 +161,7 @@
     const y = bounds.max.y + 1.65;
     const z = Math.max(bounds.min.z, rearBounds?.max.z ?? bounds.min.z) + .065;
     const width = 1.55;
-    new THREE.TextureLoader().setCrossOrigin('anonymous').load(site + gallery.image, texture => {
+    new THREE.TextureLoader().load('/exhibits/where-the-brass-meets-the-tide.webp', texture => {
       texture.colorSpace = THREE.SRGBColorSpace;
       const height = width * texture.image.height / texture.image.width;
       const frame = new THREE.Mesh(
