@@ -28,6 +28,14 @@
     {
       "source": "/environment/wall-normal.jpg",
       "destination": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_02/plastered_wall_02_nor_gl_1k.jpg"
+    },
+    {
+      "source": "/environment/steps-stone.ogg",
+      "destination": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Concrete_Steps_2.ogg"
+    },
+    {
+      "source": "/environment/steps-gravel.ogg",
+      "destination": "https://upload.wikimedia.org/wikipedia/commons/7/76/Walkingongravel.ogg"
     }
   ]
 }
