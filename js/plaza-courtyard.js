@@ -255,24 +255,46 @@
       });
       g.appendChild(ocean);
     } else if (theme.distantScenery === 'skyline') {
-      // Dallas skyline silhouette (north side — BoA plaza, Reunion Tower, etc.)
-      const buildings = [
-        { x: -30, w: 8,  h: 36 },
-        { x: -18, w: 10, h: 44 },
-        { x: -4,  w: 6,  h: 52 },  // Reunion-ish
-        { x: 6,   w: 12, h: 60 },  // BoA-ish
-        { x: 20,  w: 8,  h: 40 },
-        { x: 34,  w: 7,  h: 32 },
-      ];
-      buildings.forEach((b) => {
-        const building = document.createElement('a-box');
-        building.setAttribute('width', b.w);
-        building.setAttribute('height', b.h);
-        building.setAttribute('depth', 2);
-        building.setAttribute('position', `${b.x} ${b.h / 2} ${-R * 0.8}`);
-        building.setAttribute('material', 'shader: flat; color: #3a4556; opacity: 0.9; transparent: true; fog: false');
-        g.appendChild(building);
-      });
+      const skyline = new THREE.Group();
+      skyline.name = 'Dallas courtyard skyline';
+      g.setObject3D('skyline', skyline);
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#81909a';
+      ctx.fillRect(0, 0, 64, 128);
+      for (let row = 0; row < 20; row++) {
+        for (let col = 0; col < 8; col++) {
+          const variation = .5 + .5 * Math.sin(row * 12.31 + col * 4.77);
+          ctx.fillStyle = `hsl(213 13% ${35 + variation * 21}%)`;
+          ctx.fillRect(col * 8 + 1, row * 6 + 4, 6, 4);
+        }
+      }
+      const facade = new THREE.CanvasTexture(canvas);
+      facade.colorSpace = THREE.SRGBColorSpace;
+      const towerGeometry = new THREE.BoxGeometry(1, 1, 1);
+      const buildings = new THREE.InstancedMesh(towerGeometry,
+        new THREE.MeshBasicMaterial({ map: facade }), 26);
+      buildings.name = 'Layered Dallas buildings';
+      const pose = new THREE.Object3D();
+      const tint = new THREE.Color();
+      for (let i = 0; i < buildings.count; i++) {
+        const far = i >= 13;
+        const column = i % 13;
+        const width = 8 + (i * 13 % 9);
+        const height = far ? 25 + (i * 23 % 31) : 9 + (i * 17 % 20);
+        pose.position.set((column - 6) * (far ? 20 : 15) + Math.sin(i * 2.71) * 4,
+          height / 2 - 1, (far ? 157 : 103) + Math.sin(i * 1.77) * 12);
+        pose.scale.set(width, height, 8 + (i * 7 % 13));
+        pose.rotation.y = Math.sin(i * 1.1) * .18;
+        pose.updateMatrix();
+        buildings.setMatrixAt(i, pose.matrix);
+        tint.set(far ? '#c1cbd2' : '#9da9b1').multiplyScalar(.9 + (i % 5) * .045);
+        buildings.setColorAt(i, tint);
+      }
+      skyline.add(buildings);
+
       // Ground plane under the skyline
       const ground = document.createElement('a-circle');
       ground.setAttribute('radius', R - 1);
