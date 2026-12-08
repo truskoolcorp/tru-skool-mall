@@ -498,7 +498,7 @@
     group.add(sand);
 
     const basalt = new THREE.InstancedMesh(window.MallCoastalMaterials.basaltGeometry(),
-      new THREE.MeshStandardMaterial({ color: '#b2a399', roughness: .95 }), 30);
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .93 }), 30);
     basalt.name = 'Grand Entrance volcanic rock';
     const positionsByCluster = [[-10.1, 9.0], [9.5, 8.6], [-11.4, 14.2], [11.4, 14]];
     const dummy = new THREE.Object3D();
