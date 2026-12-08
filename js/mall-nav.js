@@ -97,8 +97,10 @@
       this._onKeyUp   = this._onKeyUp.bind(this);
       window.addEventListener('keydown', this._onKeyDown);
       window.addEventListener('keyup',   this._onKeyUp);
-      window.addEventListener('blur', () => { this.keys = Object.create(null); });
+      this._clearKeys = () => { this.keys = Object.create(null); };
+      window.addEventListener('blur', this._clearKeys);
       this._forward = new THREE.Vector3();
+      this._camera = this.el.querySelector('[camera]');
 
       var rig = this.el.object3D;
 
@@ -121,11 +123,15 @@
     remove: function () {
       window.removeEventListener('keydown', this._onKeyDown);
       window.removeEventListener('keyup',   this._onKeyUp);
+      window.removeEventListener('blur', this._clearKeys);
     },
 
     _onKeyDown: function (e) {
-      // Ignore if user is typing into a chat/input
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
+      if (!this.data.enabled || this._isPaused() || e.defaultPrevented ||
+          e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
+          e.target?.closest?.('input, textarea, select, [contenteditable], [role="textbox"]')) return;
+      if (!/^(Key[WASD]|Arrow(?:Up|Down|Left|Right))$/.test(e.code)) return;
+      if (e.code.startsWith('Arrow')) e.preventDefault();
       this.keys[e.code] = true;
     },
 
@@ -133,12 +139,13 @@
       this.keys[e.code] = false;
     },
 
+    _isPaused: function () {
+      return window.__csModalOpen ||
+        document.getElementById('btn-directory')?.getAttribute('aria-expanded') === 'true';
+    },
+
     tick: function (time, delta) {
-      if (!this.data.enabled) return;
-      // Pause movement when a modal is open (e.g. concierge directory).
-      // Modals set window.__csModalOpen = true; arrow keys then have
-      // no effect on the rig.
-      if (window.__csModalOpen || document.getElementById("btn-directory")?.getAttribute("aria-expanded") === "true") return;
+      if (!this.data.enabled || this._isPaused()) return;
       var dt = delta / 1000;
       if (dt > 0.1) dt = 0.1;   // cap timestep after tab-switch etc.
 
@@ -157,16 +164,15 @@
         rig.rotation.y += turn * this.data.turnSpeed * dt;
       }
 
-      // Walk along rig's current forward vector.
-      // Rig has rotation.y; forward in its local frame is -Z (A-Frame
-      // convention: camera looks down -Z). Apply yaw to get world forward.
       if (walk !== 0) {
-        var yaw = rig.rotation.y;
-        var fx = -Math.sin(yaw);
-        var fz = -Math.cos(yaw);
-        var step = walk * this.data.walkSpeed * dt;
-        rig.position.x += fx * step;
-        rig.position.z += fz * step;
+        const camera = this._camera?.getObject3D('camera');
+        if (camera) camera.getWorldDirection(this._forward);
+        else this._forward.set(-Math.sin(rig.rotation.y), 0, -Math.cos(rig.rotation.y));
+        const horizontal = Math.hypot(this._forward.x, this._forward.z);
+        if (horizontal < .01) return;
+        const step = walk * this.data.walkSpeed * dt / horizontal;
+        rig.position.x += this._forward.x * step;
+        rig.position.z += this._forward.z * step;
       }
     },
   });
