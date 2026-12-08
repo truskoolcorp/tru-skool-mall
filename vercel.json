@@ -1,3 +1,9 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/exhibits/where-the-brass-meets-the-tide.webp",
+      "destination": "https://www.cafe-sativa.com/gallery/where-the-brass-meets-the-tide-display.webp"
+    }
+  ]
 }
