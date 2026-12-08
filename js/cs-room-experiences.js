@@ -229,7 +229,9 @@
         const origin = new THREE.Vector3(x, y, centerZ);
         // Prefer a broad north-facing room partition, then another wall
         // or the building frontage for the open courtyard.
-        const directions = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+        const directions = room.room === 'Cigar Lounge'
+          ? [[0, 1], [-1, 0], [1, 0]]
+          : [[0, -1], [0, 1], [-1, 0], [1, 0]];
         let mount;
         for (const [dx, dz] of directions) {
           const direction = new THREE.Vector3(dx, 0, dz);
