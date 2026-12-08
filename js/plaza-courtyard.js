@@ -166,9 +166,12 @@
             float glint = pow(max(0.0,dot(normal,normalize(view+sun))), 48.0);
             color += vec3(.72,.65,.49) * glint * .46;
             float band = p.y-shore;
-            float foam = sin(band*6.8 + .26*sin(p.x*1.3) - clock*1.3);
+            // Ocean depth increases seaward. Increasing phase over time sends crests inland.
+            float crest = sin(band * 5.2 + clock * 1.24 + .54 * sin(p.x * .58) + .23 * sin(p.x * 2.1));
+            float breakup = .50 + .28 * sin(p.x * 3.2 + band * 2.9) * cos(p.x * 6.7 - band * 4.1 + clock * .4);
             float nearShore = smoothstep(-.4,.15,band) * (1.-smoothstep(.2,3.8,band));
-            color = mix(color, vec3(.59,.72,.72), ocean * nearShore * smoothstep(.82,1.,foam) * .32);
+            float foam = smoothstep(.70, .97, crest) * breakup + smoothstep(.92, .99, crest) * .28;
+            color = mix(color, vec3(.70,.77,.75), ocean * nearShore * foam * .52);
             gl_FragColor = vec4(color,1.0);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
