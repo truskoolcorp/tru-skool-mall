@@ -325,6 +325,55 @@
     },
   });
 
+  function buildMallSightline() {
+    // The Café is loaded as a separate scene. The connects-to-mall vestibule
+    // provides the view beyond its doorway until the exit threshold hands off.
+    const passage = new THREE.Group();
+    passage.name = 'Mall entrance sightline';
+    passage.position.set(-4.02, 0, -11.565);
+    const loader = new THREE.TextureLoader();
+
+    function surface(url, x, y, tint, roughness) {
+      const map = loader.load(url);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(x, y);
+      map.anisotropy = 4;
+      return new THREE.MeshStandardMaterial({ color: tint, map, roughness });
+    }
+
+    const paving = surface('/assets/textures/Marble020_1K-PNG_Color.png', 5, 2, '#8e8179', .61);
+    const plaster = surface('/environment/wall-color.jpg', 3, 1, '#ac9b8e', .86);
+    const bronze = new THREE.MeshStandardMaterial({ color: '#987267', roughness: .48, metalness: .32 });
+    const dark = new THREE.MeshStandardMaterial({ color: '#333036', roughness: .94 });
+    const trimLight = new THREE.MeshBasicMaterial({ color: '#ead4b5' });
+
+    function block(material, x, y, z, width, height, depth) {
+      const part = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+      part.position.set(x, y, z);
+      passage.add(part);
+    }
+
+    block(paving, -4.65, -.045, 0, 9.35, .08, 3.1);
+    block(dark, -4.65, 2.65, 0, 9.35, .10, 3.1);
+    block(plaster, -4.65, 1.28, -1.23, 9.35, 2.62, .18);
+    block(plaster, -4.65, 1.28, 1.23, 9.35, 2.62, .18);
+    block(plaster, -9.29, 1.3, 0, .14, 2.7, 3.1);
+    for (const z of [-.79, .79]) {
+      block(bronze, -4.65, .006, z, 9.26, .014, .023);
+      block(trimLight, -4.65, 2.58, z, 9.23, .024, .053);
+    }
+    const entranceLight = new THREE.PointLight('#f0d7b5', 8, 8, 2);
+    entranceLight.position.set(-3.2, 2.38, 0);
+    passage.add(entranceLight);
+    model.sceneEl.object3D.add(passage);
+    const label = document.createElement('a-entity');
+    label.setAttribute('position', { x: -13.18, y: 1.96, z: -11.565 });
+    label.setAttribute('rotation', { x: 0, y: 90, z: 0 });
+    label.setAttribute('text', { value: 'TRU SKOOL MALL', align: 'center', color: '#e8d0ae', width: 3.2 });
+    model.sceneEl.appendChild(label);
+  }
+
   function lightGallery(venue) {
     const mounts = ['Gallery_art_mounting_panel', 'Gallery_art_mounting_panel001', 'Gallery_art_mounting_panel002'];
     for (const name of mounts) {
@@ -445,6 +494,7 @@
     }
     clearTimeout(timeout);
     refineVenueSurfaces(venue);
+    buildMallSightline();
     placeConcierge(venue);
     lightGallery(venue);
     resetView();
