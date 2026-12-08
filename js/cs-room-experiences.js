@@ -102,6 +102,20 @@
       content.append(image);
     }
     content.append(description, actions, back);
+    if (room.room === 'Beach Courtyard') {
+      const credit = document.createElement('p');
+      credit.className = 'tour-experience-meta';
+      const link = document.createElement('a');
+      link.href = 'https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Mnalis';
+      const license = document.createElement('a');
+      license.href = 'https://creativecommons.org/licenses/by/3.0/';
+      license.textContent = 'CC BY 3.0';
+      credit.append('Surf recording by ', link, ' (', license, '), looped and volume-adjusted.');
+      content.append(credit);
+    }
     title.focus();
   }
 
