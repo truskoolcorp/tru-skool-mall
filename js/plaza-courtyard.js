@@ -58,7 +58,6 @@
       pavingRoughness: 0.8,
       tree: 'palm',
       treeCount: 6,
-      waterFeature: 'fountain',
       waterColor: '#4a8fb4',
       distantScenery: 'ocean-mountain',      // horizon silhouette
       ambient: {
@@ -79,7 +78,6 @@
       pavingRoughness: 0.85,
       tree: 'oak',
       treeCount: 5,
-      waterFeature: 'stonepool',
       waterColor: '#5e6b7a',
       distantScenery: 'skyline',
       ambient: {
@@ -579,6 +577,7 @@
     },
   });
 
+  let basinRelief;
   function makeFountain(theme) {
     const f = document.createElement('a-entity');
     f.setAttribute('position', `${PLAZA.centerX} 0 ${PLAZA.centerZ}`);
@@ -586,9 +585,14 @@
     const group = new THREE.Group();
     f.setObject3D('fountain-body', group);
     addCourtyardShadow(group, -.23, .19, 5.35, 5.05, .46);
+    if (!basinRelief) {
+      basinRelief = new THREE.TextureLoader().load('/environment/wall-normal.jpg');
+      basinRelief.wrapS = basinRelief.wrapT = THREE.RepeatWrapping;
+      basinRelief.repeat.set(8, 1);
+    }
     const stone = new THREE.MeshStandardMaterial({
-      color: theme.waterFeature === 'fountain' ? '#bcb09d' : '#686560',
-      roughness: .82,
+      color: theme.tree === 'palm' ? '#bcb09d' : '#686560',
+      normalMap: basinRelief, normalScale: new THREE.Vector2(.29, .29), roughness: .82,
     });
     const section = [
       [0,.045],[1.94,.045],[2.12,.065],[2.18,.10],[2.18,.16],
@@ -606,10 +610,10 @@
 
     f.appendChild(el('a-entity', {
       position: '0 .465 0',
-      'plaza-water-surface': 'color: ' + theme.waterColor + '; jets: ' + (theme.waterFeature === 'fountain'),
+      'plaza-water-surface': 'color: ' + theme.waterColor + '; jets: true',
     }));
 
-    if (theme.waterFeature === 'fountain') {
+    {
       const bronze = new THREE.MeshStandardMaterial({ color: '#6e4d32', metalness: .53, roughness: .41 });
       const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(.13,.25,.31,24), stone);
       pedestal.position.y = .61;
@@ -619,6 +623,21 @@
         new THREE.Vector2(.09,.86), new THREE.Vector2(.061,.9), new THREE.Vector2(0,.9),
       ],24), bronze);
       group.add(nozzle);
+      const streamMaterial = new THREE.MeshStandardMaterial({
+        color: '#b7d9de', roughness: .16, transparent: true, opacity: .43, depthWrite: false,
+      });
+      for (let i = 0; i < 6; i++) {
+        const heading = i * Math.PI / 3;
+        const path = new THREE.CatmullRomCurve3(Array.from({ length: 10 }, (_, step) => {
+          const t = step / 9;
+          const radius = .08 + .95 * t;
+          return new THREE.Vector3(Math.cos(heading) * radius,
+            .89 + 1.76 * t - 2.185 * t * t, Math.sin(heading) * radius);
+        }));
+        const stream = new THREE.Mesh(new THREE.TubeGeometry(path, 18, .012, 5, false), streamMaterial);
+        stream.name = 'Fountain water jet';
+        group.add(stream);
+      }
       const spray = el('a-entity', { 'plaza-fountain-spray': '' });
       f.appendChild(spray);
     }
