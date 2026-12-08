@@ -115,13 +115,57 @@
   function text(value, x, y, z, width, color = '#fff6f0', yaw = 0) {
     return entity('a-text', { value, position: `${x} ${y} ${z}`, width, color, align: 'center', rotation: `0 ${yaw} 0` });
   }
+  function lightRetailDisplays(displays, modeledRoom) {
+    const group = new THREE.Group();
+    group.name = 'Showroom display lighting';
+    const contacts = [];
+    // A restrained base fill preserves fabric and skin colors. The local
+    // spots provide the stronger light that real retail fixtures would cast.
+    group.add(new THREE.HemisphereLight('#f5e9dd', '#5b504e', .78));
+    const fill = new THREE.DirectionalLight('#fff1dd', .44);
+    fill.position.set(1, 5, 6);
+    group.add(fill);
+
+    for (const [x, z] of displays) {
+      const spot = new THREE.SpotLight('#fff4e5', 8.5, 5.6, Math.PI / 7, .74, 2);
+      spot.position.set(x * .74, 3.63, z + .55);
+      spot.target.position.set(x, 1.17, z);
+      group.add(spot, spot.target);
+      contacts.push([x, z]);
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 64;
+    const context = canvas.getContext('2d');
+    const falloff = context.createRadialGradient(32,32,1,32,32,31);
+    falloff.addColorStop(0, 'rgba(0,0,0,.49)');
+    falloff.addColorStop(.55, 'rgba(0,0,0,.25)');
+    falloff.addColorStop(1, 'rgba(0,0,0,0)');
+    context.fillStyle = falloff;
+    context.fillRect(0,0,64,64);
+    const geometry = new THREE.PlaneGeometry(modeledRoom ? 1.26 : 2.0, modeledRoom ? .95 : 1.7)
+      .rotateX(-Math.PI / 2);
+    const shadow = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -1,
+    }), contacts.length);
+    shadow.raycast = () => {};
+    const matrix = new THREE.Matrix4();
+    contacts.forEach(([x, z], i) => shadow.setMatrixAt(i, matrix.makeTranslation(x, .012, z)));
+    shadow.name = 'Showroom fixture contact shadows';
+    group.add(shadow);
+    scene.object3D.add(group);
+  }
+
   function buildLegacy() {
     // Ten by twelve metre showroom and a three metre entrance vestibule.
-    box(0, -.12, 0, 10.2, .2, 12.2, brand.floor || '#ddd8d3');
-    box(0, -.12, 7.2, 3.6, .2, 2.8, brand.floor || '#ddd8d3');
-    box(-5.1, 2, 0, .2, 4, 12.2, brand.wall);
-    box(5.1, 2, 0, .2, 4, 12.2, brand.wall);
-    box(0, 2, -6.1, 10.2, 4, .2, brand.wall);
+    const paving = 'src: assets/textures/Marble020_1K-PNG_Color.png; normalMap: assets/textures/Marble020_1K-PNG_NormalGL.png; normalScale: .24 .24; roughness: .67; color: ' + (brand.floor || '#ddd8d3');
+    box(0, -.12, 0, 10.2, .2, 12.2, brand.floor || '#ddd8d3').setAttribute('material', paving + '; repeat: 4 5');
+    box(0, -.12, 7.2, 3.6, .2, 2.8, brand.floor || '#ddd8d3').setAttribute('material', paving + '; repeat: 1.5 1.25');
+    const plaster = 'src: /environment/wall-color.jpg; normalMap: /environment/wall-normal.jpg; normalScale: .19 .19; repeat: 3 1.25; roughness: .86; color: ' + brand.wall;
+    box(-5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster);
+    box(5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster);
+    box(0, 2, -6.1, 10.2, 4, .2, brand.wall).setAttribute('material', plaster);
     box(-3.35, 2, 6, 3.3, 4, .2, brand.wall);
     box(3.35, 2, 6, 3.3, 4, .2, brand.wall);
     box(0, 3.65, 6, 3.4, .7, .2, brand.wall);
@@ -154,9 +198,7 @@
       image.addEventListener('click', () => openCollection(product.id));
       entity('a-text', { value: product.availability === 'pre-order' ? product.name + '\nPRE-ORDER' : product.name, position: '0 -.86 .07', width: 1.6, align: 'center', color: '#251b20', wrapCount: 26 }, display);
     });
-    entity('a-entity', { light: 'type:ambient; color:#fff5ee; intensity:1.1' });
-    entity('a-entity', { light: 'type:directional; color:#fff0df; intensity:.6', position: '1 6 4' });
-    entity('a-entity', { light: `type:point; color:${brand.accent}; intensity:.6; distance:12; decay:1`, position: '0 3 -3' });
+    lightRetailDisplays(products.map((_item, index) => [index % 2 ? 3.8 : -3.8, index < 2 ? -1.4 : -4.4]), false);
     finish();
   }
   function finish() {
@@ -260,8 +302,7 @@
       if (interior) textureInterior(interior);
       modeled = true;
       box(0, -.10, 7.3, 5.6, .2, 2.8, brand.floor || '#34252b');
-      entity('a-entity', { light: 'type:ambient; color:#fff5ee; intensity:1.25' });
-      entity('a-entity', { light: 'type:directional; color:#fff3ec; intensity:1.15', position: '1 5 8' });
+      lightRetailDisplays(products.map((_item, index) => [(index % 2 ? 1 : -1) * 2.05, index < 2 ? 3.9 : .75]), true);
       products.forEach((product, i) => {
         const side = i % 2 ? 1 : -1;
         const z = i < 2 ? 3.9 : .75;
