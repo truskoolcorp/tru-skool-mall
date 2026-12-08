@@ -123,6 +123,70 @@
     return sky;
   }
 
+  AFRAME.registerComponent('plaza-water-surface', {
+    schema: { ocean: { default: false }, color: { default: '#4a8fb4' } },
+    init() {
+      const ocean = this.data.ocean;
+      const geometry = new THREE.CircleGeometry(ocean ? 330 : 1.98, ocean ? 64 : 48);
+      geometry.rotateX(-Math.PI / 2);
+      this.material = new THREE.ShaderMaterial({
+        uniforms: {
+          clock: { value: 0 },
+          deep: { value: new THREE.Color(this.data.color) },
+          shore: { value: PLAZA.centerZ + PLAZA.depth / 2 },
+          ocean: { value: ocean ? 1 : 0 },
+        },
+        vertexShader: `
+          varying vec3 surface;
+          void main() {
+            vec4 world = modelMatrix * vec4(position, 1.0);
+            surface = world.xyz;
+            gl_Position = projectionMatrix * viewMatrix * world;
+          }
+        `,
+        fragmentShader: `
+          uniform float clock;
+          uniform float shore;
+          uniform float ocean;
+          uniform vec3 deep;
+          varying vec3 surface;
+          void main() {
+            vec2 p = surface.xz;
+            vec3 view = normalize(cameraPosition - surface);
+            float scale = mix(5.2, .92, ocean);
+            float a = dot(p, vec2(.80,.60)) * scale + clock * 1.25;
+            float b = dot(p, vec2(-.42,.91)) * scale * 1.63 - clock * .98;
+            float c = dot(p, vec2(.22,.97)) * scale * 2.92 + clock * 1.11;
+            vec3 normal = normalize(vec3(.085*cos(a)-.039*cos(b), 1.0,
+                                      .062*cos(a)+.056*cos(b)+.03*cos(c)));
+            float fresnel = pow(1.0-max(0.0,dot(normal,view)), 4.0);
+            vec3 daylight = vec3(.40,.58,.67);
+            vec3 color = mix(deep * (.83 + .12*sin(a)+.06*sin(b)), daylight, .16 + .57*fresnel);
+            vec3 sun = normalize(vec3(-.38,.73,.47));
+            float glint = pow(max(0.0,dot(normal,normalize(view+sun))), 48.0);
+            color += vec3(.72,.65,.49) * glint * .46;
+            float band = p.y-shore;
+            float foam = sin(band*6.8 + .26*sin(p.x*1.3) - clock*1.3);
+            float nearShore = smoothstep(-.4,.15,band) * (1.-smoothstep(.2,3.8,band));
+            color = mix(color, vec3(.59,.72,.72), ocean * nearShore * smoothstep(.82,1.,foam) * .32);
+            gl_FragColor = vec4(color,1.0);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }
+        `,
+      });
+      this.el.setObject3D('water', new THREE.Mesh(geometry, this.material));
+    },
+    tick(time) {
+      this.material.uniforms.clock.value = time / 1000;
+    },
+    remove() {
+      this.el.getObject3D('water').geometry.dispose();
+      this.el.removeObject3D('water');
+      this.material.dispose();
+    },
+  });
+
   // Distant scenery silhouette — a thin ring of low-opacity horizon
   // shapes rendered at a fixed radius.
   function makeDistantScenery(theme) {
@@ -148,12 +212,10 @@
         m.setAttribute('material', 'shader: flat; color: #7a8d9c; opacity: 0.85; transparent: true; fog: false; side: double');
         g.appendChild(m);
       }
-      // Ocean plane (flat disc extending to horizon at sea level, just below y=0)
-      const ocean = document.createElement('a-circle');
-      ocean.setAttribute('radius', R - 1);
-      ocean.setAttribute('rotation', '-90 0 0');
-      ocean.setAttribute('position', '0 -0.5 0');
-      ocean.setAttribute('material', 'shader: flat; color: #2b6a8a; opacity: 0.5; transparent: true; fog: false');
+      const ocean = el('a-entity', {
+        position: '0 -0.36 0',
+        'plaza-water-surface': 'ocean: true; color: #29657b',
+      });
       g.appendChild(ocean);
     } else if (theme.distantScenery === 'skyline') {
       // Dallas skyline silhouette (north side — BoA plaza, Reunion Tower, etc.)
@@ -186,9 +248,20 @@
     return g;
   }
 
+  AFRAME.registerComponent('plaza-palm-breeze', {
+    schema: { type: 'number' },
+    tick(time) {
+      const crown = this.el.getObject3D('mesh')?.getObjectByName('Palm crown');
+      if (!crown) return;
+      const phase = this.data;
+      crown.rotation.z = .014 * Math.sin(time / 1720 + phase) + .007 * Math.sin(time / 645 + phase);
+      crown.rotation.x = .012 * Math.sin(time / 1560 + phase + 1.4);
+    },
+  });
+
   let bark;
   function makePalm(x, z) {
-    const tree = el('a-entity', { position: `${x} 0 ${z}` });
+    const tree = el('a-entity', { position: `${x} 0 ${z}`, 'plaza-palm-breeze': x });
     const group = new THREE.Group();
     tree.setObject3D('mesh', group);
     if (!bark) {
@@ -249,12 +322,18 @@
     leafGeometry.setAttribute('position', new THREE.Float32BufferAttribute(foliage, 3));
     leafGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     leafGeometry.computeVertexNormals();
-    group.add(new THREE.Mesh(leafGeometry, new THREE.MeshStandardMaterial({
+    const crownGroup = new THREE.Group();
+    crownGroup.position.copy(crown);
+    crownGroup.name = 'Palm crown';
+    group.add(crownGroup);
+    leafGeometry.translate(-crown.x, -crown.y, -crown.z);
+    crownGroup.add(new THREE.Mesh(leafGeometry, new THREE.MeshStandardMaterial({
       vertexColors: true, roughness: .73, side: THREE.DoubleSide,
     })));
     const ribs = new THREE.BufferGeometry();
     ribs.setAttribute('position', new THREE.Float32BufferAttribute(stalks, 3));
-    group.add(new THREE.LineSegments(ribs, new THREE.LineBasicMaterial({ color: '#5d6940' })));
+    ribs.translate(-crown.x, -crown.y, -crown.z);
+    crownGroup.add(new THREE.LineSegments(ribs, new THREE.LineBasicMaterial({ color: '#5d6940' })));
     return tree;
   }
 
@@ -338,13 +417,10 @@
       `color: ${theme.waterFeature === 'fountain' ? '#c8bfa8' : '#6a625a'}; roughness: 0.9`);
     f.appendChild(basin);
 
-    // Water surface
-    const water = document.createElement('a-cylinder');
-    water.setAttribute('radius', 2.0);
-    water.setAttribute('height', 0.05);
-    water.setAttribute('position', '0 0.62 0');
-    water.setAttribute('material',
-      `color: ${theme.waterColor}; opacity: 0.85; transparent: true; metalness: 0.4; roughness: 0.2`);
+    const water = el('a-entity', {
+      position: '0 .62 0',
+      'plaza-water-surface': 'color: ' + theme.waterColor,
+    });
     f.appendChild(water);
 
     // Center pedestal + spout (fountain only)
