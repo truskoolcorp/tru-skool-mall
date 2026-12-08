@@ -31,19 +31,7 @@
     }
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     geometry.computeVertexNormals();
-    const loader = new THREE.TextureLoader();
-    const albedo = loader.load('/environment/sand-color.jpg');
-    const normal = loader.load('/environment/sand-normal.jpg');
-    albedo.colorSpace = THREE.SRGBColorSpace;
-    for (const texture of [albedo, normal]) {
-      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-      texture.anisotropy = 4;
-    }
-    const finish = new THREE.MeshStandardMaterial({
-      map: albedo, normalMap: normal, normalScale: new THREE.Vector2(.27, .27),
-      roughness: .94, vertexColors: true,
-      emissiveMap: albedo, emissive: '#e8d4b0', emissiveIntensity: .34,
-    });
+    const finish = window.MallCoastalMaterials.sandMaterial({ vertexColors: true });
     const beach = new THREE.Mesh(geometry, finish);
     beach.name = 'Café Sativa sloping sand shore';
     return beach;
@@ -61,14 +49,7 @@
     }
     details.add(new THREE.Mesh(ground, baseMaterial));
 
-    const basalt = new THREE.IcosahedronGeometry(1, 2);
-    const vertices = basalt.attributes.position;
-    for (let i = 0; i < vertices.count; i++) {
-      const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
-      const scale = 1 + .13 * Math.sin(x * 13 + y * 18 + z * 7) + .09 * Math.cos(x * 9 - z * 21);
-      vertices.setXYZ(i, x * scale, y * scale, z * scale);
-    }
-    basalt.computeVertexNormals();
+    const basalt = window.MallCoastalMaterials.basaltGeometry();
     const stones = new THREE.InstancedMesh(basalt, new THREE.MeshStandardMaterial({
       color: '#b2a399', roughness: .95,
     }), 24);
