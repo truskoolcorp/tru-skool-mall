@@ -27,11 +27,6 @@ const TELEPORT_POSITIONS = {
   'hoe-foyer': { x: 2.9, y: 0, z: -22, yaw: -Math.PI / 2, label: 'H.O.E.™' },
   'wanderlust':       { x: -7,   y: 0,   z: -38, label: 'Wanderlust' },
   'cafe-sativa':      { x: 13,   y: 0,   z: -18, yaw: -Math.PI / 2, label: 'Café Sativa®' },
-  // Inside the CS foyer near Laviche (foyer footprint x:22-28, z:-24..-17).
-  // Used by per-room scenes (cs-bar.html, cs-cigar.html, etc.) to land the
-  // player back at the concierge after they exit a room. Spawn just past
-  // the west arcade door at z=-18, facing east into the room interior.
-  'cafe-sativa-foyer':{ x: 23,   y: 0,   z: -20, yaw: -Math.PI / 2, label: 'Café Sativa — Concierge' },
   'verse-alkemist':   { x: 0,    y: 0,   z: -55, label: 'The Verse Alkemist' },
 
   // Exit routes land on the corridor side and face along the concourse.
@@ -163,6 +158,10 @@ function initARMode() {
 // ═══════════════════════════════════════════════════
 
 function teleportTo(locationId) {
+  if (locationId === 'cafe-sativa-foyer') {
+    window.location.assign('cs-walkthrough.html');
+    return;
+  }
   const pos = TELEPORT_POSITIONS[locationId];
   if (!pos) return;
 
@@ -593,6 +592,10 @@ window.enterMall = function(mode) {
   document.addEventListener('DOMContentLoaded', function () {
     var hash = window.location.hash.replace(/^#/, '');
     if (!hash) return;
+    if (hash === 'cafe-sativa-foyer') {
+      window.location.replace('cs-walkthrough.html');
+      return;
+    }
     if (!TELEPORT_POSITIONS[hash]) {
       console.log('[HashRoute] hash present but unknown:', hash);
       return;
