@@ -4,10 +4,16 @@
   transform: translate(-50%, -50%);
 }
 .tour-room-tag button {
+  opacity: 0;
+  pointer-events: none;
   background: #251e16f5;
   box-shadow: 0 2px 12px #0008;
   font-size: .85rem;
   white-space: nowrap;
+}
+.tour-room-tag button:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 .tour-room-tag [role="tooltip"] {
   display: none;
