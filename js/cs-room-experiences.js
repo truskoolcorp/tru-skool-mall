@@ -197,8 +197,9 @@
       if (!floor) return;
       const bounds = new THREE.Box3().setFromObject(floor);
       const isArt = index === 0;
-      const x = THREE.MathUtils.lerp(bounds.min.x, bounds.max.x, xFraction);
-      const y = bounds.max.y + (isArt ? 1.65 : 1.45);
+      const isStage = room.room === 'Stage';
+      let x = THREE.MathUtils.lerp(bounds.min.x, bounds.max.x, xFraction);
+      const y = bounds.max.y + (isArt || isStage ? 1.65 : 1.45);
       let z = bounds.min.z + Math.min(.95, (bounds.max.z - bounds.min.z) * .22);
       if (isArt) {
         // The modeled floor extends under the wall. Find the visible wall
@@ -207,6 +208,20 @@
         const wallRay = new THREE.Raycaster(origin, new THREE.Vector3(0, 0, -1));
         const surface = wallRay.intersectObject(model, true)[0];
         if (surface) z = surface.point.z + .065;
+      }
+      if (isStage) {
+        // Mount along the corridor-facing partition beside the Stage opening.
+        const inward = new THREE.Vector3(0, 0, 1);
+        for (const candidate of [8.05, 3.95, 8.6, 3.4]) {
+          const wallRay = new THREE.Raycaster(new THREE.Vector3(candidate, y, -11.2), inward, 0, 1.9);
+          const surface = wallRay.intersectObject(model, true)[0];
+          if (!surface) continue;
+          x = candidate;
+          z = surface.point.z - .055;
+          break;
+        }
+        // Keep the doorway clear if the venue model changes.
+        if (x === THREE.MathUtils.lerp(bounds.min.x, bounds.max.x, xFraction)) return;
       }
       const width = isArt ? 1.65 : 1.05;
 
@@ -217,13 +232,14 @@
           new THREE.MeshStandardMaterial({ color: '#36271d', roughness: .8 })
         );
         frame.position.set(x, y, z);
+        if (isStage) frame.rotation.y = Math.PI;
         const face = new THREE.Mesh(
           new THREE.PlaneGeometry(width, height),
           new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
         );
         face.position.z = .019;
         frame.add(face);
-        if (!isArt) {
+        if (!isArt && !isStage) {
           const stand = new THREE.Mesh(
             new THREE.BoxGeometry(.09, y - bounds.max.y, .09),
             new THREE.MeshStandardMaterial({ color: '#36271d' })
@@ -234,7 +250,7 @@
         scene.object3D.add(frame);
         exhibits.push({
           room, face, marker: makeLabel(room, index, isArt),
-          point: new THREE.Vector3(x, y - height / 2 - .18, z + .025),
+          point: new THREE.Vector3(x, y - height / 2 - .18, z + (isStage ? -.025 : .025)),
         });
       }
 
