@@ -685,22 +685,6 @@ AFRAME.registerComponent('fix-avatar', {
   </a-entity>
 
   <!-- ═══════════════════════════════════════════════════════════
-       CORRIDOR DECOR — Benches, planters, path lights
-       ═══════════════════════════════════════════════════════════ -->
-  <!-- Center corridor dividers / benches -->
-  <a-box position="0 0.4 -15" width="3" height="0.8" depth="1.2" material="color: #2a2a30; roughness: 0.8"></a-box>
-  <a-box position="0 0.4 -30" width="3" height="0.8" depth="1.2" material="color: #2a2a30; roughness: 0.8"></a-box>
-  <a-box position="0 0.4 -45" width="3" height="0.8" depth="1.2" material="color: #2a2a30; roughness: 0.8"></a-box>
-
-  <!-- Planters with ambient green glow -->
-  <a-cylinder position="-4 0.5 -15" radius="0.5" height="1" material="color: #2a2a28"></a-cylinder>
-  <a-sphere position="-4 1.3 -15" radius="0.5" material="color: #1a3a1a; roughness: 0.9"></a-sphere>
-  <a-cylinder position="4 0.5 -15" radius="0.5" height="1" material="color: #2a2a28"></a-cylinder>
-  <a-sphere position="4 1.3 -15" radius="0.5" material="color: #1a3a1a; roughness: 0.9"></a-sphere>
-
-  <!-- Recessed aisle lighting is built into the floor inlays above. -->
-
-  <!-- ═══════════════════════════════════════════════════════════
        ZONE TRIGGERS (invisible proximity sensors)
        ═══════════════════════════════════════════════════════════ -->
   <a-box id="trigger-entrance" class="zone-trigger" position="0 1 3" width="10" height="3" depth="4" visible="false" data-zone="Grand Entrance" data-guide="laviche"></a-box>
@@ -723,6 +707,7 @@ AFRAME.registerComponent('fix-avatar', {
 <script src="js/member-pill.js"></script>
 <!-- Mall collision system (solid-wall + rig-collider components) -->
 <script src="js/mall-collision.js"></script>
+<script src="js/concourse-furniture.js"></script>
 <!-- Courtyard plaza in front of Grand Entrance (Tenerife/Dallas themes) -->
 <script src="js/plaza-courtyard.js?v=stone-fountain"></script>
 
