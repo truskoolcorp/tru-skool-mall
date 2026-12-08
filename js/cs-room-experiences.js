@@ -114,6 +114,15 @@
       license.href = 'https://creativecommons.org/licenses/by/3.0/';
       license.textContent = 'CC BY 3.0';
       credit.append('Surf recording by ', link, ' (', license, '), looped and volume-adjusted.');
+      const steps = document.createElement('a');
+      steps.href = 'https://commons.wikimedia.org/wiki/File:Concrete_Steps_2.ogg';
+      steps.target = '_blank';
+      steps.rel = 'noopener';
+      steps.textContent = 'Pwaivers';
+      const stepsLicense = document.createElement('a');
+      stepsLicense.href = 'https://creativecommons.org/licenses/by-sa/3.0/';
+      stepsLicense.textContent = 'CC BY-SA 3.0';
+      credit.append(' Footsteps by ', steps, ' (', stepsLicense, '), excerpted in playback.');
       content.append(credit);
     }
     title.focus();
