@@ -91,16 +91,80 @@
     }
   }
 
+  AFRAME.registerComponent('showroom-host-idle', {
+    schema: { type: 'string' },
+
+    init() {
+      this.relative = new THREE.Vector3();
+      this.headPosition = new THREE.Vector3();
+      this.base = new THREE.Quaternion();
+      this.gaze = new THREE.Quaternion();
+      this.angles = new THREE.Euler(0, 0, 0, 'YXZ');
+      this.reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    },
+
+    prepare(model) {
+      const clips = model.animations || [];
+      const clip = clips.find(clip => clip.name === this.data) ||
+        clips.find(clip => /idle|stand/i.test(clip.name));
+      if (clip) {
+        this.mixer = new THREE.AnimationMixer(model);
+        this.mixer.clipAction(clip).play();
+        this.mixer.update(0);
+      }
+      model.traverse(bone => {
+        if (bone.isBone && /head$/i.test(bone.name)) this.head = bone;
+      });
+      if (this.head) this.base.copy(this.head.quaternion);
+      this.el.dataset.hostAttention = this.head ? 'ready' : 'idle-only';
+    },
+
+    tick(_time, delta) {
+      if (!delta) return;
+      const dt = Math.min(delta, 100) / 1000;
+      const head = this.head;
+      if (head) head.quaternion.copy(this.base);
+      this.mixer?.update(dt);
+      if (!head) return;
+      this.base.copy(head.quaternion);
+      if (this.reduceMotion.matches) return;
+
+      const view = scene.camera;
+      if (!view) return;
+      view.getWorldPosition(this.relative);
+      head.getWorldPosition(this.headPosition);
+      this.relative.sub(this.headPosition);
+      const distance = Math.hypot(this.relative.x, this.relative.z);
+      const bearing = Math.atan2(this.relative.x, this.relative.z) - this.el.object3D.rotation.y;
+      const yaw = Math.atan2(Math.sin(bearing), Math.cos(bearing));
+      // Fade the response near the edges so walking past never snaps the neck.
+      const distanceWeight = 1 - THREE.MathUtils.smoothstep(distance, 2.2, 4.0);
+      const angleWeight = 1 - THREE.MathUtils.smoothstep(Math.abs(yaw), .55, 1.15);
+      const attention = distanceWeight * angleWeight;
+      const pitch = -Math.atan2(this.relative.y, Math.max(.5, distance));
+      const ease = 1 - Math.exp(-dt * 3);
+      this.angles.x = THREE.MathUtils.lerp(this.angles.x, THREE.MathUtils.clamp(pitch, -.14, .14) * attention, ease);
+      this.angles.y = THREE.MathUtils.lerp(this.angles.y, THREE.MathUtils.clamp(yaw, -.32, .32) * attention, ease);
+      head.quaternion.multiply(this.gaze.setFromEuler(this.angles));
+    },
+
+    remove() {
+      if (this.head) this.head.quaternion.copy(this.base);
+      this.mixer?.stopAllAction();
+    },
+  });
+
   const avatar = document.createElement('a-entity');
   avatar.setAttribute('position', host.position);
   avatar.setAttribute('rotation', host.rotation || '0 -28 0');
   avatar.setAttribute('visible', false);
   avatar.setAttribute('gltf-model', 'assets/models/' + host.model + '.glb?v=host-fit-3');
-  avatar.setAttribute('animation-mixer', { clip: host.clip, loop: 'repeat' });
+  avatar.setAttribute('showroom-host-idle', host.clip);
   avatar.classList.add('showroom-host-avatar');
   avatar.addEventListener('click', open);
   avatar.addEventListener('model-loaded', () => {
     const model = avatar.getObject3D('mesh');
+    avatar.components['showroom-host-idle']?.prepare(model);
     // Wait for the default idle pose before measuring the skinned vertices.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       model.updateWorldMatrix(true, true);
