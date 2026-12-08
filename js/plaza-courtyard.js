@@ -186,8 +186,8 @@
                 float falloff = (1.0 - smoothstep(.10,.51,distanceToImpact)) * smoothstep(.01,.08,distanceToImpact);
                 ripple += rings * falloff;
               }
-              color *= 1.0 + ripple * .13;
-              color += vec3(.32,.43,.45) * max(0.0,ripple) * .10;
+              color *= 1.0 + ripple * .075;
+              color += vec3(.32,.43,.45) * max(0.0,ripple) * .035;
             }
             gl_FragColor = vec4(color,1.0);
             #include <tonemapping_fragment>
@@ -386,38 +386,80 @@
     return tree;
   }
 
-  // Oak tree — dense canopy sphere on a brown trunk
+  const oakLeaf = new THREE.BufferGeometry();
+  oakLeaf.setAttribute('position', new THREE.Float32BufferAttribute([
+    0,0,0, -.38,.03,.43, 0,.12,.52,
+    0,0,0, 0,.12,.52, .38,.03,.43,
+    -.38,.03,.43, 0,0,1, 0,.12,.52,
+    0,.12,.52, 0,0,1, .38,.03,.43,
+  ], 3));
+  oakLeaf.computeVertexNormals();
+  const oakFoliage = new THREE.MeshStandardMaterial({ roughness: .82, side: THREE.DoubleSide });
+  let oakBark;
+
   function makeOak(x, z) {
-    const tree = document.createElement('a-entity');
-    tree.setAttribute('position', `${x} 0 ${z}`);
+    const tree = el('a-entity', { position: `${x} 0 ${z}` });
+    const group = new THREE.Group();
+    group.name = 'Dallas live oak';
+    tree.setObject3D('mesh', group);
+    if (!oakBark) {
+      const relief = new THREE.TextureLoader().load('/environment/palm-bark.jpg');
+      oakBark = new THREE.MeshStandardMaterial({ color: '#655044', roughness: .92, bumpMap: relief, bumpScale: .055 });
+    }
+    const leavesPerCluster = 96;
+    const branchCount = 8;
+    const leaves = new THREE.InstancedMesh(oakLeaf, oakFoliage, leavesPerCluster * branchCount * 2);
+    leaves.name = 'Oak leaf canopy';
+    const pose = new THREE.Object3D();
+    const up = new THREE.Vector3(0, 1, 0);
+    const color = new THREE.Color();
+    const variation = n => .5 + .5 * Math.sin(n * 78.233 + x * 2.71 + z * 1.17);
+    let leafIndex = 0;
 
-    const trunk = document.createElement('a-cylinder');
-    trunk.setAttribute('position', '0 2.5 0');
-    trunk.setAttribute('radius', 0.35);
-    trunk.setAttribute('height', 5);
-    trunk.setAttribute('material', 'color: #4a3020; roughness: 0.95');
-    tree.appendChild(trunk);
+    function limb(from, to, base, tip) {
+      const direction = to.clone().sub(from);
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(tip, base, direction.length(), 8), oakBark);
+      mesh.position.copy(from).lerp(to, .5);
+      mesh.quaternion.setFromUnitVectors(up, direction.normalize());
+      group.add(mesh);
+    }
 
-    // Canopy — 3 overlapping spheres for a bushy look
-    const leafMat = 'color: #4a6d3a; roughness: 0.85';
-    const c1 = document.createElement('a-sphere');
-    c1.setAttribute('position', '0 6 0');
-    c1.setAttribute('radius', 2);
-    c1.setAttribute('material', leafMat);
-    tree.appendChild(c1);
+    function cluster(center, radius, seed) {
+      for (let i = 0; i < leavesPerCluster; i++) {
+        const sample = seed * leavesPerCluster + i;
+        const height = 2 * variation(sample + .8) - 1;
+        const angle = i * 2.399963;
+        const spread = radius * Math.cbrt(variation(sample + 2.1));
+        const ring = spread * Math.sqrt(1 - height * height);
+        pose.position.set(center.x + ring * Math.cos(angle), center.y + height * spread * .71,
+          center.z + ring * Math.sin(angle));
+        pose.rotation.set(variation(sample + .13) * 2.2 - 1.1, angle, variation(sample + 7.3) - .5);
+        pose.scale.setScalar(.23 + variation(sample + 3.2) * .22);
+        pose.updateMatrix();
+        leaves.setMatrixAt(leafIndex, pose.matrix);
+        color.setHSL(.21 + variation(sample + 1.1) * .07, .27 + variation(sample + 4.1) * .20,
+          .16 + variation(sample + 9.7) * .17);
+        leaves.setColorAt(leafIndex++, color);
+      }
+    }
 
-    const c2 = document.createElement('a-sphere');
-    c2.setAttribute('position', '1 5.5 0.5');
-    c2.setAttribute('radius', 1.6);
-    c2.setAttribute('material', leafMat);
-    tree.appendChild(c2);
-
-    const c3 = document.createElement('a-sphere');
-    c3.setAttribute('position', '-1 5.5 -0.5');
-    c3.setAttribute('radius', 1.6);
-    c3.setAttribute('material', leafMat);
-    tree.appendChild(c3);
-
+    const fork = new THREE.Vector3(.13 * Math.sin(x), 2.55, .08);
+    limb(new THREE.Vector3(), fork, .29, .17);
+    for (let i = 0; i < branchCount; i++) {
+      const angle = i * 2.399963 + x;
+      const arm = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+      const elbow = fork.clone().addScaledVector(arm, .62 + .35 * variation(i));
+      elbow.y += .61 + .65 * variation(i + 1);
+      const end = elbow.clone().addScaledVector(arm, .59 + .73 * variation(i + 2));
+      end.y += .48 + .85 * variation(i + 3);
+      limb(fork, elbow, .12, .073);
+      limb(elbow, end, .074, .027);
+      const twig = elbow.clone().lerp(end, .70).add(new THREE.Vector3(-arm.z * .43, .52, arm.x * .43));
+      limb(elbow, twig, .048, .014);
+      cluster(end, .86 + .21 * variation(i + 4), i * 2);
+      cluster(twig, .65 + .24 * variation(i + 5), i * 2 + 1);
+    }
+    group.add(leaves);
     return tree;
   }
 
