@@ -2,7 +2,7 @@
   const site = 'https://www.cafe-sativa.com';
   const rooms = [
     {
-      room: 'Gallery', point: [3.55, 2.12, -12.32],
+      room: 'Gallery',
       title: 'Where the Brass Meets the Tide',
       image: '/gallery/where-the-brass-meets-the-tide-display.webp',
       tag: 'Café Sativa Studio · Digital art · On display',
@@ -131,6 +131,101 @@
   dialog.addEventListener('close', () => { window.__csModalOpen = false; });
 
   if (!window.AFRAME) return;
+  const gallery = rooms[0];
+  const venue = document.getElementById('venue');
+  const wallLabel = document.createElement('div');
+  wallLabel.className = 'tour-room-tag';
+  wallLabel.hidden = true;
+  const artworkButton = button('View artwork', () => open(() => showRoom(gallery)));
+  const artworkTip = document.createElement('span');
+  artworkTip.id = 'gallery-wall-tip';
+  artworkTip.setAttribute('role', 'tooltip');
+  artworkTip.textContent = gallery.title + ' · ' + gallery.tag;
+  artworkButton.setAttribute('aria-describedby', artworkTip.id);
+  wallLabel.append(artworkButton, artworkTip);
+  tags.append(wallLabel);
+
+  let artwork;
+  const artworkLabelPoint = new THREE.Vector3();
+
+  function mountGalleryArt() {
+    if (artwork) return;
+    const model = venue.getObject3D('mesh');
+    const floor = model?.getObjectByName('Gallery_floor');
+    if (!floor) return;
+    model.updateWorldMatrix(true, true);
+    const bounds = new THREE.Box3().setFromObject(floor);
+    const rear = model.getObjectByName('Gallery_rear');
+    const rearBounds = rear && new THREE.Box3().setFromObject(rear);
+    const x = (bounds.min.x + bounds.max.x) / 2;
+    const y = bounds.max.y + 1.65;
+    const z = Math.max(bounds.min.z, rearBounds?.max.z ?? bounds.min.z) + .065;
+    const width = 1.55;
+    new THREE.TextureLoader().setCrossOrigin('anonymous').load(site + gallery.image, texture => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const height = width * texture.image.height / texture.image.width;
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(width + .075, height + .075, .035),
+        new THREE.MeshStandardMaterial({ color: '#36271d', roughness: .8 })
+      );
+      frame.position.set(x, y, z);
+      artwork = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, height),
+        new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
+      );
+      artwork.position.z = .019;
+      frame.add(artwork);
+      scene.object3D.add(frame);
+      artworkLabelPoint.set(x, y - height / 2 - .18, z + .025);
+    });
+  }
+
+  venue.addEventListener('model-loaded', mountGalleryArt);
+  mountGalleryArt();
+
+  function enableArtworkPointer() {
+    const canvas = scene.canvas;
+    const pointer = new THREE.Vector2();
+    const ray = new THREE.Raycaster();
+    let press;
+
+    function hitsArtwork(event) {
+      if (!artwork || wallLabel.hidden || dialog.open || !scene.camera) return false;
+      const bounds = canvas.getBoundingClientRect();
+      pointer.set(
+        (event.clientX - bounds.left) / bounds.width * 2 - 1,
+        1 - (event.clientY - bounds.top) / bounds.height * 2
+      );
+      ray.setFromCamera(pointer, scene.camera);
+      return ray.intersectObject(artwork, false).length > 0;
+    }
+
+    canvas.addEventListener('pointermove', event => {
+      const hover = hitsArtwork(event);
+      wallLabel.classList.toggle('is-artwork-hovered', hover);
+      canvas.style.cursor = hover ? 'pointer' : '';
+    });
+    canvas.addEventListener('pointerleave', () => {
+      wallLabel.classList.remove('is-artwork-hovered');
+      canvas.style.cursor = '';
+      press = null;
+    });
+    canvas.addEventListener('pointercancel', () => { press = null; });
+    canvas.addEventListener('pointerdown', event => {
+      if (event.button === 0 && hitsArtwork(event)) press = event;
+    });
+    canvas.addEventListener('pointerup', event => {
+      const start = press;
+      press = null;
+      if (start?.pointerId === event.pointerId &&
+          Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) < 7 &&
+          hitsArtwork(event)) open(() => showRoom(gallery));
+    });
+  }
+
+  if (scene.canvas) enableArtworkPointer();
+  else scene.addEventListener('render-target-loaded', enableArtworkPointer, { once: true });
+
   const markers = rooms.filter(room => room.point).map((room, index) => {
     const marker = document.createElement('div');
     marker.className = 'tour-room-tag';
@@ -156,11 +251,12 @@
       const canvas = scene.canvas;
       if (!camera || !canvas) return;
       const bounds = canvas.getBoundingClientRect();
-      for (const { marker, point } of markers) {
+      const visibleMarkers = artwork ? [...markers, { marker: wallLabel, point: artworkLabelPoint }] : markers;
+      for (const { marker, point } of visibleMarkers) {
         this.view.copy(point).applyMatrix4(camera.matrixWorldInverse);
         this.screen.copy(this.view).applyMatrix4(camera.projectionMatrix);
         const { x, y } = this.screen;
-        marker.hidden = this.view.z >= -.25 || this.view.lengthSq() > 25 ||
+        marker.hidden = this.view.z >= -.25 || this.view.lengthSq() > (marker === wallLabel ? 64 : 25) ||
           Math.abs(x) > .84 || Math.abs(y) > .65;
         if (marker.hidden) continue;
         marker.style.left = bounds.left + (x + 1) * bounds.width / 2 + 'px';
