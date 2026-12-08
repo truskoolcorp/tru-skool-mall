@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Café Sativa® Walkthrough | Tru Skool® Mall</title>
   <link rel="stylesheet" href="css/cs-walkthrough.css">
+  <link rel="stylesheet" href="css/cs-room-experiences.css">
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="js/mall-nav.js"></script>
   <script src="js/cs-walkthrough.js" defer></script>
+  <script src="js/cs-room-experiences.js" defer></script>
 </head>
 <body>
   <header class="tour-header">
     <div><h1>Café Sativa®</h1><p>SIP | SMOKE | VIBE</p></div>
     <nav aria-label="Exit walkthrough">
+      <button type="button" id="tour-experiences">Explore rooms</button>
       <a href="index.html#cafe-sativa-foyer">Concierge</a>
       <a href="index.html#cafe-sativa">Back to Mall</a>
     </nav>
@@ -42,6 +45,14 @@
       <button type="button" id="tour-reset">Reset view</button>
     </div>
   </div>
+  <div id="tour-room-tags"></div>
+  <dialog id="tour-experience-dialog" aria-labelledby="tour-experience-title">
+    <div class="tour-experience-heading">
+      <h2 id="tour-experience-title" tabindex="-1">Explore the rooms</h2>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+    <div id="tour-experience-content"></div>
+  </dialog>
   <noscript><p class="tour-error">Enable JavaScript for the 3D walkthrough, or use the links above to return.</p></noscript>
 </body>
 </html>
