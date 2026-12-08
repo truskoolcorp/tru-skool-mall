@@ -121,13 +121,13 @@
     const contacts = [];
     // A restrained base fill preserves fabric and skin colors. The local
     // spots provide the stronger light that real retail fixtures would cast.
-    group.add(new THREE.HemisphereLight('#f5e9dd', '#5b504e', .78));
-    const fill = new THREE.DirectionalLight('#fff1dd', .44);
+    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', .68));
+    const fill = new THREE.DirectionalLight('#fff7ee', .29);
     fill.position.set(1, 5, 6);
     group.add(fill);
 
     for (const [x, z] of displays) {
-      const spot = new THREE.SpotLight('#fff4e5', 8.5, 5.6, Math.PI / 7, .74, 2);
+      const spot = new THREE.SpotLight('#fff5ea', 6.1, 5.6, Math.PI / 6, .88, 2);
       spot.position.set(x * .74, 3.63, z + .55);
       spot.target.position.set(x, 1.17, z);
       group.add(spot, spot.target);
