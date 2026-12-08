@@ -9,6 +9,7 @@
   let timeout;
   let forward;
   let leaving = false;
+  let arrivalYaw = -Math.PI / 2;
 
   const publicFloors = new Set([
     'Entry and host floor', 'Guest spine floor', 'Stage and cabaret floor',
@@ -74,7 +75,7 @@
     previous.x = spawn.x;
     previous.z = spawn.z;
     rig.object3D.position.set(previous.x, 0, previous.z);
-    rig.object3D.rotation.y = -Math.PI / 2;
+    rig.object3D.rotation.y = arrivalYaw;
     const look = camera.components['look-controls'];
     if (look?.yawObject && look?.pitchObject) {
       look.yawObject.rotation.y = 0;
@@ -120,13 +121,20 @@
     const host = document.createElement('a-entity');
     host.id = 'walkthrough-laviche';
     host.setAttribute('position', { x: hostX, y: .035, z: hostZ });
-    host.setAttribute('rotation', { x: 0, y: -25, z: 0 });
-    host.setAttribute('gltf-model', 'url(assets/models/props/concierge-laviche.glb)');
-    host.addEventListener('model-loaded', () => {
-      const idle = host.getObject3D('mesh').animations.find(clip => /idle|stand/i.test(clip.name));
-      if (idle) host.setAttribute('walkthrough-host-idle', idle.name);
-    }, { once: true });
+    host.setAttribute('rotation', { x: 0, y: -12, z: 0 });
+    if (!desk.isEmpty()) walls.push(desk.clone());
+    arrivalYaw = Math.atan2(spawn.x - hostX, spawn.z - hostZ);
     model.sceneEl.append(host);
+    if (window.MeshoptDecoder) {
+      new THREE.GLTFLoader().setMeshoptDecoder(window.MeshoptDecoder).load(
+        'assets/models/props/concierge-laviche.glb', gltf => {
+          gltf.scene.animations = gltf.animations;
+          host.setObject3D('mesh', gltf.scene);
+          const idle = gltf.animations.find(clip => /idle|stand/i.test(clip.name));
+          if (idle) host.setAttribute('walkthrough-host-idle', idle.name);
+        }, undefined, error => console.error('Unable to load Laviche at reception', error)
+      );
+    }
 
     const light = document.createElement('a-entity');
     light.setAttribute('position', { x: hostX - .5, y: 2.45, z: hostZ + .85 });
