@@ -51,7 +51,7 @@
 
     const basalt = window.MallCoastalMaterials.basaltGeometry();
     const stones = new THREE.InstancedMesh(basalt, new THREE.MeshStandardMaterial({
-      color: '#b2a399', roughness: .95,
+      vertexColors: true, roughness: .93,
     }), 24);
     const dummy = new THREE.Object3D();
     for (let i = 0; i < stones.count; i++) {
