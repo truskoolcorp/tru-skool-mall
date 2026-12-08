@@ -56,18 +56,29 @@
     },
   });
 
-  // Cross the framed Mall entrance into the venue walkthrough.
+  function enterCafe() {
+    if (typeof MallState !== 'undefined' && MallState.mode === 'virtual') {
+      window.location.assign('cs-walkthrough.html');
+    }
+  }
+
+  AFRAME.registerComponent('cafe-sativa-portal', {
+    init() {
+      this.el.addEventListener('click', enterCafe);
+    },
+    remove() {
+      this.el.removeEventListener('click', enterCafe);
+    },
+  });
+
+  // An angled approach can enter the doorway after crossing its x plane.
   AFRAME.registerComponent('cafe-sativa-threshold', {
     tick() {
+      if (this.entering || typeof MallState === 'undefined' || MallState.mode !== 'virtual') return;
       const { x, z } = this.el.object3D.position;
-      const previousX = this.previousX;
-      this.previousX = x;
-      if (this.entering || Math.abs(z + 18) > 0.8) return;
-      if (typeof MallState === 'undefined' || MallState.mode !== 'virtual') return;
-      if (previousX >= 13 && previousX < 13.85 && x >= 13.85 && x - previousX < .5) {
-        this.entering = true;
-        window.location.assign('cs-walkthrough.html');
-      }
+      if (x < 14.15 || Math.abs(z + 18) > 1.02) return;
+      this.entering = true;
+      enterCafe();
     },
   });
 
