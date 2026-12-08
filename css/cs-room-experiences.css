@@ -24,7 +24,8 @@
   font-size: .82rem;
 }
 .tour-room-tag:hover [role="tooltip"],
-.tour-room-tag:focus-within [role="tooltip"] { display: block; }
+.tour-room-tag:focus-within [role="tooltip"],
+.tour-room-tag.is-artwork-hovered [role="tooltip"] { display: block; }
 #tour-experience-dialog {
   box-sizing: border-box;
   width: min(38rem, calc(100% - 2rem));
