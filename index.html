@@ -302,12 +302,21 @@ AFRAME.registerComponent('fix-avatar', {
     this.el.addEventListener('model-loaded', () => {
       var mesh = this.el.getObject3D('mesh');
       if (!mesh) return;
+      const anisotropy = Math.min(4, this.el.sceneEl.renderer.capabilities.getMaxAnisotropy());
       mesh.traverse(child => {
         if (child.isMesh) {
           child.frustumCulled = false;
           var mats = Array.isArray(child.material) ? child.material : [child.material];
           // Retain authored textile and skin roughness while suppressing metallic skin.
-          mats.forEach(m => { if (!m.metalnessMap) m.metalness = 0; });
+          mats.forEach(material => {
+            if (!material.metalnessMap) material.metalness = 0;
+            for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
+              if (texture && texture.anisotropy < anisotropy) {
+                texture.anisotropy = anisotropy;
+                texture.needsUpdate = true;
+              }
+            }
+          });
         }
         if (child.scale && child.scale.x > 10) {
           child.scale.set(1, 1, 1);
