@@ -57,3 +57,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
 /* Hide the exterior until the reception model and arrival camera are ready. */
 body[data-tour-loading] #tour-scene canvas,
 body[data-tour-loading] #tour-room-tags { visibility: hidden; }
+
+@media (max-width: 600px), (pointer: coarse) and (max-height: 550px) {
+  .tour-header { gap: .35rem; padding: max(.4rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) .4rem max(.5rem, env(safe-area-inset-left)); }
+  .tour-header h1 { font-size: 1.2rem; }
+  .tour-header p, .tour-controls p { display: none; }
+  .tour-header nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; flex: 1 1 18rem; }
+  .tour-header nav > * { justify-content: center; padding: .25rem; text-align: center; font-size: .82rem; }
+  .tour-controls { inset: auto max(.5rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left)); padding: .35rem; }
+  .tour-controls div { display: grid; grid-template-columns: repeat(4, minmax(44px, 1fr)) minmax(58px, 1.3fr); gap: .25rem; }
+  .tour-controls button { padding: .25rem; font-size: .85rem; }
+}
