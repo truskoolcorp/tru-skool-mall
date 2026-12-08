@@ -117,15 +117,15 @@
         this.mixer.clipAction(clip).play();
         this.mixer.update(0);
       }
-      window.relaxHostHands?.(model);
+      window.relaxHostHands?.(model, .52);
       const offsets = [
         ['leftarm', [0, 0, 1], -.09, .012],
         ['rightarm', [0, 0, 1], .13, .014],
-        ['leftforearm', [-1, 0, 0], .32, .045],
-        ['rightforearm', [-1, 0, 0], .19, .035],
-        ['lefthand', [0, 1, 0], -.12, .02],
+        ['leftforearm', [-1, 0, 0], .59, .075],
+        ['rightforearm', [-1, 0, 0], .14, .032],
+        ['lefthand', [0, 1, 0], -.22, .045],
         ['righthand', [0, 1, 0], .09, .018],
-        ['spine1', [0, 0, 1], .04, .016],
+        ['spine1', [0, 0, 1], .075, .027],
       ];
       model.traverse(bone => {
         if (!bone.isBone) return;
