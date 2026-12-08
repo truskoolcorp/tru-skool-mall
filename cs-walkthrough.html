@@ -9,7 +9,9 @@
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="js/mall-nav.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_decoder.js" defer></script>
-  <script src="js/cs-walkthrough.js" defer></script>
+  <script src="js/voice-narration.js" defer></script>
+  <script src="js/voice-input.js?v=concierge-mode" defer></script>
+  <script src="js/cs-walkthrough.js?v=concierge-voice" defer></script>
   <script src="js/cs-room-experiences.js" defer></script>
 </head>
 <body>
@@ -60,8 +62,13 @@
       <h2 id="walkthrough-concierge-title">Laviche Cárdenas</h2>
       <form method="dialog"><button type="submit">Close</button></form>
     </div>
+    <div class="tour-experience-actions" role="group" aria-label="Conversation mode">
+      <button type="button" data-concierge-mode="voice" aria-pressed="true">Voice</button>
+      <button type="button" data-concierge-mode="text" aria-pressed="false">Text</button>
+    </div>
     <p id="walkthrough-reply" role="status">Welcome to Café Sativa®. What can I help you with before you head inside?</p>
-    <form id="walkthrough-ask">
+    <div id="walkthrough-mic"></div>
+    <form id="walkthrough-ask" hidden>
       <label for="walkthrough-question">Ask Laviche a question</label>
       <div class="tour-experience-actions">
         <input id="walkthrough-question" name="question" maxlength="800" required>
