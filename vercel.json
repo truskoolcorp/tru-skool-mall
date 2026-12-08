@@ -36,6 +36,10 @@
     {
       "source": "/environment/steps-gravel.ogg",
       "destination": "https://upload.wikimedia.org/wikipedia/commons/7/76/Walkingongravel.ogg"
+    },
+    {
+      "source": "/environment/indoor-light.hdr",
+      "destination": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/entrance_hall_1k.hdr"
     }
   ]
 }
