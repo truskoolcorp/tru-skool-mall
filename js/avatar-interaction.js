@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    TRU SKOOL MALL — Avatar Interaction System v2
-   Avatars face the visitor, show labels, glow on approach
+   Hosts acknowledge nearby visitors and offer conversation
    ═══════════════════════════════════════════════════════════ */
 
 AFRAME.registerComponent('avatar-interact', {
@@ -14,14 +14,15 @@ AFRAME.registerComponent('avatar-interact', {
   init: function() {
     this.camEl = null;
     this.isNear = false;
-    this.targetY = 0;
+    this.restYaw = this.el.object3D.rotation.y;
+    this.elapsed = 0;
     this._vec1 = new THREE.Vector3();
     this._vec2 = new THREE.Vector3();
     this._frameCount = 0;
 
     // Create floating name label (above avatar head)
     var label = document.createElement('a-entity');
-    label.setAttribute('position', '0 2.2 0');
+    label.setAttribute('position', '0 2.06 0');
     label.setAttribute('visible', false);
     const canvas = document.createElement('canvas');
     canvas.width = 1024;
@@ -38,7 +39,7 @@ AFRAME.registerComponent('avatar-interact', {
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    const geometry = new THREE.PlaneGeometry(1.9, 0.475);
+    const geometry = new THREE.PlaneGeometry(1.42, 0.355);
     const material = new THREE.MeshBasicMaterial({
       map: texture, transparent: true, depthWrite: false, toneMapped: false,
     });
@@ -46,19 +47,6 @@ AFRAME.registerComponent('avatar-interact', {
     label.setObject3D('nameplate', this.nameplate);
     this.el.appendChild(label);
     this.label = label;
-
-    // Create glow ring
-    var ring = document.createElement('a-ring');
-    ring.setAttribute('position', '0 0.03 0');
-    ring.setAttribute('rotation', '-90 0 0');
-    ring.setAttribute('radius-inner', '0.7');
-    ring.setAttribute('radius-outer', '1.0');
-    ring.setAttribute('material',
-      'color: ' + this.data.color +
-      '; emissive: ' + this.data.color +
-      '; emissiveIntensity: 0.4; opacity: 0; transparent: true');
-    this.el.appendChild(ring);
-    this.ring = ring;
 
     this.el.classList.add('clickable');
     this.onAvatarClick = () => {
@@ -75,13 +63,15 @@ AFRAME.registerComponent('avatar-interact', {
     this.nameplate.material.dispose();
     this.nameplate.geometry.dispose();
     this.label.remove();
-    this.ring.remove();
   },
 
   tick: function(time, delta) {
     // Only check every 3rd frame for performance
+    this.elapsed += Math.min(delta || 0, 100);
     this._frameCount++;
     if (this._frameCount % 3 !== 0) return;
+    const dt = this.elapsed / 1000;
+    this.elapsed = 0;
 
     if (!this.camEl) {
       this.camEl = document.querySelector('[camera]');
@@ -96,35 +86,18 @@ AFRAME.registerComponent('avatar-interact', {
     var dz = this._vec1.z - this._vec2.z;
     var dist = Math.sqrt(dx * dx + dz * dz);
 
-    var wasNear = this.isNear;
-    this.isNear = dist < this.data.range;
+    const wasNear = this.isNear;
+    this.isNear = dist < Math.min(this.data.range, wasNear ? 4.7 : 4.25);
+    if (this.isNear !== wasNear) this.label.setAttribute('visible', this.isNear);
 
-    // Show/hide label + ring
-    if (this.isNear && !wasNear) {
-      this.label.setAttribute('visible', true);
-      this.ring.setAttribute('material', 'opacity', 0.35);
-    } else if (!this.isNear && wasNear) {
-      this.label.setAttribute('visible', false);
-      this.ring.setAttribute('material', 'opacity', 0);
-    }
+    // Guided walking owns Laviche’s heading until the tour comes to a stop.
+    if (this.data.guide === 'laviche' && window.MallTours?.walking) return;
+    const host = this.el.object3D;
+    const lookYaw = this.isNear && dist > .45 ? Math.atan2(dx, dz) : this.restYaw;
+    const difference = lookYaw - host.rotation.y;
+    const turn = Math.atan2(Math.sin(difference), Math.cos(difference));
+    const maxTurn = 1.65 * dt;
+    host.rotation.y += THREE.MathUtils.clamp(turn * (1 - Math.exp(-dt * 4)), -maxTurn, maxTurn);
 
-    // Rotate to face camera when within range
-    if (this.isNear && dist > 1.5 &&
-        (this.data.guide !== 'laviche' || !window.MallTours?.walking)) {
-      this.targetY = Math.atan2(dx, dz) * (180 / Math.PI);
-
-      // Direct rotation on object3D (bypasses A-Frame attribute system for smoothness)
-      var currentY = this.el.object3D.rotation.y * (180 / Math.PI);
-      var diff = this.targetY - currentY;
-      // Normalize
-      while (diff > 180) diff -= 360;
-      while (diff < -180) diff += 360;
-
-      // Smooth turn — 15% per tick
-      if (Math.abs(diff) > 1) {
-        var newY = currentY + diff * 0.15;
-        this.el.object3D.rotation.y = newY * (Math.PI / 180);
-      }
-    }
   },
 });
