@@ -108,12 +108,16 @@ AFRAME.registerComponent('avatar-interact', {
 
   preparePosture: function() {
     this._posture.length = 0;
-    this.el.getObject3D('mesh')?.traverse(bone => {
+    const model = this.el.getObject3D('mesh');
+    window.relaxHostHands?.(model);
+    model?.traverse(bone => {
       if (!bone.isBone) return;
       const name = bone.name.toLowerCase();
       const poses = [
-        ['leftforearm', [-1, 0, 0], .24, .035],
-        ['rightforearm', [-1, 0, 0], .11, .025],
+        ['leftforearm', [-1, 0, 0], .29, .065],
+        ['lefthand', [0, 1, 0], -.12, .035],
+        ['rightforearm', [-1, 0, 0], .16, .052],
+        ['righthand', [0, 1, 0], .09, .03],
         ['spine1', [0, 0, 1], .056, .025],
         ['head', [0, 0, 1], -.045, .023],
       ];
@@ -135,7 +139,7 @@ AFRAME.registerComponent('avatar-interact', {
       if (Math.abs(bone.quaternion.dot(applied)) < .9999998) base.copy(bone.quaternion);
       bone.parent.getWorldQuaternion(this._parentRotation).invert();
       this._axis.copy(axis).applyQuaternion(this._hostRotation).applyQuaternion(this._parentRotation);
-      this._poseDelta.setFromAxisAngle(this._axis, amount + sway * Math.sin(time / 1140));
+      this._poseDelta.setFromAxisAngle(this._axis, amount + sway * (Math.sin(time / 1140) + .4 * Math.sin(time / 2310 + amount * 7)));
       bone.quaternion.copy(base).premultiply(this._poseDelta);
       applied.copy(bone.quaternion);
     }
