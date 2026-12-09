@@ -112,6 +112,7 @@
     ['Maduro', 'A darker wrapper profile with earthy and cocoa-like notes.'],
   ];
   let humidorHinge;
+  let humidorDoor;
   let humidorTrigger;
   let humidorFrame;
   let humidorOpen = false;
@@ -608,6 +609,7 @@
 
     const door = model.getObjectByName('Humidor_glass_door');
     if (!door) return;
+    humidorDoor = door;
     const bounds = new THREE.Box3().setFromObject(door);
     humidorHinge = new THREE.Group();
     humidorHinge.position.set(bounds.min.x, bounds.min.y, bounds.max.z);
@@ -745,6 +747,41 @@
 
   if (scene.canvas) enableExhibitPointer();
   else scene.addEventListener('render-target-loaded', enableExhibitPointer, { once: true });
+
+  function enableControllerSelection() {
+    const xr = scene.renderer.xr;
+    const rig = document.getElementById('tour-rig').object3D;
+    const ray = new THREE.Raycaster();
+    ray.far = 4;
+    const transform = new THREE.Matrix4();
+
+    function select(event) {
+      if (!humidorDoor || humidorMoving || dialog.open || event.inputSource.targetRayMode !== 'tracked-pointer') return;
+      const reference = xr.getReferenceSpace();
+      const pose = reference && event.frame.getPose(event.inputSource.targetRaySpace, reference);
+      if (!pose) return;
+      rig.updateWorldMatrix(true, false);
+      transform.fromArray(pose.transform.matrix).premultiply(rig.matrixWorld);
+      ray.ray.origin.setFromMatrixPosition(transform);
+      ray.ray.direction.set(0, 0, -1).transformDirection(transform);
+      const target = ray.intersectObject(humidorDoor, false)[0];
+      if (!target) return;
+      const model = venue.getObject3D('mesh');
+      const obstruction = model && ray.intersectObject(model, true).find(entry => entry.object.visible);
+      if (obstruction && obstruction.distance < target.distance - .025) return;
+      moveHumidor(!humidorOpen);
+    }
+
+    xr.addEventListener('sessionstart', () => {
+      const session = xr.getSession();
+      if (!session) return;
+      session.addEventListener('select', select);
+      session.addEventListener('end', () => session.removeEventListener('select', select), { once: true });
+    });
+  }
+
+  if (scene.renderer) enableControllerSelection();
+  else scene.addEventListener('render-target-loaded', enableControllerSelection, { once: true });
 
   AFRAME.registerComponent('cs-room-tags', {
     init() {
