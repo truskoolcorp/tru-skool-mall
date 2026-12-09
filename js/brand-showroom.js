@@ -347,7 +347,25 @@
       clearTimeout(timer);
       model.removeEventListener('model-error', useLegacy);
       const interior = model.getObject3D('mesh');
-      if (interior) textureInterior(interior);
+      if (interior) {
+        textureInterior(interior);
+        if (brandId === 'hoe') {
+          const lettering = interior.getObjectByName('HERO_brand_lettering');
+          const tagline = interior.getObjectByName('HERO_secondary_lettering');
+          new THREE.TextureLoader().load('assets/showrooms/hoe-approved-logo.webp', texture => {
+            texture.colorSpace = THREE.SRGBColorSpace;
+            const sign = new THREE.Mesh(
+              new THREE.PlaneGeometry(1.58, 1.58),
+              new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .02, toneMapped: false })
+            );
+            sign.name = 'H.O.E. approved feature-wall sign';
+            sign.position.set(0, 2.26, -7.74);
+            interior.add(sign);
+            if (lettering) lettering.visible = false;
+            if (tagline) tagline.visible = false;
+          });
+        }
+      }
       modeled = true;
       box(0, -.10, 7.3, 5.6, .2, 2.8, brand.floor || '#34252b');
       lightRetailDisplays(products.map((_item, index) => [(index % 2 ? 1 : -1) * 2.05, index < 2 ? 3.9 : .75]), true);
