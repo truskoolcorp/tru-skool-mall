@@ -319,7 +319,10 @@
       const detail = document.createElement('span');
       detail.textContent = room.title;
       entry.append(detail);
-      item.append(entry);
+      const shortcut = jumpButton('Go', roomSlug(room));
+      shortcut.classList.add('tour-room-shortcut');
+      shortcut.querySelector('button').setAttribute('aria-label', 'Go to ' + room.room);
+      item.append(entry, shortcut);
       list.append(item);
     }
     content.replaceChildren(jumpButton('Return to concierge', 'concierge'), list);
