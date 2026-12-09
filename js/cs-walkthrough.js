@@ -221,6 +221,12 @@
 
   const roomStops = new Map([
     ['gallery', { x: 3.75, z: -17, yaw: 0 }],
+    ['stage', { x: 6, z: -8.7, yaw: Math.PI }],
+    ['main-lounge-bar', { x: 18, z: -8.7, yaw: Math.PI }],
+    ['cold-stoned', { x: 9.8, z: -13.6, yaw: 0 }],
+    ['show-kitchen', { x: 17.5, z: -13.6, yaw: 0 }],
+    ['cigar-lounge', { x: 29, z: 1.1, yaw: Math.PI }],
+    ['at-the-table', { x: 39, z: -0.9, yaw: Math.PI }],
     ['beach-courtyard', { x: 12, z: 2, yaw: Math.PI }],
   ]);
   document.addEventListener('cs-room-jump', event => {

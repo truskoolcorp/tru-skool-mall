@@ -149,7 +149,7 @@
     }
     content.append(description);
     const destination = roomSlug(room);
-    if (rooms.includes(room) && ['gallery', 'beach-courtyard'].includes(destination)) {
+    if (rooms.includes(room)) {
       content.append(jumpButton('Go to ' + room.room, destination));
     }
     content.append(actions, back);
