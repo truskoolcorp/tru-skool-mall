@@ -107,10 +107,39 @@
     ['Pineapple-Lime Sorbet', '#f4d676', 'Bright pineapple and lime.'],
   ];
   const cigarProfiles = [
+    ['Factory Smokes Connecticut Shade Robusto', 'Mellow and creamy, with cedar and a touch of pepper.', {
+      image: 'https://drewestate.com/wp-content/uploads/2025/03/factory_smokes_shade_cigar_sizes_robusto.png',
+      fields: [
+        ['Lounge selection', 'Value'], ['Maker', 'Drew Estate'], ['Body', 'Mellow'],
+        ['Shape and size', 'Robusto · 5 in × 54'], ['Wrapper', 'Connecticut Shade'],
+        ['Binder', 'Indonesian'], ['Filler', 'Central American'],
+      ],
+      background: 'A lightly flavored Connecticut Shade blend in the same 5 × 54 format as the Maduro and Liga Privada.',
+      sources: [['Drew Estate blend profile', 'https://drewestate.com/products/factory-smokes/factory-smokes-shades/']],
+    }],
+    ['Undercrown Maduro Robusto', 'Deep earth and natural sweetness.', {
+      image: 'https://drewestate.com/wp-content/uploads/2025/03/undercrown_maduro_cigar_sizes_robusto.png',
+      fields: [
+        ['Lounge selection', 'Midrange'], ['Maker', 'Drew Estate'], ['Body', 'Medium to full'], ['Shape and size', 'Robusto · 5 in × 54'],
+        ['Wrapper', 'Mexican San Andrés'], ['Binder', 'Connecticut River Valley Habano'],
+        ['Filler', 'Brazilian Mata Fina and Nicaraguan'],
+      ],
+      background: 'The original Undercrown blend grew out of the work of Drew Estate’s factory rollers.',
+      sources: [['Drew Estate blend profile', 'https://drewestate.com/products/undercrown/undercrown-maduro/']],
+    }],
+    ['Liga Privada No. 9 Robusto', 'Full-bodied, with dark earth and espresso.', {
+      image: 'https://drewestate.com/wp-content/uploads/2025/03/liga_privada_no_9_cigar_sizes_robusto.png',
+      fields: [
+        ['Lounge selection', 'Premium'], ['Maker', 'Drew Estate'], ['Body', 'Full'],
+        ['Shape and size', 'Robusto · 5 in × 54'], ['Wrapper', 'Connecticut Broadleaf Maduro'],
+      ],
+      background: 'Drew Estate uses stalk-cut, stalk-cured Connecticut Broadleaf for the No. 9 blend.',
+      sources: [['Drew Estate blend profile', 'https://drewestate.com/products/liga-privada/liga-privada-no-9/']],
+    }],
     ['Undercrown Shade Flying Pig', 'Creamy, with earth, vanilla, caramel and pepper.', {
       image: 'https://drewestate.com/wp-content/uploads/2025/03/undercrown_shade_cigar_sizes_flying_pig.png',
       fields: [
-        ['Maker', 'Drew Estate'],
+        ['Lounge selection', 'Seasonal'], ['Maker', 'Drew Estate'],
         ['Body', 'Medium'],
         ['Shape and size', 'Short Perfecto · 3 15/16 in × 60 ring gauge'],
         ['Wrapper', 'Ecuadorian Connecticut Shade'],
@@ -123,25 +152,6 @@
         ['Drew Estate blend profile', 'https://drewestate.com/products/undercrown/undercrown-shade/'],
         ['Cigar Coop review', 'https://cigar-coop.com/2016/10/cigar-review-drew-estate-undercrown-shade-flying-pig.html'],
       ],
-    }],
-    ['Herrera Estelí Habano Robusto Grande', 'Wood and baking spice with a buttery nutmeg note.', {
-      image: 'https://drewestate.com/wp-content/uploads/2025/04/herrera_esteli_habano_cigar_sizes_maduro_robusto_grande.png',
-      fields: [
-        ['Maker', 'Drew Estate'], ['Body', 'Medium'], ['Shape and size', 'Robusto Grande · 5 in × 52'],
-        ['Wrapper', 'Ecuadorian Habano'], ['Binder', 'Honduran'], ['Filler', 'Nicaraguan'],
-      ],
-      background: 'Willy Herrera’s blend uses traditional entubado bunching and a triple cap.',
-      sources: [['Drew Estate blend profile', 'https://drewestate.com/products/herrera-esteli/herrera-esteli-habano/']],
-    }],
-    ['Undercrown Maduro Robusto', 'Deep earth and natural sweetness.', {
-      image: 'https://drewestate.com/wp-content/uploads/2025/03/undercrown_maduro_cigar_sizes_robusto.png',
-      fields: [
-        ['Maker', 'Drew Estate'], ['Body', 'Medium to full'], ['Shape and size', 'Robusto · 5 in × 54'],
-        ['Wrapper', 'Mexican San Andrés'], ['Binder', 'Connecticut River Valley Habano'], 
-        ['Filler', 'Brazilian Mata Fina and Nicaraguan'],
-      ],
-      background: 'The original Undercrown blend grew out of the work of Drew Estate’s factory rollers.',
-      sources: [['Drew Estate blend profile', 'https://drewestate.com/products/undercrown/undercrown-maduro/']],
     }],
   ];
   let humidorHinge;
@@ -827,8 +837,8 @@
     ray.far = 4;
     const transform = new THREE.Matrix4();
     const rowStart = 110;
-    const rowStep = 82;
-    const rowHeight = 68;
+    const rowStep = 66;
+    const rowHeight = 54;
     const panelSize = 512;
     const panelHeight = 660;
     let panel, canvas, context;
@@ -853,7 +863,7 @@
         context.fillRect(24, y, panelSize - 48, rowHeight);
         context.fillStyle = '#fff0d6';
         context.font = 'bold 31px sans-serif';
-        context.fillText(label, 41, y + 44, panelSize - 82);
+        context.fillText(label, 41, y + 36, panelSize - 82);
       });
       context.fillStyle = '#fff0d6';
       context.font = '23px sans-serif';
@@ -878,7 +888,7 @@
         context.fillText(fields.Maker + ' · ' + fields.Body, 28, 532, 345);
         context.fillText(fields['Shape and size'], 28, 565, 345);
         context.fillText(fields.Wrapper + ' wrapper', 28, 598, 345);
-        context.fillText(fields.Binder + ' binder', 28, 631, 345);
+        if (fields.Binder) context.fillText(fields.Binder + ' binder', 28, 631, 345);
         const cigarPhoto = cigarPhotos[selection];
         if (cigarPhoto?.naturalHeight) {
           const height = 145;
