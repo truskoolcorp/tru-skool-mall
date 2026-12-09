@@ -11,10 +11,13 @@
   const stick = document.getElementById('tour-stick');
   const knob = stick.firstElementChild;
   let pointer = null;
+  let heldArrow = null;
+  const repeatedArrows = new WeakSet();
   let stickX = 0;
   let stickY = 0;
 
   function centerStick() {
+    heldArrow = null;
     pointer = null;
     stickX = stickY = 0;
     knob.style.transform = '';
@@ -123,6 +126,12 @@
         y = axes[3];
         break;
       }
+    }
+    if (heldArrow && performance.now() - heldArrow.started >= 160) {
+      const button = heldArrow.button;
+      repeatedArrows.add(button);
+      x = -Number(button.dataset.turn || 0);
+      y = -Number(button.dataset.walk || 0);
     }
     const dt = Math.min(delta, 50) / 1000;
     rig.object3D.rotation.y -= deadZone(x) * 1.6 * dt;
@@ -714,7 +723,23 @@
   model.setAttribute('gltf-model', 'url(assets/models/cafe-sativa-complete.glb)');
 
   controls.forEach(button => {
-    button.addEventListener('click', () => {
+    if (button.dataset.walk || button.dataset.turn) {
+      button.addEventListener('pointerdown', event => {
+        if (!ready || heldArrow || event.button !== 0) return;
+        repeatedArrows.delete(button);
+        heldArrow = { button, pointerId: event.pointerId, started: performance.now() };
+        button.setPointerCapture(event.pointerId);
+      });
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        button.addEventListener(type, event => {
+          if (heldArrow?.pointerId === event.pointerId) heldArrow = null;
+        });
+      }
+      button.addEventListener('contextmenu', event => event.preventDefault());
+      button.addEventListener('beforexrselect', event => event.preventDefault());
+    }
+    button.addEventListener('click', event => {
+      if (event.detail > 0 && repeatedArrows.delete(button)) return;
       if (!ready) return;
       if (button.id === 'tour-reset') {
         resetView();
@@ -726,7 +751,8 @@
         const step = Number(button.dataset.walk) * 0.65;
         // The rendered camera includes phone orientation and touch-drag yaw.
         // Project its heading onto the floor so looking up cannot lift the rig.
-        moveAlongView(step, camera.getObject3D('camera'));
+        const xr = tourScene.renderer?.xr;
+        moveAlongView(step, xr?.getSession() ? xr.getCamera() : camera.getObject3D('camera'));
         resolveMovement();
       }
     });
