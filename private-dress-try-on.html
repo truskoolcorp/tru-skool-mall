@@ -15,7 +15,7 @@
   a { color: #ffaded; } img { display: block; max-width: 100%; max-height: 65vh; margin-block: 1rem; }
 </style>
 <main>
-  <a href="/faithfully-faded-showroom.html">Back to the showroom</a>
+  <a id="showroom-link" href="/faithfully-faded-showroom.html">Back to the showroom</a>
   <h1>Private virtual fitting room</h1>
   <p><span id="pilot-notice">Private pilot. </span>Use a well-lit photo of yourself, facing the camera, with your shoulders through knees visible. The result is a styling preview.</p>
   <form id="try-on">
@@ -110,7 +110,15 @@
     });
   }
   const garment = form.elements.garment;
-  garment.addEventListener('change', () => {
+  const requestedGarment = new URLSearchParams(location.search).get('garment');
+  if (Array.from(garment.options).some(option => option.value === requestedGarment)) {
+    garment.value = requestedGarment;
+  }
+  const showroom = garment.value.startsWith('concrete-rose-') ? 'concrete-rose'
+    : garment.value.startsWith('wanderlust-') ? 'wanderlust' : 'faithfully-faded';
+  document.getElementById('showroom-link').href = '/' + showroom + '-showroom.html';
+
+  function updateGarment() {
     const shop = garment.selectedOptions[0].dataset.shop;
     const shopLink = document.getElementById('shop-garment');
     shopLink.hidden = !shop;
@@ -121,7 +129,9 @@
     result.hidden = true;
     result.removeAttribute('src');
     status.textContent = '';
-  });
+  }
+  garment.addEventListener('change', updateGarment);
+  updateGarment();
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled) return;

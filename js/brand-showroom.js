@@ -398,6 +398,18 @@
         link.textContent = 'Choose your size in store';
       }
       card.append(link);
+      const fittingOptions = {
+        'ff-0': [['faithfully-faded-jersey', 'Try it on']],
+        'cr-0': [['concrete-rose-cream', 'Try it on']],
+        'cr-2': [['concrete-rose-varsity', 'Try it on'], ['concrete-rose-varsity-white', 'Try on White · Coming soon']],
+        'wl-capsule-0': [['wanderlust-layover', 'Try it on']],
+      };
+      for (const [garment, label] of fittingOptions[product.id] || []) {
+        const tryOn = document.createElement('a');
+        tryOn.href = '/private-dress-try-on.html?garment=' + encodeURIComponent(garment);
+        tryOn.textContent = label;
+        card.append(tryOn);
+      }
       if (product.availability === 'pre-order') {
         const label = document.createElement('strong');
         label.textContent = 'Pre-order';
