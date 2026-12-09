@@ -40,33 +40,37 @@
       "brand": "hoe",
       "id": "hoe-0",
       "name": "H.O.E. Premium Unisex T-Shirt / Burnt Orange",
-      "url": "https://www.hoeonline.us/product/hoe-tee-owned",
+      "url": "https://www.hoeonline.us/product/hoe-tee-owned?color=Burnt%20Orange",
       "source": "https://hoeonline.us/images/hoe-premium-tee-burnt-orange.jpg",
-      "image": "assets/showrooms/hoe-0.jpg"
+      "image": "assets/showrooms/hoe-0.jpg",
+      "linkLabel": "Choose a size in Burnt Orange"
     },
     {
       "brand": "hoe",
       "id": "hoe-1",
       "name": "H.O.E. Premium Unisex Hoodie / Black",
-      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned",
+      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned?color=Black",
       "source": "https://hoeonline.us/images/hoe-premium-hoodie-black.jpg",
-      "image": "assets/showrooms/hoe-1.jpg"
+      "image": "assets/showrooms/hoe-1.jpg",
+      "linkLabel": "Choose a size in Black"
     },
     {
       "brand": "hoe",
       "id": "hoe-2",
       "name": "H.O.E. Premium Unisex T-Shirt / Burgundy/Maroon",
-      "url": "https://www.hoeonline.us/product/hoe-tee-owned",
+      "url": "https://www.hoeonline.us/product/hoe-tee-owned?color=Burgundy%2FMaroon",
       "source": "https://hoeonline.us/images/hoe-premium-tee-maroon.jpg",
-      "image": "assets/showrooms/hoe-2.jpg"
+      "image": "assets/showrooms/hoe-2.jpg",
+      "linkLabel": "Choose a size in Burgundy/Maroon"
     },
     {
       "brand": "hoe",
       "id": "hoe-3",
       "name": "H.O.E. Premium Unisex Hoodie / Burgundy/Maroon",
-      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned",
+      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned?color=Burgundy%2FMaroon",
       "source": "https://hoeonline.us/images/hoe-premium-hoodie-maroon.jpg",
-      "image": "assets/showrooms/hoe-3.jpg"
+      "image": "assets/showrooms/hoe-3.jpg",
+      "linkLabel": "Choose a size in Burgundy/Maroon"
     },
     {
       "brand": "concrete-rose",
