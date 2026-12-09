@@ -14,7 +14,7 @@
   <script src="js/host-hand-pose.js" defer></script>
   <script src="js/visitor-footsteps.js?v=natural-footfalls" defer></script>
   <script src="js/cs-walkthrough.js?v=xr-controller-comfort" defer></script>
-  <script src="js/cs-room-experiences.js?v=focused-humidor" defer></script>
+  <script src="js/cs-room-experiences.js?v=direct-room-navigation" defer></script>
   <script src="js/coastal-materials.js?v=weathered-basalt" defer></script>
   <script src="js/cs-beach-view.js?v=incoming-surf" defer></script>
   <script src="/api/config.js" defer></script>
@@ -28,6 +28,11 @@
     #tour-experience-content [role="status"]:has(dl) > img { float: right; width: clamp(5rem, 24%, 8rem) !important; height: 11rem; margin: .25rem 0 .4rem .8rem; }
     #tour-experience-content [role="status"]:has(dl) > p { clear: both; }
     @media (max-width: 430px) { #tour-experience-content [role="status"]:has(dl) > img { float: none; display: block; width: 100% !important; height: 6rem; margin: 0; } }
+    .tour-experience-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; align-items: start; }
+    .tour-experience-list .tour-room-shortcut { display: grid; }
+    .tour-experience-list .tour-room-shortcut button { width: auto; min-width: 3rem; text-align: center; }
+    .tour-experience-list .tour-room-shortcut [role="status"]:empty { display: none; }
+    .tour-experience-list .tour-room-shortcut [role="status"] { max-width: 8rem; font-size: .85rem; }
     #tour-account, #tour-view-modes { position: relative; }
     #tour-view-modes summary { cursor: pointer; white-space: nowrap; padding: .5rem; color: #f4d4a9; }
     #tour-mode-options { position: absolute; z-index: 4; right: 0; top: 100%; display: grid; gap: .32rem; width: min(13rem, 75vw); padding: .6rem; background: #171410; color: #f5e6d3; border: 1px solid #876b49; border-radius: .5rem; }
