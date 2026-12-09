@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Tru Skool Mall | Private try-on</title>
+<meta name="robots" content="noindex"><title>Virtual Fitting Room | Tru Skool Mall</title>
 <style>
   :root { color-scheme: dark; font: 1rem system-ui; background: #1b1017; color: #fff3f6; }
   main { max-width: 35rem; margin: auto; padding: 1.5rem; }
@@ -16,8 +16,8 @@
 </style>
 <main>
   <a id="showroom-link" href="/faithfully-faded-showroom.html">Back to the showroom</a>
-  <h1>Private virtual fitting room</h1>
-  <p><span id="pilot-notice">Private pilot. </span>Use a well-lit photo of yourself, facing the camera, with your shoulders through knees visible. The result is a styling preview.</p>
+  <h1>Virtual fitting room</h1>
+  <p><span id="pilot-notice">Private pilot. </span>See how a garment looks on you. Check the store’s size guide for fit.</p>
   <form id="try-on">
     <label>Garment
       <select name="garment">
@@ -31,7 +31,7 @@
     <label id="pilot-code">Pilot code <input name="code" type="password" required minlength="24" autocomplete="off"></label>
     <fieldset>
       <legend>Your photo</legend>
-      <p>Step back or prop up your phone to frame your shoulders through your knees.</p>
+      <p>Face the camera in good light. Step back or prop up your phone so your shoulders through your knees are visible.</p>
       <div class="photo-actions">
         <button id="take-photo" type="button">Take photo</button>
         <button id="upload-photo" type="button">Upload photo</button>
@@ -186,6 +186,7 @@
       if (!response.ok) throw new Error(data.error);
       result.src = data.image;
       result.hidden = false;
+      result.alt = 'Virtual try-on preview for ' + garment.selectedOptions[0].textContent.trim();
       status.textContent = 'Your styling preview is ready.';
     } catch (error) {
       status.textContent = error.message || 'The preview could not be generated.';
