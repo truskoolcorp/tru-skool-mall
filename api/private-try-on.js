@@ -1,7 +1,7 @@
 const { createHmac, timingSafeEqual } = require('node:crypto');
 
 const garmentReferences = new Map([
-  ['concrete-rose-cream', 'https://mall.truskool.net/assets/showrooms/cr-0.jpg'],
+  ['concrete-rose-cream', 'https://mall.truskool.net/assets/showrooms/cr-cream-corset-front.jpg'],
   ['concrete-rose-varsity', 'https://mall.truskool.net/assets/showrooms/cr-varsity-burgundy.webp'],
   ['concrete-rose-varsity-white', 'https://mall.truskool.net/assets/showrooms/cr-varsity-white.webp'],
   ['wanderlust-layover', 'https://mall.truskool.net/assets/showrooms/wl-capsule-0.jpg'],
