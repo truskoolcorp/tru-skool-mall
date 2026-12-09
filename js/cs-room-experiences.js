@@ -85,10 +85,10 @@
     const feedback = document.createElement('span');
     feedback.setAttribute('role', 'status');
     const action = button(label, () => {
-      const unavailable = document.dispatchEvent(new CustomEvent('cs-room-jump', {
+      const moved = !document.dispatchEvent(new CustomEvent('cs-room-jump', {
         detail: destination, cancelable: true,
       }));
-      if (unavailable) {
+      if (!moved) {
         feedback.textContent = 'The 3D view is not ready for this shortcut. You can still browse room details.';
         return;
       }
@@ -605,14 +605,23 @@
       box(.022, .022, .50, x, .489, -.04, steel);
     }
 
-    const light = new THREE.PointLight('#fff0d6', .85, 1.8, 2);
-    light.position.set(0, .43, .12);
-    rack.add(light);
+    // The recessed strip and three short-range lights give each pan an even,
+    // neutral fill and put a continuous highlight along the glass cap.
+    const strip = new THREE.MeshBasicMaterial({ color: '#f5f8ff' });
+    box(width - .1, .009, .019, 0, .474, .044, strip);
+    const panInterior = new THREE.MeshStandardMaterial({ color: '#7d858a', metalness: .48, roughness: .39 });
+    for (const x of [-.79, 0, .79]) {
+      const light = new THREE.PointLight('#f0f5ff', .27, .92, 2);
+      light.position.set(x, .405, .06);
+      rack.add(light);
+    }
     const scoop = new THREE.PlaneGeometry(.61, .38, 36, 24);
     scoop.rotateX(-Math.PI / 2);
     gelatoFlavors.forEach(([label, color], index) => {
       const x = (index - 1) * .79;
-      box(.69, .024, .45, x, .064, -.048, steel);
+      box(.69, .024, .45, x, .064, -.048, panInterior);
+      for (const edge of [-.225, .225]) box(.695, .012, .025, x, .151, -.048 + edge, steel);
+      for (const edge of [-.339, .339]) box(.019, .012, .435, x + edge, .151, -.048, steel);
       for (const offset of [-.325, .325]) box(.035, .080, .45, x + offset, .107, -.048, steel);
       for (const offset of [-.215, .215]) box(.64, .080, .022, x, .107, -.048 + offset, steel);
 
