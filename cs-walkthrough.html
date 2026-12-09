@@ -13,7 +13,7 @@
   <script src="js/voice-input.js?v=concierge-mode" defer></script>
   <script src="js/host-hand-pose.js" defer></script>
   <script src="js/visitor-footsteps.js?v=natural-footfalls" defer></script>
-  <script src="js/cs-walkthrough.js?v=corridor-glazing" defer></script>
+  <script src="js/cs-walkthrough.js?v=room-fallback" defer></script>
   <script src="js/cs-room-experiences.js?v=kitchen-photo" defer></script>
   <script src="js/coastal-materials.js?v=weathered-basalt" defer></script>
   <script src="js/cs-beach-view.js?v=incoming-surf" defer></script>
@@ -28,6 +28,10 @@
     </nav>
   </header>
   <p id="tour-status" role="status">Loading the Café Sativa® venue…</p>
+  <div id="tour-fallback" hidden style="position:absolute;z-index:3;top:calc(50% + 2rem);left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center">
+    <button type="button" class="tour-fallback-button">Browse rooms</button>
+    <a href="https://www.cafe-sativa.com/">Visit Café Sativa</a>
+  </div>
   <a-scene
     id="tour-scene"
     renderer="antialias: true; colorManagement: true"

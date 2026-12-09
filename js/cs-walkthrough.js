@@ -86,9 +86,13 @@
   function fail() {
     if (ready) return;
     clearTimeout(timeout);
-    status.textContent = 'The 3D venue could not load. Try refreshing or return to the Mall.';
+    status.textContent = 'The 3D venue could not load on this device.';
+    document.getElementById('tour-fallback').hidden = false;
   }
 
+  document.querySelector('.tour-fallback-button').addEventListener('click', () => {
+    document.getElementById('tour-experiences').click();
+  });
   controls.forEach(button => { button.disabled = true; });
   if (!window.AFRAME) {
     fail();
@@ -547,7 +551,6 @@
       fail();
       return;
     }
-    clearTimeout(timeout);
     refineVenueSurfaces(venue);
     buildMallSightline();
     placeConcierge(venue);
@@ -555,7 +558,9 @@
     resetView();
     // Paint the completed reception scene before exposing the canvas.
     requestAnimationFrame(() => requestAnimationFrame(() => {
+      clearTimeout(timeout);
       ready = true;
+      document.getElementById('tour-fallback').hidden = true;
       rig.setAttribute('tank-controls', 'enabled', true);
       controls.forEach(button => { button.disabled = false; });
       document.body.removeAttribute('data-tour-loading');
@@ -573,7 +578,14 @@
     sign.setAttribute('color', '#f4d4a9');
     signs.append(sign);
   }
-  model.addEventListener('model-loaded', startTour, { once: true });
+  model.addEventListener('model-loaded', () => {
+    try {
+      startTour();
+    } catch (error) {
+      console.error('Café Sativa walkthrough setup failed', error);
+      fail();
+    }
+  }, { once: true });
   model.setAttribute('gltf-model', 'url(assets/models/cafe-sativa-complete.glb)');
 
   controls.forEach(button => {
