@@ -68,3 +68,31 @@ body[data-tour-loading] #tour-room-tags { visibility: hidden; }
   .tour-controls div { display: grid; grid-template-columns: repeat(4, minmax(44px, 1fr)) minmax(58px, 1.3fr); gap: .25rem; }
   .tour-controls button { padding: .25rem; font-size: .85rem; }
 }
+
+.tour-controls { inset: auto auto max(.5rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left)); }
+#tour-stick {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  border: 1px solid #a68a60;
+  border-radius: 50%;
+  background: #251e16;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+#tour-stick span {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #f6dbac;
+  background: #866c48;
+  pointer-events: none;
+}
+.tour-controls summary { min-height: 44px; align-content: center; cursor: pointer; }
+body[data-tour-loading] .tour-controls { visibility: hidden; }
+@media (max-width: 600px) {
+  .tour-controls details > div { grid-template-columns: repeat(4, minmax(44px, 1fr)); }
+  #tour-reset { grid-column: 1 / -1; }
+}

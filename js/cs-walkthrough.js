@@ -8,6 +8,87 @@
   let ready = false;
   let timeout;
   let forward;
+  const stick = document.getElementById('tour-stick');
+  const knob = stick.firstElementChild;
+  let pointer = null;
+  let stickX = 0;
+  let stickY = 0;
+
+  function centerStick() {
+    pointer = null;
+    stickX = stickY = 0;
+    knob.style.transform = '';
+  }
+
+  function updateStick(event) {
+    const bounds = stick.getBoundingClientRect();
+    const radius = bounds.width * .32;
+    const x = (event.clientX - bounds.left - bounds.width / 2) / radius;
+    const y = (event.clientY - bounds.top - bounds.height / 2) / radius;
+    const scale = Math.max(1, Math.hypot(x, y));
+    stickX = x / scale;
+    stickY = y / scale;
+    knob.style.transform = 'translate(' + stickX * radius + 'px,' + stickY * radius + 'px)';
+  }
+
+  stick.addEventListener('pointerdown', event => {
+    if (!ready || pointer !== null || event.button !== 0) return;
+    pointer = event.pointerId;
+    stick.setPointerCapture(pointer);
+    updateStick(event);
+  });
+  stick.addEventListener('pointermove', event => {
+    if (event.pointerId === pointer) updateStick(event);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    stick.addEventListener(type, event => {
+      if (event.pointerId === pointer) centerStick();
+    });
+  }
+  stick.addEventListener('beforexrselect', event => event.preventDefault());
+  window.addEventListener('blur', centerStick);
+  document.addEventListener('visibilitychange', centerStick);
+  document.getElementById('tour-scene').addEventListener('exit-vr', centerStick);
+
+  function deadZone(value) {
+    return Math.sign(value) * Math.max(0, Math.abs(value) - .16) / .84;
+  }
+
+  function moveAlongView(distance, activeCamera) {
+    activeCamera.getWorldDirection(forward);
+    const horizontal = Math.hypot(forward.x, forward.z);
+    if (horizontal < .05) return;
+    const position = rig.object3D.position;
+    position.x += forward.x / horizontal * distance;
+    position.z += forward.z / horizontal * distance;
+  }
+
+  function applyLocomotion(delta) {
+    if (!delta || document.hidden || document.querySelector('dialog[open]')) {
+      centerStick();
+      return;
+    }
+    const xr = rig.sceneEl.renderer?.xr;
+    const session = xr?.getSession();
+    const activeCamera = camera.getObject3D('camera');
+    let x = stickX;
+    let y = stickY;
+    if (pointer === null && session) {
+      for (const source of session.inputSources) {
+        const axes = source.gamepad?.axes;
+        if (source.gamepad?.mapping !== 'xr-standard' || !axes || axes.length < 4) continue;
+        if (Math.hypot(axes[2], axes[3]) <= .16) continue;
+        x = axes[2];
+        y = axes[3];
+        break;
+      }
+    }
+    const dt = Math.min(delta, 50) / 1000;
+    rig.object3D.rotation.y -= deadZone(x) * 1.6 * dt;
+    if (Math.abs(y) > .16 && activeCamera) {
+      moveAlongView(-deadZone(y) * 2 * dt, session ? xr.getCamera() : activeCamera);
+    }
+  }
   let leaving = false;
   let arrivalYaw = -Math.PI / 2;
 
@@ -72,6 +153,7 @@
   }
 
   function resetView() {
+    centerStick();
     previous.x = spawn.x;
     previous.z = spawn.z;
     rig.object3D.position.set(previous.x, 0, previous.z);
@@ -100,8 +182,10 @@
   }
   forward = new THREE.Vector3();
   AFRAME.registerComponent('cs-room-bounds', {
-    tick() {
-      if (ready) resolveMovement();
+    tick(_time, delta) {
+      if (!ready || leaving) return;
+      applyLocomotion(delta);
+      resolveMovement();
     },
   });
   rig.setAttribute('cs-room-bounds', '');
@@ -595,17 +679,13 @@
         resetView();
         return;
       }
-      const { position, rotation } = rig.object3D;
+      const { rotation } = rig.object3D;
       if (button.dataset.turn) rotation.y += Number(button.dataset.turn) * Math.PI / 8;
       if (button.dataset.walk) {
         const step = Number(button.dataset.walk) * 0.65;
         // The rendered camera includes phone orientation and touch-drag yaw.
         // Project its heading onto the floor so looking up cannot lift the rig.
-        camera.getObject3D('camera').getWorldDirection(forward);
-        const horizontal = Math.hypot(forward.x, forward.z);
-        if (horizontal < 0.01) return;
-        position.x += forward.x / horizontal * step;
-        position.z += forward.z / horizontal * step;
+        moveAlongView(step, camera.getObject3D('camera'));
         resolveMovement();
       }
     });
