@@ -381,7 +381,20 @@
       if (product.id === 'ff-0') {
         const detail = document.createElement('p');
         detail.textContent = '$69 USD · Maroon · S–XL. Check current size availability in store.';
-        card.append(detail);
+        const fit = document.createElement('p');
+        fit.textContent = 'Oversized, relaxed fit with an attached hood. Compare garment measurements before choosing a size.';
+        const views = document.createElement('a');
+        views.href = product.image;
+        views.target = '_blank';
+        views.rel = 'noopener';
+        views.textContent = 'Inspect front and back photos';
+        image.alt = 'Front and back of the Maroon Hooded Baseball Jersey Dress';
+        const sizeGuide = document.createElement('a');
+        sizeGuide.href = new URL('/size-guide', product.url).href;
+        sizeGuide.target = '_blank';
+        sizeGuide.rel = 'noopener';
+        sizeGuide.textContent = 'Open the size guide';
+        card.append(detail, fit, views, sizeGuide);
         link.textContent = 'Choose your size in store';
       }
       card.append(link);
