@@ -101,6 +101,38 @@
     return row;
   }
 
+  const gelatoFlavors = [
+    ['Roasted Pistachio', '#abb575', 'Roasted pistachio with a toasted finish.'],
+    ['Dark Chocolate & Sea Salt', '#594037', 'Dark chocolate with a touch of sea salt.'],
+    ['Pineapple-Lime Sorbet', '#f4d676', 'Bright pineapple and lime.'],
+  ];
+  const cigarProfiles = [
+    ['Connecticut Shade', 'A lighter wrapper profile with creamy, cedar-like notes.'],
+    ['Habano', 'A fuller wrapper profile with woody and peppery notes.'],
+    ['Maduro', 'A darker wrapper profile with earthy and cocoa-like notes.'],
+  ];
+  let humidorHinge;
+
+  function addSelectionMenu(titleText, options) {
+    const heading = document.createElement('h3');
+    heading.textContent = titleText;
+    const list = document.createElement('div');
+    list.className = 'tour-experience-actions';
+    const selection = document.createElement('p');
+    selection.setAttribute('role', 'status');
+    for (const item of options) {
+      const name = item[0];
+      const note = item.at(-1);
+      const choice = button(name, () => {
+        for (const other of list.children) other.setAttribute('aria-pressed', String(other === choice));
+        selection.textContent = name + ' · ' + note;
+      });
+      choice.setAttribute('aria-pressed', 'false');
+      list.append(choice);
+    }
+    content.append(heading, list, selection);
+  }
+
   function showRoom(room) {
     title.textContent = room.title;
     const label = document.createElement('p');
@@ -152,6 +184,20 @@
     if (rooms.includes(room)) {
       content.append(jumpButton('Go to ' + room.room, destination));
     }
+    if (room.room === 'Cold Stoned') addSelectionMenu('Flavor preview', gelatoFlavors);
+    if (room.room === 'Cigar Lounge') {
+      const menu = document.createElement('details');
+      const toggle = document.createElement('summary');
+      toggle.textContent = 'Open humidor';
+      menu.append(toggle);
+      content.append(menu);
+      addSelectionMenu('Virtual cigar tasting menu', cigarProfiles);
+      while (menu.nextSibling) menu.append(menu.nextSibling);
+      menu.addEventListener('toggle', () => {
+        toggle.textContent = menu.open ? 'Close humidor' : 'Open humidor';
+        if (humidorHinge) humidorHinge.rotation.y = menu.open ? -Math.PI * .44 : 0;
+      });
+    }
     content.append(actions, back);
     if (room.room === 'Beach Courtyard') {
       const credit = document.createElement('p');
@@ -180,6 +226,7 @@
   }
 
   function showDirectory() {
+    if (humidorHinge) humidorHinge.rotation.y = 0;
     title.textContent = 'Explore the rooms';
     const list = document.createElement('ul');
     list.className = 'tour-experience-list';
@@ -203,7 +250,10 @@
   }
 
   directory.addEventListener('click', () => open(showDirectory));
-  dialog.addEventListener('close', () => { window.__csModalOpen = false; });
+  dialog.addEventListener('close', () => {
+    window.__csModalOpen = false;
+    if (humidorHinge) humidorHinge.rotation.y = 0;
+  });
 
   const requestedRoom = new URLSearchParams(location.search).get('room');
   const linkedRoom = rooms.find(room => roomSlug(room) === requestedRoom);
@@ -419,6 +469,45 @@
     });
   }
 
+  function mountCounterFixtures(model) {
+    const counter = model.getObjectByName('Cold_Stoned_display_counter');
+    if (counter) {
+      const bounds = new THREE.Box3().setFromObject(counter);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const rack = new THREE.Group();
+      rack.position.set(center.x, bounds.max.y, center.z);
+      const steel = new THREE.MeshStandardMaterial({ color: '#b7b9ba', metalness: .66, roughness: .28 });
+      gelatoFlavors.forEach(([, color], index) => {
+        const tray = new THREE.Mesh(new THREE.BoxGeometry(.61, .052, .38), steel);
+        tray.position.set((index - 1) * .75, .028, 0);
+        rack.add(tray);
+        const material = new THREE.MeshStandardMaterial({ color, roughness: .67 });
+        const geometry = new THREE.SphereGeometry(1, 24, 14);
+        const vertices = geometry.attributes.position;
+        for (let i = 0; i < vertices.count; i++) {
+          const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
+          vertices.setY(i, y + Math.max(0, y) * .17 * Math.sin(x * 13 + z * 3));
+        }
+        geometry.computeVertexNormals();
+        const gelato = new THREE.Mesh(geometry, material);
+        gelato.scale.set(.28, .085, .165);
+        gelato.position.set(tray.position.x, .066, 0);
+        rack.add(gelato);
+      });
+      scene.object3D.add(rack);
+    }
+
+    const door = model.getObjectByName('Humidor_glass_door');
+    if (!door) return;
+    const bounds = new THREE.Box3().setFromObject(door);
+    humidorHinge = new THREE.Group();
+    humidorHinge.position.set(bounds.min.x, bounds.min.y, bounds.max.z);
+    scene.object3D.add(humidorHinge);
+    humidorHinge.attach(door);
+    const handle = model.getObjectByName('Humidor_door_hardware');
+    if (handle) humidorHinge.attach(handle);
+  }
+
   function mountExhibits() {
     const model = venue.getObject3D('mesh');
     if (!model || mounted) return;
@@ -428,6 +517,7 @@
       if (!object.isMesh || !/wall|partition|divider|facade|façade|glazing|exterior|guest.spine.to|lounge.to|vip.to|display.wall/i.test(object.name)) return;
       sightlineGeometry.push({ object, bounds: new THREE.Box3().setFromObject(object) });
     });
+    mountCounterFixtures(model);
     mountGalleryCollection(model);
 
     rooms.forEach((room, index) => {
