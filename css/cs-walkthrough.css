@@ -96,3 +96,19 @@ body[data-tour-loading] .tour-controls { visibility: hidden; }
   .tour-controls details > div { grid-template-columns: repeat(4, minmax(44px, 1fr)); }
   #tour-reset { grid-column: 1 / -1; }
 }
+
+/* WebXR expands the overlay root to the full view. Keep its controls separate. */
+#tour-xr-overlay:xr-overlay {
+  background: transparent;
+  pointer-events: none;
+}
+#tour-xr-overlay:xr-overlay .tour-controls {
+  position: absolute;
+  pointer-events: auto;
+}
+#tour-exit-xr {
+  position: absolute;
+  top: max(.5rem, env(safe-area-inset-top));
+  right: max(.5rem, env(safe-area-inset-right));
+  pointer-events: auto;
+}

@@ -48,7 +48,18 @@
   stick.addEventListener('beforexrselect', event => event.preventDefault());
   window.addEventListener('blur', centerStick);
   document.addEventListener('visibilitychange', centerStick);
-  document.getElementById('tour-scene').addEventListener('exit-vr', centerStick);
+  const tourScene = document.getElementById('tour-scene');
+  const exitXR = document.getElementById('tour-exit-xr');
+  tourScene.addEventListener('enter-vr', () => {
+    centerStick();
+    exitXR.hidden = !tourScene.is('ar-mode');
+  });
+  tourScene.addEventListener('exit-vr', () => {
+    centerStick();
+    exitXR.hidden = true;
+  });
+  exitXR.addEventListener('beforexrselect', event => event.preventDefault());
+  exitXR.addEventListener('click', () => tourScene.exitVR());
 
   function deadZone(value) {
     return Math.sign(value) * Math.max(0, Math.abs(value) - .16) / .84;
