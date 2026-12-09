@@ -7,6 +7,7 @@
   form, label { display: grid; gap: .55rem; } form { gap: 1rem; }
   input, button { font: inherit; max-width: 100%; }
   button { min-height: 44px; background: #ffaded; color: #24121b; border: 0; border-radius: .4rem; }
+  [hidden] { display: none !important; }
   a { color: #ffaded; } img { display: block; max-width: 100%; max-height: 65vh; margin-block: 1rem; }
 </style>
 <main>
@@ -14,7 +15,7 @@
   <h1>Try on the Maroon Jersey Dress</h1>
   <p>Private pilot. Use a well-lit photo of yourself, facing the camera, with your shoulders through knees visible. The result is a styling preview.</p>
   <form id="try-on">
-    <label>Pilot code <input name="code" type="password" required autocomplete="off"></label>
+    <label>Pilot code <input name="code" type="password" required minlength="24" autocomplete="off"></label>
     <label>Your photo <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
     <label><span><input name="consent" type="checkbox" required> I am 18 or older, this is my photo, and I agree to send it to FASHN to generate my preview.</span></label>
     <p><a href="https://docs.fashn.ai/api-overview/data-retention-privacy" target="_blank" rel="noopener">How FASHN handles photos</a></p>
