@@ -28,7 +28,7 @@
         <option value="wanderlust-layover" data-shop="https://wanderlustfashionstore.com/shop/layover-hooded-dress">Wanderlust · Layover Hooded Dress · Pre-order design preview</option>
       </select>
     </label>
-    <label>Pilot code <input name="code" type="password" required minlength="24" autocomplete="off"></label>
+    <label id="pilot-code">Pilot code <input name="code" type="password" required minlength="24" autocomplete="off"></label>
     <fieldset>
       <legend>Your photo</legend>
       <p>Step back or prop up your phone to frame your shoulders through your knees.</p>
@@ -55,6 +55,20 @@
   const status = document.getElementById('status');
   const result = document.getElementById('result');
   const submit = form.querySelector('button[type="submit"]');
+  const codeLabel = document.getElementById('pilot-code');
+  const code = form.elements.code;
+
+  function setUnlocked(unlocked) {
+    codeLabel.hidden = unlocked;
+    code.required = !unlocked;
+    if (unlocked) code.value = '';
+  }
+
+  fetch('/api/private-try-on', { cache: 'no-store' })
+    .then(response => response.ok ? response.json() : null)
+    .then(session => { if (session?.unlocked) setUnlocked(true); })
+    .catch(() => {});
+
   const camera = document.getElementById('camera-photo');
   const upload = document.getElementById('uploaded-photo');
   const remove = document.getElementById('remove-photo');
@@ -121,6 +135,18 @@
     status.textContent = 'Preparing your preview…';
     let bitmap;
     try {
+      if (!codeLabel.hidden) {
+        const unlock = await fetch('/api/private-try-on', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Try-On-Code': code.value },
+          body: JSON.stringify({ action: 'unlock' }),
+        });
+        if (!unlock.ok) {
+          const failure = await unlock.json();
+          throw new Error(failure.error);
+        }
+        setUnlocked(true);
+      }
       try {
         bitmap = await createImageBitmap(selectedPhoto);
       } catch {
@@ -136,10 +162,14 @@
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       const response = await fetch('/api/private-try-on', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Try-On-Code': form.elements.code.value },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ photo: canvas.toDataURL('image/jpeg', .84), consent: form.elements.consent.checked, garmentId: garment.value }),
       });
       const data = await response.json();
+      if (response.status === 403) {
+        setUnlocked(false);
+        code.focus();
+      }
       if (!response.ok) throw new Error(data.error);
       result.src = data.image;
       result.hidden = false;

@@ -1,4 +1,4 @@
-const { timingSafeEqual } = require('node:crypto');
+const { createHmac, timingSafeEqual } = require('node:crypto');
 
 const garmentReferences = new Map([
   ['concrete-rose-cream', 'https://mall.truskool.net/assets/showrooms/cr-0.jpg'],
@@ -7,21 +7,50 @@ const garmentReferences = new Map([
   ['wanderlust-layover', 'https://mall.truskool.net/assets/showrooms/wl-capsule-0.jpg'],
 ]);
 
+const sessionCookie = '__Host-mall-try-on';
+const sessionSeconds = 8 * 60 * 60;
+
+function equal(left, right) {
+  const a = Buffer.from(left);
+  const b = Buffer.from(right);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function signSession(expiry, pilot) {
+  return createHmac('sha256', pilot).update('mall-fitting-room:' + expiry).digest('base64url');
+}
+
+function hasSession(req, pilot) {
+  const cookie = (req.headers.cookie || '').split(';').map(value => value.trim())
+    .find(value => value.startsWith(sessionCookie + '='));
+  const [expiry, signature] = (cookie?.slice(sessionCookie.length + 1) || '').split('.');
+  return /^\d{13}$/.test(expiry) && Number(expiry) > Date.now() &&
+    Boolean(signature) && equal(signature, signSession(expiry, pilot));
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    return res.status(405).json({ error: 'Use POST.' });
+  if (req.method !== 'POST' && req.method !== 'GET') {
+    res.setHeader('Allow', 'GET, POST');
+    return res.status(405).json({ error: 'Use GET or POST.' });
   }
   const { FASHN_API_KEY: key, TRY_ON_PILOT_CODE: pilot, TRY_ON_DRESS_IMAGE_URL: jerseyDress } = process.env;
   if (!key || !pilot || !jerseyDress || pilot.length < 24) {
     return res.status(503).json({ error: 'The private try-on pilot is not configured.' });
   }
-  const supplied = Buffer.from(req.headers['x-try-on-code'] || '');
-  const expected = Buffer.from(pilot);
-  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
-    return res.status(403).json({ error: 'The pilot code is invalid.' });
+  const unlocked = hasSession(req, pilot);
+  if (req.method === 'GET') return res.status(200).json({ unlocked });
+
+  const supplied = req.headers['x-try-on-code'];
+  const validCode = typeof supplied === 'string' && equal(supplied, pilot);
+  if (!unlocked && !validCode) return res.status(403).json({ error: 'Enter the private pilot code to unlock try-ons.' });
+  if (!unlocked) {
+    const expiry = String(Date.now() + sessionSeconds * 1000);
+    const token = expiry + '.' + signSession(expiry, pilot);
+    res.setHeader('Set-Cookie', sessionCookie + '=' + token + '; Path=/; Max-Age=' +
+      sessionSeconds + '; Secure; HttpOnly; SameSite=Strict');
   }
+  if (req.body?.action === 'unlock') return res.status(200).json({ unlocked: true });
 
   const { photo, consent, garmentId = 'faithfully-faded-jersey' } = req.body || {};
   const garment = garmentId === 'faithfully-faded-jersey' ? jerseyDress : garmentReferences.get(garmentId);
@@ -32,18 +61,26 @@ module.exports = async function handler(req, res) {
   }
 
   const isVarsity = garmentId === 'concrete-rose-varsity' || garmentId === 'concrete-rose-varsity-white';
-  const category = isVarsity ? 'auto' : 'one-pieces';
-  const signal = AbortSignal.timeout(42000);
+  const varsityColor = garmentId === 'concrete-rose-varsity-white'
+    ? 'white jacket body, dark brown sleeves and burgundy skirt'
+    : 'deep burgundy velvet jacket body, dark brown sleeves and dark brown skirt with a burgundy waistband';
+  const inputs = isVarsity ? {
+    model_image: photo, product_image: garment,
+    prompt: 'Replace the original jacket, bottoms and leggings with the exact reference jacket and skirt. Leave legs bare below the skirt. Preserve the person, pose, face and background. Match these colors: ' + varsityColor +
+      '. Preserve the CR chest patch, rose sleeve embroidery and any legible Concrete Rose waistband branding as shown. Keep velvet and leather visibly distinct.',
+    resolution: '1k', generation_mode: 'quality', output_format: 'jpeg', return_base64: true, num_images: 1,
+  } : {
+    model_image: photo, garment_image: garment, category: 'one-pieces',
+    mode: 'balanced', output_format: 'jpeg', return_base64: true, num_samples: 1,
+  };
+  const signal = AbortSignal.timeout(isVarsity ? 85000 : 42000);
   const headers = { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
   try {
     const job = await fetch('https://api.fashn.ai/v1/run', {
       method: 'POST', headers, signal,
       body: JSON.stringify({
-        model_name: 'tryon-v1.6',
-        inputs: {
-          model_image: photo, garment_image: garment, category,
-          mode: 'balanced', output_format: 'jpeg', return_base64: true, num_samples: 1,
-        },
+        model_name: isVarsity ? 'tryon-max' : 'tryon-v1.6',
+        inputs,
       }),
     });
     const data = await job.json();
