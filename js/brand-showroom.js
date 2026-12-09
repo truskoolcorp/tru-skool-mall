@@ -52,14 +52,40 @@
   seeAll.addEventListener('click', () => openCollection());
   collectionNote.after(seeAll);
 
-  function openCollection(id) {
+  const savedKey = 'tru-skool-saved-products-v1';
+  const saved = new Set();
+  try {
+    const ids = JSON.parse(localStorage.getItem(savedKey) || '[]');
+    if (Array.isArray(ids)) ids.filter(id => typeof id === 'string').forEach(id => saved.add(id));
+  } catch { /* Visitors can still save during this visit. */ }
+
+  let showingSaved = false;
+  const savedButton = document.createElement('button');
+  savedButton.type = 'button';
+  savedButton.textContent = 'Saved products';
+  savedButton.setAttribute('aria-pressed', 'false');
+  savedButton.addEventListener('click', () => openCollection(undefined, !showingSaved));
+  seeAll.after(savedButton);
+
+  const saveStatus = document.createElement('p');
+  saveStatus.setAttribute('role', 'status');
+  saveStatus.hidden = true;
+  savedButton.after(saveStatus);
+
+  function openCollection(id, savedOnly = false) {
+    showingSaved = savedOnly;
+    savedButton.setAttribute('aria-pressed', String(savedOnly));
     const selected = products.find(product => product.id === id);
     if (!dialog.open) priorFocus = document.activeElement;
-    collectionTitle.textContent = selected?.name || originalTitle;
-    collectionNote.hidden = Boolean(selected);
-    seeAll.hidden = !selected;
-    seeAll.style.display = selected ? '' : 'none';
-    for (const card of list.children) card.hidden = Boolean(selected && card.id !== 'product-' + selected.id);
+    collectionTitle.textContent = selected?.name || (savedOnly ? 'Saved products' : originalTitle);
+    collectionNote.hidden = Boolean(selected || savedOnly);
+    saveStatus.hidden = !savedOnly || products.some(product => saved.has(product.id));
+    if (!saveStatus.hidden) saveStatus.textContent = 'No saved products in this showroom yet.';
+    seeAll.hidden = !selected && !savedOnly;
+    seeAll.style.display = selected || savedOnly ? '' : 'none';
+    for (const card of list.children) {
+      card.hidden = savedOnly ? !saved.has(card.id.slice('product-'.length)) : Boolean(selected && card.id !== 'product-' + selected.id);
+    }
     if (!dialog.open) dialog.showModal();
     list.scrollTop = 0;
     dialog.scrollTop = 0;
@@ -433,6 +459,27 @@
         label.textContent = 'Pre-order';
         card.append(label);
       }
+      const save = document.createElement('button');
+      save.type = 'button';
+      function updateSave() {
+        const isSaved = saved.has(product.id);
+        save.textContent = isSaved ? 'Remove from saved' : 'Save product';
+        save.setAttribute('aria-label', (isSaved ? 'Remove from saved: ' : 'Save: ') + product.name);
+      }
+      save.addEventListener('click', () => {
+        if (saved.has(product.id)) saved.delete(product.id);
+        else saved.add(product.id);
+        try {
+          localStorage.setItem(savedKey, JSON.stringify([...saved]));
+        } catch { /* Keep the selection for the current visit. */ }
+        updateSave();
+        if (showingSaved) {
+          openCollection(undefined, true);
+          savedButton.focus();
+        }
+      });
+      updateSave();
+      card.append(save);
       list.append(card);
     });
     const requestedProduct = new URLSearchParams(location.search).get('product');
