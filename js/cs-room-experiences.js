@@ -124,8 +124,25 @@
         ['Cigar Coop review', 'https://cigar-coop.com/2016/10/cigar-review-drew-estate-undercrown-shade-flying-pig.html'],
       ],
     }],
-    ['Habano', 'A fuller wrapper profile with woody and peppery notes.'],
-    ['Maduro', 'A darker wrapper profile with earthy and cocoa-like notes.'],
+    ['Herrera Estelí Habano Robusto Grande', 'Wood and baking spice with a buttery nutmeg note.', {
+      image: 'https://drewestate.com/wp-content/uploads/2025/04/herrera_esteli_habano_cigar_sizes_maduro_robusto_grande.png',
+      fields: [
+        ['Maker', 'Drew Estate'], ['Body', 'Medium'], ['Shape and size', 'Robusto Grande · 5 in × 52'],
+        ['Wrapper', 'Ecuadorian Habano'], ['Binder', 'Honduran'], ['Filler', 'Nicaraguan'],
+      ],
+      background: 'Willy Herrera’s blend uses traditional entubado bunching and a triple cap.',
+      sources: [['Drew Estate blend profile', 'https://drewestate.com/products/herrera-esteli/herrera-esteli-habano/']],
+    }],
+    ['Undercrown Maduro Robusto', 'Deep earth and natural sweetness.', {
+      image: 'https://drewestate.com/wp-content/uploads/2025/03/undercrown_maduro_cigar_sizes_robusto.png',
+      fields: [
+        ['Maker', 'Drew Estate'], ['Body', 'Medium to full'], ['Shape and size', 'Robusto · 5 in × 54'],
+        ['Wrapper', 'Mexican San Andrés'], ['Binder', 'Connecticut River Valley Habano'], 
+        ['Filler', 'Brazilian Mata Fina and Nicaraguan'],
+      ],
+      background: 'The original Undercrown blend grew out of the work of Drew Estate’s factory rollers.',
+      sources: [['Drew Estate blend profile', 'https://drewestate.com/products/undercrown/undercrown-maduro/']],
+    }],
   ];
   let humidorHinge;
   let humidorDoor;
@@ -814,7 +831,8 @@
     const rowHeight = 68;
     const panelSize = 512;
     const panelHeight = 660;
-    let panel, canvas, context, cigarPhoto;
+    let panel, canvas, context;
+    const cigarPhotos = [];
     let currentSelection = -1;
 
     function paintMenu(selection = -1) {
@@ -835,11 +853,12 @@
         context.fillRect(24, y, panelSize - 48, rowHeight);
         context.fillStyle = '#fff0d6';
         context.font = 'bold 31px sans-serif';
-        context.fillText(label, 41, y + 44);
+        context.fillText(label, 41, y + 44, panelSize - 82);
       });
       context.fillStyle = '#fff0d6';
       context.font = '23px sans-serif';
-      const note = selection < 0 ? 'Point and press the trigger to select.' : cigarProfiles[selection][1];
+      const profile = cigarProfiles[selection];
+      const note = profile ? profile[1] : 'Point and press the trigger to select.';
       let line = '';
       let y = 461;
       for (const word of note.split(' ')) {
@@ -853,12 +872,14 @@
         }
       }
       context.fillText(line, 28, y);
-      if (selection === 0) {
+      if (profile) {
+        const fields = Object.fromEntries(profile[2].fields);
         context.font = '23px sans-serif';
-        context.fillText('Drew Estate · Medium', 28, 532);
-        context.fillText('Short Perfecto · 3 15/16 × 60', 28, 565);
-        context.fillText('Ecuadorian Connecticut Shade', 28, 598);
-        context.fillText('Sumatran binder', 28, 631);
+        context.fillText(fields.Maker + ' · ' + fields.Body, 28, 532, 345);
+        context.fillText(fields['Shape and size'], 28, 565, 345);
+        context.fillText(fields.Wrapper + ' wrapper', 28, 598, 345);
+        context.fillText(fields.Binder + ' binder', 28, 631, 345);
+        const cigarPhoto = cigarPhotos[selection];
         if (cigarPhoto?.naturalHeight) {
           const height = 145;
           const width = Math.min(115, height * cigarPhoto.naturalWidth / cigarPhoto.naturalHeight);
@@ -873,10 +894,15 @@
         canvas = document.createElement('canvas');
         canvas.width = panelSize;
         canvas.height = panelHeight;
-        cigarPhoto = new Image();
-        cigarPhoto.crossOrigin = 'anonymous';
-        cigarPhoto.onload = () => { if (panel?.visible && currentSelection === 0) paintMenu(0); };
-        cigarPhoto.src = cigarProfiles[0][2].image;
+        cigarProfiles.forEach(([, , details], index) => {
+          const photo = new Image();
+          photo.crossOrigin = 'anonymous';
+          photo.onload = () => {
+            if (panel?.visible && currentSelection === index) paintMenu(index);
+          };
+          cigarPhotos[index] = photo;
+          photo.src = details.image;
+        });
         context = canvas.getContext('2d');
         const map = new THREE.CanvasTexture(canvas);
         map.colorSpace = THREE.SRGBColorSpace;
