@@ -997,6 +997,7 @@
           this.sightline.intersectObject(object, false).length > 0
         );
         if (marker.hidden) continue;
+        marker.classList.toggle('is-nearby', distance <= 4);
         marker.style.left = bounds.left + (x + 1) * bounds.width / 2 + 'px';
         marker.style.top = bounds.top + (1 - y) * bounds.height / 2 + 'px';
       }
