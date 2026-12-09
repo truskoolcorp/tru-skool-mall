@@ -96,6 +96,12 @@
       summary.textContent = 'Guest';
       pill.appendChild(el('span', null, 'Signed out'));
     }
+    const dialog = document.getElementById('tour-sign-in');
+    if (dialog) {
+      const open = el('button', { type: 'button', onclick: () => dialog.showModal() }, 'Sign in');
+      pill.appendChild(open);
+      return;
+    }
     pill.appendChild(link);
   }
 
