@@ -106,54 +106,33 @@
     ['Dark Chocolate & Sea Salt', '#594037', 'Dark chocolate with a touch of sea salt.'],
     ['Pineapple-Lime Sorbet', '#f4d676', 'Bright pineapple and lime.'],
   ];
-  const cigarProfiles = [
-    ['Factory Smokes Connecticut Shade Robusto', 'Mellow and creamy, with cedar and a touch of pepper.', {
-      image: 'https://drewestate.com/wp-content/uploads/2025/03/factory_smokes_shade_cigar_sizes_robusto.png',
-      fields: [
-        ['Lounge selection', 'Value'], ['Maker', 'Drew Estate'], ['Body', 'Mellow'],
-        ['Shape and size', 'Robusto · 5 in × 54'], ['Wrapper', 'Connecticut Shade'],
-        ['Binder', 'Indonesian'], ['Filler', 'Central American'],
-      ],
-      background: 'A lightly flavored Connecticut Shade blend in the same 5 × 54 format as the Maduro and Liga Privada.',
-      sources: [['Drew Estate blend profile', 'https://drewestate.com/products/factory-smokes/factory-smokes-shades/']],
-    }],
-    ['Undercrown Maduro Robusto', 'Deep earth and natural sweetness.', {
-      image: 'https://drewestate.com/wp-content/uploads/2025/03/undercrown_maduro_cigar_sizes_robusto.png',
-      fields: [
-        ['Lounge selection', 'Midrange'], ['Maker', 'Drew Estate'], ['Body', 'Medium to full'], ['Shape and size', 'Robusto · 5 in × 54'],
-        ['Wrapper', 'Mexican San Andrés'], ['Binder', 'Connecticut River Valley Habano'],
-        ['Filler', 'Brazilian Mata Fina and Nicaraguan'],
-      ],
-      background: 'The original Undercrown blend grew out of the work of Drew Estate’s factory rollers.',
-      sources: [['Drew Estate blend profile', 'https://drewestate.com/products/undercrown/undercrown-maduro/']],
-    }],
-    ['Liga Privada No. 9 Robusto', 'Full-bodied, with dark earth and espresso.', {
-      image: 'https://drewestate.com/wp-content/uploads/2025/03/liga_privada_no_9_cigar_sizes_robusto.png',
-      fields: [
-        ['Lounge selection', 'Premium'], ['Maker', 'Drew Estate'], ['Body', 'Full'],
-        ['Shape and size', 'Robusto · 5 in × 54'], ['Wrapper', 'Connecticut Broadleaf Maduro'],
-      ],
-      background: 'Drew Estate uses stalk-cut, stalk-cured Connecticut Broadleaf for the No. 9 blend.',
-      sources: [['Drew Estate blend profile', 'https://drewestate.com/products/liga-privada/liga-privada-no-9/']],
-    }],
-    ['Undercrown Shade Flying Pig', 'Creamy, with earth, vanilla, caramel and pepper.', {
-      image: 'https://drewestate.com/wp-content/uploads/2025/03/undercrown_shade_cigar_sizes_flying_pig.png',
-      fields: [
-        ['Lounge selection', 'Seasonal'], ['Maker', 'Drew Estate'],
-        ['Body', 'Medium'],
-        ['Shape and size', 'Short Perfecto · 3 15/16 in × 60 ring gauge'],
-        ['Wrapper', 'Ecuadorian Connecticut Shade'],
-        ['Binder', 'Sumatran'],
-        ['Filler', 'Dominican Criollo 98, Nicaraguan Criollo and Corojo'],
-        ['Made in', 'Estelí, Nicaragua'],
-      ],
-      background: 'Master blender Willy Herrera developed the Undercrown Shade blend. The compact Flying Pig is a seasonal release.',
-      sources: [
-        ['Drew Estate blend profile', 'https://drewestate.com/products/undercrown/undercrown-shade/'],
-        ['Cigar Coop review', 'https://cigar-coop.com/2016/10/cigar-review-drew-estate-undercrown-shade-flying-pig.html'],
-      ],
-    }],
-  ];
+  let cigarProfiles = [];
+  const cigarMenuReady = fetch('assets/cigar-menu.json', { cache: 'no-cache' })
+    .then(response => {
+      if (!response.ok) throw new Error('Cigar menu unavailable');
+      return response.json();
+    })
+    .then(profiles => { cigarProfiles = profiles; })
+    .catch(() => { cigarProfiles = []; });
+
+  function addCigarMenu(title, target = content) {
+    const section = document.createElement('section');
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    status.textContent = 'Loading cigar profiles…';
+    section.append(status);
+    target.append(section);
+    cigarMenuReady.then(() => {
+      if (!section.isConnected) return;
+      if (!cigarProfiles.length) {
+        status.textContent = 'Cigar profiles are temporarily unavailable.';
+        return;
+      }
+      section.replaceChildren();
+      addSelectionMenu(title, cigarProfiles, section);
+    });
+  }
+
   let humidorHinge;
   let humidorDoor;
   let humidorTrigger;
@@ -186,7 +165,7 @@
     humidorFrame = requestAnimationFrame(frame);
   }
 
-  function addSelectionMenu(titleText, options) {
+  function addSelectionMenu(titleText, options, target = content) {
     const heading = document.createElement('h3');
     heading.textContent = titleText;
     const list = document.createElement('div');
@@ -230,7 +209,7 @@
       choice.setAttribute('aria-pressed', 'false');
       list.append(choice);
     }
-    content.append(heading, list, selection);
+    target.append(heading, list, selection);
   }
 
   function showRoom(room) {
@@ -291,8 +270,7 @@
       toggle.textContent = 'Open humidor';
       menu.append(toggle);
       content.append(menu);
-      addSelectionMenu('Virtual cigar tasting menu', cigarProfiles);
-      while (menu.nextSibling) menu.append(menu.nextSibling);
+      addCigarMenu('Virtual cigar tasting menu', menu);
       menu.addEventListener('toggle', () => {
         toggle.textContent = menu.open ? 'Close humidor' : 'Open humidor';
         if (menu.isConnected && dialog.open) moveHumidor(menu.open);
@@ -328,7 +306,7 @@
   function showHumidor(room) {
     title.textContent = 'Cedar humidor';
     content.replaceChildren();
-    addSelectionMenu('Choose a cigar to see its profile', cigarProfiles);
+    addCigarMenu('Choose a cigar to see its profile');
     content.append(button('Cigar Lounge options', () => {
       moveHumidor(false);
       showRoom(room);
@@ -958,8 +936,10 @@
       } else if (humidorOpen) {
         closeMenu();
       } else {
-        showMenu();
         moveHumidor(true);
+        cigarMenuReady.then(() => {
+          if (cigarProfiles.length && humidorOpen && xr.getSession()) showMenu();
+        });
       }
     }
 
