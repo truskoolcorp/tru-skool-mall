@@ -106,40 +106,40 @@
       "brand": "bijadi",
       "id": "bj-0",
       "name": "B.E. Hoodie",
-      "url": "https://www.bijadi.net/shop.html",
+      "url": "https://www.bijadi.net/shop.html?product=be-hoodie",
       "source": "https://www.bijadi.net/Hoodie-1.png",
       "image": "assets/showrooms/bj-0.jpg",
-      "linkLabel": "Shop BiJaDi collection",
+      "linkLabel": "Choose size and color in store",
       "availability": "pre-order"
     },
     {
       "brand": "bijadi",
       "id": "bj-1",
       "name": "B.E. Jogger",
-      "url": "https://www.bijadi.net/shop.html",
+      "url": "https://www.bijadi.net/shop.html?product=be-jogger",
       "source": "https://www.bijadi.net/Jogger-1.png",
       "image": "assets/showrooms/bj-1.jpg",
-      "linkLabel": "Shop BiJaDi collection",
+      "linkLabel": "Choose size and color in store",
       "availability": "pre-order"
     },
     {
       "brand": "bijadi",
       "id": "bj-2",
       "name": "B.E. Essential Tee",
-      "url": "https://www.bijadi.net/shop.html",
+      "url": "https://www.bijadi.net/shop.html?product=be-tee",
       "source": "https://www.bijadi.net/Tee-1.png",
       "image": "assets/showrooms/bj-2.jpg",
-      "linkLabel": "Shop BiJaDi collection",
+      "linkLabel": "Choose size and color in store",
       "availability": "pre-order"
     },
     {
       "brand": "bijadi",
       "id": "bj-3",
       "name": "Little B.E. Collection",
-      "url": "https://www.bijadi.net/shop.html",
+      "url": "https://www.bijadi.net/shop.html?collection=little-be",
       "source": "https://www.bijadi.net/Little_B.E.png",
       "image": "assets/showrooms/bj-3.jpg",
-      "linkLabel": "Shop BiJaDi collection",
+      "linkLabel": "Browse Little B.E. pre-orders",
       "availability": "pre-order"
     },
     {
