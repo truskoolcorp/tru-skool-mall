@@ -575,6 +575,7 @@
       color: '#eaf7f4', metalness: 0, roughness: .075, clearcoat: 1,
       transparent: true, opacity: .14, depthWrite: false,
     });
+    glass.userData.indoorGlass = true;
     function box(width, height, depth, x, y, z, material) {
       const part = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
       part.position.set(x, y, z);
