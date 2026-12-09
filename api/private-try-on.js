@@ -1,13 +1,18 @@
 const { timingSafeEqual } = require('node:crypto');
 
+const garmentReferences = new Map([
+  ['concrete-rose-cream', 'https://mall.truskool.net/assets/showrooms/cr-0.jpg'],
+  ['wanderlust-layover', 'https://mall.truskool.net/assets/showrooms/wl-capsule-0.jpg'],
+]);
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Use POST.' });
   }
-  const { FASHN_API_KEY: key, TRY_ON_PILOT_CODE: pilot, TRY_ON_DRESS_IMAGE_URL: garment } = process.env;
-  if (!key || !pilot || !garment || pilot.length < 24) {
+  const { FASHN_API_KEY: key, TRY_ON_PILOT_CODE: pilot, TRY_ON_DRESS_IMAGE_URL: jerseyDress } = process.env;
+  if (!key || !pilot || !jerseyDress || pilot.length < 24) {
     return res.status(503).json({ error: 'The private try-on pilot is not configured.' });
   }
   const supplied = Buffer.from(req.headers['x-try-on-code'] || '');
@@ -16,7 +21,9 @@ module.exports = async function handler(req, res) {
     return res.status(403).json({ error: 'The pilot code is invalid.' });
   }
 
-  const { photo, consent } = req.body || {};
+  const { photo, consent, garmentId = 'faithfully-faded-jersey' } = req.body || {};
+  const garment = garmentId === 'faithfully-faded-jersey' ? jerseyDress : garmentReferences.get(garmentId);
+  if (!garment) return res.status(400).json({ error: 'Choose a garment from the pilot.' });
   if (consent !== true || typeof photo !== 'string' || photo.length > 2000000 ||
       !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo)) {
     return res.status(400).json({ error: 'Consent and a JPEG photo under 1.5 MB are required.' });
