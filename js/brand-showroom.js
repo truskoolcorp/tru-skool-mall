@@ -41,10 +41,30 @@
   document.getElementById('shop-link').href = brand.url;
   document.getElementById('return-link').href = 'index.html#' + brandId + '-exit';
 
+  const collectionTitle = dialog.querySelector('h2');
+  const originalTitle = collectionTitle.textContent;
+  const collectionNote = dialog.querySelector('p');
+  const seeAll = document.createElement('button');
+  seeAll.type = 'button';
+  seeAll.textContent = 'See all products';
+  seeAll.hidden = true;
+  seeAll.style.display = 'none';
+  seeAll.addEventListener('click', () => openCollection());
+  collectionNote.after(seeAll);
+
   function openCollection(id) {
-    priorFocus = document.activeElement;
+    const selected = products.find(product => product.id === id);
+    if (!dialog.open) priorFocus = document.activeElement;
+    collectionTitle.textContent = selected?.name || originalTitle;
+    collectionNote.hidden = Boolean(selected);
+    seeAll.hidden = !selected;
+    seeAll.style.display = selected ? '' : 'none';
+    for (const card of list.children) card.hidden = Boolean(selected && card.id !== 'product-' + selected.id);
     if (!dialog.open) dialog.showModal();
-    if (id) document.getElementById('product-' + id)?.scrollIntoView({ block: 'nearest' });
+    list.scrollTop = 0;
+    dialog.scrollTop = 0;
+    if (selected) list.querySelector('article:not([hidden]) a')?.focus({ preventScroll: true });
+    else document.getElementById('close-collection').focus({ preventScroll: true });
   }
   document.getElementById('browse-collection').addEventListener('click', () => openCollection());
   document.getElementById('close-collection').addEventListener('click', () => dialog.close());
@@ -357,7 +377,14 @@
       image.src = product.image; image.alt = product.name; image.width = 300; image.height = 300;
       const name = document.createElement('h3'); name.textContent = product.name;
       const link = document.createElement('a'); link.href = product.url; link.textContent = product.linkLabel || 'View product in store';
-      card.append(image, name, link);
+      card.append(image, name);
+      if (product.id === 'ff-0') {
+        const detail = document.createElement('p');
+        detail.textContent = '$69 USD · Maroon · S–XL. Check current size availability in store.';
+        card.append(detail);
+        link.textContent = 'Choose your size in store';
+      }
+      card.append(link);
       if (product.availability === 'pre-order') {
         const label = document.createElement('strong');
         label.textContent = 'Pre-order';
