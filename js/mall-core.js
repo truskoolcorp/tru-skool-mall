@@ -202,6 +202,7 @@ function teleportTo(locationId) {
     // Update zone
     MallState.currentZone = pos.label;
     document.getElementById('location-label').textContent = pos.label;
+    document.getElementById('verse-arrival-actions')?.classList.toggle('hidden', pos.label !== 'The Verse Alkemist');
 
     // Transition ambient audio
     if (typeof AmbientAudio !== 'undefined') {
@@ -256,6 +257,7 @@ function startZoneDetection() {
       MallState.currentGuide = detectedZone.guide;
 
       document.getElementById('location-label').textContent = detectedZone.label;
+      document.getElementById('verse-arrival-actions')?.classList.toggle('hidden', detectedZone.id !== 'verse-alkemist');
 
       // Switch chat persona
       if (typeof GuideSystem !== 'undefined') {
