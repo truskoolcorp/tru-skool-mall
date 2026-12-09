@@ -87,7 +87,7 @@ const ProductCatalog = {
       "price": null,
       "category": "B.E. Collection",
       "img": "assets/showrooms/bj-0.jpg",
-      "url": "https://www.bijadi.net/shop.html",
+      "url": "https://www.bijadi.net/shop.html?product=be-hoodie",
       "desc": "See the official store for current sizes, colors, availability, pricing, and dispatch timing.",
       "featured": true
     },
@@ -98,7 +98,7 @@ const ProductCatalog = {
       "price": null,
       "category": "B.E. Collection",
       "img": "assets/showrooms/bj-1.jpg",
-      "url": "https://www.bijadi.net/shop.html",
+      "url": "https://www.bijadi.net/shop.html?product=be-jogger",
       "desc": "See the official store for current sizes, colors, availability, pricing, and dispatch timing.",
       "featured": false
     },
@@ -109,7 +109,7 @@ const ProductCatalog = {
       "price": null,
       "category": "B.E. Collection",
       "img": "assets/showrooms/bj-2.jpg",
-      "url": "https://www.bijadi.net/shop.html",
+      "url": "https://www.bijadi.net/shop.html?product=be-tee",
       "desc": "See the official store for current sizes, colors, availability, pricing, and dispatch timing.",
       "featured": false
     },
@@ -120,7 +120,7 @@ const ProductCatalog = {
       "price": null,
       "category": "B.E. Collection",
       "img": "assets/showrooms/bj-3.jpg",
-      "url": "https://www.bijadi.net/shop.html",
+      "url": "https://www.bijadi.net/shop.html?collection=little-be",
       "desc": "See the official store for current sizes, colors, availability, pricing, and dispatch timing.",
       "featured": false
     }
@@ -194,7 +194,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/hoe-0.jpg",
-      "url": "https://www.hoeonline.us/product/hoe-tee-owned",
+      "url": "https://www.hoeonline.us/product/hoe-tee-owned?color=Burnt%20Orange",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": true
     },
@@ -204,7 +204,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/hoe-1.jpg",
-      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned",
+      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned?color=Black",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": false
     },
@@ -214,7 +214,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/hoe-2.jpg",
-      "url": "https://www.hoeonline.us/product/hoe-tee-owned",
+      "url": "https://www.hoeonline.us/product/hoe-tee-owned?color=Burgundy%2FMaroon",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": false
     },
@@ -224,7 +224,7 @@ const ProductCatalog = {
       "price": null,
       "category": "Collection",
       "img": "assets/showrooms/hoe-3.jpg",
-      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned",
+      "url": "https://www.hoeonline.us/product/hoe-hoodie-owned?color=Burgundy%2FMaroon",
       "desc": "See the official store for current sizes, colors, availability, and pricing.",
       "featured": false
     }
