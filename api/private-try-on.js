@@ -59,7 +59,11 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Use GET or POST.' });
   }
   const { FASHN_API_KEY: key, TRY_ON_PILOT_CODE: pilot, TRY_ON_DRESS_IMAGE_URL: jerseyDress } = process.env;
-  const { UPSTASH_REDIS_REST_URL: redisUrl, UPSTASH_REDIS_REST_TOKEN: redisToken } = process.env;
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const hasUpstashConfig = Boolean(upstashUrl && upstashToken);
+  const redisUrl = hasUpstashConfig ? upstashUrl : process.env.KV_REST_API_URL;
+  const redisToken = hasUpstashConfig ? upstashToken : process.env.KV_REST_API_TOKEN;
   const publicAccess = process.env.TRY_ON_PUBLIC === 'true' && Boolean(redisUrl && redisToken);
   if (!key || !jerseyDress || (!publicAccess && (!pilot || pilot.length < 24))) {
     return res.status(503).json({ error: 'The private try-on pilot is not configured.' });
