@@ -754,6 +754,74 @@
     const ray = new THREE.Raycaster();
     ray.far = 4;
     const transform = new THREE.Matrix4();
+    const rowStart = 110;
+    const rowStep = 82;
+    const rowHeight = 68;
+    const panelSize = 512;
+    let panel, canvas, context;
+
+    function paintMenu(selection = -1) {
+      context.fillStyle = '#211812';
+      context.fillRect(0, 0, panelSize, panelSize);
+      context.strokeStyle = '#bb925d';
+      context.lineWidth = 5;
+      context.strokeRect(4, 4, panelSize - 8, panelSize - 8);
+      context.fillStyle = '#fff0d6';
+      context.font = 'bold 42px sans-serif';
+      context.fillText('Cedar humidor', 28, 61);
+      context.font = '24px sans-serif';
+      context.fillText('Virtual cigar tasting', 28, 93);
+      [...cigarProfiles.map(([name]) => name), 'Close humidor'].forEach((label, index) => {
+        const y = rowStart + rowStep * index;
+        context.fillStyle = selection === index ? '#8a623a' : '#413022';
+        context.fillRect(24, y, panelSize - 48, rowHeight);
+        context.fillStyle = '#fff0d6';
+        context.font = 'bold 31px sans-serif';
+        context.fillText(label, 41, y + 44);
+      });
+      context.fillStyle = '#fff0d6';
+      context.font = '23px sans-serif';
+      const note = selection < 0 ? 'Point and press the trigger to select.' : cigarProfiles[selection][1];
+      let line = '';
+      let y = 461;
+      for (const word of note.split(' ')) {
+        const candidate = line ? line + ' ' + word : word;
+        if (context.measureText(candidate).width > panelSize - 56 && line) {
+          context.fillText(line, 28, y);
+          line = word;
+          y += 27;
+        } else {
+          line = candidate;
+        }
+      }
+      context.fillText(line, 28, y);
+      panel.material.map.needsUpdate = true;
+    }
+
+    function showMenu() {
+      if (!panel) {
+        canvas = document.createElement('canvas');
+        canvas.width = canvas.height = panelSize;
+        context = canvas.getContext('2d');
+        const map = new THREE.CanvasTexture(canvas);
+        map.colorSpace = THREE.SRGBColorSpace;
+        panel = new THREE.Mesh(
+          new THREE.PlaneGeometry(.92, .92),
+          new THREE.MeshBasicMaterial({ map, toneMapped: false })
+        );
+        panel.name = 'XR humidor tasting menu';
+        const bounds = new THREE.Box3().setFromObject(humidorDoor);
+        panel.position.set(bounds.max.x + .51, 1.68, bounds.max.z + .22);
+        scene.object3D.add(panel);
+      }
+      paintMenu();
+      panel.visible = true;
+    }
+
+    function closeMenu() {
+      if (panel) panel.visible = false;
+      moveHumidor(false);
+    }
 
     function select(event) {
       if (!humidorDoor || humidorMoving || dialog.open || event.inputSource.targetRayMode !== 'tracked-pointer') return;
@@ -764,19 +832,34 @@
       transform.fromArray(pose.transform.matrix).premultiply(rig.matrixWorld);
       ray.ray.origin.setFromMatrixPosition(transform);
       ray.ray.direction.set(0, 0, -1).transformDirection(transform);
-      const target = ray.intersectObject(humidorDoor, false)[0];
+      const targets = panel?.visible ? [humidorDoor, panel] : [humidorDoor];
+      const target = ray.intersectObjects(targets, false)[0];
       if (!target) return;
       const model = venue.getObject3D('mesh');
       const obstruction = model && ray.intersectObject(model, true).find(entry => entry.object.visible);
       if (obstruction && obstruction.distance < target.distance - .025) return;
-      moveHumidor(!humidorOpen);
+      if (target.object === panel && target.uv) {
+        const offset = (1 - target.uv.y) * panelSize - rowStart;
+        const row = Math.floor(offset / rowStep);
+        if (row < 0 || offset % rowStep >= rowHeight || target.uv.x < .05 || target.uv.x > .95) return;
+        if (row === cigarProfiles.length) closeMenu();
+        else if (row < cigarProfiles.length) paintMenu(row);
+      } else if (humidorOpen) {
+        closeMenu();
+      } else {
+        showMenu();
+        moveHumidor(true);
+      }
     }
 
     xr.addEventListener('sessionstart', () => {
       const session = xr.getSession();
       if (!session) return;
       session.addEventListener('select', select);
-      session.addEventListener('end', () => session.removeEventListener('select', select), { once: true });
+      session.addEventListener('end', () => {
+        session.removeEventListener('select', select);
+        closeMenu();
+      }, { once: true });
     });
   }
 
