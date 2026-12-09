@@ -12,6 +12,7 @@
   font-size: .85rem;
   white-space: nowrap;
 }
+.tour-room-tag.is-nearby button,
 .tour-room-tag button:focus-visible {
   opacity: 1;
   pointer-events: auto;
