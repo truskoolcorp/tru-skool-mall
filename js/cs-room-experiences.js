@@ -81,6 +81,26 @@
     return room.room.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
   }
 
+  function jumpButton(label, destination) {
+    const feedback = document.createElement('span');
+    feedback.setAttribute('role', 'status');
+    const action = button(label, () => {
+      const unavailable = document.dispatchEvent(new CustomEvent('cs-room-jump', {
+        detail: destination, cancelable: true,
+      }));
+      if (unavailable) {
+        feedback.textContent = 'The 3D view is not ready for this shortcut. You can still browse room details.';
+        return;
+      }
+      dialog.close();
+      directory.focus();
+    });
+    const row = document.createElement('div');
+    row.className = 'tour-experience-actions';
+    row.append(action, feedback);
+    return row;
+  }
+
   function showRoom(room) {
     title.textContent = room.title;
     const label = document.createElement('p');
@@ -127,7 +147,12 @@
       image.alt = room.imageAlt || room.title;
       content.append(image);
     }
-    content.append(description, actions, back);
+    content.append(description);
+    const destination = roomSlug(room);
+    if (rooms.includes(room) && ['gallery', 'beach-courtyard'].includes(destination)) {
+      content.append(jumpButton('Go to ' + room.room, destination));
+    }
+    content.append(actions, back);
     if (room.room === 'Beach Courtyard') {
       const credit = document.createElement('p');
       credit.className = 'tour-experience-meta';
@@ -167,7 +192,7 @@
       item.append(entry);
       list.append(item);
     }
-    content.replaceChildren(list);
+    content.replaceChildren(jumpButton('Return to concierge', 'concierge'), list);
     title.focus();
   }
 

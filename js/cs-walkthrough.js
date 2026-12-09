@@ -202,18 +202,34 @@
     position.z = previous.z;
   }
 
-  function resetView() {
+  function placeView({ x, z }, yaw) {
     centerStick();
-    previous.x = spawn.x;
-    previous.z = spawn.z;
+    previous.x = x;
+    previous.z = z;
     rig.object3D.position.set(previous.x, 0, previous.z);
-    rig.object3D.rotation.y = arrivalYaw;
+    rig.object3D.rotation.y = yaw;
     const look = camera.components['look-controls'];
     if (look?.yawObject && look?.pitchObject) {
       look.yawObject.rotation.y = 0;
       look.pitchObject.rotation.x = 0;
     }
   }
+
+  function resetView() {
+    placeView(spawn, arrivalYaw);
+  }
+
+  const roomStops = new Map([
+    ['gallery', { x: 3.75, z: -17, yaw: 0 }],
+    ['beach-courtyard', { x: 12, z: 2, yaw: Math.PI }],
+  ]);
+  document.addEventListener('cs-room-jump', event => {
+    if (!ready || leaving || tourScene.renderer?.xr?.getSession()) return;
+    const stop = event.detail === 'concierge' ? { ...spawn, yaw: arrivalYaw } : roomStops.get(event.detail);
+    if (!stop || !canWalk(stop.x, stop.z)) return;
+    placeView(stop, stop.yaw);
+    event.preventDefault();
+  });
 
   function fail() {
     if (ready) return;
