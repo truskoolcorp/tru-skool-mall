@@ -192,7 +192,7 @@
       const z = previous.z + dz / steps;
       // The entrance floor ends at x=-4. Trigger before the body reaches its collision edge.
       if (previous.x >= -3.72 && x < -3.72 && previous.z > -12.64 && previous.z < -10.49) {
-        leaving = true;
+        endVisit();
         window.location.assign('index.html#cafe-sativa-exit');
         return;
       }
@@ -215,6 +215,54 @@
       look.pitchObject.rotation.x = 0;
     }
   }
+
+  const visitPositionKey = 'cs-walkthrough-position-v1';
+
+  function saveVisitPosition() {
+    if (!ready || leaving) return;
+    const look = camera.components['look-controls'];
+    try {
+      sessionStorage.setItem(visitPositionKey, JSON.stringify({
+        x: previous.x, z: previous.z, yaw: rig.object3D.rotation.y,
+        lookYaw: look?.yawObject?.rotation.y ?? 0,
+        pitch: look?.pitchObject?.rotation.x ?? 0,
+      }));
+    } catch { /* The walkthrough works without browser storage. */ }
+  }
+
+  function restoreVisitPosition() {
+    let pose;
+    try {
+      pose = JSON.parse(sessionStorage.getItem(visitPositionKey));
+    } catch { /* Start at reception if the saved position is unavailable. */ }
+    if (!pose || ![pose.x, pose.z, pose.yaw, pose.lookYaw, pose.pitch].every(Number.isFinite) ||
+        !canWalk(pose.x, pose.z)) {
+      resetView();
+      return;
+    }
+    placeView(pose, pose.yaw);
+    const look = camera.components['look-controls'];
+    if (look?.yawObject && look?.pitchObject) {
+      look.yawObject.rotation.y = pose.lookYaw;
+      look.pitchObject.rotation.x = pose.pitch;
+    }
+  }
+
+  function endVisit() {
+    leaving = true;
+    try {
+      sessionStorage.removeItem(visitPositionKey);
+    } catch { /* Storage may be disabled. */ }
+  }
+
+  window.addEventListener('pagehide', saveVisitPosition);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveVisitPosition();
+  });
+  document.querySelector('.tour-header a[href="index.html#cafe-sativa-exit"]')
+    ?.addEventListener('click', event => {
+      if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) endVisit();
+    });
 
   function resetView() {
     placeView(spawn, arrivalYaw);
@@ -712,7 +760,7 @@
     buildMallSightline();
     placeConcierge(venue);
     lightGallery(venue);
-    resetView();
+    restoreVisitPosition();
     // Paint the completed reception scene before exposing the canvas.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       clearTimeout(timeout);
