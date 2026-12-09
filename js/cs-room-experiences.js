@@ -206,7 +206,7 @@
     content.append(heading, list, selection);
   }
 
-  function showRoom(room, openHumidor = false) {
+  function showRoom(room) {
     title.textContent = room.title;
     const label = document.createElement('p');
     label.className = 'tour-experience-meta';
@@ -270,7 +270,6 @@
         toggle.textContent = menu.open ? 'Close humidor' : 'Open humidor';
         if (menu.isConnected && dialog.open) moveHumidor(menu.open);
       });
-      menu.open = openHumidor;
     }
     content.append(actions, back);
     if (room.room === 'Beach Courtyard') {
@@ -297,6 +296,16 @@
       content.append(credit);
     }
     title.focus();
+  }
+
+  function showHumidor(room) {
+    title.textContent = 'Cedar humidor';
+    content.replaceChildren();
+    addSelectionMenu('Choose a cigar to see its profile', cigarProfiles);
+    content.append(button('Cigar Lounge options', () => {
+      moveHumidor(false);
+      showRoom(room);
+    }));
   }
 
   function showDirectory() {
@@ -664,7 +673,7 @@
     const activate = () => {
       if (dialog.open || humidorMoving) return;
       if (!humidorOpen) moveHumidor(true);
-      else open(() => showRoom(lounge, true));
+      else open(() => showHumidor(lounge));
     };
     const point = bounds.getCenter(new THREE.Vector3());
     point.y = bounds.max.y + .08;
