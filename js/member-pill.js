@@ -60,7 +60,15 @@
         transition: 'opacity 0.2s ease',
       },
     });
-    document.body.appendChild(pill);
+    const host = document.getElementById('tour-account-content');
+    if (host) {
+      Object.assign(pill.style, {
+        position: 'static', border: '0', padding: '0', boxShadow: 'none',
+        background: 'transparent', borderRadius: '0', flexWrap: 'wrap',
+        overflowWrap: 'anywhere',
+      });
+    }
+    (host || document.body).appendChild(pill);
     return pill;
   }
 
@@ -83,6 +91,11 @@
       },
       'Sign In'
     );
+    const summary = document.getElementById('tour-account-summary');
+    if (summary) {
+      summary.textContent = 'Guest';
+      pill.appendChild(el('span', null, 'Signed out'));
+    }
     pill.appendChild(link);
   }
 
@@ -109,15 +122,18 @@
 
     // Email (truncated)
     const emailText = user.email || 'Member';
-    const shortEmail = emailText.length > 22
+    const summary = document.getElementById('tour-account-summary');
+    const activeTier = membership.active ? membership.tier : 'explorer';
+    const tierLabel = { vip: 'VIP', regular: 'Regular', explorer: 'Explorer' }[activeTier] || 'Explorer';
+    if (summary) summary.textContent = tierLabel;
+    const shortEmail = !summary && emailText.length > 22
       ? emailText.slice(0, 20) + '…'
       : emailText;
     pill.appendChild(el('span', { style: { opacity: '0.85' } }, shortEmail));
 
     // Tier label — only show for paid tiers (VIP, Regular).
     // Explorer is the default so we don't brag about it.
-    if (membership.active && (membership.tier === 'vip' || membership.tier === 'regular')) {
-      const tierLabel = membership.tier === 'vip' ? 'VIP' : 'REGULAR';
+    if (summary || (membership.active && (membership.tier === 'vip' || membership.tier === 'regular'))) {
       pill.appendChild(el('span', {
         style: {
           fontSize: '10px',
