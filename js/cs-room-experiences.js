@@ -112,6 +112,35 @@
     ['Maduro', 'A darker wrapper profile with earthy and cocoa-like notes.'],
   ];
   let humidorHinge;
+  let humidorTrigger;
+  let humidorFrame;
+  let humidorOpen = false;
+  let humidorMoving = false;
+
+  function moveHumidor(open) {
+    if (!humidorHinge || (open === humidorOpen && !humidorMoving)) return;
+    if (humidorMoving && open === humidorOpen) return;
+    humidorOpen = open;
+    humidorMoving = true;
+    cancelAnimationFrame(humidorFrame);
+    const from = humidorHinge.rotation.y;
+    const to = open ? -Math.PI * .44 : 0;
+    const start = performance.now();
+    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 560;
+    if (humidorTrigger) humidorTrigger.textContent = open ? 'Opening humidor…' : 'Closing humidor…';
+    function frame(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
+      const eased = t * t * (3 - 2 * t);
+      humidorHinge.rotation.y = from + (to - from) * eased;
+      if (t < 1) {
+        humidorFrame = requestAnimationFrame(frame);
+        return;
+      }
+      humidorMoving = false;
+      if (humidorTrigger) humidorTrigger.textContent = open ? 'Browse cigars' : 'Open humidor';
+    }
+    humidorFrame = requestAnimationFrame(frame);
+  }
 
   function addSelectionMenu(titleText, options) {
     const heading = document.createElement('h3');
@@ -195,7 +224,7 @@
       while (menu.nextSibling) menu.append(menu.nextSibling);
       menu.addEventListener('toggle', () => {
         toggle.textContent = menu.open ? 'Close humidor' : 'Open humidor';
-        if (humidorHinge && menu.isConnected && dialog.open) humidorHinge.rotation.y = menu.open ? -Math.PI * .44 : 0;
+        if (menu.isConnected && dialog.open) moveHumidor(menu.open);
       });
       menu.open = openHumidor;
     }
@@ -227,7 +256,7 @@
   }
 
   function showDirectory() {
-    if (humidorHinge) humidorHinge.rotation.y = 0;
+    moveHumidor(false);
     title.textContent = 'Explore the rooms';
     const list = document.createElement('ul');
     list.className = 'tour-experience-list';
@@ -253,7 +282,7 @@
   directory.addEventListener('click', () => open(showDirectory));
   dialog.addEventListener('close', () => {
     window.__csModalOpen = false;
-    if (humidorHinge) humidorHinge.rotation.y = 0;
+    moveHumidor(false);
   });
 
   const requestedRoom = new URLSearchParams(location.search).get('room');
@@ -278,12 +307,12 @@
   const sightlineGeometry = [];
   let mounted = false;
 
-  function makeLabel(room, index, artwork, activate = () => showRoom(room)) {
+  function makeLabel(room, index, artwork, activate = () => open(() => showRoom(room))) {
     const marker = document.createElement('div');
     marker.className = 'tour-room-tag';
     marker.hidden = true;
     const trigger = button(artwork ? (room.label || 'View artwork') : 'Explore ' + room.room,
-      () => open(activate));
+      activate);
     const tip = document.createElement('span');
     tip.id = 'tour-room-tip-' + index;
     tip.setAttribute('role', 'tooltip');
@@ -587,14 +616,17 @@
     const handle = model.getObjectByName('Humidor_door_hardware');
     if (handle) humidorHinge.attach(handle);
     const lounge = rooms.find(room => room.room === 'Cigar Lounge');
-    const activate = () => showRoom(lounge, true);
+    const activate = () => {
+      if (dialog.open || humidorMoving) return;
+      if (!humidorOpen) moveHumidor(true);
+      else open(() => showRoom(lounge, true));
+    };
     const point = bounds.getCenter(new THREE.Vector3());
     point.y = bounds.max.y + .08;
     point.z = bounds.max.z + .16;
-    exhibits.push({
-      room: lounge, face: door, point, activate,
-      marker: makeLabel({ ...lounge, label: 'Open humidor' }, 'humidor', true, activate),
-    });
+    const marker = makeLabel({ ...lounge, label: 'Open humidor' }, 'humidor', true, activate);
+    humidorTrigger = marker.querySelector('button');
+    exhibits.push({ room: lounge, face: door, point, activate, marker });
   }
 
   function mountExhibits() {
@@ -704,7 +736,8 @@
       if (start?.event.pointerId === event.pointerId &&
           Math.hypot(event.clientX - start.event.clientX, event.clientY - start.event.clientY) < 7 &&
           hitExhibit(event) === start.exhibit) {
-        open(start.exhibit.activate || (() => showRoom(start.exhibit.room)));
+        if (start.exhibit.activate) start.exhibit.activate();
+        else open(() => showRoom(start.exhibit.room));
       }
     });
   }
