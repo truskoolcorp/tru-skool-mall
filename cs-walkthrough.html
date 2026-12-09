@@ -19,12 +19,16 @@
   <script src="js/cs-beach-view.js?v=incoming-surf" defer></script>
   <script src="/api/config.js" defer></script>
   <script src="js/supabase-client.js" defer></script>
-  <script src="js/member-pill.js?v=walkthrough-account" defer></script>
+  <script src="js/member-pill.js?v=in-venue-sign-in" defer></script>
   <style>
     #tour-account { position: relative; }
     #tour-account-summary { cursor: pointer; white-space: nowrap; padding: .5rem; color: #f4d4a9; }
     #tour-account-content { position: absolute; z-index: 4; right: 0; top: 100%; width: min(17rem, 82vw); padding: .75rem; background: #171410; color: #f5e6d3; border: 1px solid #876b49; border-radius: .5rem; }
     #tour-account-content a { padding: .25rem; }
+      #tour-sign-in { width: min(25rem, 90vw); padding: 1.25rem; border: 1px solid #876b49; border-radius: .6rem; color: #f5e6d3; background: #171410; }
+    #tour-sign-in::backdrop { background: #000a; }
+    #tour-sign-in form, #tour-sign-in label { display: grid; gap: .55rem; }
+    #tour-sign-in input { font: inherit; padding: .5rem; }
   </style>
 </head>
 <body data-tour-loading>
@@ -40,6 +44,58 @@
       </details>
     </nav>
   </header>
+  <dialog id="tour-sign-in" aria-labelledby="tour-sign-in-title">
+    <h2 id="tour-sign-in-title">Sign in to Café Sativa</h2>
+    <form>
+      <label>Email <input type="email" name="email" autocomplete="username" required></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+      <div>
+        <button type="submit">Sign in</button>
+        <button type="button" data-close>Cancel</button>
+      </div>
+      <p role="status"></p>
+    </form>
+  </dialog>
+  <script>
+(() => {
+  const dialog = document.getElementById('tour-sign-in');
+  const form = dialog.querySelector('form');
+  const submit = form.querySelector('[type=submit]');
+  const status = form.querySelector('[role=status]');
+  dialog.querySelector('[data-close]').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => {
+    form.reset();
+    status.textContent = '';
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    status.textContent = 'Signing in…';
+    try {
+      await window.MallAuth.init();
+      const auth = window.MallAuth._client?.auth;
+      if (!auth) throw new Error('Unavailable');
+      const { error } = await auth.signInWithPassword({
+        email: form.elements.email.value.trim(), password: form.elements.password.value,
+      });
+      if (error) {
+        status.textContent = error.code === 'invalid_credentials'
+          ? 'Check your email and password and try again.'
+          : 'Sign-in is unavailable. Try again shortly.';
+        return;
+      }
+      dialog.close();
+      document.getElementById('tour-account').open = false;
+      document.getElementById('tour-account-summary').focus();
+    } catch {
+      status.textContent = 'Sign-in is unavailable. Try again shortly.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+})();
+  </script>
   <p id="tour-status" role="status">Loading the Café Sativa® venue…</p>
   <div id="tour-fallback" hidden style="position:absolute;z-index:3;top:calc(50% + 2rem);left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center">
     <button type="button" class="tour-fallback-button">Browse rooms</button>
