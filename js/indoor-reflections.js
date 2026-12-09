@@ -135,14 +135,14 @@
           if (!object.isMesh || outdoor(object)) return;
           const materials = Array.isArray(object.material) ? object.material : [object.material];
           for (const material of materials) {
-            if (!material.isMeshStandardMaterial || material.transparent ||
+            if (!material.isMeshStandardMaterial || (material.transparent && !material.userData.indoorGlass) ||
                 material.envMap || applied.has(material)) continue;
             const metallic = material.metalness > .15;
             const polished = material.roughness < .7 || Boolean(material.roughnessMap);
             if (!metallic && !polished) continue;
             applied.add(material);
             material.envMap = target.texture;
-            material.envMapIntensity = metallic ? .32 : .17;
+            material.envMapIntensity = material.userData.indoorGlass ? .28 : metallic ? .32 : .17;
             material.needsUpdate = true;
           }
         });
