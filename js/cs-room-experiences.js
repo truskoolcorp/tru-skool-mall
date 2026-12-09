@@ -133,7 +133,7 @@
     content.append(heading, list, selection);
   }
 
-  function showRoom(room) {
+  function showRoom(room, openHumidor = false) {
     title.textContent = room.title;
     const label = document.createElement('p');
     label.className = 'tour-experience-meta';
@@ -195,8 +195,9 @@
       while (menu.nextSibling) menu.append(menu.nextSibling);
       menu.addEventListener('toggle', () => {
         toggle.textContent = menu.open ? 'Close humidor' : 'Open humidor';
-        if (humidorHinge) humidorHinge.rotation.y = menu.open ? -Math.PI * .44 : 0;
+        if (humidorHinge && menu.isConnected && dialog.open) humidorHinge.rotation.y = menu.open ? -Math.PI * .44 : 0;
       });
+      menu.open = openHumidor;
     }
     content.append(actions, back);
     if (room.room === 'Beach Courtyard') {
@@ -277,12 +278,12 @@
   const sightlineGeometry = [];
   let mounted = false;
 
-  function makeLabel(room, index, artwork) {
+  function makeLabel(room, index, artwork, activate = () => showRoom(room)) {
     const marker = document.createElement('div');
     marker.className = 'tour-room-tag';
     marker.hidden = true;
     const trigger = button(artwork ? (room.label || 'View artwork') : 'Explore ' + room.room,
-      () => open(() => showRoom(room)));
+      () => open(activate));
     const tip = document.createElement('span');
     tip.id = 'tour-room-tip-' + index;
     tip.setAttribute('role', 'tooltip');
@@ -585,6 +586,15 @@
     humidorHinge.attach(door);
     const handle = model.getObjectByName('Humidor_door_hardware');
     if (handle) humidorHinge.attach(handle);
+    const lounge = rooms.find(room => room.room === 'Cigar Lounge');
+    const activate = () => showRoom(lounge, true);
+    const point = bounds.getCenter(new THREE.Vector3());
+    point.y = bounds.max.y + .08;
+    point.z = bounds.max.z + .16;
+    exhibits.push({
+      room: lounge, face: door, point, activate,
+      marker: makeLabel({ ...lounge, label: 'Open humidor' }, 'humidor', true, activate),
+    });
   }
 
   function mountExhibits() {
@@ -693,7 +703,9 @@
       press = null;
       if (start?.event.pointerId === event.pointerId &&
           Math.hypot(event.clientX - start.event.clientX, event.clientY - start.event.clientY) < 7 &&
-          hitExhibit(event) === start.exhibit) open(() => showRoom(start.exhibit.room));
+          hitExhibit(event) === start.exhibit) {
+        open(start.exhibit.activate || (() => showRoom(start.exhibit.room)));
+      }
     });
   }
 
