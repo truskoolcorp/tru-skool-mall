@@ -376,7 +376,7 @@
     { position: [26.3, 1.56, .082], title: 'Cigar Lounge listening station' },
     { position: [39, .808, 2.16], pitch: -Math.PI / 2, width: .56, title: 'At the Table program' },
     { position: [24.42, 1.58, .082], width: .68, title: 'Courtyard events' },
-    { position: [12.92, 1.59, -15.1], yaw: -Math.PI / 2, title: 'Freya’s flavor board' },
+    null, // The Cold Stoned sign mounts to the refrigerated case.
   ];
   const exhibits = [];
   const sightlineGeometry = [];
@@ -386,7 +386,7 @@
     const marker = document.createElement('div');
     marker.className = 'tour-room-tag';
     marker.hidden = true;
-    const trigger = button(artwork ? (room.label || 'View artwork') : 'Explore ' + room.room,
+    const trigger = button(room.label || (artwork ? 'View artwork' : arrivalLabels.get(roomSlug(room)) || 'Explore ' + room.room),
       activate);
     const tip = document.createElement('span');
     tip.id = 'tour-room-tip-' + index;
@@ -684,7 +684,19 @@
       rack.add(tag);
     });
     scoop.dispose();
+    const room = rooms.find(entry => entry.room === 'Cold Stoned');
+    const sign = new THREE.Mesh(
+      new THREE.PlaneGeometry(.42, .21),
+      new THREE.MeshBasicMaterial({ map: printDisplay('Flavor menu', room.room), toneMapped: false })
+    );
+    sign.position.set(0, -.19, bounds.max.z - center.z + .015);
+    rack.add(sign);
     scene.object3D.add(rack);
+    sign.updateWorldMatrix(true, false);
+    exhibits.push({
+      room, face: sign, marker: makeLabel(room, 'gelato-case', false),
+      point: sign.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -.17, .01)),
+    });
   }
 
   function mountCounterFixtures(model) {
@@ -731,6 +743,7 @@
     rooms.forEach((room, index) => {
       const mount = exhibitLocations[index];
       const isArt = index === 0;
+      if (!mount && !isArt) return;
       const [x, y, z] = isArt ? [3.75, 1.65, -20.67] : mount.position;
       const yaw = mount?.yaw ?? 0;
       const pitch = mount?.pitch ?? 0;
