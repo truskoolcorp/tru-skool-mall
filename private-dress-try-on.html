@@ -11,6 +11,7 @@
   .photo-actions button { padding: .5rem .85rem; background: transparent; color: #ffaded; border: 1px solid currentColor; }
   #source-preview { max-height: 32vh; margin-block: .5rem; }
   select { min-width: 0; width: 100%; font: inherit; }
+  #save-result { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .85rem; border: 1px solid currentColor; border-radius: .4rem; }
   [hidden] { display: none !important; }
   a { color: #ffaded; } img { display: block; max-width: 100%; max-height: 65vh; margin-block: 1rem; }
 </style>
@@ -48,12 +49,22 @@
   </form>
   <p id="status" role="status"></p>
   <img id="result" alt="Your generated garment preview" hidden>
+  <a id="save-result" hidden>Download try-on image</a>
   <p><a id="shop-garment" href="https://www.faithfully-faded.com/shop/hooded-baseball-jersey-dress">View garment in store</a><span id="garment-release" hidden>White colorway coming soon.</span><span id="jersey-size-guide"> · <a href="https://www.faithfully-faded.com/size-guide">Size guide</a></span></p>
 </main>
 <script>
   const form = document.getElementById('try-on');
   const status = document.getElementById('status');
   const result = document.getElementById('result');
+  const saveResult = document.getElementById('save-result');
+
+  function clearResult() {
+    result.hidden = true;
+    result.removeAttribute('src');
+    saveResult.hidden = true;
+    saveResult.removeAttribute('href');
+    saveResult.removeAttribute('download');
+  }
   const submit = form.querySelector('button[type="submit"]');
   const codeLabel = document.getElementById('pilot-code');
   const code = form.elements.code;
@@ -92,8 +103,7 @@
     sourcePreview.hidden = !photoUrl;
     remove.hidden = !photoUrl;
     photoStatus.textContent = tooLarge ? 'Choose an image under 12 MB.' : photoUrl ? 'Photo ready. Review it before generating.' : '';
-    result.hidden = true;
-    result.removeAttribute('src');
+    clearResult();
     status.textContent = '';
   }
 
@@ -126,8 +136,7 @@
     else shopLink.removeAttribute('href');
     document.getElementById('garment-release').hidden = Boolean(shop);
     document.getElementById('jersey-size-guide').hidden = garment.value !== 'faithfully-faded-jersey';
-    result.hidden = true;
-    result.removeAttribute('src');
+    clearResult();
     status.textContent = '';
   }
   garment.addEventListener('change', updateGarment);
@@ -143,8 +152,7 @@
     submit.disabled = true;
     takePhoto.disabled = uploadPhoto.disabled = remove.disabled = true;
     garment.disabled = true;
-    result.hidden = true;
-    result.removeAttribute('src');
+    clearResult();
     status.textContent = 'Preparing your preview…';
     let bitmap;
     try {
@@ -184,7 +192,13 @@
         code.focus();
       }
       if (!response.ok) throw new Error(data.error);
+      if (typeof data.image !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(data.image)) {
+        throw new Error('The preview image could not be opened.');
+      }
       result.src = data.image;
+      saveResult.href = data.image;
+      saveResult.download = 'tru-skool-try-on-' + garment.value + '.jpg';
+      saveResult.hidden = false;
       result.hidden = false;
       result.alt = 'Virtual try-on preview for ' + garment.selectedOptions[0].textContent.trim();
       status.textContent = 'Your styling preview is ready.';
