@@ -77,6 +77,10 @@
     return element;
   }
 
+  function roomSlug(room) {
+    return room.room.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+  }
+
   function showRoom(room) {
     title.textContent = room.title;
     const label = document.createElement('p');
@@ -93,6 +97,26 @@
       link.target = '_blank';
       link.rel = 'noopener';
       actions.append(link);
+    }
+    if (rooms.includes(room)) {
+      const roomUrl = new URL(location.pathname, location.origin);
+      roomUrl.searchParams.set('room', roomSlug(room));
+      const feedback = document.createElement('span');
+      feedback.setAttribute('role', 'status');
+      const share = document.createElement('a');
+      share.href = roomUrl.href;
+      share.textContent = 'Share room';
+      share.addEventListener('click', async event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !navigator.clipboard) return;
+        event.preventDefault();
+        try {
+          await navigator.clipboard.writeText(roomUrl.href);
+          feedback.textContent = 'Room link copied';
+        } catch {
+          location.assign(roomUrl.href);
+        }
+      });
+      actions.append(share, feedback);
     }
     const back = button('All rooms', showDirectory);
     content.replaceChildren(label);
@@ -155,6 +179,10 @@
 
   directory.addEventListener('click', () => open(showDirectory));
   dialog.addEventListener('close', () => { window.__csModalOpen = false; });
+
+  const requestedRoom = new URLSearchParams(location.search).get('room');
+  const linkedRoom = rooms.find(room => roomSlug(room) === requestedRoom);
+  if (linkedRoom) open(() => showRoom(linkedRoom));
 
   if (!window.AFRAME) return;
   const venue = document.getElementById('venue');
