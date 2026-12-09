@@ -469,33 +469,112 @@
     });
   }
 
+  function mountGelatoCase(model, counter) {
+    const bounds = new THREE.Box3().setFromObject(counter);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const rack = new THREE.Group();
+    rack.name = 'Cold Stoned refrigerated display';
+    rack.position.set(center.x, bounds.max.y, center.z);
+    const originalGlass = model.getObjectByName('Cold_Stoned_display_glass');
+    if (originalGlass) originalGlass.visible = false;
+
+    const steel = new THREE.MeshStandardMaterial({ color: '#b7b9ba', metalness: .63, roughness: .32 });
+    const well = new THREE.MeshStandardMaterial({ color: '#34393b', metalness: .38, roughness: .52 });
+    const glass = new THREE.MeshPhysicalMaterial({
+      color: '#eaf7f4', metalness: 0, roughness: .075, clearcoat: 1,
+      transparent: true, opacity: .14, depthWrite: false,
+    });
+    function box(width, height, depth, x, y, z, material) {
+      const part = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+      part.position.set(x, y, z);
+      rack.add(part);
+      return part;
+    }
+    const width = bounds.max.x - bounds.min.x - .10;
+    box(width, .05, .61, 0, .025, 0, well);
+    box(width, .024, .027, 0, .062, .299, steel);
+    const front = box(width, .43, .012, 0, .28, .256, glass);
+    front.rotation.x = -.24;
+    box(width, .012, .18, 0, .489, .118, glass);
+    box(width, .022, .028, 0, .489, .034, steel);
+    box(width, .016, .022, 0, .489, .205, steel);
+    for (const x of [-width / 2, width / 2]) {
+      const end = new THREE.Shape();
+      end.moveTo(-.29, .052);
+      end.lineTo(.307, .052);
+      end.lineTo(.205, .489);
+      end.lineTo(-.29, .489);
+      end.closePath();
+      const pane = new THREE.Mesh(new THREE.ShapeGeometry(end), glass);
+      pane.material.side = THREE.DoubleSide;
+      pane.rotation.y = -Math.PI / 2;
+      pane.position.x = x;
+      rack.add(pane);
+      box(.022, .022, .60, x, .063, 0, steel);
+      box(.022, .022, .50, x, .489, -.04, steel);
+    }
+
+    const light = new THREE.PointLight('#fff0d6', .85, 1.8, 2);
+    light.position.set(0, .43, .12);
+    rack.add(light);
+    const scoop = new THREE.PlaneGeometry(.61, .38, 36, 24);
+    scoop.rotateX(-Math.PI / 2);
+    gelatoFlavors.forEach(([label, color], index) => {
+      const x = (index - 1) * .79;
+      box(.69, .024, .45, x, .064, -.048, steel);
+      for (const offset of [-.325, .325]) box(.035, .080, .45, x + offset, .107, -.048, steel);
+      for (const offset of [-.215, .215]) box(.64, .080, .022, x, .107, -.048 + offset, steel);
+
+      const surface = scoop.clone();
+      const vertices = surface.attributes.position;
+      const colors = new Float32Array(vertices.count * 3);
+      const base = new THREE.Color(color);
+      const shade = new THREE.Color();
+      for (let i = 0; i < vertices.count; i++) {
+        const u = vertices.getX(i) / .305;
+        const v = vertices.getZ(i) / .19;
+        const edge = Math.max(0, 1 - Math.pow(Math.max(Math.abs(u), Math.abs(v)), 5));
+        const wave = Math.sin(v * 18 + u * 4 + Math.sin(u * 4)) * .012;
+        const trench = Math.exp(-((u - .36 + v * .22) ** 2 * 26 + (v - .19) ** 2 * 4));
+        const height = .052 + edge * (.058 + wave - .041 * trench + .008 * Math.sin(u * 63 + v * 49));
+        vertices.setY(i, height);
+        shade.copy(base).multiplyScalar(.92 + height * 1.1 + .04 * Math.sin(i * 83));
+        shade.toArray(colors, i * 3);
+      }
+      surface.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      surface.computeVertexNormals();
+      const gelato = new THREE.Mesh(surface, new THREE.MeshStandardMaterial({
+        vertexColors: true, roughness: .78,
+      }));
+      gelato.name = label;
+      gelato.position.set(x, .078, -.048);
+      rack.add(gelato);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 120;
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#22201e';
+      context.fillRect(0, 0, 512, 120);
+      context.font = '32px sans-serif';
+      context.fillStyle = '#fff0d9';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(label, 256, 60, 480);
+      const map = new THREE.CanvasTexture(canvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      const tag = new THREE.Mesh(new THREE.PlaneGeometry(.38, .089), new THREE.MeshBasicMaterial({ map }));
+      tag.position.set(x, .101, .212);
+      tag.rotation.x = -.48;
+      rack.add(tag);
+    });
+    scoop.dispose();
+    scene.object3D.add(rack);
+  }
+
   function mountCounterFixtures(model) {
     const counter = model.getObjectByName('Cold_Stoned_display_counter');
-    if (counter) {
-      const bounds = new THREE.Box3().setFromObject(counter);
-      const center = bounds.getCenter(new THREE.Vector3());
-      const rack = new THREE.Group();
-      rack.position.set(center.x, bounds.max.y, center.z);
-      const steel = new THREE.MeshStandardMaterial({ color: '#b7b9ba', metalness: .66, roughness: .28 });
-      gelatoFlavors.forEach(([, color], index) => {
-        const tray = new THREE.Mesh(new THREE.BoxGeometry(.61, .052, .38), steel);
-        tray.position.set((index - 1) * .75, .028, 0);
-        rack.add(tray);
-        const material = new THREE.MeshStandardMaterial({ color, roughness: .67 });
-        const geometry = new THREE.SphereGeometry(1, 24, 14);
-        const vertices = geometry.attributes.position;
-        for (let i = 0; i < vertices.count; i++) {
-          const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
-          vertices.setY(i, y + Math.max(0, y) * .17 * Math.sin(x * 13 + z * 3));
-        }
-        geometry.computeVertexNormals();
-        const gelato = new THREE.Mesh(geometry, material);
-        gelato.scale.set(.28, .085, .165);
-        gelato.position.set(tray.position.x, .066, 0);
-        rack.add(gelato);
-      });
-      scene.object3D.add(rack);
-    }
+    if (counter) mountGelatoCase(model, counter);
 
     const door = model.getObjectByName('Humidor_glass_door');
     if (!door) return;
