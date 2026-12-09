@@ -2,6 +2,8 @@ const { timingSafeEqual } = require('node:crypto');
 
 const garmentReferences = new Map([
   ['concrete-rose-cream', 'https://mall.truskool.net/assets/showrooms/cr-0.jpg'],
+  ['concrete-rose-varsity', 'https://mall.truskool.net/assets/showrooms/cr-varsity-burgundy.webp'],
+  ['concrete-rose-varsity-white', 'https://mall.truskool.net/assets/showrooms/cr-varsity-white.webp'],
   ['wanderlust-layover', 'https://mall.truskool.net/assets/showrooms/wl-capsule-0.jpg'],
 ]);
 
@@ -29,6 +31,8 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Consent and a JPEG photo under 1.5 MB are required.' });
   }
 
+  const isVarsity = garmentId === 'concrete-rose-varsity' || garmentId === 'concrete-rose-varsity-white';
+  const category = isVarsity ? 'auto' : 'one-pieces';
   const signal = AbortSignal.timeout(42000);
   const headers = { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
   try {
@@ -37,7 +41,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         model_name: 'tryon-v1.6',
         inputs: {
-          model_image: photo, garment_image: garment, category: 'one-pieces',
+          model_image: photo, garment_image: garment, category,
           mode: 'balanced', output_format: 'jpeg', return_base64: true, num_samples: 1,
         },
       }),

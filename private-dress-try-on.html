@@ -19,6 +19,8 @@
       <select name="garment">
         <option value="faithfully-faded-jersey" data-shop="https://www.faithfully-faded.com/shop/hooded-baseball-jersey-dress">Faithfully Faded® · Maroon Jersey Dress</option>
         <option value="concrete-rose-cream" data-shop="https://www.concrete-rose.world/product/concrete-rose-dress">Concrete Rose™ · Cream Corset Dress · Pre-order</option>
+        <option value="concrete-rose-varsity" data-shop="https://www.concrete-rose.world/product/varsity-jacket-skirt-set">Concrete Rose™ · Burgundy Varsity Jacket &amp; Skirt</option>
+        <option value="concrete-rose-varsity-white">Concrete Rose™ · White Varsity Jacket &amp; Burgundy Skirt · Coming soon</option>
         <option value="wanderlust-layover" data-shop="https://wanderlustfashionstore.com/shop/layover-hooded-dress">Wanderlust · Layover Hooded Dress · Pre-order design preview</option>
       </select>
     </label>
@@ -30,7 +32,7 @@
   </form>
   <p id="status" role="status"></p>
   <img id="result" alt="Your generated garment preview" hidden>
-  <p><a id="shop-garment" href="https://www.faithfully-faded.com/shop/hooded-baseball-jersey-dress">View garment in store</a><span id="jersey-size-guide"> · <a href="https://www.faithfully-faded.com/size-guide">Size guide</a></span></p>
+  <p><a id="shop-garment" href="https://www.faithfully-faded.com/shop/hooded-baseball-jersey-dress">View garment in store</a><span id="garment-release" hidden>White colorway coming soon.</span><span id="jersey-size-guide"> · <a href="https://www.faithfully-faded.com/size-guide">Size guide</a></span></p>
 </main>
 <script>
   const form = document.getElementById('try-on');
@@ -39,7 +41,12 @@
   const submit = form.querySelector('button');
   const garment = form.elements.garment;
   garment.addEventListener('change', () => {
-    document.getElementById('shop-garment').href = garment.selectedOptions[0].dataset.shop;
+    const shop = garment.selectedOptions[0].dataset.shop;
+    const shopLink = document.getElementById('shop-garment');
+    shopLink.hidden = !shop;
+    if (shop) shopLink.href = shop;
+    else shopLink.removeAttribute('href');
+    document.getElementById('garment-release').hidden = Boolean(shop);
     document.getElementById('jersey-size-guide').hidden = garment.value !== 'faithfully-faded-jersey';
     result.hidden = true;
     result.removeAttribute('src');
