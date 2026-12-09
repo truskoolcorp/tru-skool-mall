@@ -50,16 +50,37 @@
   document.addEventListener('visibilitychange', centerStick);
   const tourScene = document.getElementById('tour-scene');
   const exitXR = document.getElementById('tour-exit-xr');
+  let exitHold = 0;
+  let exitingXR = false;
+
+  function leaveXR() {
+    if (exitingXR || !tourScene.renderer?.xr.getSession()) return;
+    exitingXR = true;
+    centerStick();
+    Promise.resolve(tourScene.exitVR()).catch(error => {
+      exitingXR = false;
+      exitHold = 0;
+      console.error('Could not exit immersive mode', error);
+    });
+  }
   tourScene.addEventListener('enter-vr', () => {
     centerStick();
-    exitXR.hidden = !tourScene.is('ar-mode');
+    exitXR.hidden = false;
+    exitXR.textContent = tourScene.is('ar-mode') ? 'Exit AR' : 'Exit VR';
+    exitHold = 0;
+    exitingXR = false;
   });
   tourScene.addEventListener('exit-vr', () => {
     centerStick();
     exitXR.hidden = true;
+    exitHold = 0;
+    exitingXR = false;
   });
   exitXR.addEventListener('beforexrselect', event => event.preventDefault());
-  exitXR.addEventListener('click', () => tourScene.exitVR());
+  exitXR.addEventListener('click', leaveXR);
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) leaveXR();
+  });
 
   function deadZone(value) {
     return Math.sign(value) * Math.max(0, Math.abs(value) - .16) / .84;
@@ -81,6 +102,15 @@
     }
     const xr = rig.sceneEl.renderer?.xr;
     const session = xr?.getSession();
+    if (exitingXR) return;
+    const stickPressed = session && Array.from(session.inputSources).some(({gamepad}) =>
+      gamepad?.mapping === 'xr-standard' && gamepad.buttons[3]?.pressed
+    );
+    exitHold = stickPressed ? exitHold + Math.min(delta, 50) : 0;
+    if (exitHold >= 1000) {
+      leaveXR();
+      return;
+    }
     const activeCamera = camera.getObject3D('camera');
     let x = stickX;
     let y = stickY;
