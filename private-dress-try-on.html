@@ -17,7 +17,7 @@
 <main>
   <a href="/faithfully-faded-showroom.html">Back to the showroom</a>
   <h1>Private virtual fitting room</h1>
-  <p>Private pilot. Use a well-lit photo of yourself, facing the camera, with your shoulders through knees visible. The result is a styling preview.</p>
+  <p><span id="pilot-notice">Private pilot. </span>Use a well-lit photo of yourself, facing the camera, with your shoulders through knees visible. The result is a styling preview.</p>
   <form id="try-on">
     <label>Garment
       <select name="garment">
@@ -66,7 +66,10 @@
 
   fetch('/api/private-try-on', { cache: 'no-store' })
     .then(response => response.ok ? response.json() : null)
-    .then(session => { if (session?.unlocked) setUnlocked(true); })
+    .then(session => {
+      if (session?.unlocked) setUnlocked(true);
+      if (session?.publicAccess) document.getElementById('pilot-notice').hidden = true;
+    })
     .catch(() => {});
 
   const camera = document.getElementById('camera-photo');

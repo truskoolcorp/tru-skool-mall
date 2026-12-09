@@ -28,6 +28,30 @@ function hasSession(req, pilot) {
     Boolean(signature) && equal(signature, signSession(expiry, pilot));
 }
 
+const reserveQuota = `
+  if tonumber(redis.call('GET', KEYS[1]) or '0') >= 3 or
+     tonumber(redis.call('GET', KEYS[2]) or '0') >= 40 then
+    return 0
+  end
+  for _, key in ipairs(KEYS) do
+    if redis.call('INCR', key) == 1 then redis.call('EXPIRE', key, 86400) end
+  end
+  return 1
+`;
+
+async function reservePublicTryOn(ip, redisUrl, redisToken) {
+  const visitor = createHmac('sha256', redisToken).update(ip).digest('hex');
+  const response = await fetch(redisUrl, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + redisToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify(['EVAL', reserveQuota, 2, 'mall:try-on:visitor:' + visitor, 'mall:try-on:total']),
+    signal: AbortSignal.timeout(2500),
+  });
+  const data = await response.json();
+  if (!response.ok || (data.result !== 0 && data.result !== 1)) throw new Error('Try-on quota unavailable');
+  return data.result === 1;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST' && req.method !== 'GET') {
@@ -35,14 +59,16 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Use GET or POST.' });
   }
   const { FASHN_API_KEY: key, TRY_ON_PILOT_CODE: pilot, TRY_ON_DRESS_IMAGE_URL: jerseyDress } = process.env;
-  if (!key || !pilot || !jerseyDress || pilot.length < 24) {
+  const { UPSTASH_REDIS_REST_URL: redisUrl, UPSTASH_REDIS_REST_TOKEN: redisToken } = process.env;
+  const publicAccess = process.env.TRY_ON_PUBLIC === 'true' && Boolean(redisUrl && redisToken);
+  if (!key || !jerseyDress || (!publicAccess && (!pilot || pilot.length < 24))) {
     return res.status(503).json({ error: 'The private try-on pilot is not configured.' });
   }
-  const unlocked = hasSession(req, pilot);
-  if (req.method === 'GET') return res.status(200).json({ unlocked });
+  const unlocked = publicAccess || hasSession(req, pilot);
+  if (req.method === 'GET') return res.status(200).json({ unlocked, publicAccess });
 
   const supplied = req.headers['x-try-on-code'];
-  const validCode = typeof supplied === 'string' && equal(supplied, pilot);
+  const validCode = !unlocked && typeof supplied === 'string' && equal(supplied, pilot);
   if (!unlocked && !validCode) return res.status(403).json({ error: 'Enter the private pilot code to unlock try-ons.' });
   if (!unlocked) {
     const expiry = String(Date.now() + sessionSeconds * 1000);
@@ -58,6 +84,21 @@ module.exports = async function handler(req, res) {
   if (consent !== true || typeof photo !== 'string' || photo.length > 2000000 ||
       !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo)) {
     return res.status(400).json({ error: 'Consent and a JPEG photo under 1.5 MB are required.' });
+  }
+
+  if (publicAccess) {
+    if (req.headers.origin !== 'https://mall.truskool.net' || req.headers.host !== 'mall.truskool.net') {
+      return res.status(403).json({ error: 'Open the fitting room from Tru Skool Mall.' });
+    }
+    const ip = req.headers['x-vercel-forwarded-for'];
+    if (typeof ip !== 'string' || !ip) return res.status(503).json({ error: 'Try-ons are temporarily unavailable.' });
+    try {
+      if (!await reservePublicTryOn(ip, redisUrl, redisToken)) {
+        return res.status(429).json({ error: 'The free try-on limit was reached. Please try again later.' });
+      }
+    } catch {
+      return res.status(503).json({ error: 'Try-ons are temporarily unavailable. Please try again later.' });
+    }
   }
 
   const isVarsity = garmentId === 'concrete-rose-varsity' || garmentId === 'concrete-rose-varsity-white';
