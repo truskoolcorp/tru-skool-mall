@@ -102,25 +102,29 @@ module.exports = async function handler(req, res) {
   }
 
   const isVarsity = garmentId === 'concrete-rose-varsity' || garmentId === 'concrete-rose-varsity-white';
+  const isCreamCorset = garmentId === 'concrete-rose-cream';
+  const useTryOnMax = isVarsity || isCreamCorset;
   const varsityColor = garmentId === 'concrete-rose-varsity-white'
     ? 'white jacket body, dark brown sleeves and burgundy skirt'
     : 'deep burgundy velvet jacket body, dark brown sleeves and dark brown skirt with a burgundy waistband';
-  const inputs = isVarsity ? {
+  const inputs = useTryOnMax ? {
     model_image: photo, product_image: garment,
-    prompt: 'Replace the original jacket, bottoms and leggings with the exact reference jacket and skirt. Leave legs bare below the skirt. Preserve the person, pose, face and background. Match these colors: ' + varsityColor +
+    prompt: isCreamCorset
+      ? 'Replace the original outfit with only the exact strapless ivory Concrete Rose corset mini dress in the product photo. Remove the black top, sleeves, shoulder covering, and any original bottoms. Show bare shoulders and arms from shoulder to wrist. Preserve the sweetheart neckline, warm gold zipper and seams, the rose appliqués, and the tan band near the hem. Letter that band exactly CONCRETE ROSE, in the same capitalization, spacing, and placement as the reference. Preserve the person, face, hair, pose, and background.'
+      : 'Replace the original jacket, bottoms and leggings with the exact reference jacket and skirt. Leave legs bare below the skirt. Preserve the person, pose, face and background. Match these colors: ' + varsityColor +
       '. Preserve the CR chest patch, rose sleeve embroidery and any legible Concrete Rose waistband branding as shown. Keep velvet and leather visibly distinct.',
     resolution: '1k', generation_mode: 'quality', output_format: 'jpeg', return_base64: true, num_images: 1,
   } : {
     model_image: photo, garment_image: garment, category: 'one-pieces',
     mode: 'balanced', output_format: 'jpeg', return_base64: true, num_samples: 1,
   };
-  const signal = AbortSignal.timeout(isVarsity ? 85000 : 42000);
+  const signal = AbortSignal.timeout(useTryOnMax ? 85000 : 42000);
   const headers = { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
   try {
     const job = await fetch('https://api.fashn.ai/v1/run', {
       method: 'POST', headers, signal,
       body: JSON.stringify({
-        model_name: isVarsity ? 'tryon-max' : 'tryon-v1.6',
+        model_name: useTryOnMax ? 'tryon-max' : 'tryon-v1.6',
         inputs,
       }),
     });
