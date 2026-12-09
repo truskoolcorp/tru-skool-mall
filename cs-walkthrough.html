@@ -21,7 +21,10 @@
   <script src="js/supabase-client.js" defer></script>
   <script src="js/member-pill.js?v=in-venue-sign-in" defer></script>
   <style>
-    #tour-account { position: relative; }
+    #tour-account, #tour-view-modes { position: relative; }
+    #tour-view-modes summary { cursor: pointer; white-space: nowrap; padding: .5rem; color: #f4d4a9; }
+    #tour-mode-options { position: absolute; z-index: 4; left: 0; top: 100%; display: grid; gap: .32rem; width: min(13rem, 75vw); padding: .6rem; background: #171410; color: #f5e6d3; border: 1px solid #876b49; border-radius: .5rem; }
+    #tour-mode-options button[hidden] { display: none; }
     #tour-account-summary { cursor: pointer; white-space: nowrap; padding: .5rem; color: #f4d4a9; }
     #tour-account-content { position: absolute; z-index: 4; right: 0; top: 100%; width: min(17rem, 82vw); padding: .75rem; background: #171410; color: #f5e6d3; border: 1px solid #876b49; border-radius: .5rem; }
     #tour-account-content a { padding: .25rem; }
@@ -38,6 +41,16 @@
       <button type="button" id="tour-experiences">Explore rooms</button>
       <button type="button" id="walkthrough-ask-laviche">Ask Laviche</button>
       <a href="index.html#cafe-sativa-exit">Back to Mall</a>
+      <details id="tour-view-modes">
+        <summary>View modes</summary>
+        <div id="tour-mode-options">
+          <span>Standard walkthrough</span>
+          <button type="button" id="tour-fullscreen" hidden>Fullscreen</button>
+          <button type="button" id="tour-mode-vr" disabled>Checking VR…</button>
+          <button type="button" id="tour-mode-ar" disabled>Checking AR…</button>
+          <span id="tour-mode-status" role="status"></span>
+        </div>
+      </details>
       <details id="tour-account">
         <summary id="tour-account-summary">Account</summary>
         <div id="tour-account-content" aria-live="polite"></div>
@@ -164,5 +177,53 @@
   </dialog>
   <noscript><p class="tour-error">Enable JavaScript for the 3D walkthrough, or use the links above to return.</p></noscript>
   <script src="js/indoor-reflections.js" defer></script>
+<script>
+(() => {
+  const panel = document.getElementById('tour-view-modes');
+  const scene = document.getElementById('tour-scene');
+  const status = document.getElementById('tour-mode-status');
+  const fullscreen = document.getElementById('tour-fullscreen');
+  for (const [mode, method] of [['vr', 'enterVR'], ['ar', 'enterAR']]) {
+    const button = document.getElementById('tour-mode-' + mode);
+    const check = () => Promise.resolve()
+      .then(() => navigator.xr?.isSessionSupported('immersive-' + mode))
+      .then(supported => {
+        button.disabled = !supported;
+        button.textContent = mode.toUpperCase() + (supported ? '' : ' unavailable here');
+      }, () => {
+        button.disabled = true;
+        button.textContent = mode.toUpperCase() + ' unavailable here';
+      });
+    check();
+    navigator.xr?.addEventListener('devicechange', check);
+    button.addEventListener('click', async () => {
+      if (!scene.hasLoaded) {
+        status.textContent = 'The venue is loading. Try again in a moment.';
+        return;
+      }
+      try {
+        status.textContent = '';
+        await scene[method]();
+        panel.open = false;
+      } catch {
+        status.textContent = 'Could not start ' + mode.toUpperCase() + '. Check your headset or browser permissions.';
+      }
+    });
+  }
+  fullscreen.hidden = !document.documentElement.requestFullscreen;
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+      panel.open = false;
+    } catch {
+      status.textContent = 'Fullscreen is unavailable in this browser.';
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+  });
+})();
+</script>
 </body>
 </html>
