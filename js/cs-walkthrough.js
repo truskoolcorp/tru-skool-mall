@@ -145,7 +145,7 @@
   const publicFloors = new Set([
     'Entry and host floor', 'Guest spine floor', 'Stage and cabaret floor',
     'Main Lounge and Horseshoe Bar floor', 'Gallery floor', 'Cold Stoned floor',
-    'Show kitchen and class floor', 'Beach courtyard floor', 'Cigar terrace floor',
+    'Show kitchen and class floor', 'Beach courtyard floor', 'Cigar terrace floor', 'VIP lounge floor',
     'At the Table floor', 'Restrooms floor',
   ].map(nodeName));
   const structuralWall = /^(Stage rear partition|Stage and Lounge partition|Stage west acoustic walnut|Lounge to (guest spine|courtyard)|Lounge–VIP divider|VIP to Cigar Terrace|Guest spine to |Entry (front|north|south|interior)|Gallery (west|rear|\/ Cold Stoned divider)|Cold Stoned (exterior pickup|\/ kitchen divider)|Show \/ production kitchen divider|Show kitchen \/ restroom divider|Restroom partition)/i;
@@ -157,6 +157,7 @@
     ['Main Lounge', 17.6, 2.45, -10.08, 180],
     ['Cold Stoned', 9.78, 2.45, -12.32, 0],
     ['Show Kitchen', 17.45, 2.45, -12.32, 0],
+    ['Cigar Lounge', 24.91, 2.48, -6.72, -90],
     ['Beach Courtyard', 18, 2.65, -0.15, 180],
   ];
 
@@ -225,7 +226,7 @@
     ['main-lounge-bar', { x: 18, z: -8.7, yaw: Math.PI }],
     ['cold-stoned', { x: 9.8, z: -13.6, yaw: 0 }],
     ['show-kitchen', { x: 17.5, z: -13.6, yaw: 0 }],
-    ['cigar-lounge', { x: 29, z: 1.1, yaw: Math.PI }],
+    ['cigar-lounge', { x: 28.1, z: -6.72, yaw: Math.PI / 2 }],
     ['at-the-table', { x: 39, z: -0.9, yaw: Math.PI }],
     ['beach-courtyard', { x: 12, z: 2, yaw: Math.PI }],
   ]);
