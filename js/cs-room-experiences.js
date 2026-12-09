@@ -81,6 +81,16 @@
     return room.room.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
   }
 
+  const arrivalLabels = new Map([
+    ['stage', 'See what’s on'],
+    ['main-lounge-bar', 'View bar menu'],
+    ['cold-stoned', 'View flavors'],
+  ]);
+  const arrivalAction = button('', () => open(() => showRoom(arrivalRoom)));
+  arrivalAction.hidden = true;
+  directory.after(arrivalAction);
+  let arrivalRoom;
+
   function jumpButton(label, destination) {
     const feedback = document.createElement('span');
     feedback.setAttribute('role', 'status');
@@ -92,8 +102,12 @@
         feedback.textContent = 'The 3D view is not ready for this shortcut. You can still browse room details.';
         return;
       }
+      const arrivalLabel = arrivalLabels.get(destination);
+      arrivalRoom = rooms.find(room => roomSlug(room) === destination);
+      arrivalAction.hidden = !arrivalLabel;
+      if (arrivalLabel) arrivalAction.textContent = arrivalLabel;
       dialog.close();
-      directory.focus();
+      (arrivalLabel ? arrivalAction : directory).focus();
     });
     const row = document.createElement('div');
     row.className = 'tour-experience-actions';
