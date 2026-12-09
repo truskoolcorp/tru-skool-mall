@@ -624,8 +624,9 @@
     const point = bounds.getCenter(new THREE.Vector3());
     point.y = bounds.max.y + .08;
     point.z = bounds.max.z + .16;
-    const marker = makeLabel({ ...lounge, label: 'Open humidor' }, 'humidor', true, activate);
+    const marker = makeLabel({ ...lounge, title: 'Cedar humidor', tag: 'Virtual tasting menu', label: 'Open humidor' }, 'humidor', true, activate);
     humidorTrigger = marker.querySelector('button');
+    humidorTrigger.style.opacity = '1';
     exhibits.push({ room: lounge, face: door, point, activate, marker });
   }
 
