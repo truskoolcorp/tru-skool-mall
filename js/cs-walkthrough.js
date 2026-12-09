@@ -54,6 +54,7 @@
   const tourScene = document.getElementById('tour-scene');
   const exitXR = document.getElementById('tour-exit-xr');
   let exitHold = 0;
+  let snapTurnHeld = false;
   let exitingXR = false;
 
   function leaveXR() {
@@ -63,6 +64,7 @@
     Promise.resolve(tourScene.exitVR()).catch(error => {
       exitingXR = false;
       exitHold = 0;
+    snapTurnHeld = false;
       console.error('Could not exit immersive mode', error);
     });
   }
@@ -101,6 +103,7 @@
   function applyLocomotion(delta) {
     if (!delta || document.hidden || document.querySelector('dialog[open]')) {
       centerStick();
+      snapTurnHeld = false;
       return;
     }
     const xr = rig.sceneEl.renderer?.xr;
@@ -127,6 +130,16 @@
         break;
       }
     }
+    if (pointer === null && !session) {
+      for (const gamepad of navigator.getGamepads?.() || []) {
+        if (gamepad?.mapping !== 'standard' || gamepad.axes.length < 2) continue;
+        const [turn, walk] = gamepad.axes;
+        if (Math.hypot(turn, walk) <= .16) continue;
+        x = turn;
+        y = walk;
+        break;
+      }
+    }
     if (heldArrow && performance.now() - heldArrow.started >= 160) {
       const button = heldArrow.button;
       repeatedArrows.add(button);
@@ -134,7 +147,16 @@
       y = -Number(button.dataset.walk || 0);
     }
     const dt = Math.min(delta, 50) / 1000;
-    rig.object3D.rotation.y -= deadZone(x) * 1.6 * dt;
+    if (session?.environmentBlendMode === 'opaque') {
+      if (!snapTurnHeld && Math.abs(x) > .65) {
+        rig.object3D.rotation.y -= Math.sign(x) * Math.PI / 6;
+        snapTurnHeld = true;
+      } else if (Math.abs(x) < .25) {
+        snapTurnHeld = false;
+      }
+    } else {
+      rig.object3D.rotation.y -= deadZone(x) * 1.6 * dt;
+    }
     if (Math.abs(y) > .16 && activeCamera) {
       moveAlongView(-deadZone(y) * 2 * dt, session ? xr.getCamera() : activeCamera);
     }
