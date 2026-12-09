@@ -22,11 +22,11 @@
   <form id="try-on">
     <label>Garment
       <select name="garment">
-        <option value="faithfully-faded-jersey" data-shop="https://www.faithfully-faded.com/shop/hooded-baseball-jersey-dress">Faithfully Faded® · Maroon Jersey Dress</option>
-        <option value="concrete-rose-cream" data-shop="https://www.concrete-rose.world/product/concrete-rose-dress">Concrete Rose™ · Cream Corset Dress · Pre-order</option>
-        <option value="concrete-rose-varsity" data-shop="https://www.concrete-rose.world/product/varsity-jacket-skirt-set">Concrete Rose™ · Burgundy Varsity Jacket &amp; Skirt</option>
-        <option value="concrete-rose-varsity-white">Concrete Rose™ · White Varsity Jacket &amp; Burgundy Skirt · Coming soon</option>
-        <option value="wanderlust-layover" data-shop="https://wanderlustfashionstore.com/shop/layover-hooded-dress">Wanderlust · Layover Hooded Dress · Pre-order design preview</option>
+        <option value="faithfully-faded-jersey" data-product="ff-0" data-shop="https://www.faithfully-faded.com/shop/hooded-baseball-jersey-dress">Faithfully Faded® · Maroon Jersey Dress</option>
+        <option value="concrete-rose-cream" data-product="cr-0" data-shop="https://www.concrete-rose.world/product/concrete-rose-dress">Concrete Rose™ · Cream Corset Dress · Pre-order</option>
+        <option value="concrete-rose-varsity" data-product="cr-2" data-shop="https://www.concrete-rose.world/product/varsity-jacket-skirt-set">Concrete Rose™ · Burgundy Varsity Jacket &amp; Skirt</option>
+        <option value="concrete-rose-varsity-white" data-product="cr-2">Concrete Rose™ · White Varsity Jacket &amp; Burgundy Skirt · Coming soon</option>
+        <option value="wanderlust-layover" data-product="wl-capsule-0" data-shop="https://wanderlustfashionstore.com/shop/layover-hooded-dress">Wanderlust · Layover Hooded Dress · Pre-order design preview</option>
       </select>
     </label>
     <label id="pilot-code">Pilot code <input name="code" type="password" required minlength="24" autocomplete="off"></label>
@@ -126,7 +126,12 @@
   }
   const showroom = garment.value.startsWith('concrete-rose-') ? 'concrete-rose'
     : garment.value.startsWith('wanderlust-') ? 'wanderlust' : 'faithfully-faded';
-  document.getElementById('showroom-link').href = '/' + showroom + '-showroom.html';
+  const showroomLink = document.getElementById('showroom-link');
+  showroomLink.href = '/' + showroom + '-showroom.html';
+  if (garment.value === requestedGarment) {
+    showroomLink.href += '?product=' + encodeURIComponent(garment.selectedOptions[0].dataset.product);
+    showroomLink.textContent = 'Back to product display';
+  }
 
   function updateGarment() {
     const shop = garment.selectedOptions[0].dataset.shop;

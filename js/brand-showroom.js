@@ -417,6 +417,8 @@
       }
       list.append(card);
     });
+    const requestedProduct = new URLSearchParams(location.search).get('product');
+    if (products.some(product => product.id === requestedProduct)) openCollection(requestedProduct);
     if (!window.AFRAME) { fail(); return; }
     AFRAME.registerComponent('showroom-movement', {
       init() {
