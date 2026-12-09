@@ -12,7 +12,7 @@
     {
       room: 'Show Kitchen',
       title: 'Five Tables, One Kitchen',
-      image: '/exhibits/five-tables-cover.webp',
+      image: '/kitchen/five-tables-cover.webp',
       imageAlt: 'Bean supper with bread, lemon and olive leaves',
       tag: 'Andromeda Zouganelis · Digital cookbook',
       description: 'Andromeda’s digital cookbook includes 20 plant-forward recipes and two menus for sharing. Preview Black-eyed peas, tomato & chard, then get the full cookbook for $11.95 USD.',
