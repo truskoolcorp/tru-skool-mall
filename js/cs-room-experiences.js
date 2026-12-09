@@ -107,7 +107,23 @@
     ['Pineapple-Lime Sorbet', '#f4d676', 'Bright pineapple and lime.'],
   ];
   const cigarProfiles = [
-    ['Connecticut Shade', 'A lighter wrapper profile with creamy, cedar-like notes.'],
+    ['Undercrown Shade Flying Pig', 'Creamy, with earth, vanilla, caramel and pepper.', {
+      image: 'https://drewestate.com/wp-content/uploads/2025/03/undercrown_shade_cigar_sizes_flying_pig.png',
+      fields: [
+        ['Maker', 'Drew Estate'],
+        ['Body', 'Medium'],
+        ['Shape and size', 'Short Perfecto · 3 15/16 in × 60 ring gauge'],
+        ['Wrapper', 'Ecuadorian Connecticut Shade'],
+        ['Binder', 'Sumatran'],
+        ['Filler', 'Dominican Criollo 98, Nicaraguan Criollo and Corojo'],
+        ['Made in', 'Estelí, Nicaragua'],
+      ],
+      background: 'Master blender Willy Herrera developed the Undercrown Shade blend. The compact Flying Pig is a seasonal release.',
+      sources: [
+        ['Drew Estate blend profile', 'https://drewestate.com/products/undercrown/undercrown-shade/'],
+        ['Cigar Coop review', 'https://cigar-coop.com/2016/10/cigar-review-drew-estate-undercrown-shade-flying-pig.html'],
+      ],
+    }],
     ['Habano', 'A fuller wrapper profile with woody and peppery notes.'],
     ['Maduro', 'A darker wrapper profile with earthy and cocoa-like notes.'],
   ];
@@ -148,14 +164,41 @@
     heading.textContent = titleText;
     const list = document.createElement('div');
     list.className = 'tour-experience-actions';
-    const selection = document.createElement('p');
+    const selection = document.createElement('div');
     selection.setAttribute('role', 'status');
     for (const item of options) {
       const name = item[0];
-      const note = item.at(-1);
+      const details = typeof item[2] === 'object' ? item[2] : null;
+      const note = details ? item[1] : item.at(-1);
       const choice = button(name, () => {
         for (const other of list.children) other.setAttribute('aria-pressed', String(other === choice));
         selection.textContent = name + ' · ' + note;
+        if (!details) return;
+        const photo = document.createElement('img');
+        photo.src = details.image;
+        photo.alt = name + ' cigar, photographed by Drew Estate';
+        photo.style.cssText = 'max-height:12rem;width:100%;object-fit:contain';
+        const facts = document.createElement('dl');
+        for (const [label, value] of details.fields) {
+          const term = document.createElement('dt');
+          term.textContent = label;
+          const definition = document.createElement('dd');
+          definition.textContent = value;
+          facts.append(term, definition);
+        }
+        const background = document.createElement('p');
+        background.textContent = details.background;
+        const sources = document.createElement('div');
+        sources.className = 'tour-experience-actions';
+        for (const [label, url] of details.sources) {
+          const source = document.createElement('a');
+          source.textContent = label;
+          source.href = url;
+          source.target = '_blank';
+          source.rel = 'noopener';
+          sources.append(source);
+        }
+        selection.append(photo, facts, background, sources);
       });
       choice.setAttribute('aria-pressed', 'false');
       list.append(choice);
@@ -758,14 +801,17 @@
     const rowStep = 82;
     const rowHeight = 68;
     const panelSize = 512;
-    let panel, canvas, context;
+    const panelHeight = 660;
+    let panel, canvas, context, cigarPhoto;
+    let currentSelection = -1;
 
     function paintMenu(selection = -1) {
+      currentSelection = selection;
       context.fillStyle = '#211812';
-      context.fillRect(0, 0, panelSize, panelSize);
+      context.fillRect(0, 0, panelSize, panelHeight);
       context.strokeStyle = '#bb925d';
       context.lineWidth = 5;
-      context.strokeRect(4, 4, panelSize - 8, panelSize - 8);
+      context.strokeRect(4, 4, panelSize - 8, panelHeight - 8);
       context.fillStyle = '#fff0d6';
       context.font = 'bold 42px sans-serif';
       context.fillText('Cedar humidor', 28, 61);
@@ -795,18 +841,35 @@
         }
       }
       context.fillText(line, 28, y);
+      if (selection === 0) {
+        context.font = '23px sans-serif';
+        context.fillText('Drew Estate · Medium', 28, 532);
+        context.fillText('Short Perfecto · 3 15/16 × 60', 28, 565);
+        context.fillText('Ecuadorian Connecticut Shade', 28, 598);
+        context.fillText('Sumatran binder', 28, 631);
+        if (cigarPhoto?.naturalHeight) {
+          const height = 145;
+          const width = Math.min(115, height * cigarPhoto.naturalWidth / cigarPhoto.naturalHeight);
+          context.drawImage(cigarPhoto, 432 - width / 2, 504, width, height);
+        }
+      }
       panel.material.map.needsUpdate = true;
     }
 
     function showMenu() {
       if (!panel) {
         canvas = document.createElement('canvas');
-        canvas.width = canvas.height = panelSize;
+        canvas.width = panelSize;
+        canvas.height = panelHeight;
+        cigarPhoto = new Image();
+        cigarPhoto.crossOrigin = 'anonymous';
+        cigarPhoto.onload = () => { if (panel?.visible && currentSelection === 0) paintMenu(0); };
+        cigarPhoto.src = cigarProfiles[0][2].image;
         context = canvas.getContext('2d');
         const map = new THREE.CanvasTexture(canvas);
         map.colorSpace = THREE.SRGBColorSpace;
         panel = new THREE.Mesh(
-          new THREE.PlaneGeometry(.92, .92),
+          new THREE.PlaneGeometry(.92, .92 * panelHeight / panelSize),
           new THREE.MeshBasicMaterial({ map, toneMapped: false })
         );
         panel.name = 'XR humidor tasting menu';
@@ -839,7 +902,7 @@
       const obstruction = model && ray.intersectObject(model, true).find(entry => entry.object.visible);
       if (obstruction && obstruction.distance < target.distance - .025) return;
       if (target.object === panel && target.uv) {
-        const offset = (1 - target.uv.y) * panelSize - rowStart;
+        const offset = (1 - target.uv.y) * panelHeight - rowStart;
         const row = Math.floor(offset / rowStep);
         if (row < 0 || offset % rowStep >= rowHeight || target.uv.x < .05 || target.uv.x > .95) return;
         if (row === cigarProfiles.length) closeMenu();
