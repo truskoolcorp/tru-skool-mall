@@ -40,6 +40,10 @@
     {
       "source": "/environment/indoor-light.hdr",
       "destination": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/entrance_hall_1k.hdr"
+    },
+    {
+      "source": "/exhibits/five-tables-cover.webp",
+      "destination": "https://www.cafe-sativa.com/kitchen/five-tables-cover.webp"
     }
   ]
 }
