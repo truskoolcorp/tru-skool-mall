@@ -12,9 +12,11 @@
     {
       room: 'Show Kitchen',
       title: 'Five Tables, One Kitchen',
+      image: '/exhibits/five-tables-cover.webp',
+      imageAlt: 'Bean supper with bread, lemon and olive leaves',
       tag: 'Andromeda Zouganelis · Digital cookbook',
       description: 'Andromeda’s digital cookbook includes 20 plant-forward recipes and two menus for sharing. Preview Black-eyed peas, tomato & chard, then get the full cookbook for $11.95 USD.',
-      links: [['Preview the recipe or buy the cookbook', '/kitchen/five-tables-one-kitchen?from=kitchen'], ['Explore The Kitchen', '/kitchen']],
+      links: [['Buy the cookbook', '/kitchen/five-tables-one-kitchen?from=kitchen'], ['Preview the recipe', '/kitchen/five-tables-one-kitchen?from=kitchen#cookbook-excerpt']],
     },
     {
       room: 'Stage',
@@ -27,8 +29,8 @@
       room: 'Main Lounge & Bar',
       title: 'From behind the bar',
       tag: 'Mixology and menu previews',
-      description: 'Explore Café Sativa’s bar menu and mixology programming.',
-      links: [['Explore The Bar', '/bar'], ['See Bar events', '/events?category=bar']],
+      description: 'Try a self-guided Kitchen × Bar pairing with a dish from Andromeda’s Kitchen and an alcohol-free drink from The Bar.',
+      links: [['Try a Kitchen × Bar pairing', '/events/kitchen-and-bar'], ['Explore The Bar', '/bar']],
     },
     {
       room: 'Cigar Lounge',
@@ -97,8 +99,8 @@
     if (room.image) {
       const image = document.createElement('img');
       image.src = room.image;
-      if (room.image.startsWith('/')) image.src = site + room.image;
-      image.alt = room.title;
+      if (room.image.startsWith('/') && !room.image.startsWith('/exhibits/')) image.src = site + room.image;
+      image.alt = room.imageAlt || room.title;
       content.append(image);
     }
     content.append(description, actions, back);
@@ -209,6 +211,37 @@
     context.fillText('Select to explore', 384, 298);
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
+
+  function cookbookDisplay(room) {
+    const texture = printDisplay(room.title, room.room);
+    const canvas = texture.image;
+    const context = canvas.getContext('2d');
+    const photo = new Image();
+    photo.onload = () => {
+      const size = Math.min(photo.naturalWidth, photo.naturalHeight);
+      context.fillStyle = '#211b16';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(photo, (photo.naturalWidth - size) / 2,
+        (photo.naturalHeight - size) / 2, size, size, 15, 15, 354, 354);
+      context.strokeStyle = '#ab8d62';
+      context.lineWidth = 2;
+      context.strokeRect(8, 8, 752, 368);
+      context.textAlign = 'left';
+      context.fillStyle = '#e5cda9';
+      context.font = '22px sans-serif';
+      context.fillText('ANDROMEDA ZOUGANELIS', 395, 81, 346);
+      context.fillStyle = '#fff4df';
+      context.font = '49px Georgia';
+      context.fillText('Five Tables,', 395, 151, 346);
+      context.fillText('One Kitchen', 395, 207, 346);
+      context.font = '25px sans-serif';
+      context.fillText('Digital cookbook · $11.95', 395, 271, 346);
+      context.fillText('Preview a recipe', 395, 318, 346);
+      texture.needsUpdate = true;
+    };
+    photo.src = room.image;
     return texture;
   }
 
@@ -358,6 +391,7 @@
           new THREE.BoxGeometry(width + .075, height + .075, .035),
           new THREE.MeshStandardMaterial({ color: '#36271d', roughness: .8 })
         );
+        frame.name = room.title + ' exhibit';
         frame.position.set(x, y, z);
         frame.rotation.set(pitch, yaw, 0);
         const face = new THREE.Mesh(
@@ -380,7 +414,7 @@
           place(texture);
         });
       } else {
-        place(printDisplay(mount.title, room.room));
+        place(room.room === 'Show Kitchen' ? cookbookDisplay(room) : printDisplay(mount.title, room.room));
       }
     });
   }
