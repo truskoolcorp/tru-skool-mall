@@ -7,6 +7,10 @@
   form, label { display: grid; gap: .55rem; } form { gap: 1rem; }
   input, button { font: inherit; max-width: 100%; }
   button { min-height: 44px; background: #ffaded; color: #24121b; border: 0; border-radius: .4rem; }
+  .photo-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .photo-actions button { padding: .5rem .85rem; background: transparent; color: #ffaded; border: 1px solid currentColor; }
+  #source-preview { max-height: 32vh; margin-block: .5rem; }
+  select { min-width: 0; width: 100%; font: inherit; }
   [hidden] { display: none !important; }
   a { color: #ffaded; } img { display: block; max-width: 100%; max-height: 65vh; margin-block: 1rem; }
 </style>
@@ -25,7 +29,19 @@
       </select>
     </label>
     <label>Pilot code <input name="code" type="password" required minlength="24" autocomplete="off"></label>
-    <label>Your photo <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+    <fieldset>
+      <legend>Your photo</legend>
+      <p>Step back or prop up your phone to frame your shoulders through your knees.</p>
+      <div class="photo-actions">
+        <button id="take-photo" type="button">Take photo</button>
+        <button id="upload-photo" type="button">Upload photo</button>
+        <button id="remove-photo" type="button" hidden>Remove photo</button>
+      </div>
+      <input id="camera-photo" type="file" accept="image/*" capture="user" hidden>
+      <input id="uploaded-photo" type="file" accept="image/*" hidden>
+      <p id="photo-status" role="status"></p>
+      <img id="source-preview" alt="Photo selected for your try-on" hidden>
+    </fieldset>
     <label><span><input name="consent" type="checkbox" required> I am 18 or older, this is my photo, and I agree to send it to FASHN to generate my preview.</span></label>
     <p><a href="https://docs.fashn.ai/api-overview/data-retention-privacy" target="_blank" rel="noopener">How FASHN handles photos</a></p>
     <button type="submit">Generate my try-on</button>
@@ -38,7 +54,44 @@
   const form = document.getElementById('try-on');
   const status = document.getElementById('status');
   const result = document.getElementById('result');
-  const submit = form.querySelector('button');
+  const submit = form.querySelector('button[type="submit"]');
+  const camera = document.getElementById('camera-photo');
+  const upload = document.getElementById('uploaded-photo');
+  const remove = document.getElementById('remove-photo');
+  const takePhoto = document.getElementById('take-photo');
+  const uploadPhoto = document.getElementById('upload-photo');
+  const photoStatus = document.getElementById('photo-status');
+  const sourcePreview = document.getElementById('source-preview');
+  let selectedPhoto;
+  let photoUrl;
+
+  function setPhoto(file) {
+    sourcePreview.removeAttribute('src');
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    const tooLarge = file && file.size > 12000000;
+    selectedPhoto = tooLarge ? undefined : file;
+    photoUrl = selectedPhoto ? URL.createObjectURL(selectedPhoto) : undefined;
+    if (photoUrl) sourcePreview.src = photoUrl;
+    sourcePreview.hidden = !photoUrl;
+    remove.hidden = !photoUrl;
+    photoStatus.textContent = tooLarge ? 'Choose an image under 12 MB.' : photoUrl ? 'Photo ready. Review it before generating.' : '';
+    result.hidden = true;
+    result.removeAttribute('src');
+    status.textContent = '';
+  }
+
+  takePhoto.addEventListener('click', () => camera.click());
+  uploadPhoto.addEventListener('click', () => upload.click());
+  remove.addEventListener('click', () => {
+    setPhoto();
+    takePhoto.focus();
+  });
+  for (const input of [camera, upload]) {
+    input.addEventListener('change', () => {
+      if (input.files[0]) setPhoto(input.files[0]);
+      input.value = '';
+    });
+  }
   const garment = form.elements.garment;
   garment.addEventListener('change', () => {
     const shop = garment.selectedOptions[0].dataset.shop;
@@ -55,16 +108,24 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled) return;
+    if (!selectedPhoto) {
+      photoStatus.textContent = 'Take or upload a photo first.';
+      takePhoto.focus();
+      return;
+    }
     submit.disabled = true;
+    takePhoto.disabled = uploadPhoto.disabled = remove.disabled = true;
     garment.disabled = true;
     result.hidden = true;
     result.removeAttribute('src');
     status.textContent = 'Preparing your preview…';
     let bitmap;
     try {
-      const file = form.elements.photo.files[0];
-      if (!file || file.size > 12000000) throw new Error('Choose an image under 12 MB.');
-      bitmap = await createImageBitmap(file);
+      try {
+        bitmap = await createImageBitmap(selectedPhoto);
+      } catch {
+        throw new Error('This photo format could not be opened. Try a JPEG, PNG or WebP.');
+      }
       const scale = Math.min(1, 1500 / Math.max(bitmap.width, bitmap.height));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(bitmap.width * scale));
@@ -88,6 +149,7 @@
     } finally {
       bitmap?.close();
       submit.disabled = false;
+      takePhoto.disabled = uploadPhoto.disabled = remove.disabled = false;
       garment.disabled = false;
     }
   });
