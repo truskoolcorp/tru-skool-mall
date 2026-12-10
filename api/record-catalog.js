@@ -146,9 +146,14 @@ module.exports = async function handler(req, res) {
       }
     }
     const partial = feeds.some(feed => feed.status === 'rejected');
-    tracks.push({ id: 'local:wyd', title: 'W.Y.D.', artist: artists[0].name,
+    for (const [slug, mix] of [
+      ['mellow-man', 'Mellow Man Mix'], ['alchemy-bounce', 'Alchemy Bounce Mix'],
+      ['juke-joint', 'Juke Joint Mix'], ['outside-bounce', 'Outside Bounce Mix'],
+      ['midnight-shuffle', 'Midnight Shuffle Mix'], ['90s-drift', '90s Drift Mix'],
+      ['missing-link', 'Missing Link Mix'], ['late-night-lie', 'Late Night Lie Mix'],
+    ]) tracks.push({ id: 'local:wyd-' + slug, title: 'W.Y.D. (' + mix + ')', artist: artists[0].name,
       rosterArtist: artists[0].name, releaseId: '', date: '2025-01-01',
-      preview: '/media/record-store/wyd-preview.mp3', cover: '',
+      preview: '/media/record-store/wyd-' + slug + '-preview.mp3', cover: '',
       url: 'https://www.versealkemist.net/music' });
     tracks.push({ id: 'site:shades-of-grey', title: 'Shades of Grey (The Safe Word)',
       artist: artists[0].name, rosterArtist: artists[0].name, releaseId: '', date: '2025-01-01',
