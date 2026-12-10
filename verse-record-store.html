@@ -15,6 +15,7 @@ dialog{background:#21191b;color:inherit;border:1px solid #a87d58;border-radius:.
 #video-room{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;margin:0;width:min(22rem,calc(100vw - 3rem));z-index:5;box-shadow:0 12px 30px #0008}
 #youtube-player,#music-video:not([hidden]){display:block;width:100%;aspect-ratio:16/9;border:0;background:#080809}#youtube-player[hidden]{display:none}
 #video-room h2{margin:.5rem 0}#video-release{max-width:100%;margin:.3rem 0 .7rem}#video-room form{float:right}#video-room a{display:inline-block;margin-top:.4rem}
+#featured-fields select{display:block;width:100%;margin-top:.3rem} #featured-settings{max-height:85dvh;overflow:auto}
 #record-rack{width:min(35rem,88vw);max-height:85dvh}
 .rack-results,.rack-filters{display:grid;gap:.45rem}.rack-filters input{min-width:0;background:#322421;color:inherit;border:1px solid #a87d58;padding:.55rem;font:inherit}.rack-filters[hidden]{display:none}
 #rack-list{max-height:56dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-snap-type:y proximity;padding:.45rem;display:grid;gap:.45rem}
@@ -33,7 +34,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 </style>
 </head>
 <body>
-<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="console">DJ booth</button><button id="watch">Music videos</button><a href="https://www.versealkemist.net/shop">Shop merch</a></header>
+<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="console">DJ booth</button><button id="watch">Music videos</button><a href="https://www.versealkemist.net/shop">Shop merch</a><button id="manage-featured" hidden>Manage displays</button></header>
 <div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-entity id="shop"></a-entity>
 <a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .record-fixture; far: 14" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
@@ -45,6 +46,18 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">TV controls</h2><p id="video-details"></p><label for="video-release">Choose a video</label> <select id="video-release"></select><div><button id="video-playback" type="button">Play</button> <button id="video-stop" type="button">Stop</button> <button id="video-detail-play" type="button">Watch in panel</button></div><p id="video-status" role="status"></p><video id="music-video" hidden crossorigin="anonymous" playsinline preload="none"></video><iframe id="youtube-player" title="YouTube music video" hidden allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a id="full-video" target="_blank" rel="noopener">Open full video</a></dialog>
 <dialog id="record-rack" aria-labelledby="rack-title"><form method="dialog"><button>Close</button></form><h2 id="rack-title">Browse the record bin</h2><p>Scroll or swipe through the tracks. Pick one to listen at the booth.</p><div id="rack-list" role="group" aria-label="Tracks"></div></dialog>
 <dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <a id="track-release">Open release in Apple Music</a><p role="status" id="track-status"></p></dialog>
+<dialog id="featured-settings" aria-labelledby="featured-title">
+<form method="dialog"><button>Close</button></form>
+<h2 id="featured-title">Featured displays</h2>
+<p>Choose a release for each wall frame and a video for each monitor. Auto uses the latest available selections.</p>
+<form id="featured-form">
+<div id="featured-fields"></div>
+<button type="submit">Save displays</button>
+<p id="featured-status" role="status"></p>
+</form>
+</dialog>
+<script src="/api/config.js"></script>
+<script src="/js/supabase-client.js"></script>
 <script>
 const rackDialog=document.getElementById('record-rack');
 const rackList=document.getElementById('rack-list');
@@ -205,7 +218,7 @@ async function loadMonitorSource(item){
     hlsPlayer.attachMedia(video);
   });
 }
-async function startVideo(monitor,item){
+async function startVideo(monitor,item,{muted=false}={}){
   if(!monitor||!item?.[1]){
     videoStatus.textContent='This video is available on Apple Music.';
     return;
@@ -229,11 +242,12 @@ async function startVideo(monitor,item){
     if(nowShowing!==item)return;
   }
   describeVideo(item);
+  video.muted=muted;
   videoStatus.textContent='';
   video.play().catch(error=>{
     if(error.name==='AbortError'||nowShowing!==item)return;
     videoStatus.textContent='Playback could not start. Press Play to retry.';
-    if(!videoRoom.open)openVideoControls(monitor);
+    if(!muted&&!videoRoom.open)openVideoControls(monitor);
   });
 }
 function openVideoControls(monitor){
@@ -243,13 +257,13 @@ function openVideoControls(monitor){
     stopPlayback();
     activeMonitor=monitor;
   }
-  const item=nowShowing||videos[monitor.index];
+  const item=nowShowing||monitor.defaultVideo||videos[monitor.index];
   videoChoice.value=String(Math.max(0,activeVideos.findIndex(entry=>entry[2]===item[2])));
   describeVideo(item);
   if(!videoRoom.open)videoRoom.show();
   loadCatalog().then(({videos:feed})=>{
     if(!videoRoom.open||!feed.length)return;
-    const selectedUrl=activeVideos[Number(videoChoice.value)]?.[2];
+    const selectedUrl=nowShowing?.[2]||monitor.defaultVideo?.[2]||activeVideos[Number(videoChoice.value)]?.[2];
     activeVideos=feed.map(entry=>[entry.title,entry.preview,entry.url.split('?')[0],entry.cover,entry.artist,entry.youtubeId]);
     videoChoice.replaceChildren(...activeVideos.map(([title,source,,,artist,youtubeId],i)=>new Option(artist+' · '+title+(!source&&youtubeId?' · YouTube':''),i)));
     videoChoice.value=String(Math.max(0,activeVideos.findIndex(entry=>entry[2]===selectedUrl)));
@@ -257,10 +271,11 @@ function openVideoControls(monitor){
 }
 function monitorClick(monitor){
   if(activeMonitor===monitor&&nowShowing){
+    video.muted=false;
     openVideoControls(monitor);
     return;
   }
-  startVideo(monitor,videos[monitor.index]);
+  startVideo(monitor,monitor.defaultVideo||videos[monitor.index]);
 }
 document.getElementById('watch').onclick=()=>openVideoControls(activeMonitor||monitors[0]);
 videoChoice.addEventListener('change',()=>{
@@ -388,11 +403,15 @@ if(window.AFRAME){
     ['1817682598','https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/61/56/b3/6156b398-9013-25e4-d130-b3aa9af1026a/859707765718_cover.jpg/300x300bb.jpg'],
     ['1831961211','https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b7/2b/ac/b72bac40-8921-4eef-55c3-7022663795c8/859714175395_cover.jpg/300x300bb.jpg']
   ];
+  const wallCovers=[];
   artwork.forEach(([release,cover],index)=>{
     const x=(index-1)*1.02;
     box(x,2.08,-6.04,.71,.71,.09,'#241b20');
     const display=mesh('a-plane',{x,y:2.08,z:-5.991},{width:.64,height:.64,material:'src:url('+cover+'); shader:flat; color:#eee0d5;'});
-    interactive(display,'Featured releases',release);
+    const slot={display,release};
+    wallCovers.push(slot);
+    display.classList.add('record-fixture');
+    display.addEventListener('click',()=>openRack(slot.release,'Featured releases'));
   });
   document.getElementById('listen').onclick=()=>openRack(null,'Listening station');
   document.getElementById('console').onclick=()=>openRack(null,'DJ booth');
@@ -665,6 +684,98 @@ if(window.AFRAME){
   }
   videoMonitor(0,-2.25,2.1,-5.985,1.66);
   videoMonitor(1,2.45,2.23,-5.985,1.74);
+  const featuredDialog=document.getElementById('featured-settings');
+  const featuredButton=document.getElementById('manage-featured');
+  const featuredFields=document.getElementById('featured-fields');
+  const featuredStatus=document.getElementById('featured-status');
+  const patchDisplays=(catalog,featured={})=>{
+    const releases=catalog.releases.filter(entry=>entry.cover);
+    const defaults=catalog.videos.filter(entry=>entry.preview);
+    wallCovers.forEach((slot,index)=>{
+      const item=releases.find(entry=>entry.id===featured.covers?.[index])||releases[index];
+      if(!item)return;
+      slot.release=item.id;
+      slot.display.setAttribute('material','src',item.cover);
+    });
+    monitors.forEach((monitor,index)=>{
+      const item=defaults.find(entry=>entry.id===featured.monitors?.[index])||defaults[index];
+      if(!item)return;
+      monitor.defaultVideo=[item.title,item.preview,item.url.split('?')[0],item.cover, item.artist,item.youtubeId];
+      const poster=item.cover|| (item.youtubeId?'https://i.ytimg.com/vi/'+item.youtubeId+'/hqdefault.jpg':'');
+      if(poster&&!monitor.texture)monitor.screen.setAttribute('material','src',poster);
+    });
+  };
+  async function loadFeatured(){
+    const catalog=await loadCatalog();
+    const settings=await fetch('/api/record-featured').then(response=>response.json()).catch(()=>({}));
+    patchDisplays(catalog,settings.featured);
+    return {catalog,featured:settings.featured||{}};
+  }
+  loadFeatured().then(()=>{
+    const monitor=monitors[0];
+    const playDefault=()=>{
+      if(!nowShowing&&!videoRoom.open&&!rackDialog.open&&monitor.defaultVideo){
+        startVideo(monitor,monitor.defaultVideo,{muted:true});
+      }
+    };
+    if(monitor.screen.getObject3D('mesh'))playDefault();
+    else monitor.screen.addEventListener('object3dset',playDefault,{once:true});
+  }).catch(()=>{});
+  async function adminToken(){
+    await window.MallAuth?.init();
+    const result=await window.MallAuth?._client?.auth.getSession();
+    return result?.data.session?.access_token;
+  }
+  adminToken().then(async token=>{
+    if(!token)return;
+    const response=await fetch('/api/record-featured',{headers:{Authorization:'Bearer '+token}});
+    if(response.ok&&(await response.json()).editable)featuredButton.hidden=false;
+  }).catch(()=>{});
+  featuredButton.onclick=async ()=>{
+    featuredStatus.textContent='Loading…';
+    featuredFields.replaceChildren();
+    featuredDialog.showModal();
+    try{
+      const {catalog,featured}=await loadFeatured();
+      for(const [key,labels,entries] of [
+        ['covers',['Left wall frame','Center wall frame','Right wall frame'],catalog.releases.filter(entry=>entry.cover)],
+        ['monitors',['Left monitor','Right monitor'],catalog.videos.filter(entry=>entry.preview)]
+      ]){
+        labels.forEach((name,index)=>{
+          const label=document.createElement('label');
+          label.textContent=name+' ';
+          const select=document.createElement('select');
+          select.name=key;
+          select.add(new Option('Auto',''));
+          entries.forEach(entry=>select.add(new Option(entry.title+' · '+entry.artist,entry.id)));
+          select.value=featured[key]?.[index]||'';
+          if(select.selectedIndex<0)select.value='';
+          label.append(select);
+          const row=document.createElement('p');
+          row.append(label);
+          featuredFields.append(row);
+        });
+      }
+      featuredStatus.textContent='';
+      document.getElementById('featured-form').onsubmit=async event=>{
+        event.preventDefault();
+        const submit=event.submitter;
+        submit.disabled=true;
+        try{
+          const data=new FormData(event.currentTarget);
+          const token=await adminToken();
+          const response=await fetch('/api/record-featured',{method:'PUT',
+            headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+            body:JSON.stringify({covers:data.getAll('covers'),monitors:data.getAll('monitors')})});
+          const result=await response.json();
+          if(!response.ok)throw new Error(result.error||'Could not save displays');
+          patchDisplays(catalog,result.featured);
+          featuredStatus.textContent='Saved for all visitors.';
+        }catch(error){featuredStatus.textContent=error.message;}
+        finally{submit.disabled=false;}
+      };
+    }catch{featuredStatus.textContent='Could not load catalog selections.';}
+  };
   for(const x of [.67,2.25])deck(x,-3.35,'DJ booth · Pick a release');
   box(1.46,1.123,-3.35,.72,.098,.72,hardware,brushed);
   box(1.46,1.175,-3.35,.687,.012,.695,'#303238',brushed);
