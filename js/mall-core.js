@@ -595,7 +595,7 @@ window.enterMall = function(mode) {
     const rig = document.getElementById('camera-rig');
     const scene = document.querySelector('a-scene');
     const cameraLook = () => document.getElementById('camera')?.components['look-controls'];
-    window.addEventListener('pagehide', () => {
+    function saveReturnVisit() {
       if (!scene?.hasLoaded || !rig || MallState.mode !== 'virtual' ||
           document.getElementById('hud').classList.contains('hidden')) return;
       const { x, y, z } = rig.object3D.position;
@@ -607,7 +607,13 @@ window.enterMall = function(mode) {
           pitch: look?.pitchObject?.rotation.x ?? 0,
         } }, '');
       } catch { /* The browser may restrict history updates during navigation. */ }
-    });
+    }
+    window.addEventListener('pagehide', saveReturnVisit);
+    document.addEventListener('click', event => {
+      const link = event.target.closest?.('a[href]');
+      if (link && !link.target && !link.hasAttribute('download') && !event.ctrlKey &&
+          !event.metaKey && !event.shiftKey && !event.altKey) saveReturnVisit();
+    }, true);
     const visit = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
       ? history.state?.mallVisit : null;
     if (scene && rig && visit && ['x', 'y', 'z', 'yaw', 'lookYaw', 'pitch'].every(key => Number.isFinite(visit[key]))) {
