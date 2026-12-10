@@ -81,9 +81,25 @@
         var stone = 'src: assets/textures/Marble020_1K-PNG_Color.png; color: #777071; roughness: .8';
         var wall = 'src: assets/showrooms/materials/plaster-diff.jpg; color: #464044; roughness: .9';
         [-1, 1].forEach(function (side) {
-          panel(face, 1.65, side * 2.26, .18, 3.3, 1.9, stone);
+          panel(face, 1.65, side * 2.26, .18, 3.3, 1.9, def.room === 'bijadi' && side === -direction ? stone + '; color: #e2d5c3' : stone);
           panel((face + recess) / 2, 1.26, side * 1.24, .9, 2.52, .12, wall);
         });
+        const artwork = {
+          'concrete-rose': 'concrete-rose-mural.webp',
+          'faithfully-faded': 'faithfully-faded-mural.webp',
+          bijadi: 'bijadi-logo.webp',
+        }[def.room];
+        if (artwork) {
+          const pier = -direction * 2.26;
+          const logo = document.createElement('a-image');
+          logo.setAttribute('src', '/assets/brand/' + artwork);
+          logo.setAttribute('position', [face + direction * .094, 1.91, pier].join(' '));
+          logo.setAttribute('rotation', yaw);
+          logo.setAttribute('width', '1.22');
+          logo.setAttribute('height', '1.22');
+          logo.setAttribute('material', 'shader: standard; transparent: true; alphaTest: .10; roughness: .84');
+          root.appendChild(logo);
+        }
         // A shallow lit vestibule gives the two glazed leaves something
         // physical to reveal when viewed from the main concourse.
         const bronzeFrame = 'color: #68514b; metalness: .48; roughness: .4';

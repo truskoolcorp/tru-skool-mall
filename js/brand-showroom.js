@@ -277,7 +277,7 @@
     const plaster = 'src: /environment/wall-color.jpg; normalMap: /environment/wall-normal.jpg; normalScale: .19 .19; repeat: 3 1.25; roughness: .86';
     box(-5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
     box(5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
-    box(0, 2, -6.1, 10.2, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
+    box(0, 2, -6.1, 10.2, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + (brandId === 'bijadi' ? '#e2d5c3' : brand.wall));
     box(-3.35, 2, 6, 3.3, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
     box(3.35, 2, 6, 3.3, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
     box(0, 3.65, 6, 3.4, .7, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
@@ -289,23 +289,20 @@
     box(0, 3.32, 5.85, 3.4, .08, .12, brand.accent, .6);
     [-4.85, 4.85].forEach(x => box(x, .05, 0, .06, .04, 11.6, brand.accent));
     for (let z = -5; z <= 5; z += 2) box(0, 3.98, z, 7.5, .04, .08, '#fff3df');
-    if (brandId === 'bijadi') {
-      box(0, 2.85, -5.95, 1.12, 1.12, .07, '#8e725b', .35);
-      box(0, 2.85, -5.907, 1.055, 1.055, .025, '#e4d7c6');
+    const muralArtwork = {
+      bijadi: '/assets/brand/bijadi-logo.webp',
+      'concrete-rose': '/assets/brand/concrete-rose-mural.webp',
+      'faithfully-faded': '/assets/brand/faithfully-faded-mural.webp',
+    }[brandId];
+    if (muralArtwork) {
       entity('a-image', {
-        src: '/assets/brand/bijadi-logo.webp', position: '0 2.85 -5.89',
-        width: .94, height: .94, material: 'shader: flat; transparent: true; alphaTest: .04',
-      });
-    } else if (brandId === 'concrete-rose') {
-      box(0, 2.85, -5.95, 1.42, 1.42, .07, '#8a5d50', .38);
-      entity('a-image', {
-        src: '/assets/brand/concrete-rose-showroom.webp', position: '0 2.85 -5.91',
-        width: 1.34, height: 1.34, material: 'shader: flat',
+        src: muralArtwork, position: '0 2.45 -5.992',
+        width: 2.25, height: 2.25, material: 'shader: standard; transparent: true; alphaTest: .10; roughness: .88',
       });
     } else {
       text(brand.sign, 0, 3, -5.94, brandId === 'hoe' ? 5 : 8, brand.accent);
     }
-    text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, brandId === 'concrete-rose' ? 2.04 : brandId === 'bijadi' ? 2.17 : 2.45, -5.93, 4);
+    text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, muralArtwork ? 1.18 : 2.45, -5.98, 4, brandId === 'bijadi' ? '#3d302a' : '#fff1e9');
     text('COLLECTION', 0, 3.65, 5.8, 3, brand.accent);
     text('BACK TO MALL', 0, 2.7, 8.35, 3, '#42382f', 180);
     const cabinet = 'src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .23 .23; roughnessMap: assets/showrooms/materials/wood-rough.jpg; color: #77685f; roughness: .8';
@@ -439,37 +436,21 @@
           const isHoe = brandId === 'hoe';
           const lettering = interior.getObjectByName('HERO_brand_lettering');
           const tagline = interior.getObjectByName('HERO_secondary_lettering');
-          const artwork = isHoe ? 'assets/showrooms/hoe-approved-logo.webp' : '/assets/brand/faithfully-faded-showroom.webp';
+          const artwork = isHoe ? 'assets/showrooms/hoe-approved-logo.webp' : '/assets/brand/faithfully-faded-mural.webp';
           new THREE.TextureLoader().load(artwork, texture => {
             texture.colorSpace = THREE.SRGBColorSpace;
             const sign = new THREE.Mesh(
-              new THREE.PlaneGeometry(1.58, 1.58),
-              new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .02, toneMapped: false })
+              new THREE.PlaneGeometry(isHoe ? 1.58 : 2.34, isHoe ? 1.58 : 2.34),
+              isHoe ? new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .02, toneMapped: false })
+                : new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: .10, roughness: .88 })
             );
             sign.name = brand.name + ' feature-wall sign';
-            sign.position.set(0, 2.26, -7.74);
+            sign.position.set(0, isHoe ? 2.26 : 1.99, isHoe ? -7.74 : -7.792);
             interior.add(sign);
             if (lettering) lettering.visible = false;
             if (tagline) tagline.visible = false;
           });
-          if (!isHoe) {
-            new THREE.TextureLoader().load('/assets/brand/faithfully-faded-circular.webp', texture => {
-              texture.colorSpace = THREE.SRGBColorSpace;
-              const frame = new THREE.Mesh(
-                new THREE.BoxGeometry(.78, .78, .04),
-                new THREE.MeshStandardMaterial({ color: '#765141', metalness: .4, roughness: .55 })
-              );
-              frame.name = 'Faithfully Faded circular emblem plaque';
-              frame.position.set(-1.5, 2.26, -7.74);
-              const face = new THREE.Mesh(
-                new THREE.PlaneGeometry(.72, .72),
-                new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
-              );
-              face.position.z = .021;
-              frame.add(face);
-              interior.add(frame);
-            });
-          }
+
         }
       }
       modeled = true;
