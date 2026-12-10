@@ -787,6 +787,10 @@
     requestAnimationFrame(() => requestAnimationFrame(() => {
       clearTimeout(timeout);
       ready = true;
+      const requestedRoom = new URLSearchParams(location.search).get('room');
+      if (requestedRoom && roomStops.has(requestedRoom)) {
+        document.dispatchEvent(new CustomEvent('cs-room-jump', { detail: requestedRoom, cancelable: true }));
+      }
       document.getElementById('tour-fallback').hidden = true;
       rig.setAttribute('tank-controls', 'enabled', true);
       controls.forEach(button => { button.disabled = false; });
