@@ -4,6 +4,45 @@ const artists = [
   { name: 'Baaby Bluee', ids: [1842631074] },
 ];
 
+const channelId = 'UCxm__KM9V9qFO2WN6NhkykA';
+const officialUploads = [
+  ['ZYA0r9JM6eA', 'Hit Em (Official Music Video)'],
+  ['zToK959Vwc8', 'Hold My Drink! (Official Music Video)'],
+  ['1trSWRb1CyA', 'Tapped In (Official Music Video)'],
+  ['YRx-qruG6SY', "Blowin in the Breeze @ Smokey’s"],
+  ['XzaJHXcl-ok', 'Beside Me — Official MV Teaser'],
+  ['y-z4py7zZ1A', 'Bye Felicia Music Video Teaser v2'],
+  ['G1LrFFrMJ2A', 'No Soy De Aqui (Video Teaser)'],
+];
+
+function youtubeVideo(id, title, date = '') {
+  return { id: 'youtube:' + id, title, date, artist: artists[0].name, youtubeId: id,
+    preview: '', url: 'https://www.youtube.com/watch?v=' + id };
+}
+
+function xmlText(value) {
+  return value.replace(/&(amp|quot|apos|lt|gt|#39);/g, (entity) => ({
+    '&amp;': '&', '&quot;': '"', '&apos;': "'", '&lt;': '<', '&gt;': '>', '&#39;': "'",
+  })[entity]);
+}
+
+async function youtubeFeed() {
+  const response = await fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + channelId,
+    { signal: AbortSignal.timeout(4500) });
+  if (!response.ok) throw new Error('YouTube feed unavailable');
+  const xml = await response.text();
+  if (!xml.includes('<yt:channelId>' + channelId + '</yt:channelId>')) throw new Error('Unexpected YouTube channel');
+  const videos = [];
+  for (const [, entry] of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const id = entry.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/)?.[1];
+    const title = xmlText(entry.match(/<title>([^<]+)<\/title>/)?.[1] || '');
+    // Keep channel promos and unrelated uploads out of the store.
+    if (!id || !/\b(?:music video|lyric video|mv teaser|video teaser)\b/i.test(title)) continue;
+    videos.push(youtubeVideo(id, title, entry.match(/<published>([^<]+)<\/published>/)?.[1]));
+  }
+  return videos;
+}
+
 async function lookup(id, entity) {
   const url = new URL('https://itunes.apple.com/lookup');
   url.search = new URLSearchParams({ id, entity, country: 'us', limit: '200' });
@@ -30,13 +69,15 @@ module.exports = async function handler(req, res) {
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
       return res.json({ tracks });
     }
+    const channelRequest = youtubeFeed().catch(() => null);
     const feeds = await Promise.allSettled(artists.flatMap(({ name, ids }) =>
       ids.flatMap(id => ['album', 'musicVideo'].map(async entity => ({
         entity, name, entries: await lookup(String(id), entity),
       })))));
-    if (feeds.every(feed => feed.status === 'rejected')) throw new Error('All feeds unavailable');
+    const channelVideos = await channelRequest;
     const releases = [];
-    const videos = [];
+    const videos = [...new Map([...officialUploads.map(([id, title]) => youtubeVideo(id, title)),
+      ...(channelVideos || [])].map(video => [video.id, video])).values()];
     for (const feed of feeds) {
       if (feed.status !== 'fulfilled') continue;
       const { entity, name, entries } = feed.value;
@@ -55,7 +96,7 @@ module.exports = async function handler(req, res) {
     }
     const partial = feeds.some(feed => feed.status === 'rejected');
     res.setHeader('Cache-Control', partial ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=120');
-    return res.json({ artists: artists.map(artist => artist.name), releases: unique(releases), videos: unique(videos), partial });
+    return res.json({ artists: artists.map(artist => artist.name), releases: unique(releases), videos: unique(videos), youtubeLive: channelVideos !== null, partial });
   } catch {
     return res.status(503).json({ error: 'Music catalog is temporarily unavailable' });
   }

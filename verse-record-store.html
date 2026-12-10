@@ -13,6 +13,7 @@ h1{font:1.2rem Georgia;margin:0 auto 0 0}
 a,button,select{font:inherit;color:inherit;background:#322421;border:1px solid #a87d58;border-radius:.4rem;padding:.55rem .7rem}
 dialog{background:#21191b;color:inherit;border:1px solid #a87d58;border-radius:.6rem;width:min(34rem,85vw)}
 #video-room{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;margin:0;width:min(22rem,calc(100vw - 3rem));z-index:5;box-shadow:0 12px 30px #0008}
+#youtube-player{display:block;width:100%;aspect-ratio:16/9;border:0;background:#080809}#youtube-player[hidden]{display:none}
 #video-room h2{margin:.5rem 0}#video-release{max-width:100%;margin:.3rem 0 .7rem}#video-room form{float:right}#video-room a{display:inline-block;margin-top:.4rem}
 #record-rack{width:min(35rem,88vw);max-height:85dvh}
 .rack-results,.rack-filters{display:grid;gap:.45rem}.rack-filters input{min-width:0;background:#322421;color:inherit;border:1px solid #a87d58;padding:.55rem;font:inherit}.rack-filters[hidden]{display:none}
@@ -41,7 +42,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <a-entity position="2 2.8 2" light="type:point; intensity:5; decay:2; distance:9; color:#ffe5cb"></a-entity>
 </a-scene></div>
 <footer aria-label="Movement controls"><div id="stick" aria-label="Drag to walk and turn"><span></span></div><details><summary>Arrow controls</summary><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></details></footer>
-<dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">TV controls</h2><p id="video-details"></p><label for="video-release">Choose a video</label> <select id="video-release"></select><div><button id="video-playback" type="button">Play</button> <button id="video-stop" type="button">Stop</button></div><p id="video-status" role="status"></p><video id="music-video" hidden crossorigin="anonymous" playsinline preload="none"></video><a id="full-video">Open full video in Apple Music</a></dialog>
+<dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">TV controls</h2><p id="video-details"></p><label for="video-release">Choose a video</label> <select id="video-release"></select><div><button id="video-playback" type="button">Play</button> <button id="video-stop" type="button">Stop</button></div><p id="video-status" role="status"></p><video id="music-video" hidden crossorigin="anonymous" playsinline preload="none"></video><iframe id="youtube-player" title="YouTube music video" hidden allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a id="full-video" target="_blank" rel="noopener">Open full video</a></dialog>
 <dialog id="record-rack" aria-labelledby="rack-title"><form method="dialog"><button>Close</button></form><h2 id="rack-title">Browse the record bin</h2><p>Scroll or swipe through the tracks. Pick one to listen at the booth.</p><div id="rack-list" role="group" aria-label="Tracks"></div></dialog>
 <dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <a id="track-release">Open release in Apple Music</a><p role="status" id="track-status"></p></dialog>
 <script>
@@ -116,6 +117,7 @@ screenCanvas.height=432;
 const screenContext=screenCanvas.getContext('2d');
 const playback=document.getElementById('video-playback');
 const stopVideo=document.getElementById('video-stop');
+const youtubePlayer=document.getElementById('youtube-player');
 const videoStatus=document.getElementById('video-status');
 
 function paintScreen(){
@@ -144,7 +146,13 @@ function attachScreen(monitor){
   mesh.material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});
   return true;
 }
+function stopYouTube(){
+  youtubePlayer.hidden=true;
+  youtubePlayer.removeAttribute('src');
+}
+videoRoom.addEventListener('close',stopYouTube);
 function stopPlayback(){
+  stopYouTube();
   cancelAnimationFrame(frameRequest);
   frameRequest=0;
   video.pause();
@@ -161,9 +169,20 @@ function stopPlayback(){
 }
 function describeVideo(item){
   document.getElementById('video-details').textContent=item[0]+(item[4]?' · '+item[4]:' · THE Verse Alkemist');
-  document.getElementById('full-video').href=item[2];
+  const link=document.getElementById('full-video');
+  link.href=item[2];
+  link.textContent=item[5]?'Open on YouTube':'Open full video in Apple Music';
+  playback.textContent=item[5]?'Watch here':video.paused?'Play':'Pause';
 }
 function startVideo(monitor,item){
+  if(item?.[5]){
+    stopPlayback();
+    describeVideo(item);
+    youtubePlayer.src='https://www.youtube.com/embed/'+item[5]+'?autoplay=1&playsinline=1';
+    youtubePlayer.hidden=false;
+    videoStatus.textContent='Playing in the YouTube player.';
+    return;
+  }
   if(!monitor||!item?.[1]){
     videoStatus.textContent='This video is available on Apple Music.';
     return;
@@ -199,8 +218,8 @@ function openVideoControls(monitor){
   loadCatalog().then(({videos:feed})=>{
     if(!videoRoom.open||!feed.length)return;
     const selectedUrl=activeVideos[Number(videoChoice.value)]?.[2];
-    activeVideos=feed.map(entry=>[entry.title,entry.preview,entry.url.split('?')[0],entry.cover,entry.artist]);
-    videoChoice.replaceChildren(...activeVideos.map(([title,,,,artist],i)=>new Option(artist+' · '+title,i)));
+    activeVideos=feed.map(entry=>[entry.title,entry.preview,entry.url.split('?')[0],entry.cover,entry.artist,entry.youtubeId]);
+    videoChoice.replaceChildren(...activeVideos.map(([title,,,,artist,youtubeId],i)=>new Option(artist+' · '+title+(youtubeId?' · YouTube':''),i)));
     videoChoice.value=String(Math.max(0,activeVideos.findIndex(entry=>entry[2]===selectedUrl)));
   }).catch(()=>{});
 }
@@ -215,7 +234,8 @@ document.getElementById('watch').onclick=()=>openVideoControls(activeMonitor||mo
 videoChoice.addEventListener('change',()=>{
   const item=activeVideos[Number(videoChoice.value)];
   describeVideo(item);
-  if(!item[1])stopPlayback();
+  stopYouTube();
+  if(!item[1]&&!item[5])stopPlayback();
   startVideo(activeMonitor,item);
 });
 playback.addEventListener('click',()=>{
