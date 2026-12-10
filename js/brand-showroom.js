@@ -246,8 +246,8 @@
         width, height: tall, depth: thick, material: finish,
       }, display);
     }
-    const finish = 'color: #50413a; metalness: .48; roughness: .34';
-    const matte = 'color: #ebded2; roughness: .86';
+    const finish = 'color: #69564d; metalness: .48; roughness: .38; src: assets/textures/metal.jpg';
+    const matte = 'color: #ebded2; roughness: .93; normalMap: assets/showrooms/materials/plaster-nor_gl.jpg; normalScale: .08 .08';
     const accent = `color: ${brand.accent}; metalness: .26; roughness: .48`;
     const base = 'color: #433530; roughness: .57; metalness: .16';
     fixturePart(0, 0, .99, 1.14, .041, finish);
@@ -271,19 +271,19 @@
 
   function buildLegacy() {
     // Ten by twelve metre showroom and a three metre entrance vestibule.
-    const paving = 'src: assets/textures/Marble020_1K-PNG_Color.png; normalMap: assets/textures/Marble020_1K-PNG_NormalGL.png; normalScale: .24 .24; roughness: .67; color: ' + (brand.floor || '#ddd8d3');
+    const paving = 'src: assets/textures/Marble020_1K-PNG_Color.png; normalMap: assets/textures/Marble020_1K-PNG_NormalGL.png; normalScale: .24 .24; roughnessMap: assets/textures/Marble020_1K-PNG_Roughness.png; roughness: .86; color: ' + (brand.floor || '#ddd8d3');
     box(0, -.12, 0, 10.2, .2, 12.2, brand.floor || '#ddd8d3').setAttribute('material', paving + '; repeat: 4 5');
     box(0, -.12, 7.2, 3.6, .2, 2.8, brand.floor || '#ddd8d3').setAttribute('material', paving + '; repeat: 1.5 1.25');
-    const plaster = 'src: /environment/wall-color.jpg; normalMap: /environment/wall-normal.jpg; normalScale: .19 .19; repeat: 3 1.25; roughness: .86; color: ' + brand.wall;
-    box(-5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster);
-    box(5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster);
-    box(0, 2, -6.1, 10.2, 4, .2, brand.wall).setAttribute('material', plaster);
-    box(-3.35, 2, 6, 3.3, 4, .2, brand.wall);
-    box(3.35, 2, 6, 3.3, 4, .2, brand.wall);
-    box(0, 3.65, 6, 3.4, .7, .2, brand.wall);
-    box(-1.9, 1.8, 7.2, .15, 3.6, 2.6, brand.wall);
-    box(1.9, 1.8, 7.2, .15, 3.6, 2.6, brand.wall);
-    box(0, 4.1, 0, 10.2, .15, 12.2, '#272629');
+    const plaster = 'src: /environment/wall-color.jpg; normalMap: /environment/wall-normal.jpg; normalScale: .19 .19; repeat: 3 1.25; roughness: .86';
+    box(-5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
+    box(5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
+    box(0, 2, -6.1, 10.2, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
+    box(-3.35, 2, 6, 3.3, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
+    box(3.35, 2, 6, 3.3, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
+    box(0, 3.65, 6, 3.4, .7, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
+    box(-1.9, 1.8, 7.2, .15, 3.6, 2.6, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
+    box(1.9, 1.8, 7.2, .15, 3.6, 2.6, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
+    box(0, 4.1, 0, 10.2, .15, 12.2, '#272629').setAttribute('material', plaster + '; color: #272629; repeat: 4 5');
     // Metallic frame and uninterrupted central circulation aisle.
     [-1.65, 1.65].forEach(x => box(x, 1.65, 5.85, .08, 3.3, .12, brand.accent, .6));
     box(0, 3.32, 5.85, 3.4, .08, .12, brand.accent, .6);
