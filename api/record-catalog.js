@@ -6,6 +6,7 @@ const artists = [
 
 const channelId = 'UCxm__KM9V9qFO2WN6NhkykA';
 const localPreviews = {
+  'XzaJHXcl-ok': { file: 'beside-me-teaser.mp4', teaser: true },
   'Wa5JkaDX1Ww': { file: 'none-of-em.mp4', trackAliases: ["None of 'em (Alchemy MIX)", "None of 'em (Past Blaster MIX)", "None of 'em (Njp MIX)"] },
   '1trSWRb1CyA': { file: 'tapped-in.mp4', track: 'Tapped In' },
   'y-z4py7zZ1A': { file: 'bye-felicia.mp4', track: 'Bye Felicia' },
