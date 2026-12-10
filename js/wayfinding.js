@@ -5,11 +5,6 @@
 
 const Wayfinding = {
 
-  // ─── Store directory signs (added to scene) ───
-  signs: [
-    { text: 'CAFE SATIVA →',   pos: '5 3.5 -33', rot: '0 0 0', color: '#c09060' },
-  ],
-
   // ─── Floor arrows ───
   arrows: [
     { pos: '0 0.03 -5',  rot: '-90 0 0', dir: 'forward' },
@@ -23,23 +18,6 @@ const Wayfinding = {
   init() {
     const scene = document.querySelector('a-scene');
     if (!scene) return;
-
-    // Add directory signs
-    this.signs.forEach(sign => {
-      const el = document.createElement('a-entity');
-      el.setAttribute('position', sign.pos);
-
-      // Sign background
-      el.innerHTML = `
-        <a-plane width="3" height="0.5" rotation="${sign.rot}"
-          material="color: #0a0a14; opacity: 0.7; transparent: true">
-        </a-plane>
-        <a-text value="${sign.text}" position="0 0 0.01" rotation="${sign.rot}"
-          align="center" color="${sign.color}" width="4" font="mozillavr" opacity="0.9">
-        </a-text>
-      `;
-      scene.appendChild(el);
-    });
 
     // Add floor arrows (chevrons)
     this.arrows.forEach(arrow => {
@@ -80,7 +58,7 @@ const Wayfinding = {
       scene.appendChild(el);
     });
 
-    console.log('[Wayfinding] Directory signs and floor markers initialized');
+    console.log('[Wayfinding] Floor markers initialized');
   },
 };
 
