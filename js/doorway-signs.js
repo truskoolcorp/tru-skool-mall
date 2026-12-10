@@ -93,6 +93,7 @@
           'faithfully-faded': 'faithfully-faded-mural.webp',
           bijadi: 'bijadi-logo.webp',
           hoe: 'hoe-approved-logo.webp',
+          wanderlust: 'wanderlust-mural.webp',
         }[def.room];
         if (artwork) {
           const pier = -direction * 2.26;
@@ -100,8 +101,8 @@
           logo.setAttribute('src', def.room === 'hoe' ? '/assets/showrooms/hoe-approved-logo.webp' : '/assets/brand/' + artwork);
           logo.setAttribute('position', [face + direction * .094, 1.91, pier].join(' '));
           logo.setAttribute('rotation', yaw);
-          logo.setAttribute('width', '1.22');
-          logo.setAttribute('height', '1.22');
+          logo.setAttribute('width', def.room === 'wanderlust' ? '0.917' : '1.22');
+          logo.setAttribute('height', def.room === 'wanderlust' ? '1.375' : '1.22');
           logo.setAttribute('material', 'shader: standard; transparent: true; alphaTest: .10; roughness: .84');
           root.appendChild(logo);
         }

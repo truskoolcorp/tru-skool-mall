@@ -299,16 +299,17 @@
       bijadi: '/assets/brand/bijadi-logo.webp',
       'concrete-rose': '/assets/brand/concrete-rose-mural.webp',
       'faithfully-faded': '/assets/brand/faithfully-faded-mural.webp',
+      wanderlust: '/assets/brand/wanderlust-mural.webp',
     }[brandId];
     if (muralArtwork) {
       entity('a-image', {
         src: muralArtwork, position: '0 2.45 -5.992',
-        width: 2.25, height: 2.25, material: 'shader: standard; transparent: true; alphaTest: .10; roughness: .88',
+        width: brandId === 'wanderlust' ? 1.500 : 2.25, height: 2.25, material: 'shader: standard; transparent: true; alphaTest: .10; roughness: .88',
       });
     } else {
       text(brand.sign, 0, 3, -5.94, brandId === 'hoe' ? 5 : 8, brand.accent);
     }
-    text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, muralArtwork ? 1.18 : 2.45, -5.98, 4, brandId === 'bijadi' ? '#3d302a' : '#fff1e9');
+    if (brandId !== 'wanderlust') text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, muralArtwork ? 1.18 : 2.45, -5.98, 4, brandId === 'bijadi' ? '#3d302a' : '#fff1e9');
     text('COLLECTION', 0, 3.65, 5.8, 3, brand.accent);
     text('BACK TO MALL', 0, 2.7, 8.35, 3, '#42382f', 180);
     const cabinet = brandId === 'concrete-rose' ? backWall + '; repeat: 1 1; color: #8c7c75' : 'src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .23 .23; roughnessMap: assets/showrooms/materials/wood-rough.jpg; color: #77685f; roughness: .8';
