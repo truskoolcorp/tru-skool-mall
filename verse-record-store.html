@@ -302,7 +302,31 @@ if(window.AFRAME){
   box(0,3.8,0,9,.14,13,'#272126');
   box(0,1.9,-6.5,9,3.8,.2,'#241c25');
   for(const x of [-4.5,4.5]) box(x,1.9,0,.2,3.8,13,'#544147',plaster);
-  box(0,1.9,6.5,9,3.8,.18,'#34272a');
+  const exitHalfWidth=1.13;
+  const exitZ=6.5;
+  const exitHeight=2.58;
+  const returnToMall=()=>location.assign(document.getElementById('mall-exit').href);
+  const wallWidth=4.5-exitHalfWidth;
+  for(const side of [-1,1]){
+    box(side*(exitHalfWidth+wallWidth/2),1.9,exitZ,wallWidth,3.8,.18,'#34272a');
+    box(side*exitHalfWidth,exitHeight/2,exitZ,.12,exitHeight,.29,'#896349',wood);
+    box(side*(exitHalfWidth-.083),exitHeight/2,6.82,.042,exitHeight,.75,'#59473b',wood);
+  }
+  box(0,(exitHeight+3.8)/2,exitZ,exitHalfWidth*2,3.8-exitHeight,.18,'#34272a');
+  box(0,exitHeight,exitZ,exitHalfWidth*2+.12,.14,.29,'#896349',wood);
+  box(0,.01,exitZ,exitHalfWidth*2,.021,.34,'#957958',brass);
+  box(0,-.071,7.01,exitHalfWidth*2,.14,1.25,'#83786f',plaster);
+  box(0,1.3,7.45,exitHalfWidth*2,2.6,.09,'#625952',plaster);
+  box(0,2.49,6.81,2.04,.046,.071,'#ffe0ae','emissive:#ffe0ae; emissiveIntensity:.8;');
+  const exitPlaque=box(0,2.82,6.37,1.43,.27,.055,'#282125',brushed);
+  mesh('a-text',{x:0,y:2.82,z:6.332},{value:'EXIT TO MALL',align:'center',rotation:'0 180 0',width:2.5,color:'#ffe2b7'});
+  const exitOpening=mesh('a-plane',{x:0,y:1.28,z:6.49},{
+    width:exitHalfWidth*2-.18,height:2.48,rotation:'0 180 0',
+    material:'transparent:true; opacity:0; depthWrite:false;'});
+  for(const target of [exitOpening,exitPlaque]){
+    target.classList.add('record-fixture');
+    target.addEventListener('click',returnToMall);
+  }
   for(let i=0;i<32;i++) box(-4.2+i*.27,1.6,-6.32,.095,3,.13,'#a27959',wood+'repeat:1 2;');
   sign('THE VERSE ALKEMIST',0,2.85,-6.12,8);
 
@@ -626,7 +650,7 @@ if(window.AFRAME){
     const p=rig.object3D.position;
     p.x=Math.max(-.95,Math.min(.95,p.x-Math.sin(yaw)*step));
     const nextZ=p.z-Math.cos(yaw)*step;
-    if(nextZ>=6.15){ location.assign(document.getElementById('mall-exit').href); return; }
+    if(nextZ>=exitZ){ returnToMall(); return; }
     p.z=Math.max(-2.25,nextZ);
   }
   function turn(direction){if(!videoRoom.open&&!rackDialog.open&&!trackDialog.open)rig.object3D.rotation.y+=direction;}
