@@ -806,6 +806,22 @@
     refineVenueSurfaces(venue);
     buildMallSightline();
     placeConcierge(venue);
+    const logoPlaque = venue.getObjectByName(nodeName('Canonical logo and tagline sign'));
+    if (logoPlaque) {
+      new THREE.TextureLoader().load('/assets/brand/cafe-sativa-official.webp', texture => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const height = .84;
+        const logo = new THREE.Mesh(
+          new THREE.PlaneGeometry(height * texture.image.width / texture.image.height, height),
+          new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .02, toneMapped: false })
+        );
+        logo.name = 'Café Sativa official entrance logo';
+        logo.position.x = .015;
+        logo.rotation.y = Math.PI / 2;
+        logoPlaque.material = new THREE.MeshStandardMaterial({ color: '#231917', roughness: .8 });
+        logoPlaque.add(logo);
+      });
+    }
     lightGallery(venue);
     restoreVisitPosition();
     // Paint the completed reception scene before exposing the canvas.
