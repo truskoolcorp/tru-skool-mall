@@ -80,6 +80,17 @@
     }
   `;
 
+  // The sky and water share one horizon palette and sun direction.
+  const coastalLight = `
+    vec3 coastalSun() { return normalize(vec3(-.44,.32,.75)); }
+    vec3 clearSky(vec3 ray) {
+      float altitude = clamp(ray.y, 0., 1.);
+      vec3 color = mix(vec3(.64,.73,.75),vec3(.19,.42,.67),pow(altitude,.48));
+      float halo = pow(max(0.,dot(ray,coastalSun())),12.);
+      return color + halo*vec3(.20,.13,.07);
+    }
+  `;
+
   function makeSea() {
     const water = new THREE.PlaneGeometry(1100, 1050);
     water.rotateX(-Math.PI / 2);
@@ -90,6 +101,7 @@
       fragmentShader: `
         uniform float seconds;
         varying vec3 worldPoint;
+        ${coastalLight}
         void main() {
           vec2 pos = worldPoint.xz;
           float shore = 23. + sin(pos.x*.075)*2.4 + sin(pos.x*.20+.7)*.75;
@@ -105,21 +117,22 @@
           float detail = 1.-smoothstep(34.,200.,distanceToEye);
           vec3 normal = normalize(vec3((.07*cos(u)-.042*cos(v)+.02*sin(w))*detail,1.,
             (.1*cos(u)+.054*cos(v)+.019*sin(w))*detail));
-          float reflection = pow(1.-clamp(dot(eye,normal),0.,1.),4.0);
+          float reflection = .02 + .98 * pow(1.-clamp(dot(eye,normal),0.,1.),5.0);
           vec3 shallow = vec3(.11,.29,.26);
           vec3 deepSea = vec3(.035,.13,.19);
           vec3 color = mix(shallow,deepSea,nearWater);
           color *= 1. + detail*(sin(u)*.035+sin(v)*.024);
-          color = mix(color,vec3(.39,.55,.63),reflection*.70);
-          vec3 sun = normalize(vec3(-.44,.32,.75));
-          color += vec3(.76,.67,.53)*pow(max(0.,dot(normal,normalize(eye+sun))),70.)*.32*detail;
+          vec3 reflectedRay = reflect(-eye,normal);
+          color = mix(color,clearSky(reflectedRay),reflection*.86);
+          float glint = pow(max(0.,dot(reflectedRay,coastalSun())),105.);
+          color += vec3(1.,.72,.44)*glint*(.16+.50*detail);
           // Incoming breakers fragment along the curve of the beach.
           float crest = sin(depth * 2.55 + drift * 1.3 + seconds * 1.18 + .28 * sin(pos.x * 1.6));
           float breakup = .53 + .30 * sin(pos.x * 3.2 + depth * 2.9) * cos(pos.x * 6.7 - depth * 4.1 + seconds * .4);
           float wash = smoothstep(-1.6, -.15, depth) * (1. - smoothstep(2., 6.5, depth));
           float foam = smoothstep(.68, .96, crest) * breakup + smoothstep(.92, .99, crest) * .28;
           color = mix(color, vec3(.73,.80,.76), foam * wash * .64);
-          color = mix(color,vec3(.53,.63,.66),smoothstep(120.,860.,distanceToEye)*.81);
+          color = mix(color,clearSky(normalize(vec3(-eye.x,0.,-eye.z))),smoothstep(120.,860.,distanceToEye)*.87);
           gl_FragColor = vec4(color,1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -138,6 +151,7 @@
       vertexShader: surfaceVertex,
       fragmentShader: `
         varying vec3 worldPoint;
+        ${coastalLight}
         float hash(vec2 p) { return fract(sin(dot(p,vec2(123.4,456.7)))*43758.54); }
         float noise(vec2 p) {
           vec2 i=floor(p), f=fract(p);
@@ -147,14 +161,13 @@
         void main() {
           vec3 ray = normalize(worldPoint-cameraPosition);
           float altitude = max(0.,ray.y);
-          vec3 sky = mix(vec3(.64,.73,.75),vec3(.19,.42,.67),pow(altitude,.48));
+          vec3 sky = clearSky(ray);
           vec2 plane = ray.xz/max(.06,altitude+.1);
           float clouds = noise(plane*2.7)*.56 + noise(plane*5.2)*.29 + noise(plane*11.7)*.15;
           float opacity = smoothstep(.50,.75,clouds)*smoothstep(.035,.19,altitude)*.72;
-          vec3 sun = normalize(vec3(-.44,.32,.75));
-          float halo = pow(max(0.,dot(ray,sun)),12.);
           sky = mix(sky,vec3(.84,.84,.79),opacity);
-          sky += halo*vec3(.14,.11,.07);
+          float disk = smoothstep(.99994,.99998,dot(ray,coastalSun()));
+          sky += disk * vec3(1.7,1.35,.9);
           gl_FragColor = vec4(sky,1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
