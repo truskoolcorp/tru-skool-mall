@@ -8,7 +8,6 @@ const Wayfinding = {
   // ─── Store directory signs (added to scene) ───
   signs: [
     { text: 'CAFE SATIVA →',   pos: '5 3.5 -33', rot: '0 0 0', color: '#c09060' },
-    { text: '↓ THE VERSE ALKEMIST', pos: '0 3.5 -50', rot: '0 0 0', color: '#a060e0' },
   ],
 
   // ─── Floor arrows ───
