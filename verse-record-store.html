@@ -73,7 +73,8 @@ document.getElementById('stop-listening').onclick=()=>{
 };
 trackAudio.addEventListener('play',()=>{
   nowListening.hidden=false;
-  nowListening.textContent='Now playing: '+document.getElementById('track-title').textContent;
+  nowListening.textContent='Now playing';
+  nowListening.title=document.getElementById('track-title').textContent;
 });
 function clearListeningVideo(){
   trackPreviewGeneration++;
@@ -749,16 +750,47 @@ if(window.AFRAME){
   roundFront(-1.986,1.31,-3.613,.049,.039,'#969288',brass);
 
   cabinet(1.45,3.05,1.04,'DJ BOOTH','DJ booth · Pick a release');
+  const posterLoader=new THREE.TextureLoader();
+  function setMonitorPoster(monitor,title,url){
+    const revision=(monitor.posterRevision||0)+1;
+    monitor.posterRevision=revision;
+    const commit=texture=>{
+      if(monitor.posterRevision!==revision){texture.dispose();return;}
+      const apply=()=>{
+        if(monitor.posterRevision!==revision){texture.dispose();return;}
+        const surface=monitor.screen.getObject3D('mesh');
+        surface.material.map?.dispose();
+        surface.material.dispose();
+        texture.colorSpace=THREE.SRGBColorSpace;
+        surface.material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});
+      };
+      if(monitor.screen.getObject3D('mesh'))apply();
+      else monitor.screen.addEventListener('object3dset',apply,{once:true});
+    };
+    const canvas=document.createElement('canvas');
+    canvas.width=768;
+    canvas.height=432;
+    const context=canvas.getContext('2d');
+    context.fillStyle='#151317';
+    context.fillRect(0,0,768,432);
+    context.fillStyle='#ffe2b7';
+    context.textAlign='center';
+    context.font='30px system-ui';
+    context.fillText(title,384,220,680);
+    commit(new THREE.CanvasTexture(canvas));
+    if(url)posterLoader.load(url,commit,undefined,()=>{});
+  }
   function videoMonitor(index,x,y,z,width){
     const height=width*.5625;
     box(x,y,z,width+.09,height+.08,.075,'#18171a',brushed);
-    const screen=mesh('a-plane',{x,y,z:z+.041},{width,height,material:'shader:flat; src:url('+videos[index][3]+');'});
+    const screen=mesh('a-plane',{x,y,z:z+.041},{width,height,material:'shader:flat; color:#151317;'});
     const videoSurface=mesh('a-plane',{x,y,z:z+.044},{width,height,visible:false,material:'shader:flat; color:#151317;'});
     screen.classList.add('record-fixture');
     const label=sign(videos[index][0],x,y-height/2-.11,z+.054,1.9);
     label.setAttribute('wrap-count',38);
     const monitor={screen,videoSurface,index,label};
     monitors.push(monitor);
+    setMonitorPoster(monitor,videos[index][0],videos[index][3]);
     screen.addEventListener('click',()=>monitorClick(monitor));
     box(x,y-height/2-.022,z+.043,.035,.01,.004,'#7ae0ba','emissive:#47a990;emissiveIntensity:.75');
   }
@@ -782,7 +814,7 @@ if(window.AFRAME){
       if(!item)return;
       monitor.defaultVideo=videoEntry(item);
       const poster=item.cover|| (item.youtubeId?'https://i.ytimg.com/vi/'+item.youtubeId+'/hqdefault.jpg':'');
-      monitor.screen.setAttribute('material',{shader:'flat',src:poster||'',color:poster?'#ffffff':'#151317'});
+      setMonitorPoster(monitor,item.title,poster);
       if(!monitor.texture)monitor.label.setAttribute('value',item.title);
     });
   };
