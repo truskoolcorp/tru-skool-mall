@@ -44,7 +44,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <a-entity position="2 2.8 2" light="type:point; intensity:5; decay:2; distance:9; color:#ffe5cb"></a-entity>
 </a-scene></div>
 <footer class="record-movement" aria-label="Movement controls"><div id="stick" aria-label="Drag to walk and turn"><span></span></div><details><summary>Arrow controls</summary><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></details></footer>
-<dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">TV controls</h2><p id="video-details"></p><label for="video-release">Choose a video</label> <select id="video-release"></select><div><button id="video-playback" type="button">Play</button> <button id="video-stop" type="button">Stop</button> <button id="video-detail-play" type="button">Watch in panel</button></div><p id="video-status" role="status"></p><video id="music-video" hidden crossorigin="anonymous" playsinline preload="none"></video><iframe id="youtube-player" title="YouTube music video" hidden allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a id="full-video" target="_blank" rel="noopener">Open full video</a></dialog>
+<dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">TV controls</h2><p id="video-details"></p><label for="video-release">Choose a video</label> <select id="video-release"></select><div><button id="video-playback" type="button">Play</button> <button id="video-stop" type="button">Stop</button> <button id="video-detail-play" type="button">Watch in panel</button></div><p id="video-status" role="status"></p><video id="music-video" hidden crossorigin="anonymous" playsinline preload="none"></video><iframe id="youtube-player" title="YouTube music video" hidden allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a id="full-video" target="_blank" rel="noopener">Open video</a> <a id="watch-full-video" target="_blank" rel="noopener" hidden>Watch full video</a></dialog>
 <dialog id="record-rack" aria-labelledby="rack-title"><form method="dialog"><button>Close</button></form><h2 id="rack-title">Browse the record bin</h2><p>Scroll or swipe through the tracks. Pick one to listen at the booth.</p><div id="rack-list" role="group" aria-label="Tracks"></div></dialog>
 <dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <button id="stop-listening">Stop preview</button> <a id="track-release">Open release in Apple Music</a><p role="status" id="track-status"></p></dialog>
 <dialog id="featured-settings" aria-labelledby="featured-title">
@@ -170,10 +170,10 @@ const fallbackUploads=[
 let activeVideos=[...videos,...fallbackUploads.map(([title,id,file])=>[
   title,file?'https://tru-skool-mall.vercel.app/media/record-store/'+file:'',
   'https://www.youtube.com/watch?v='+id,'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',
-  'THE Verse Alkemist',id
+  'THE Verse Alkemist',id,/teaser/i.test(title)
 ])];
 activeVideos.forEach(([title,source,,,artist,youtubeId],index)=>videoChoice.add(new Option((artist?artist+' · ':'')+title+(!source&&youtubeId?' · YouTube':''),index)));
-const videoEntry=entry=>[entry.title,entry.preview,entry.url.split('?')[0],entry.cover,entry.artist,entry.youtubeId];
+const videoEntry=entry=>[entry.title,entry.preview,entry.url,entry.cover,entry.artist,entry.youtubeId,entry.teaser,entry.fullVideoUrl];
 const monitors=[];
 let activeMonitor=null;
 let nowShowing=null;
@@ -228,6 +228,7 @@ function claimAudio(player){
   if(player!=='youtube')stopYouTube();
 }
 document.getElementById('full-video').addEventListener('click',()=>claimAudio('external'));
+document.getElementById('watch-full-video').addEventListener('click',()=>claimAudio('external'));
 function stopYouTube(){
   youtubePlayer.hidden=true;
   youtubePlayer.removeAttribute('src');
@@ -260,7 +261,12 @@ function describeVideo(item){
   document.getElementById('video-details').textContent=item[0]+(item[4]?' · '+item[4]:' · THE Verse Alkemist');
   const link=document.getElementById('full-video');
   link.href=item[2];
-  link.textContent=item[2].includes('distrokid.com')?'Open on DistroVid':item[5]?'Open on YouTube':'Open full video in Apple Music';
+  const teaser=item[6]||/teaser/i.test(item[0]);
+  link.textContent=teaser?(item[5]?'Watch teaser on YouTube':'Open teaser on platform'):
+    item[2].includes('distrokid.com')?'Open full video on DistroVid':item[5]?'Watch full video on YouTube':'Open full video in Apple Music';
+  const fullLink=document.getElementById('watch-full-video');
+  fullLink.hidden=!item[7];
+  if(item[7])fullLink.href=item[7];
   playback.hidden=!item[1];
   stopVideo.hidden=!item[1]&&!item[5];
   detailVideo.disabled=!item[1]&&!item[5];
