@@ -1,0 +1,53 @@
+:is(.mall-movement-pad, #mall-touch-controls, #tour-controls, footer.record-movement) {
+  position: fixed;
+  inset: auto auto max(.65rem, env(safe-area-inset-bottom)) max(.65rem, env(safe-area-inset-left));
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  gap: .45rem;
+  padding: .5rem;
+  max-width: calc(100vw - 1.8rem);
+  border-radius: .6rem;
+  background: #171310ed;
+  color: #fff3e1;
+  font: 14px system-ui, sans-serif;
+  user-select: none;
+  pointer-events: auto;
+}
+body:has(#mode-selector:not(.hidden)) #mall-touch-controls { display: none; }
+:is(.mall-movement-stick, #mall-joystick, #tour-stick, footer.record-movement #stick) {
+  position: relative;
+  box-sizing: border-box;
+  width: 82px;
+  height: 82px;
+  flex: 0 0 82px;
+  border: 1px solid #aa8b65;
+  border-radius: 50%;
+  background: #282018;
+  touch-action: none;
+}
+:is(.mall-movement-stick, #mall-joystick, #tour-stick, footer.record-movement #stick) > span {
+  position: absolute;
+  inset: 25px;
+  width: auto;
+  height: auto;
+  border-radius: 50%;
+  background: #a68a62;
+  pointer-events: none;
+}
+:is(.mall-movement-pad, #mall-touch-controls, #tour-controls, footer.record-movement) summary {
+  padding: .45rem;
+  cursor: pointer;
+}
+:is(.mall-movement-pad, #mall-touch-controls, #tour-controls, footer.record-movement) details[open] > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+:is(.mall-movement-pad, #mall-touch-controls, #tour-controls, footer.record-movement) details button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: .35rem .5rem;
+  touch-action: none;
+}
+#tour-controls > p { display: none; }

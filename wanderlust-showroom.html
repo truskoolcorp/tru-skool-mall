@@ -7,7 +7,7 @@
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.5.0/dist/aframe-extras.min.js" defer></script>
 <script src="js/visitor-footsteps.js?v=natural-footfalls" defer></script>
-<script src="js/brand-showroom.js?v=textured-fixtures" defer></script>
+<script src="js/brand-showroom.js?v=movement-pad" defer></script>
 <script src="js/chat-engine.js?v=concrete-rose-1" defer></script>
 <script src="js/voice-narration.js?v=mic-1" defer></script>
 <script src="js/voice-input.js?v=shared-voice-1" defer></script>
@@ -18,7 +18,7 @@
 <header><div><h1 id="brand-name">Wanderlust</h1><p id="brand-tagline">Roam Free. Stay Rooted.</p></div>
 <nav aria-label="Showroom navigation"><a id="return-link" href="index.html#wanderlust-exit">Back to Mall</a><a id="shop-link" href="https://wanderlustfashionstore.com/collections">Shop collection</a><button type="button" id="browse-collection">Browse collections</button></nav></header>
 <p id="showroom-status" role="status">Loading the showroom…</p>
-<a-scene renderer="antialias: true; colorManagement: true" background="color: #242025" loading-screen="enabled: false" xr-mode-ui="enabled: false">
+<a-scene renderer="antialias: true; colorManagement: true" background="color: #242025" loading-screen="enabled: false" xr-mode-ui="enabled: true">
 <a-entity id="showroom"></a-entity>
 <a-entity id="showroom-rig" visitor-footsteps position="0 0 7.5"><a-entity id="showroom-camera" camera look-controls="pointerLockEnabled: false" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .product-display; far: 20"></a-entity></a-entity>
 </a-scene>

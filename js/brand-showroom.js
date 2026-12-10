@@ -16,7 +16,13 @@
   const status = document.getElementById('showroom-status');
   const dialog = document.getElementById('collection');
   const list = document.getElementById('collection-list');
-  const controls = document.querySelectorAll('[data-walk], [data-turn], #reset-view');
+  const controlRoot = document.querySelector('.controls');
+  const controls = controlRoot.querySelectorAll('button');
+  let touchX=0, touchY=0;
+  const style=document.createElement('link');
+  style.rel='stylesheet';
+  style.href='/css/movement-pad.css?v=1';
+  document.head.append(style);
   const obstacles = [
     { x: -3.8, z: -1.4, w: 1.6, d: 1.3 }, { x: 3.8, z: -1.4, w: 1.6, d: 1.3 },
     { x: -3.8, z: -4.4, w: 1.6, d: 1.3 }, { x: 3.8, z: -4.4, w: 1.6, d: 1.3 },
@@ -172,6 +178,9 @@
     });
   });
 
+  import('/js/movement-pad.js?v=1').then(({mountMovementPad})=>{
+    mountMovementPad(controlRoot,(x,y)=>{touchX=x;touchY=y;},reset);
+  }).catch(()=>{});
   function entity(tag, attrs, parent = document.getElementById('showroom')) {
     const el = document.createElement(tag);
     Object.entries(attrs).forEach(([name, value]) => el.setAttribute(name, value));
@@ -535,8 +544,20 @@
       tick(time, delta) {
         if (!ready || dialog.open) { this.keys.clear(); return; }
         const k = this.keys, dt = Math.min(delta / 1000, .05);
-        const turn = Number(k.has('KeyA') || k.has('ArrowLeft')) - Number(k.has('KeyD') || k.has('ArrowRight'));
-        const step = Number(k.has('KeyW') || k.has('ArrowUp')) - Number(k.has('KeyS') || k.has('ArrowDown'));
+        let turn = Number(k.has('KeyA') || k.has('ArrowLeft')) - Number(k.has('KeyD') || k.has('ArrowRight')) - touchX;
+        let step = Number(k.has('KeyW') || k.has('ArrowUp')) - Number(k.has('KeyS') || k.has('ArrowDown')) - touchY;
+        const session=scene.renderer?.xr?.getSession();
+        for(const source of session?.inputSources||[]){
+          const axes=source.gamepad?.axes;
+          if(!axes||axes.length<2)continue;
+          const [x,y]=axes.slice(-2);
+          if(Math.hypot(x,y)<.18)continue;
+          turn-=x;
+          step-=y;
+          break;
+        }
+        turn=Math.max(-1,Math.min(1,turn));
+        step=Math.max(-1,Math.min(1,step));
         rig.object3D.rotation.y += turn * dt * 1.6;
         if (step) walk(step * dt * 2.4);
       },

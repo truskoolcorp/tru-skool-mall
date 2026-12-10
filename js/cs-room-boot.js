@@ -380,6 +380,30 @@
 
     scene.appendChild(rig);
 
+    const pad = document.createElement('div');
+    document.body.append(pad);
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = '/css/movement-pad.css?v=1';
+    document.head.append(style);
+    import('/js/movement-pad.js?v=1').then(({mountMovementPad}) => {
+      mountMovementPad(pad, (x, y) => {
+        const keys = rig.components['tank-controls']?.keys;
+        if (!keys) return;
+        keys.ArrowLeft = x < -.18;
+        keys.ArrowRight = x > .18;
+        keys.ArrowUp = y < -.18;
+        keys.ArrowDown = y > .18;
+      }, () => {
+        rig.object3D.position.set(spawnX, spawnY, spawnZ);
+        rig.object3D.rotation.set(0, 0, 0);
+        const look = cam.components['look-controls'];
+        if (look?.yawObject) look.yawObject.rotation.y = 0;
+        if (look?.pitchObject) look.pitchObject.rotation.x = 0;
+      });
+    }).catch(() => pad.remove());
+
+
     // ─── SPAWN FACING ───────────────────────────────────────────
     // tank-controls' init zeroes rig.position and rig.rotation in
     // its init handler. Default rig rotation y=0 means forward (-Z)
