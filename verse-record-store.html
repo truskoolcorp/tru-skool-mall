@@ -20,7 +20,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist">Back to Mall</a><button id="listen">Listening station</button><button id="console">DJ booth</button><a href="https://www.versealkemist.net/shop">Shop merch</a></header>
 <div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" vr-mode-ui="enabled:false">
 <a-entity id="shop"></a-entity>
-<a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
+<a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .record-fixture; far: 14" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
 <a-entity light="type:ambient; intensity:.85; color:#f6d5bd"></a-entity>
 <a-entity position="-2 2.8 -1" light="type:point; intensity:8; decay:2; distance:9; color:#ffbd80"></a-entity>
 <a-entity position="2 2.8 2" light="type:point; intensity:7; decay:2; distance:9; color:#ffc590"></a-entity>
@@ -80,32 +80,38 @@ if(window.AFRAME){
   for(let i=0;i<32;i++) box(-4.2+i*.27,1.6,-6.32,.095,3,.13,'#614234');
   sign('THE VERSE ALKEMIST',0,2.85,-6.12,8);
 
+  function interactive(fixture, title){
+    fixture.classList.add('record-fixture');
+    fixture.addEventListener('click',()=>openStation(title));
+  }
+
   const sleeves=['#732f45','#d08748','#3c4259','#c9a477','#52665d','#38252e'];
   for(const x of [-2.7,2.7]){
     for(const z of [.3,2.5]){
-      box(x,.49,z,1.28,.97,.94,'#674334');
+      interactive(box(x,.49,z,1.28,.97,.94,'#674334'),'Browse releases');
       box(x,.91,z+.46,1.26,.24,.055,'#94644d');
       for(let i=0;i<12;i++){
         const sleeve=box(x,1.04,z+.32-i*.057,1.02,.37,.025,sleeves[i%sleeves.length]);
         sleeve.setAttribute('rotation','-11 0 0');
+        interactive(sleeve,'Browse releases');
       }
     }
   }
   sign('BROWSE RELEASES',-2.7,1.55,2.2,2.8);
   sign('BROWSE RELEASES',2.7,1.55,2.2,2.8);
 
-  box(-2.25,.51,-3.35,1.55,1.02,.74,'#6e4937');
+  interactive(box(-2.25,.51,-3.35,1.55,1.02,.74,'#6e4937'),'Listening station');
   box(-2.25,1.05,-3.35,1.61,.08,.8,'#a27151');
   box(-2.25,1.34,-3.57,.62,.44,.055,'#181619');
   sign('LISTENING STATION',-2.25,1.41,-3.53,2.1);
   for(const x of [-2.83,-1.67]) box(x,1.22,-3.56,.23,.26,.23,'#202024');
 
-  box(1.45,.49,-3.35,3.05,.98,1.04,'#694633');
+  interactive(box(1.45,.49,-3.35,3.05,.98,1.04,'#694633'),'DJ booth · Pick a release');
   box(1.45,1.02,-3.35,3.17,.085,1.12,'#9b6b4c');
   for(const x of [.67,2.25]){
     box(x,1.12,-3.35,.72,.13,.73,'#15141c');
     disc(x,1.206,-3.36,.29,.038,'#746a64');
-    disc(x,1.23,-3.36,.26,.014,'#101014');
+    interactive(disc(x,1.23,-3.36,.26,.014,'#101014'),'DJ booth · Pick a release');
     disc(x,1.241,-3.36,.067,.012,'#965644');
     for(let i=0;i<3;i++) box(x-.23+i*.12,1.19,-3.02,.073,.023,.048,'#bc8969','emissive:#9f6548;emissiveIntensity:.35');
   }
