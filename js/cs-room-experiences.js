@@ -626,6 +626,30 @@
     }
     const width = bounds.max.x - bounds.min.x - .10;
     box(width, .05, .61, 0, .025, 0, well);
+    // A recessed grille behind the pans reads as part of the refrigerated well.
+    const grilleCanvas = document.createElement('canvas');
+    grilleCanvas.width = 512;
+    grilleCanvas.height = 32;
+    const grilleContext = grilleCanvas.getContext('2d');
+    grilleContext.fillStyle = '#60696d';
+    grilleContext.fillRect(0, 0, 512, 32);
+    grilleContext.fillStyle = '#202629';
+    for (let x = 5; x < 506; x += 11) {
+      grilleContext.beginPath();
+      grilleContext.roundRect(x, 6, 6, 20, 2);
+      grilleContext.fill();
+    }
+    const grilleMap = new THREE.CanvasTexture(grilleCanvas);
+    grilleMap.colorSpace = THREE.SRGBColorSpace;
+    const grille = new THREE.Mesh(new THREE.PlaneGeometry(width - .09, .071),
+      new THREE.MeshStandardMaterial({ map: grilleMap, metalness: .34, roughness: .52 }));
+    grille.rotation.x = -Math.PI / 2;
+    grille.position.set(0, .055, -.263);
+    rack.add(grille);
+    for (const x of [-width / 2, width / 2]) {
+      box(.017, .37, .019, x, .265, .265, steel).rotation.x = -.24;
+    }
+
     box(width, .024, .027, 0, .062, .299, steel);
     const front = box(width, .43, .012, 0, .28, .256, glass);
     front.rotation.x = -.24;
@@ -689,6 +713,22 @@
       const gelato = new THREE.Mesh(surface, new THREE.MeshStandardMaterial({
         vertexColors: true, roughness: .78,
       }));
+      // Fine inclusions give each flavor its own surface detail at counter distance.
+      const inclusion = new THREE.IcosahedronGeometry(.008, 0);
+      const inclusionColors = ['#7b723c', '#9c7658', '#95a644'];
+      const pieces = new THREE.InstancedMesh(inclusion,
+        new THREE.MeshStandardMaterial({ color: inclusionColors[index], roughness: .91 }), 26);
+      const transform = new THREE.Object3D();
+      for (let i = 0; i < pieces.count; i++) {
+        const vertex = (i * 181 + 91) % vertices.count;
+        transform.position.fromBufferAttribute(vertices, vertex);
+        transform.position.y += .003;
+        transform.scale.set(1 + .2 * Math.sin(i * 4), .42, .65);
+        transform.rotation.y = i * 2.4;
+        transform.updateMatrix();
+        pieces.setMatrixAt(i, transform.matrix);
+      }
+      gelato.add(pieces);
       gelato.name = label;
       gelato.position.set(x, .078, -.048);
       rack.add(gelato);
