@@ -80,19 +80,13 @@ if(window.AFRAME){
   const wood = 'src:/assets/showrooms/materials/wood-diff.jpg; normalMap:/assets/showrooms/materials/wood-nor_gl.jpg; normalScale:.22 .22; roughnessMap:/assets/showrooms/materials/wood-rough.jpg;';
   const plaster = 'src:/environment/wall-color.jpg; normalMap:/environment/wall-normal.jpg; normalScale:.2 .2; repeat:3 2;';
   const brass = 'metalness:.55; roughness:.37;';
-  box(0,-.08,0,9,.16,13,'#926d56',wood+'repeat:3 4;');
+  box(0,-.08,0,9,.16,13,'#926d56',wood+'repeat:3 4; roughness:.91; metalness:0;');
   box(0,3.8,0,9,.14,13,'#272126');
   box(0,1.9,-6.5,9,3.8,.2,'#241c25');
   for(const x of [-4.5,4.5]) box(x,1.9,0,.2,3.8,13,'#544147',plaster);
   box(0,1.9,6.5,9,3.8,.18,'#34272a');
   for(let i=0;i<32;i++) box(-4.2+i*.27,1.6,-6.32,.095,3,.13,'#a27959',wood+'repeat:1 2;');
   sign('THE VERSE ALKEMIST',0,2.85,-6.12,8);
-  artwork.forEach(([release,cover],index)=>{
-    const x=(index-1)*1.02;
-    box(x,2.08,-6.04,.71,.71,.09,'#241b20');
-    const display=mesh('a-plane',{x,y:2.08,z:-5.991},{width:.64,height:.64,material:'src:url('+cover+'); shader:flat; color:#eee0d5;'});
-    interactive(display,'Featured releases',release);
-  });
 
   function interactive(fixture, title, release){
     fixture.classList.add('record-fixture');
@@ -104,6 +98,12 @@ if(window.AFRAME){
     ['1817682598','https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/61/56/b3/6156b398-9013-25e4-d130-b3aa9af1026a/859707765718_cover.jpg/300x300bb.jpg'],
     ['1831961211','https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b7/2b/ac/b72bac40-8921-4eef-55c3-7022663795c8/859714175395_cover.jpg/300x300bb.jpg']
   ];
+  artwork.forEach(([release,cover],index)=>{
+    const x=(index-1)*1.02;
+    box(x,2.08,-6.04,.71,.71,.09,'#241b20');
+    const display=mesh('a-plane',{x,y:2.08,z:-5.991},{width:.64,height:.64,material:'src:url('+cover+'); shader:flat; color:#eee0d5;'});
+    interactive(display,'Featured releases',release);
+  });
   const shadowCanvas = document.createElement('canvas');
   shadowCanvas.width = shadowCanvas.height = 64;
   const shadowContext = shadowCanvas.getContext('2d');
