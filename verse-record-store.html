@@ -14,6 +14,7 @@ a,button,select{font:inherit;color:inherit;background:#322421;border:1px solid #
 dialog{background:#21191b;color:inherit;border:1px solid #a87d58;border-radius:.6rem;width:min(34rem,85vw)}
 #video-room video{display:block;width:100%;max-height:58vh;background:#000;margin:1rem 0} #video-release{max-width:100%}
 #record-rack{width:min(35rem,88vw);max-height:85dvh}
+.rack-results,.rack-filters{display:grid;gap:.45rem}.rack-filters input{min-width:0;background:#322421;color:inherit;border:1px solid #a87d58;padding:.55rem;font:inherit}.rack-filters[hidden]{display:none}
 #rack-list{max-height:56dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-snap-type:y proximity;padding:.45rem;display:grid;gap:.45rem}
 .rack-track{display:grid;grid-template-columns:64px 1fr;gap:.8rem;align-items:center;text-align:left;scroll-snap-align:start;min-height:75px}
 .rack-track img{width:64px;height:64px;object-fit:cover;box-shadow:0 3px 8px #0009}
@@ -50,7 +51,6 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <dialog id="record-rack" aria-labelledby="rack-title"><form method="dialog"><button>Close</button></form><h2 id="rack-title">Browse the record bin</h2><p>Scroll or swipe through the tracks. Pick one to listen at the booth.</p><div id="rack-list" role="group" aria-label="Tracks"></div></dialog>
 <dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <a id="track-release">Open release in Apple Music</a><p role="status" id="track-status"></p></dialog>
 <script>
-const tracksByRelease={"1817682598":[["Country Drip (City Flex)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7e/d1/5b/7ed15b83-de6b-d1b0-b7b2-24d22d54cda0/mzaf_7665570817913129075.plus.aac.p.m4a"]],"1831961211":[["Dream Heavy (Wounded Wing MIX)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/53/58/fe5358fc-cad5-30be-6721-6acc0b4b6cc5/mzaf_15987108875472513859.plus.aac.p.m4a"],["Dream Heavy (ReChorder MIX)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/38/a2/9d/38a29d08-21ec-f691-4baa-e6886871f2b1/mzaf_5243544571727009946.plus.aac.p.m4a"],["Dream Heavy (Alchemy MIX Part 2)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/f1/6a/fef16a3c-8c85-c5a4-9541-2393994ef6fd/mzaf_9283951668379560882.plus.aac.p.m4a"],["Dream Heavy (Alchemy MIX)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e4/f3/67/e4f367ae-478e-1a44-7bff-fd5ba3361145/mzaf_8215826759956621415.plus.aac.p.m4a"],["Dream Heavy (Ain't Done Yet)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ba/a4/51/baa45131-4ef4-f730-53ae-b5a62024dafe/mzaf_17032159958090474856.plus.aac.p.m4a"],["Dream Heavy (New Recipe MIX)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/08/4c/20/084c20ff-5c00-6fb5-c0fd-46401b86143e/mzaf_15835378880860001390.plus.aac.p.m4a"],["Dream Heavy (Jeep MIX)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c2/9b/99/c29b99d7-be9a-c097-88ad-28e4e3f135d8/mzaf_12709374743957412277.plus.aac.p.m4a"],["Dream Heavy (Blue Note MIX)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b4/6e/45/b46e45c3-12c6-aeb2-7d43-8bac766f4629/mzaf_16272226620989007857.plus.aac.p.m4a"],["Dream Heavy (Cracked out MIX)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c0/86/fa/c086faab-99de-1334-cd33-3a42a5e524ec/mzaf_3424264022982451607.plus.aac.p.m4a"],["Dream Heavy (Meet the Conductor MIX)","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/64/7f/49/647f4954-f908-3dcf-8b3b-f576afc71f84/mzaf_5354917412220660917.plus.aac.p.m4a"]],"1892237205":[["Gold from the Grit","https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2a/1d/da/2a1dda3b-bde0-7c76-a955-682099818bf3/mzaf_1489287617891464054.plus.aac.p.m4a"]]};
 const rackDialog=document.getElementById('record-rack');
 const rackList=document.getElementById('rack-list');
 const trackDialog=document.getElementById('track-player');
@@ -95,22 +95,45 @@ trackDialog.addEventListener('close',()=>{
   rackSelection?.focus();
 });
 document.getElementById('back-to-bin').onclick=()=>trackDialog.close();
+let catalogRequest;
+function loadCatalog(){
+  if(!catalogRequest){
+    catalogRequest=fetch('/api/record-catalog').then(response=>{
+      if(!response.ok)throw new Error('Catalog unavailable');
+      return response.json();
+    }).finally(()=>{catalogRequest=null;});
+  }
+  return catalogRequest;
+}
 const videos=[["Give and Take (Una Mas)","https://video-ssl.itunes.apple.com/itunes-assets/Video221/v4/21/ed/21/21ed21aa-2306-0ba4-2be1-b6e6034026d4/mzvf_3562771731613732295.640x480.h264lc.U.p.m4v","https://music.apple.com/us/music-video/give-and-take-una-mas/1825960872","https://is1-ssl.mzstatic.com/image/thumb/Video221/v4/e2/d6/1e/e2d61ea6-5b20-5c0a-e121-3cb2761f128e/Job8eb6cb84-58da-43a0-8905-28ce52a7c770-197115790-PreviewImage_preview_image_15000_video_sdr-Time1752189883827.png/300x300bb.jpg"],["Legacy in Transit (Oak Cliff Hustler Mix)","https://video-ssl.itunes.apple.com/itunes-assets/Video211/v4/11/ac/bf/11acbf32-d757-75d4-2542-17a51d167867/mzvf_10358386855055546682.640x480.h264lc.U.p.m4v","https://music.apple.com/us/music-video/legacy-in-transit-oak-cliff-hustler-mix/1831611476","https://is1-ssl.mzstatic.com/image/thumb/Video221/v4/76/02/71/76027176-3f3e-4e9b-c8c1-27183e9f5179/Jobc3f68aff-cf98-42da-834d-8c3ee31a13fb-199455243-PreviewImage_preview_image_15000_video_sdr-Time1754520894136.png/300x300bb.jpg"],["V.I.B.E. (Lyric Video)","https://video-ssl.itunes.apple.com/itunes-assets/Video221/v4/81/96/23/819623ad-a58b-6dc3-c699-0350a8253ead/mzvf_17528015956759194627.720w.h264lc.U.p.m4v","https://music.apple.com/us/music-video/v-i-b-e-lyric-video/1851055361","https://is1-ssl.mzstatic.com/image/thumb/Video211/v4/ea/ab/ef/eaabef51-e452-bc3f-da5a-b6c122494fde/Jobc2ad2d51-6bb0-4536-953f-98f943efe6f0-207927123-PreviewImage_preview_image_45000_video_sdr-Time1762379790317.png/300x300bb.jpg"]];
 const videoRoom=document.getElementById('video-room');
 const videoChoice=document.getElementById('video-release');
 const video=document.getElementById('music-video');
 videos.forEach(([title],index)=>videoChoice.add(new Option(title,index)));
+let activeVideos=videos;
 function selectVideo(){
-  const [title,source,full,poster]=videos[Number(videoChoice.value)];
+  const [title,source,full,poster]=activeVideos[Number(videoChoice.value)];
+  video.hidden=!source;
   video.setAttribute('aria-label',title);
   video.poster=poster;
-  video.src=source;
+  if(source)video.src=source;
+  else{video.removeAttribute('src');video.load();}
   document.getElementById('full-video').href=full;
 }
 function openVideo(index=0){
-  videoChoice.value=String(index);
+  const featured=videos[index];
+  videoChoice.value=String(Math.max(0,activeVideos.findIndex(item=>item[2]===featured[2])));
   selectVideo();
   videoRoom.showModal();
+  loadCatalog().then(({videos:feed})=>{
+    if(!videoRoom.open||!feed.length)return;
+    const selectedUrl=activeVideos[Number(videoChoice.value)]?.[2];
+    activeVideos=feed.map(item=>[item.title,item.preview,item.url.split('?')[0],item.cover,item.artist]);
+    videoChoice.replaceChildren(...activeVideos.map(([title,,, ,artist],i)=>new Option(artist+' · '+title,i)));
+    const selectedIndex=activeVideos.findIndex(item=>item[2]===selectedUrl);
+    videoChoice.value=String(Math.max(0,selectedIndex));
+    if(selectedIndex<0)selectVideo();
+  }).catch(()=>{});
 }
 document.getElementById('watch').onclick=()=>openVideo();
 videoChoice.addEventListener('change',selectVideo);
@@ -132,6 +155,13 @@ function openStation(title, release){
   document.getElementById('station').textContent=title;
   player.showModal();
   selectRecord();
+  loadCatalog().then(({releases})=>{
+    if(!player.open||!releases.length)return;
+    const current=record.value;
+    record.replaceChildren(...releases.map(item=>new Option(item.artist+' · '+item.title,item.id)));
+    if(releases.some(item=>item.id===current))record.value=current;
+    else selectRecord();
+  }).catch(()=>{});
 }
 document.getElementById('listen').onclick=()=>openStation('Listening station');
 document.getElementById('console').onclick=()=>openStation('DJ booth · Pick a release');
@@ -204,30 +234,95 @@ if(window.AFRAME){
     const display=mesh('a-plane',{x,y:2.08,z:-5.991},{width:.64,height:.64,material:'src:url('+cover+'); shader:flat; color:#eee0d5;'});
     interactive(display,'Featured releases',release);
   });
-  function openRack(preferred){
+  async function openRack(preferred){
     if(rackDialog.open)return;
-    const ordered=preferred?[...artwork.filter(([id])=>id===preferred),...artwork.filter(([id])=>id!==preferred)]:artwork;
-    rackList.replaceChildren();
-    for(const [release,cover] of ordered){
-      const album=Array.from(record.options).find(option=>option.value===release)?.textContent;
-      for(const [title,source] of tracksByRelease[release]||[]){
+    rackDialog.showModal();
+    const status=document.createElement('p');
+    status.setAttribute('role','status');
+    status.textContent='Loading the latest releases…';
+    rackList.replaceChildren(status);
+    let catalog;
+    try{catalog=await loadCatalog();}catch{
+      status.textContent='The live catalog could not load. Close and reopen the bin to try again.';
+      return;
+    }
+    if(!rackDialog.open)return;
+    const search=document.createElement('input');
+    search.type='search';
+    search.placeholder='Search releases or artists';
+    search.setAttribute('aria-label','Search releases or artists');
+    const filter=document.createElement('select');
+    filter.setAttribute('aria-label','Filter by artist');
+    filter.add(new Option('All artists',''));
+    catalog.artists.forEach(name=>filter.add(new Option(name,name)));
+    const controls=document.createElement('div');
+    controls.className='rack-filters';
+    controls.append(search,filter);
+    const results=document.createElement('div');
+    results.className='rack-results';
+    rackList.replaceChildren(controls,status,results);
+    const releases=[...catalog.releases];
+    if(preferred)releases.sort((a,b)=>Number(b.id===preferred)-Number(a.id===preferred));
+    function showReleases(){
+      const query=search.value.trim().toLowerCase();
+      const matches=releases.filter(item=>(!filter.value||[item.artist,item.rosterArtist].includes(filter.value))
+        && (!query||[item.title,item.artist,item.rosterArtist].some(value=>value.toLowerCase().includes(query))));
+      status.textContent=matches.length+' releases'+(catalog.partial?' · Some feeds are temporarily unavailable':'');
+      results.replaceChildren();
+      for(const item of matches){
         const button=document.createElement('button');
         button.type='button';
         button.className='rack-track';
         const image=new Image(64,64);
-        image.src=cover;
+        image.loading='lazy';
+        if(item.cover)image.src=item.cover;
         image.alt='';
-        const text=document.createElement('span');
-        text.textContent=title;
+        const label=document.createElement('span');
+        label.textContent=item.title;
         const detail=document.createElement('small');
-        detail.textContent=album+' · Preview';
-        text.append(detail);
-        button.append(image,text);
-        button.onclick=()=>playTrack(title,source,release,button);
-        rackList.append(button);
+        detail.textContent=item.artist;
+        label.append(detail);
+        button.append(image,label);
+        button.onclick=()=>showTracks(item);
+        results.append(button);
       }
     }
-    rackDialog.showModal();
+    async function showTracks(item){
+      const back=document.createElement('button');
+      back.type='button';
+      back.textContent='All releases';
+      back.onclick=()=>{controls.hidden=false;showReleases();};
+      const title=document.createElement('h3');
+      title.textContent=item.title;
+      controls.hidden=true;
+      results.replaceChildren(back,title);
+      status.textContent='Loading tracks…';
+      rackList.scrollTop=0;
+      try{
+        const response=await fetch('/api/record-catalog?release='+encodeURIComponent(item.id));
+        if(!response.ok)throw new Error('Tracks unavailable');
+        const {tracks}=await response.json();
+        if(!title.isConnected)return;
+        status.textContent=tracks.length?tracks.length+' tracks':'No track previews were returned.';
+        for(const [name,source] of tracks){
+          const button=document.createElement('button');
+          button.type='button';
+          button.textContent=name+(source?' · Preview':' · Open in Apple Music');
+          button.onclick=()=>{
+            if(source)playTrack(name,source,item.id,button);
+            else location.assign('https://music.apple.com/us/album/'+item.id);
+          };
+          results.append(button);
+        }
+      }catch{if(title.isConnected)status.textContent='Tracks are temporarily unavailable.';}
+      const link=document.createElement('a');
+      link.href='https://music.apple.com/us/album/'+item.id;
+      link.textContent='Open release in Apple Music';
+      results.append(link);
+    }
+    search.addEventListener('input',showReleases);
+    filter.addEventListener('change',showReleases);
+    showReleases();
     rackList.scrollTop=0;
   }
   const shadowCanvas = document.createElement('canvas');
