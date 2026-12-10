@@ -761,6 +761,16 @@
     );
     sign.position.set(0, -.19, bounds.max.z - center.z + .015);
     rack.add(sign);
+    new THREE.TextureLoader().load('/assets/brand/cold-stoned-sign.webp', texture => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const logo = new THREE.Mesh(
+        new THREE.PlaneGeometry(.54, .54),
+        new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .12, toneMapped: false })
+      );
+      logo.name = 'Cold Stoned Gelato counter logo';
+      logo.position.set(0, -.60, bounds.max.z - center.z + .016);
+      rack.add(logo);
+    });
     scene.object3D.add(rack);
     sign.updateWorldMatrix(true, false);
     exhibits.push({
