@@ -179,12 +179,16 @@
         root.appendChild(part);
       }
       const bronze = 'color:#75513a; metalness:.45; roughness:.43';
+      const fascia = 'src: assets/showrooms/materials/plaster-diff.jpg; color:#514249; roughness:.88';
+      storefrontPart('-3.45 1.65 2.01', 3.42, 3.3, .24, fascia);
+      storefrontPart('3.45 1.65 2.01', 3.42, 3.3, .24, fascia);
+      storefrontPart('0 3.53 2.01', 10.32, .48, .24, fascia);
       storefrontPart('-1.68 1.3 2.03', .15, 2.6, .18, bronze);
       storefrontPart('1.68 1.3 2.03', .15, 2.6, .18, bronze);
       storefrontPart('0 2.85 2.03', 3.55, .55, .18, 'color:#251b23; roughness:.8');
       storefrontPart('0 .012 2.03', 3.4, .024, .72, bronze);
       text.setAttribute('position', '0 2.94 2.13');
-      sub.setAttribute('position', '0 2.72 2.13');
+      sub.setAttribute('position', '0 2.76 2.18');
       strip.setAttribute('position', '0 2.56 2.13');
       strip.setAttribute('width', '3.45');
       strip.setAttribute('depth', '0.04');
