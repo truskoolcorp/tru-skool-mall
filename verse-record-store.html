@@ -157,8 +157,22 @@ const videos=[["Give and Take (Una Mas)","https://video-ssl.itunes.apple.com/itu
 const videoRoom=document.getElementById('video-room');
 const videoChoice=document.getElementById('video-release');
 const video=document.getElementById('music-video');
-videos.forEach(([title],index)=>videoChoice.add(new Option(title,index)));
-let activeVideos=videos;
+const fallbackUploads=[
+  ['Hit Em (Official Music Video)','ZYA0r9JM6eA'],
+  ['Beside Me — Official MV Teaser','XzaJHXcl-ok'],
+  ['None of ‘Em - Official Music Video Teaser','Wa5JkaDX1Ww'],
+  ['Hold My Drink! (Official Music Video)','zToK959Vwc8'],
+  ['Tapped In (Official Music Video)','1trSWRb1CyA','tapped-in.mp4'],
+  ['Blowin in the Breeze @ Smokey’s','YRx-qruG6SY'],
+  ['Bye Felicia Music Video Teaser v2','y-z4py7zZ1A','bye-felicia.mp4'],
+  ['No Soy De Aqui (Video Teaser)','G1LrFFrMJ2A','no-soy-de-aqui-teaser.mp4'],
+];
+let activeVideos=[...videos,...fallbackUploads.map(([title,id,file])=>[
+  title,file?'https://tru-skool-mall.vercel.app/media/record-store/'+file:'',
+  'https://www.youtube.com/watch?v='+id,'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',
+  'THE Verse Alkemist',id
+])];
+activeVideos.forEach(([title,source,,,artist,youtubeId],index)=>videoChoice.add(new Option((artist?artist+' · ':'')+title+(!source&&youtubeId?' · YouTube':''),index)));
 const videoEntry=entry=>[entry.title,entry.preview,entry.url.split('?')[0],entry.cover,entry.artist,entry.youtubeId];
 const monitors=[];
 let activeMonitor=null;
