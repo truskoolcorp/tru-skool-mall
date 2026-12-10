@@ -290,6 +290,30 @@
     placeView(spawn, arrivalYaw);
   }
 
+  const websiteOrigins = new Set(['https://www.cafe-sativa.com', 'https://cafe-sativa.com']);
+  if (document.referrer) {
+    const referrer = new URL(document.referrer);
+    if (websiteOrigins.has(referrer.origin)) {
+      const roomPages = new Map([
+        ['stage', '/stage'], ['show-kitchen', '/kitchen'], ['main-lounge-bar', '/bar'],
+        ['cigar-lounge', '/cigar-lounge'], ['gallery', '/gallery'], ['at-the-table', '/at-the-table'],
+        ['cold-stoned', '/cold-stoned'], ['beach-courtyard', '/venue'],
+      ]);
+      const query = new URLSearchParams(location.search);
+      if (query.get('resume') !== '1') {
+        const returnLink = document.createElement('a');
+        returnLink.href = new URL(roomPages.get(query.get('room')) || '/', referrer).href;
+        returnLink.textContent = 'Back to website';
+        returnLink.addEventListener('click', event => {
+          if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || history.length < 2) return;
+          event.preventDefault();
+          history.back();
+        });
+        document.querySelector('.tour-header a')?.before(returnLink);
+      }
+    }
+  }
+
   const roomStops = new Map([
     ['gallery', { x: 3.75, z: -17, yaw: 0 }],
     ['stage', { x: 6, z: -8.7, yaw: Math.PI }],
@@ -787,7 +811,8 @@
     requestAnimationFrame(() => requestAnimationFrame(() => {
       clearTimeout(timeout);
       ready = true;
-      const requestedRoom = new URLSearchParams(location.search).get('room');
+      const query = new URLSearchParams(location.search);
+      const requestedRoom = query.get('resume') === '1' ? null : query.get('room');
       if (requestedRoom && roomStops.has(requestedRoom)) {
         document.dispatchEvent(new CustomEvent('cs-room-jump', { detail: requestedRoom, cancelable: true }));
       }

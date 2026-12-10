@@ -238,7 +238,9 @@
     for (const [label, path] of room.links) {
       const link = document.createElement('a');
       link.textContent = label;
-      link.href = site + path;
+      const destination = new URL(path, site);
+      destination.searchParams.set('returnTo3d', '1');
+      link.href = destination.href;
       link.addEventListener('click', event => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !rooms.includes(room)) return;
         try {
@@ -249,7 +251,7 @@
     }
     if (room.links.length) {
       const hint = document.createElement('p');
-      hint.textContent = 'Use your browser’s Back button to return to the 3D walkthrough.';
+      hint.textContent = 'Use Return to 3D on the website to come back to this spot.';
       actions.append(hint);
     }
     if (rooms.includes(room)) {
@@ -369,10 +371,9 @@
     moveHumidor(false);
   });
 
-  const requestedRoom = new URLSearchParams(location.search).get('room');
   const returnRoom = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
     ? history.state?.returnToTourRoom : null;
-  const linkedRoom = rooms.find(room => roomSlug(room) === (returnRoom || requestedRoom));
+  const linkedRoom = rooms.find(room => roomSlug(room) === returnRoom);
   if (linkedRoom) open(() => showRoom(linkedRoom));
 
   if (!window.AFRAME) return;
