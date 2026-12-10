@@ -21,7 +21,7 @@
   <!-- 8th Wall Engine — uncomment when deploying with AR mode -->
   <!-- <script async src="./xr/xr.js" data-preload-chunks="slam"></script> -->
 
-  <link rel="stylesheet" href="css/ui.css?v=phone-layout">
+  <link rel="stylesheet" href="css/ui.css?v=compact-mall">
   <link rel="stylesheet" href="css/product-panel.css">
 <link rel="stylesheet" href="css/guided-tours.css">
 <link rel="stylesheet" href="css/voice-input.css">
@@ -75,17 +75,20 @@
       <button id="btn-mode" class="hud-btn" onclick="showModeSelector()" title="Switch Mode">⚙</button>
     </div>
     <nav id="verse-arrival-actions" class="hidden" aria-label="THE Verse Alkemist music and merchandise" style="pointer-events:auto">
-      <a class="hud-btn" style="display:inline-flex;width:auto;padding:0 .8rem;border-radius:22px;text-decoration:none;font-size:.875rem" href="https://www.versealkemist.net/music">Explore music</a>
+      <a class="hud-btn verse-web-link" style="display:inline-flex;width:auto;padding:0 .8rem;border-radius:22px;text-decoration:none;font-size:.875rem" href="https://www.versealkemist.net/music">Explore music</a>
       <a class="hud-btn" style="display:inline-flex;width:auto;padding:0 .8rem;border-radius:22px;text-decoration:none;font-size:.875rem" href="verse-record-store.html">Enter record store</a>
-      <a class="hud-btn" style="display:inline-flex;width:auto;padding:0 .8rem;border-radius:22px;text-decoration:none;font-size:.875rem" href="https://www.versealkemist.net/shop">Shop merch</a>
+      <a class="hud-btn verse-web-link" style="display:inline-flex;width:auto;padding:0 .8rem;border-radius:22px;text-decoration:none;font-size:.875rem" href="https://www.versealkemist.net/shop">Shop merch</a>
     </nav>
   </div>
 
   <div id="mall-touch-controls" role="group" aria-label="Mall movement">
+    <div id="mall-joystick" aria-label="Drag to walk and turn"><span></span></div>
+    <details><summary>Arrow controls</summary><div>
     <button type="button" class="hud-btn" data-mall-key="ArrowLeft" aria-label="Turn left">↶</button>
     <button type="button" class="hud-btn" data-mall-key="ArrowUp" aria-label="Walk forward">↑</button>
     <button type="button" class="hud-btn" data-mall-key="ArrowDown" aria-label="Walk backward">↓</button>
     <button type="button" class="hud-btn" data-mall-key="ArrowRight" aria-label="Turn right">↷</button>
+    </div></details>
   </div>
 
   <!-- Mini-map -->
@@ -749,12 +752,12 @@ AFRAME.registerComponent('fix-avatar', {
 
 <script src="js/loading-screen.js"></script>
 <script src="js/voice-input.js?v=shared-voice-1"></script>
-<script src="js/mall-core.js?v=record-store-exit"></script>
+<script src="js/mall-core.js?v=mall-joystick"></script>
 <script src="js/brand-showroom-entrances.js?v=record-store"></script>
 <script src="js/guide-system.js?v=concrete-rose-1"></script>
 <script src="js/chat-engine.js?v=concrete-rose-1"></script>
 <script src="js/voice-narration.js?v=mic-1"></script>
-<script src="js/product-catalog.js?v=store-product-links"></script>
+<script src="js/product-catalog.js?v=record-storefront"></script>
 <script src="js/ambient-audio.js?v=no-synth-hum"></script>
 <script src="js/wayfinding.js"></script>
 <script src="js/texture-generator.js"></script>
