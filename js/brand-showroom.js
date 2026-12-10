@@ -64,7 +64,7 @@
   let showingSaved = false;
   let selectedProductId;
 
-  window.addEventListener('pagehide', () => {
+  function saveReturnVisit() {
     if (!ready) return;
     const { x, z } = rig.object3D.position;
     const look = camera.components['look-controls'];
@@ -76,7 +76,13 @@
         panelOpen: dialog.open, selectedProductId, showingSaved,
       } }, '');
     } catch { /* The browser may restrict history updates during navigation. */ }
-  });
+  }
+  window.addEventListener('pagehide', saveReturnVisit);
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href]');
+    if (link && !link.target && !link.hasAttribute('download') && !event.ctrlKey &&
+        !event.metaKey && !event.shiftKey && !event.altKey) saveReturnVisit();
+  }, true);
   const savedButton = document.createElement('button');
   savedButton.type = 'button';
   savedButton.textContent = 'Saved products';
