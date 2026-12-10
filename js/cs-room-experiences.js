@@ -239,9 +239,18 @@
       const link = document.createElement('a');
       link.textContent = label;
       link.href = site + path;
-      link.target = '_blank';
-      link.rel = 'noopener';
+      link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !rooms.includes(room)) return;
+        try {
+          history.replaceState({ ...history.state, returnToTourRoom: roomSlug(room) }, '');
+        } catch { /* Browser Back still returns to the saved walkthrough position. */ }
+      });
       actions.append(link);
+    }
+    if (room.links.length) {
+      const hint = document.createElement('p');
+      hint.textContent = 'Use your browser’s Back button to return to the 3D walkthrough.';
+      actions.append(hint);
     }
     if (rooms.includes(room)) {
       const roomUrl = new URL(location.pathname, location.origin);
@@ -361,7 +370,9 @@
   });
 
   const requestedRoom = new URLSearchParams(location.search).get('room');
-  const linkedRoom = rooms.find(room => roomSlug(room) === requestedRoom);
+  const returnRoom = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+    ? history.state?.returnToTourRoom : null;
+  const linkedRoom = rooms.find(room => roomSlug(room) === (returnRoom || requestedRoom));
   if (linkedRoom) open(() => showRoom(linkedRoom));
 
   if (!window.AFRAME) return;
