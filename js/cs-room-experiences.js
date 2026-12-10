@@ -783,6 +783,25 @@
     const counter = model.getObjectByName('Cold_Stoned_display_counter');
     if (counter) mountGelatoCase(model, counter);
 
+    const lettering = model.getObjectByName('COLD_STONED001_signage');
+    if (lettering) {
+      new THREE.TextureLoader().load('/assets/brand/cold-stoned-wordmark.webp', texture => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const bounds = new THREE.Box3().setFromObject(lettering);
+        const ratio = texture.image.width / texture.image.height;
+        const height = Math.min(.60, 2.65 / ratio);
+        const wordmark = new THREE.Mesh(
+          new THREE.PlaneGeometry(height * ratio, height),
+          new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .50, toneMapped: false })
+        );
+        wordmark.name = 'Cold Stoned back-wall wordmark';
+        bounds.getCenter(wordmark.position);
+        wordmark.position.z = bounds.max.z + .006;
+        scene.object3D.add(wordmark);
+        lettering.visible = false;
+      });
+    }
+
     const door = model.getObjectByName('Humidor_glass_door');
     if (!door) return;
     humidorDoor = door;
