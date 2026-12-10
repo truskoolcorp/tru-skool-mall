@@ -392,6 +392,22 @@
   ];
   const exhibits = [];
   const sightlineGeometry = [];
+  const pickingGeometry = [];
+  const occlusionPoint = new THREE.Vector3();
+  const occlusionHits = [];
+
+  function isOccluded(ray, geometry, distance, ignore) {
+    ray.far = Math.max(0, distance - .025);
+    return geometry.some(({ object, bounds }) => {
+      if (!object.visible || object === ignore ||
+          !ray.ray.intersectBox(bounds, occlusionPoint) ||
+          occlusionPoint.distanceToSquared(ray.ray.origin) > ray.far * ray.far &&
+            !bounds.containsPoint(ray.ray.origin)) return false;
+      occlusionHits.length = 0;
+      ray.intersectObject(object, false, occlusionHits);
+      return occlusionHits.length > 0;
+    });
+  }
   let mounted = false;
 
   function makeLabel(room, index, artwork, activate = () => open(() => showRoom(room))) {
@@ -746,8 +762,14 @@
     mounted = true;
     model.updateWorldMatrix(true, true);
     model.traverse(object => {
-      if (!object.isMesh || !/wall|partition|divider|facade|façade|glazing|exterior|guest.spine.to|lounge.to|vip.to|display.wall/i.test(object.name)) return;
-      sightlineGeometry.push({ object, bounds: new THREE.Box3().setFromObject(object) });
+      if (!object.isMesh || !object.geometry) return;
+      if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
+      const bounds = object.geometry.boundingBox.clone().applyMatrix4(object.matrixWorld);
+      const entry = { object, bounds };
+      pickingGeometry.push(entry);
+      if (/wall|partition|divider|facade|façade|glazing|exterior|guest.spine.to|lounge.to|vip.to|display.wall/i.test(object.name)) {
+        sightlineGeometry.push(entry);
+      }
     });
     mountCounterFixtures(model);
     mountGalleryCollection(model);
@@ -813,8 +835,15 @@
     const ray = new THREE.Raycaster();
     let press;
     let hovered;
+    let hoverTimer;
+    let hoverPoint;
+    function cancelHover() {
+      clearTimeout(hoverTimer);
+      hoverTimer = undefined;
+      hoverPoint = undefined;
+    }
 
-    function hitExhibit(event) {
+    function hitExhibit(event, accurate) {
       if (dialog.open || !scene.camera) return;
       const bounds = canvas.getBoundingClientRect();
       pointer.set(
@@ -822,13 +851,12 @@
         1 - (event.clientY - bounds.top) / bounds.height * 2
       );
       ray.setFromCamera(pointer, scene.camera);
+      ray.far = 8;
       const visible = exhibits.filter(exhibit => !exhibit.marker.hidden);
       const hit = ray.intersectObjects(visible.map(exhibit => exhibit.face), false)[0];
       if (!hit) return;
       // Do not select displays through the room walls or furniture.
-      const model = venue.getObject3D('mesh');
-      const obstruction = model && ray.intersectObject(model, true).find(entry => entry.object.visible);
-      if (obstruction && obstruction.distance < hit.distance - .025) return;
+      if (isOccluded(ray, accurate ? pickingGeometry : sightlineGeometry, hit.distance, hit.object)) return;
       return visible.find(exhibit => exhibit.face === hit.object);
     }
 
@@ -840,27 +868,40 @@
       canvas.style.cursor = hovered ? 'pointer' : '';
     }
 
-    canvas.addEventListener('pointermove', event => setHover(hitExhibit(event)));
+    canvas.addEventListener('pointermove', event => {
+      if (press || event.buttons || event.pointerType !== 'mouse') return;
+      hoverPoint = { clientX: event.clientX, clientY: event.clientY };
+      if (hoverTimer !== undefined) return;
+      hoverTimer = setTimeout(() => {
+        hoverTimer = undefined;
+        if (hoverPoint && !press) setHover(hitExhibit(hoverPoint, false));
+      }, 70);
+    }, { passive: true });
     canvas.addEventListener('pointerleave', () => {
+      cancelHover();
       setHover(undefined);
       press = null;
     });
     canvas.addEventListener('pointercancel', () => { press = null; });
     canvas.addEventListener('pointerdown', event => {
       if (event.button !== 0) return;
-      const exhibit = hitExhibit(event);
-      if (exhibit) press = { event, exhibit };
-    });
+      cancelHover();
+      setHover(undefined);
+      press = { clientX: event.clientX, clientY: event.clientY, pointerId: event.pointerId };
+    }, { passive: true });
     canvas.addEventListener('pointerup', event => {
       const start = press;
       press = null;
-      if (start?.event.pointerId === event.pointerId &&
-          Math.hypot(event.clientX - start.event.clientX, event.clientY - start.event.clientY) < 7 &&
-          hitExhibit(event) === start.exhibit) {
-        if (start.exhibit.activate) start.exhibit.activate();
-        else open(() => showRoom(start.exhibit.room));
-      }
-    });
+      if (start?.pointerId !== event.pointerId ||
+          Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) >= 7) return;
+      const point = { clientX: event.clientX, clientY: event.clientY };
+      requestAnimationFrame(() => {
+        const exhibit = hitExhibit(point, true);
+        if (!exhibit) return;
+        if (exhibit.activate) exhibit.activate();
+        else open(() => showRoom(exhibit.room));
+      });
+    }, { passive: true });
   }
 
   if (scene.canvas) enableExhibitPointer();
@@ -979,12 +1020,11 @@
       transform.fromArray(pose.transform.matrix).premultiply(rig.matrixWorld);
       ray.ray.origin.setFromMatrixPosition(transform);
       ray.ray.direction.set(0, 0, -1).transformDirection(transform);
+      ray.far = 4;
       const targets = panel?.visible ? [humidorDoor, panel] : [humidorDoor];
       const target = ray.intersectObjects(targets, false)[0];
       if (!target) return;
-      const model = venue.getObject3D('mesh');
-      const obstruction = model && ray.intersectObject(model, true).find(entry => entry.object.visible);
-      if (obstruction && obstruction.distance < target.distance - .025) return;
+      if (isOccluded(ray, pickingGeometry, target.distance, humidorDoor)) return;
       if (target.object === panel && target.uv) {
         const offset = (1 - target.uv.y) * panelHeight - rowStart;
         const row = Math.floor(offset / rowStep);
@@ -1022,10 +1062,12 @@
       this.eye = new THREE.Vector3();
       this.direction = new THREE.Vector3();
       this.facing = new THREE.Vector3();
-      this.hit = new THREE.Vector3();
+      this.nextUpdate = 0;
       this.sightline = new THREE.Raycaster();
     },
-    tick() {
+    tick(time) {
+      if (time < this.nextUpdate) return;
+      this.nextUpdate = time + 33;
       const camera = scene.camera;
       const canvas = scene.canvas;
       if (!camera || !canvas) return;
@@ -1048,12 +1090,7 @@
         }
         const distance = this.direction.length();
         this.sightline.set(this.eye, this.direction.normalize());
-        this.sightline.far = Math.max(0, distance - .04);
-        marker.hidden = sightlineGeometry.some(({ object, bounds: box }) =>
-          object.visible && this.sightline.ray.intersectBox(box, this.hit) &&
-          this.hit.distanceToSquared(this.eye) < this.sightline.far ** 2 &&
-          this.sightline.intersectObject(object, false).length > 0
-        );
+        marker.hidden = isOccluded(this.sightline, sightlineGeometry, distance, face);
         if (marker.hidden) continue;
         marker.classList.toggle('is-nearby', distance <= 4);
         marker.style.left = bounds.left + (x + 1) * bounds.width / 2 + 'px';
