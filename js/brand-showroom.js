@@ -119,7 +119,7 @@
     if (!dialog.open) dialog.showModal();
     list.scrollTop = 0;
     dialog.scrollTop = 0;
-    if (selected) list.querySelector('article:not([hidden]) a')?.focus({ preventScroll: true });
+    if (selected) list.querySelector('article:not([hidden]) [data-product-action]')?.focus({ preventScroll: true });
     else document.getElementById('close-collection').focus({ preventScroll: true });
   }
   document.getElementById('browse-collection').addEventListener('click', () => openCollection());
@@ -466,6 +466,7 @@
       image.src = product.image; image.alt = product.name; image.width = 300; image.height = 300;
       const name = document.createElement('h3'); name.textContent = product.name;
       const link = document.createElement('a'); link.href = product.url; link.textContent = product.linkLabel || 'View product in store';
+      link.dataset.productAction = '';
       card.append(image, name);
       if (product.id === 'ff-0') {
         const detail = document.createElement('p');
@@ -483,6 +484,30 @@
         link.textContent = 'Choose your size in store';
       }
       card.append(link);
+      if (product.id !== 'ff-0') {
+        const photo = document.createElement('a');
+        photo.href = product.image;
+        photo.textContent = 'View larger photo';
+        card.append(photo);
+      }
+      if (navigator.clipboard?.writeText) {
+        const share = document.createElement('button');
+        share.type = 'button';
+        share.textContent = 'Copy showroom link';
+        const shareStatus = document.createElement('span');
+        shareStatus.setAttribute('role', 'status');
+        share.addEventListener('click', async () => {
+          const url = new URL(location.pathname, location.origin);
+          url.searchParams.set('product', product.id);
+          try {
+            await navigator.clipboard.writeText(url.href);
+            shareStatus.textContent = 'Link copied.';
+          } catch {
+            shareStatus.textContent = 'Could not copy the link.';
+          }
+        });
+        card.append(share, shareStatus);
+      }
       const fittingOptions = {
         'ff-0': [['faithfully-faded-jersey', 'Try it on']],
         'cr-0': [['concrete-rose-cream', 'Try it on']],
