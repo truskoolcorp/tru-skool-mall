@@ -35,7 +35,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <link rel="stylesheet" href="/css/movement-pad.css?v=1">
 </head>
 <body>
-<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="console">DJ booth</button><button id="watch">Music videos</button><a href="https://www.versealkemist.net/shop">Shop merch</a><button id="manage-featured" hidden>Manage displays</button></header>
+<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="now-listening" hidden>Now playing</button><button id="console">DJ booth</button><button id="watch">Music videos</button><a href="https://www.versealkemist.net/shop">Shop merch</a><button id="manage-featured" hidden>Manage displays</button></header>
 <div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-entity id="shop"></a-entity>
 <a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .record-fixture; far: 14" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
@@ -46,7 +46,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <footer class="record-movement" aria-label="Movement controls"><div id="stick" aria-label="Drag to walk and turn"><span></span></div><details><summary>Arrow controls</summary><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></details></footer>
 <dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">TV controls</h2><p id="video-details"></p><label for="video-release">Choose a video</label> <select id="video-release"></select><div><button id="video-playback" type="button">Play</button> <button id="video-stop" type="button">Stop</button> <button id="video-detail-play" type="button">Watch in panel</button></div><p id="video-status" role="status"></p><video id="music-video" hidden crossorigin="anonymous" playsinline preload="none"></video><iframe id="youtube-player" title="YouTube music video" hidden allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a id="full-video" target="_blank" rel="noopener">Open full video</a></dialog>
 <dialog id="record-rack" aria-labelledby="rack-title"><form method="dialog"><button>Close</button></form><h2 id="rack-title">Browse the record bin</h2><p>Scroll or swipe through the tracks. Pick one to listen at the booth.</p><div id="rack-list" role="group" aria-label="Tracks"></div></dialog>
-<dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <a id="track-release">Open release in Apple Music</a><p role="status" id="track-status"></p></dialog>
+<dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <button id="stop-listening">Stop preview</button> <a id="track-release">Open release in Apple Music</a><p role="status" id="track-status"></p></dialog>
 <dialog id="featured-settings" aria-labelledby="featured-title">
 <form method="dialog"><button>Close</button></form>
 <h2 id="featured-title">Featured displays</h2>
@@ -65,10 +65,22 @@ const rackList=document.getElementById('rack-list');
 const trackDialog=document.getElementById('track-player');
 const trackAudio=document.getElementById('track-audio');
 const trackStatus=document.getElementById('track-status');
+const nowListening=document.getElementById('now-listening');
+nowListening.onclick=()=>{if(!trackDialog.open)trackDialog.showModal();};
+document.getElementById('stop-listening').onclick=()=>{
+  trackAudio.pause();
+  trackAudio.currentTime=0;
+};
+trackAudio.addEventListener('play',()=>{
+  nowListening.hidden=false;
+  nowListening.textContent='Now playing: '+document.getElementById('track-title').textContent;
+});
+trackAudio.addEventListener('pause',()=>{nowListening.textContent='Track controls';});
+window.addEventListener('pagehide',()=>trackAudio.pause());
 let rackSelection, returnFromBooth;
 function playTrack(title,source,release,button){
   rackSelection=button;
-  if(!video.paused)video.pause();
+  if(!video.paused&&!video.muted)video.pause();
   rackDialog.close();
   const rig=document.getElementById('rig');
   const look=document.getElementById('view').components?.['look-controls'];
@@ -96,15 +108,14 @@ function playTrack(title,source,release,button){
   });
 }
 trackDialog.addEventListener('close',()=>{
-  trackAudio.pause();
-  trackAudio.removeAttribute('src');
-  trackAudio.load();
   returnFromBooth?.();
   returnFromBooth=undefined;
-  rackDialog.showModal();
-  rackSelection?.focus();
 });
-document.getElementById('back-to-bin').onclick=()=>trackDialog.close();
+document.getElementById('back-to-bin').onclick=()=>{
+  trackDialog.close();
+  if(!rackDialog.open)rackDialog.showModal();
+  rackSelection?.focus();
+};
 let catalogRequest;
 function loadCatalog(){
   if(!catalogRequest){
@@ -611,6 +622,7 @@ if(window.AFRAME){
   function roundFront(x,y,z,radius,depth,color,extra=''){
     return mesh('a-cylinder',{x,y,z},{radius,height:depth,rotation:'90 0 0',material:'color:'+color+'; roughness:.5;'+extra});
   }
+  const speakerDrivers=[], soundRings=[];
   function studioSpeaker(x){
     const z=-3.62;
     box(x,1.31,z,.265,.46,.27,hardware,brushed);
@@ -618,7 +630,14 @@ if(window.AFRAME){
     for(const [y,r] of [[1.38,.043],[1.235,.091]]){
       roundFront(x,y,z+.152,r+.009,.016,'#555459',brass);
       roundFront(x,y,z+.162,r,.016,'#0d0e10');
-      roundFront(x,y,z+.174,r*.47,.019,'#2d2e31');
+      const driver=roundFront(x,y,z+.174,r*.47,.019,'#2d2e31');
+      if(r>.08)speakerDrivers.push(driver);
+    }
+    for(let i=0;i<2;i++){
+      const ring=mesh('a-ring',{x,y:1.235,z:z+.185},{
+        'radius-inner':.083,'radius-outer':.09,visible:false,
+        material:'shader:flat; color:#dfbc86; transparent:true; opacity:.32; depthWrite:false;'});
+      soundRings.push({ring,z:z+.185,phase:i/2});
     }
     face(x,1.485,z+.15,.14,.018,grille);
     box(x+.078,1.124,z+.155,.018,.009,.006,'#68bd94','emissive:#68bd94; emissiveIntensity:.7;');
@@ -644,6 +663,7 @@ if(window.AFRAME){
     box(x+.263,1.194,centerZ+.105,.047,.021,.029,'#68666b',brushed);
     box(x-.258,1.182,centerZ+.272,.075,.016,.06,'#48484c',brushed);
     box(x-.258,1.192,centerZ+.272,.049,.004,.006,'#87d8b8','emissive:#62b89b; emissiveIntensity:.85;');
+    return groove;
   }
   const vinyl=faceplate('vinyl-grooves',256,256,(ctx,w,h)=>{
     const center=w/2;
@@ -669,7 +689,25 @@ if(window.AFRAME){
 
   cabinet(-2.25,1.55,.86,'LISTENING','Listening station');
   for(const x of [-2.84,-1.66])studioSpeaker(x);
-  deck(-2.25,-3.22,'Listening station');
+  const listeningVinyl=deck(-2.25,-3.22,'Listening station');
+  AFRAME.registerComponent('listening-booth-motion',{
+    tick(time,delta){
+      const playing=!trackAudio.paused&&!trackAudio.ended&&trackAudio.readyState>=2;
+      if(playing)listeningVinyl.object3D.rotateZ(-Math.min(delta,50)*Math.PI/900);
+      const pulse=playing?1+.065*Math.sin(time*.026):1;
+      for(const driver of speakerDrivers)driver.object3D.scale.set(pulse,1,pulse);
+      for(const {ring,z,phase} of soundRings){
+        ring.object3D.visible=playing;
+        if(!playing)continue;
+        const progress=(time/950+phase)%1;
+        ring.object3D.position.z=z+progress*.27;
+        ring.object3D.scale.setScalar(1+progress*1.35);
+        const material=ring.getObject3D('mesh')?.material;
+        if(material)material.opacity=.34*(1-progress);
+      }
+    }
+  });
+  shop.setAttribute('listening-booth-motion','');
   box(-2.25,1.31,-3.71,.72,.16,.17,hardware,brushed);
   face(-2.30,1.32,-3.621,.47,.088,receiver);
   roundFront(-1.986,1.31,-3.613,.049,.039,'#969288',brass);
@@ -706,7 +744,9 @@ if(window.AFRAME){
       if(!item)return;
       monitor.defaultVideo=[item.title,item.preview,item.url.split('?')[0],item.cover, item.artist,item.youtubeId];
       const poster=item.cover|| (item.youtubeId?'https://i.ytimg.com/vi/'+item.youtubeId+'/hqdefault.jpg':'');
-      if(poster&&!monitor.texture)monitor.screen.setAttribute('material','src',poster);
+      if(!monitor.texture){
+        monitor.screen.setAttribute('material',{shader:'flat',src:poster||'',color:poster?'#ffffff':'#151317'});
+      }
     });
   };
   async function loadFeatured(){

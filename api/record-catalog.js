@@ -26,6 +26,7 @@ const gallery = {
 function galleryVideo(key, date = '', youtubeId) {
   const [title, page, stream] = gallery[key];
   return { id: youtubeId ? 'youtube:' + youtubeId : page, title, date, artist: artists[0].name, youtubeId,
+    cover: 'https://image.mux.com/' + stream + '/thumbnail.jpg?width=640&height=360&fit_mode=preserve',
     preview: 'https://stream.mux.com/' + stream + '.m3u8', url: 'https://distrokid.com/videos/watch/' + page };
 }
 
