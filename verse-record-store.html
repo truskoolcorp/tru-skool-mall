@@ -66,6 +66,7 @@ const trackDialog=document.getElementById('track-player');
 const trackAudio=document.getElementById('track-audio');
 const trackStatus=document.getElementById('track-status');
 const nowListening=document.getElementById('now-listening');
+let currentTrackInfo;
 nowListening.onclick=()=>{if(!trackDialog.open)trackDialog.showModal();};
 document.getElementById('stop-listening').onclick=()=>{
   trackAudio.pause();
@@ -77,7 +78,18 @@ trackAudio.addEventListener('play',()=>{
   nowListening.hidden=false;
   nowListening.textContent='Now playing';
   nowListening.title=document.getElementById('track-title').textContent;
+  syncListeningMonitor();
 });
+async function syncListeningMonitor(){
+  const generation=trackPreviewGeneration, track=currentTrackInfo;
+  if(!track||trackAudio.paused)return;
+  const {videos:feed}=await loadCatalog().catch(()=>({videos:[]}));
+  if(generation!==trackPreviewGeneration||trackAudio.paused||!monitors[0])return;
+  const canonical=value=>(value||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const match=feed.find(item=>item.preview&&canonical(item.track||item.title)===canonical(track.title)
+    &&canonical(item.artist)===canonical(track.artist));
+  if(match)startVideo(monitors[0],videoEntry(match),{muted:true,listeningPreview:true});
+}
 function clearListeningVideo(){
   trackPreviewGeneration++;
   if(!listeningVideo)return;
@@ -93,6 +105,7 @@ window.addEventListener('pagehide',()=>trackAudio.pause());
 let rackSelection, returnFromBooth, trackPreviewGeneration=0, listeningVideo;
 function playTrack(title,source,release,artist,button){
   clearListeningVideo();
+  currentTrackInfo={title,artist};
   rackSelection=button;
   claimAudio('track');
   rackDialog.close();
@@ -117,15 +130,7 @@ function playTrack(title,source,release,artist,button){
   trackStatus.textContent='';
   trackAudio.src=source;
   trackDialog.showModal();
-  const generation=trackPreviewGeneration;
-  trackAudio.play().then(async ()=>{
-    const {videos:feed}=await loadCatalog();
-    if(generation!==trackPreviewGeneration||trackAudio.paused||!monitors[0])return;
-    const canonical=value=>value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
-    const match=feed.find(item=>item.preview&&canonical(item.title)===canonical(title)
-      &&canonical(item.artist)===canonical(artist));
-    if(match)startVideo(monitors[0],videoEntry(match),{muted:true,listeningPreview:true});
-  }).catch(()=>{
+  trackAudio.play().catch(()=>{
     if(trackDialog.open)trackStatus.textContent='Press Play to start the preview.';
   });
 }
