@@ -100,6 +100,7 @@
       this.base = new THREE.Quaternion();
       this.gaze = new THREE.Quaternion();
       this.angles = new THREE.Euler(0, 0, 0, 'YXZ');
+      this.headAngles = new THREE.Euler(0, 0, 0, 'YXZ');
       this.posture = [];
       this.axis = new THREE.Vector3();
       this.hostRotation = new THREE.Quaternion();
@@ -121,11 +122,12 @@
       const offsets = [
         ['leftarm', [0, 0, 1], -.09, .012],
         ['rightarm', [0, 0, 1], .13, .014],
-        ['leftforearm', [-1, 0, 0], .59, .075],
-        ['rightforearm', [-1, 0, 0], .14, .032],
-        ['lefthand', [0, 1, 0], -.22, .045],
-        ['righthand', [0, 1, 0], .09, .018],
-        ['spine1', [0, 0, 1], .075, .027],
+        ['leftforearm', [-1, 0, 0], .34, .018],
+        ['rightforearm', [-1, 0, 0], .11, .012],
+        ['lefthand', [0, 1, 0], -.11, 0],
+        ['righthand', [0, 1, 0], .06, 0],
+        ['spine1', [0, 0, 1], .035, .009],
+        ['spine2', [0, 1, 0], 0, 0, true],
       ];
       model.traverse(bone => {
         if (!bone.isBone) return;
@@ -133,8 +135,8 @@
         if (name.endsWith('head')) this.head = bone;
         const offset = offsets.find(([suffix]) => name.endsWith(suffix));
         if (!offset) return;
-        const [, axis, angle, sway] = offset;
-        this.posture.push({ bone, axis: new THREE.Vector3(...axis), angle, sway, base: bone.quaternion.clone() });
+        const [, axis, angle, sway, followsGuest] = offset;
+        this.posture.push({ bone, axis: new THREE.Vector3(...axis), angle, sway, followsGuest, base: bone.quaternion.clone() });
       });
       this.el.dataset.hostPosture = String(this.posture.length);
       if (this.head) this.base.copy(this.head.quaternion);
@@ -143,12 +145,14 @@
 
     applyPosture(time) {
       this.el.object3D.getWorldQuaternion(this.hostRotation);
-      for (const { bone, axis, angle, sway, base } of this.posture) {
+      for (const { bone, axis, angle, sway, followsGuest, base } of this.posture) {
         base.copy(bone.quaternion);
         bone.parent.getWorldQuaternion(this.parentRotation).invert();
         this.axis.copy(axis).applyQuaternion(this.hostRotation).applyQuaternion(this.parentRotation);
-        const motion = this.reduceMotion.matches ? 0 : sway * Math.sin(time / 1550 + angle * 9);
-        bone.quaternion.premultiply(this.correction.setFromAxisAngle(this.axis, angle + motion));
+        const breathing = Math.sin(time / 790) + .21 * Math.sin(time / 1170);
+        const motion = this.reduceMotion.matches ? 0 : sway * breathing;
+        const turn = followsGuest && !this.reduceMotion.matches ? this.angles.y * .28 : 0;
+        bone.quaternion.premultiply(this.correction.setFromAxisAngle(this.axis, angle + motion + turn));
       }
     },
 
@@ -180,7 +184,10 @@
       const ease = 1 - Math.exp(-dt * 3);
       this.angles.x = THREE.MathUtils.lerp(this.angles.x, THREE.MathUtils.clamp(pitch, -.14, .14) * attention, ease);
       this.angles.y = THREE.MathUtils.lerp(this.angles.y, THREE.MathUtils.clamp(yaw, -.32, .32) * attention, ease);
-      head.quaternion.multiply(this.gaze.setFromEuler(this.angles));
+      // Share a small part of the turn with the upper torso while the feet stay planted.
+      this.headAngles.set(this.angles.x, this.angles.y * .72, 0);
+      this.gaze.setFromEuler(this.headAngles);
+      head.quaternion.multiply(this.gaze);
     },
 
     remove() {
