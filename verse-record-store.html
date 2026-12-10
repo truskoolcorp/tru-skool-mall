@@ -120,8 +120,8 @@ function playTrack(title,source,release,artist,button){
       if(look?.yawObject)look.yawObject.rotation.y=lookYaw;
       if(look?.pitchObject)look.pitchObject.rotation.x=pitch;
     };
-    rig.object3D.position.set(-.65,0,-1.85);
-    rig.object3D.rotation.y=.82;
+    rig.object3D.position.set(-2.25,0,-2.25);
+    rig.object3D.rotation.y=0;
     if(look?.yawObject)look.yawObject.rotation.y=0;
     if(look?.pitchObject)look.pitchObject.rotation.x=-.07;
   }
@@ -1034,10 +1034,15 @@ if(window.AFRAME){
     if(videoRoom.open||rackDialog.open||trackDialog.open||!rig.object3D)return;
     const yaw=rig.object3D.rotation.y+(camera.components['look-controls']?.yawObject?.rotation.y||0);
     const p=rig.object3D.position;
-    p.x=Math.max(-.95,Math.min(.95,p.x-Math.sin(yaw)*step));
+    const nextX=Math.max(-4.05,Math.min(4.05,p.x-Math.sin(yaw)*step));
     const nextZ=p.z-Math.cos(yaw)*step;
     if(nextZ>=exitZ){ returnToMall(); return; }
-    p.z=Math.max(-2.25,nextZ);
+    const z=Math.max(-2.25,nextZ);
+    // Leave space around the record bins while allowing visitors to reach both booths.
+    const inRecordBin=(x,z)=>[-2.7,2.7].some(binX=>[.3,2.5].some(binZ=>
+      Math.abs(x-binX)<.89&&Math.abs(z-binZ)<.73));
+    if(!inRecordBin(nextX,p.z))p.x=nextX;
+    if(!inRecordBin(p.x,z))p.z=z;
   }
   function turn(direction){if(!videoRoom.open&&!rackDialog.open&&!trackDialog.open)rig.object3D.rotation.y+=direction;}
   const stick=document.getElementById('stick');
