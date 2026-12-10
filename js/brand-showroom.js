@@ -272,15 +272,18 @@
   function buildLegacy() {
     // Ten by twelve metre showroom and a three metre entrance vestibule.
     const paving = 'src: assets/textures/Marble020_1K-PNG_Color.png; normalMap: assets/textures/Marble020_1K-PNG_NormalGL.png; normalScale: .24 .24; roughnessMap: assets/textures/Marble020_1K-PNG_Roughness.png; roughness: .86; color: ' + (brand.floor || '#ddd8d3');
-    box(0, -.12, 0, 10.2, .2, 12.2, brand.floor || '#ddd8d3').setAttribute('material', paving + '; repeat: 4 5');
-    box(0, -.12, 7.2, 3.6, .2, 2.8, brand.floor || '#ddd8d3').setAttribute('material', paving + '; repeat: 1.5 1.25');
+    const floorFinish = brandId === 'wanderlust'
+      ? 'src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; roughnessMap: assets/showrooms/materials/wood-rough.jpg; normalScale: .20 .20; roughness: .88; color: #b49577'
+      : paving;
+    box(0, -.12, 0, 10.2, .2, 12.2, brand.floor || '#ddd8d3').setAttribute('material', floorFinish + '; repeat: 4 5');
+    box(0, -.12, 7.2, 3.6, .2, 2.8, brand.floor || '#ddd8d3').setAttribute('material', floorFinish + '; repeat: 1.5 1.25');
     const plaster = 'src: /environment/wall-color.jpg; normalMap: /environment/wall-normal.jpg; normalScale: .19 .19; repeat: 3 1.25; roughness: .86';
     box(-5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
     box(5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
     const backWall = brandId === 'concrete-rose'
       ? 'src: assets/textures/concrete.jpg; normalMap: /environment/wall-normal.jpg; normalScale: .32 .32; repeat: 5 2; roughness: .94; color: #777071'
       : plaster + '; color: ' + (brandId === 'bijadi' ? '#e2d5c3' : brand.wall);
-    box(0, 2, -6.1, 10.2, 4, .2, brand.wall).setAttribute('material', backWall);
+    box(0, 2, -6.1, 10.2, 4, .2, brand.wall).setAttribute('material', brandId === 'wanderlust' ? plaster + '; color: #4a6557' : backWall);
     box(-3.35, 2, 6, 3.3, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
     box(3.35, 2, 6, 3.3, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
     box(0, 3.65, 6, 3.4, .7, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
