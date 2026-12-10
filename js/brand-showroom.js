@@ -452,6 +452,24 @@
             if (lettering) lettering.visible = false;
             if (tagline) tagline.visible = false;
           });
+          if (!isHoe) {
+            new THREE.TextureLoader().load('/assets/brand/faithfully-faded-circular.webp', texture => {
+              texture.colorSpace = THREE.SRGBColorSpace;
+              const frame = new THREE.Mesh(
+                new THREE.BoxGeometry(.78, .78, .04),
+                new THREE.MeshStandardMaterial({ color: '#765141', metalness: .4, roughness: .55 })
+              );
+              frame.name = 'Faithfully Faded circular emblem plaque';
+              frame.position.set(-1.5, 2.26, -7.74);
+              const face = new THREE.Mesh(
+                new THREE.PlaneGeometry(.72, .72),
+                new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
+              );
+              face.position.z = .021;
+              frame.add(face);
+              interior.add(frame);
+            });
+          }
         }
       }
       modeled = true;
