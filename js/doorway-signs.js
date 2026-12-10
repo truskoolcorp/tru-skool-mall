@@ -177,6 +177,7 @@
           part.setAttribute(key, value);
         }
         root.appendChild(part);
+        return part;
       }
       const bronze = 'color:#75513a; metalness:.45; roughness:.43';
       const fascia = 'src: assets/showrooms/materials/plaster-diff.jpg; color:#514249; roughness:.88';
@@ -187,6 +188,25 @@
       storefrontPart('1.68 1.3 2.03', .15, 2.6, .18, bronze);
       storefrontPart('0 2.85 2.03', 3.55, .55, .18, 'color:#251b23; roughness:.8');
       storefrontPart('0 .012 2.03', 3.4, .024, .72, bronze);
+      // Enclose the end-cap and recess the glazed entrance behind its sign.
+      for (const x of [-5.06,5.06]) {
+        storefrontPart(x + ' 1.89 -4.92', .24, 3.78, 13.95, fascia);
+      }
+      storefrontPart('0 3.73 -4.92', 10.36, .18, 13.95, fascia);
+      const walnut = 'src: assets/showrooms/materials/wood-diff.jpg; color:#6d4e3e; roughness:.74';
+      storefrontPart('0 1.29 .62', 3.43, 2.58, .12, walnut);
+      storefrontPart('0 .018 1.45', 3.4, .036, 1.6, walnut);
+      for (const x of [-1.57,1.57]) {
+        const glass=storefrontPart((x/2) + ' 1.26 1.76', 1.52, 2.48, .026,
+          'color:#a7b3b0; opacity:.34; transparent:true; roughness:.19; metalness:.16');
+        glass.classList.add('clickable');
+        glass.addEventListener('click',()=>location.assign(def.href));
+        storefrontPart(x + ' 1.26 1.76', .065, 2.52, .067, bronze);
+      }
+      for (const y of [.04,2.51]) storefrontPart('0 '+y+' 1.76', 3.18, .064, .067, bronze);
+      storefrontPart('0 1.26 1.77', .052, 2.52, .059, bronze);
+      for (const x of [-.14,.14]) storefrontPart(x + ' 1.17 1.81', .04, .42, .05, bronze);
+
       text.setAttribute('position', '0 2.94 2.13');
       sub.setAttribute('position', '0 2.76 2.18');
       strip.setAttribute('position', '0 2.56 2.13');
