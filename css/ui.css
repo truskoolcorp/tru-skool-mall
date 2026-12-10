@@ -860,5 +860,6 @@ body {
   #verse-arrival-actions .verse-web-link { display:none !important; }
   #verse-arrival-actions .hud-btn { height:38px; }
   #mall-member-pill { max-width:46%; padding:4px 8px !important; font-size:11px !important; }
-  #mall-member-pill span { min-width:0; }
+  #mall-member-pill span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #mall-member-pill a { white-space:nowrap; flex-shrink:0; }
 }
