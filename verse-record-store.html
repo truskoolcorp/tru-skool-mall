@@ -14,7 +14,7 @@ a,button,select{font:inherit;color:inherit;background:#322421;border:1px solid #
 dialog{background:#21191b;color:inherit;border:1px solid #a87d58;border-radius:.6rem;width:min(34rem,85vw)}
 #video-room{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;margin:0;width:min(22rem,calc(100vw - 3rem));z-index:5;box-shadow:0 12px 30px #0008}
 #youtube-player,#music-video:not([hidden]){display:block;width:100%;aspect-ratio:16/9;border:0;background:#080809}#youtube-player[hidden]{display:none}
-#video-room h2{margin:.5rem 0}#video-release{max-width:100%;margin:.3rem 0 .7rem}#video-room form{float:right}#video-room a{display:inline-block;margin-top:.4rem}
+#video-room h2{margin:.5rem 0}#video-release{max-width:100%;margin:.3rem 0 .7rem}#video-room form{float:right}#video-room a{display:inline-block;margin-top:.4rem}#video-room a[hidden]{display:none}
 #featured-fields select{display:block;width:100%;margin-top:.3rem} #featured-settings{max-height:85dvh;overflow:auto}
 #record-rack{width:min(35rem,88vw);max-height:85dvh}
 .rack-results,.rack-filters{display:grid;gap:.45rem}.rack-filters input{min-width:0;background:#322421;color:inherit;border:1px solid #a87d58;padding:.55rem;font:inherit}.rack-filters[hidden]{display:none}
@@ -270,6 +270,7 @@ function stopPlayback(){
 function describeVideo(item){
   document.getElementById('video-details').textContent=item[0]+(item[4]?' · '+item[4]:' · THE Verse Alkemist');
   const link=document.getElementById('full-video');
+  link.hidden=false;
   link.href=item[2];
   const teaser=item[6]||/teaser/i.test(item[0]);
   link.textContent=teaser?(item[5]?'Watch teaser on YouTube':'Open teaser on platform'):
@@ -355,6 +356,12 @@ function openVideoControls(monitor){
   const item=(nowShowing===monitorGuide?null:nowShowing)||monitor.defaultVideo||videos[monitor.index];
   videoChoice.value=String(Math.max(0,activeVideos.findIndex(entry=>entry[2]===item[2])));
   describeVideo(item);
+  if(nowShowing===monitorGuide){
+    document.getElementById('video-details').textContent='The Verse Alkemist · Welcome guide';
+    document.getElementById('full-video').hidden=true;
+    document.getElementById('watch-full-video').hidden=true;
+    playback.textContent='Play selected video';
+  }
   if(!videoRoom.open)videoRoom.show();
   loadCatalog().then(({videos:feed})=>{
     if(!videoRoom.open||!feed.length)return;
@@ -363,6 +370,12 @@ function openVideoControls(monitor){
     videoChoice.replaceChildren(...activeVideos.map(([title,source,,,artist,youtubeId],i)=>new Option(artist+' · '+title+(!source&&youtubeId?' · YouTube':''),i)));
     videoChoice.value=String(Math.max(0,activeVideos.findIndex(entry=>entry[2]===selectedUrl)));
     describeVideo(activeVideos[Number(videoChoice.value)]);
+    if(nowShowing===monitorGuide){
+      document.getElementById('video-details').textContent='The Verse Alkemist · Welcome guide';
+      document.getElementById('full-video').hidden=true;
+      document.getElementById('watch-full-video').hidden=true;
+      playback.textContent='Play selected video';
+    }
   }).catch(()=>{});
 }
 function monitorClick(monitor){
@@ -435,6 +448,7 @@ video.addEventListener('pause',()=>{playback.textContent='Play on monitor';});
 video.addEventListener('ended',()=>{
   if(nowShowing===monitorGuide){
     paintScreen();
+    playback.textContent='Play selected video';
     videoStatus.textContent='Choose a video to continue.';
     return;
   }
