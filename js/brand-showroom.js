@@ -289,8 +289,17 @@
     box(0, 3.32, 5.85, 3.4, .08, .12, brand.accent, .6);
     [-4.85, 4.85].forEach(x => box(x, .05, 0, .06, .04, 11.6, brand.accent));
     for (let z = -5; z <= 5; z += 2) box(0, 3.98, z, 7.5, .04, .08, '#fff3df');
-    text(brand.sign, 0, 3, -5.94, brandId === 'hoe' ? 5 : 8, brand.accent);
-    text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, 2.45, -5.93, 4);
+    if (brandId === 'bijadi') {
+      box(0, 2.85, -5.95, 1.12, 1.12, .07, '#8e725b', .35);
+      box(0, 2.85, -5.907, 1.055, 1.055, .025, '#e4d7c6');
+      entity('a-image', {
+        src: '/assets/brand/bijadi-logo.webp', position: '0 2.85 -5.89',
+        width: .94, height: .94, material: 'shader: flat; transparent: true; alphaTest: .04',
+      });
+    } else {
+      text(brand.sign, 0, 3, -5.94, brandId === 'hoe' ? 5 : 8, brand.accent);
+    }
+    text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, brandId === 'bijadi' ? 2.17 : 2.45, -5.93, 4);
     text('COLLECTION', 0, 3.65, 5.8, 3, brand.accent);
     text('BACK TO MALL', 0, 2.7, 8.35, 3, '#42382f', 180);
     const cabinet = 'src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .23 .23; roughnessMap: assets/showrooms/materials/wood-rough.jpg; color: #77685f; roughness: .8';
