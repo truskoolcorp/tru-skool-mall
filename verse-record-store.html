@@ -548,6 +548,8 @@ if(window.AFRAME){
   brushCanvas.hidden=true;
   document.body.append(brushCanvas);
   const brushed='src:#hardware-grain; metalness:.54; roughness:.39;';
+  const powderCoat='src:/assets/textures/metal.jpg; metalness:.12; roughness:.67;';
+  const polishedAlloy='src:#hardware-grain; metalness:.74; roughness:.29;';
   const brass = 'metalness:.55; roughness:.37;';
   box(0,-.08,0,9,.16,13,'#926d56',wood+'repeat:3 4; roughness:.91; metalness:0;');
   box(0,3.8,0,9,.14,13,'#272126',mineralPlaster+'repeat:3 4;');
@@ -838,7 +840,7 @@ if(window.AFRAME){
   const speakerDrivers=[], soundRings=[];
   function studioSpeaker(x){
     const z=-3.62;
-    beveledFixture(x,1.31,z,.265,.46,.27,.014,hardware,brushed);
+    beveledFixture(x,1.31,z,.265,.46,.27,.014,hardware,powderCoat);
     box(x,1.31,z+.139,.243,.432,.018,'#252529',acousticFabric);
     for(const [y,r] of [[1.38,.043],[1.235,.091]]){
       roundFront(x,y,z+.152,r+.009,.016,'#555459',brass);
@@ -857,12 +859,12 @@ if(window.AFRAME){
   }
   function deck(x,centerZ,action){
     const top=1.169;
-    beveledFixture(x,1.119,centerZ,.68,.09,.7,.013,hardware,brushed);
+    beveledFixture(x,1.119,centerZ,.68,.09,.7,.013,hardware,powderCoat);
     box(x,top,centerZ,.65,.015,.67,'#343439',brushed);
     for(const dx of [-.26,.26])for(const dz of [-.25,.25])disc(x+dx,1.082,centerZ+dz,.032,.019,'#0d0c0f');
     const spindleX=x-.055;
     const spindleZ=centerZ-.025;
-    disc(spindleX,1.196,spindleZ,.252,.04,'#928f89').setAttribute('material','color:#928f89;'+brushed);
+    disc(spindleX,1.196,spindleZ,.252,.04,'#928f89').setAttribute('material','color:#928f89;'+polishedAlloy);
     interactive(disc(spindleX,1.219,spindleZ,.236,.009,'#131216'),action);
     const groove=mesh('a-plane',{x:spindleX,y:1.225,z:spindleZ},{width:.472,height:.472,rotation:'-90 0 0',material:vinyl});
     interactive(groove,action);
@@ -1130,7 +1132,7 @@ if(window.AFRAME){
     }
   });
   orientDJDevice(1.46,-3.35,()=>{
-    beveledFixture(1.46,1.123,-3.35,.72,.098,.72,.012,hardware,brushed);
+    beveledFixture(1.46,1.123,-3.35,.72,.098,.72,.012,hardware,powderCoat);
     box(1.46,1.175,-3.35,.687,.012,.695,'#303238',brushed);
     for(let col=0;col<4;col++){
       const x=1.216+col*.153;
@@ -1150,7 +1152,7 @@ if(window.AFRAME){
     rearPanel(1.46,-2.985,.65);
   });
   orientDJDevice(.099,-3.35,()=>{
-    beveledFixture(.099,1.118,-3.35,.37,.09,.63,.012,hardware,brushed);
+    beveledFixture(.099,1.118,-3.35,.37,.09,.63,.012,hardware,powderCoat);
     for(let row=0;row<4;row++)for(let col=0;col<2;col++){
       const color=row===0?'#bc8461':row===1?'#704354':'#373640';
       box(.038+col*.124,1.178,-3.47+row*.102,.093,.028,.078,color,
