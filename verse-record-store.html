@@ -503,6 +503,8 @@ if(window.AFRAME){
 
   const wood = 'src:/assets/showrooms/materials/wood-diff.jpg; normalMap:/assets/showrooms/materials/wood-nor_gl.jpg; normalScale:.22 .22; roughnessMap:/assets/showrooms/materials/wood-rough.jpg;';
   const plaster = 'src:/environment/wall-color.jpg; normalMap:/environment/wall-normal.jpg; normalScale:.2 .2; repeat:3 2;';
+  const mineralPlaster = 'src:/assets/showrooms/materials/plaster-diff.jpg; normalMap:/assets/showrooms/materials/plaster-nor_gl.jpg; normalScale:.16 .16; roughnessMap:/assets/showrooms/materials/plaster-rough.jpg; roughness:.96;';
+  const acousticFabric = 'src:/assets/textures/carpet.jpg; roughness:1; metalness:0;';
   const brushCanvas=document.createElement('canvas');
   brushCanvas.width=256;
   brushCanvas.height=128;
@@ -524,8 +526,8 @@ if(window.AFRAME){
   const brushed='src:#hardware-grain; metalness:.54; roughness:.39;';
   const brass = 'metalness:.55; roughness:.37;';
   box(0,-.08,0,9,.16,13,'#926d56',wood+'repeat:3 4; roughness:.91; metalness:0;');
-  box(0,3.8,0,9,.14,13,'#272126');
-  box(0,1.9,-6.5,9,3.8,.2,'#241c25');
+  box(0,3.8,0,9,.14,13,'#272126',mineralPlaster+'repeat:3 4;');
+  box(0,1.9,-6.5,9,3.8,.2,'#302831',acousticFabric+'repeat:5 2;');
   for(const x of [-4.5,4.5]) box(x,1.9,0,.2,3.8,13,'#544147',plaster);
   const exitHalfWidth=1.13;
   const exitZ=6.5;
@@ -533,11 +535,11 @@ if(window.AFRAME){
   const returnToMall=()=>location.assign(document.getElementById('mall-exit').href);
   const wallWidth=4.5-exitHalfWidth;
   for(const side of [-1,1]){
-    box(side*(exitHalfWidth+wallWidth/2),1.9,exitZ,wallWidth,3.8,.18,'#34272a');
+    box(side*(exitHalfWidth+wallWidth/2),1.9,exitZ,wallWidth,3.8,.18,'#34272a',mineralPlaster);
     box(side*exitHalfWidth,exitHeight/2,exitZ,.12,exitHeight,.29,'#896349',wood);
     box(side*(exitHalfWidth-.083),exitHeight/2,6.82,.042,exitHeight,.75,'#59473b',wood);
   }
-  box(0,(exitHeight+3.8)/2,exitZ,exitHalfWidth*2,3.8-exitHeight,.18,'#34272a');
+  box(0,(exitHeight+3.8)/2,exitZ,exitHalfWidth*2,3.8-exitHeight,.18,'#34272a',mineralPlaster);
   box(0,exitHeight,exitZ,exitHalfWidth*2+.12,.14,.29,'#896349',wood);
   box(0,.01,exitZ,exitHalfWidth*2,.021,.34,'#957958',brass);
   box(0,-.071,7.01,exitHalfWidth*2,.14,1.25,'#83786f',plaster);
@@ -813,7 +815,7 @@ if(window.AFRAME){
   function studioSpeaker(x){
     const z=-3.62;
     box(x,1.31,z,.265,.46,.27,hardware,brushed);
-    box(x,1.31,z+.139,.243,.432,.018,'#252529');
+    box(x,1.31,z+.139,.243,.432,.018,'#252529',acousticFabric);
     for(const [y,r] of [[1.38,.043],[1.235,.091]]){
       roundFront(x,y,z+.152,r+.009,.016,'#555459',brass);
       roundFront(x,y,z+.162,r,.016,'#0d0e10');
@@ -879,7 +881,7 @@ if(window.AFRAME){
   const listeningVinyl=deck(-2.25,-3.22,'Listening station');
   // A low lounge sits behind the standing space at the listening console.
   mesh('a-plane',{x:-2.72,y:.012,z:-1.22},{width:3.15,height:1.75,rotation:'-90 0 0',
-    material:'color:#493542; roughness:1; side:double'});
+    material:'color:#493542; side:double;'+acousticFabric+'repeat:3 2;'});
   let seatedAt=null;
   const standButton=document.getElementById('stand-up');
   function standUp(){
