@@ -194,7 +194,6 @@
   avatar.setAttribute('position', host.position);
   avatar.setAttribute('rotation', host.rotation || '0 -28 0');
   avatar.setAttribute('visible', false);
-  avatar.setAttribute('gltf-model', 'assets/models/' + host.model + '.glb?v=host-fit-3');
   avatar.setAttribute('showroom-host-idle', host.clip);
   avatar.classList.add('showroom-host-avatar');
   avatar.addEventListener('click', open);
@@ -219,5 +218,21 @@
   }, { once: true });
   camera.setAttribute('raycaster', 'objects', '.product-display, .showroom-host-avatar');
   scene.appendChild(avatar);
+
+  function loadHostModel() {
+    avatar.setAttribute('gltf-model', 'assets/models/' + host.model + '.glb?v=host-fit-3');
+  }
+
+  if (host.id === 'ahnika' && document.body.dataset.ready !== 'true') {
+    // Let the room and product displays initialize before fetching the hero avatar.
+    const readyObserver = new MutationObserver(() => {
+      if (document.body.dataset.ready !== 'true') return;
+      readyObserver.disconnect();
+      requestAnimationFrame(() => requestAnimationFrame(loadHostModel));
+    });
+    readyObserver.observe(document.body, { attributes: true, attributeFilter: ['data-ready'] });
+  } else {
+    loadHostModel();
+  }
 
 })();
