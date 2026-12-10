@@ -217,12 +217,17 @@
       storefrontPart('0 3.73 -4.92', 10.36, .18, 13.95, fascia);
       const walnut = 'src: assets/showrooms/materials/wood-diff.jpg; color:#6d4e3e; roughness:.74';
       storefrontPart('0 1.29 .62', 3.43, 2.58, .12, walnut);
-      for (const side of [-1, 1]) {
-        for (let slat = 0; slat < 9; slat++) {
-          const x = side * (1.92 + slat * .33);
-          storefrontPart(x + ' 1.64 2.17', .083, 2.91, .073, walnut);
-        }
+      for (let slat = 0; slat < 9; slat++) {
+        const x = -(1.92 + slat * .33);
+        storefrontPart(x + ' 1.64 2.17', .083, 2.91, .073, walnut);
       }
+      const emblem = document.createElement('a-image');
+      emblem.setAttribute('src', '/assets/brand/verse-alkemist-emblem.webp');
+      emblem.setAttribute('position', '3.45 1.72 2.135');
+      emblem.setAttribute('width', '2.42');
+      emblem.setAttribute('height', '2.42');
+      emblem.setAttribute('material', 'shader: standard; transparent: true; alphaTest: .12; roughness: .68');
+      root.appendChild(emblem);
       storefrontPart('0 .018 1.45', 3.4, .036, 1.6, walnut);
       for (const x of [-1.57,1.57]) {
         const glass=storefrontPart((x/2) + ' 1.26 1.76', 1.52, 2.48, .026,

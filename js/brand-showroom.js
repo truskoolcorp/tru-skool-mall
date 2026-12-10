@@ -299,6 +299,7 @@
       bijadi: '/assets/brand/bijadi-logo.webp',
       'concrete-rose': '/assets/brand/concrete-rose-mural.webp',
       'faithfully-faded': '/assets/brand/faithfully-faded-mural.webp',
+      // Owner-approved default Wanderlust mark.
       wanderlust: '/assets/brand/wanderlust-mural.webp',
     }[brandId];
     if (muralArtwork) {

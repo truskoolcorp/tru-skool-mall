@@ -582,6 +582,10 @@ if(window.AFRAME){
   }
   for(let i=0;i<32;i++) box(-4.2+i*.27,1.6,-6.32,.095,3,.13,'#a27959',wood+'repeat:1 2;');
   sign('THE VERSE ALKEMIST',0,2.85,-6.12,8);
+  mesh('a-image',{x:4.396,y:2.06,z:-3.05},{
+    src:'/assets/brand/verse-alkemist-emblem.webp',width:2.38,height:2.38,rotation:'0 -90 0',
+    material:'shader:standard; transparent:true; alphaTest:.12; roughness:.68; emissive:#7c5021; emissiveIntensity:.07;',
+  });
 
   function interactive(fixture, title, release){
     fixture.classList.add('record-fixture');
