@@ -120,8 +120,10 @@ if(window.AFRAME){
     }
   }
   brush.putImageData(grains,0,0);
-  const brushTexture=brushCanvas.toDataURL('image/png');
-  const brushed='src:url('+brushTexture+'); metalness:.54; roughness:.39;';
+  brushCanvas.id='hardware-grain';
+  brushCanvas.hidden=true;
+  document.body.append(brushCanvas);
+  const brushed='src:#hardware-grain; metalness:.54; roughness:.39;';
   const brass = 'metalness:.55; roughness:.37;';
   box(0,-.08,0,9,.16,13,'#926d56',wood+'repeat:3 4; roughness:.91; metalness:0;');
   box(0,3.8,0,9,.14,13,'#272126');
