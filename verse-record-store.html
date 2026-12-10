@@ -158,6 +158,7 @@ const videoRoom=document.getElementById('video-room');
 const videoChoice=document.getElementById('video-release');
 const video=document.getElementById('music-video');
 const fallbackUploads=[
+  ['Built Like Me (Official Music Video)','8nGzCVdeVwM','built-like-me.mp4'],
   ['Hit Em (Official Music Video)','ZYA0r9JM6eA','hit-em.mp4'],
   ['Beside Me — Official MV Teaser','XzaJHXcl-ok','beside-me-teaser.mp4'],
   ['None of ‘Em - Official Music Video Teaser','Wa5JkaDX1Ww','none-of-em.mp4'],
@@ -167,11 +168,17 @@ const fallbackUploads=[
   ['Bye Felicia Music Video Teaser v2','y-z4py7zZ1A','bye-felicia.mp4'],
   ['No Soy De Aqui (Video Teaser)','G1LrFFrMJ2A','no-soy-de-aqui-teaser.mp4'],
 ];
+const fallbackLocal=[
+  ['Wanderlust™ Music Video','wanderlust'],
+  ['Not Steve: The Guy Everyone Keeps Mistaking!','not-steve'],
+].map(([title,name])=>[title,'https://tru-skool-mall.vercel.app/media/record-store/'+name+'.mp4',
+  'https://tru-skool-mall.vercel.app/media/record-store/'+name+'.mp4',
+  'https://tru-skool-mall.vercel.app/media/record-store/'+name+'-poster.jpg','THE Verse Alkemist']);
 let activeVideos=[...videos,...fallbackUploads.map(([title,id,file])=>[
   title,file?'https://tru-skool-mall.vercel.app/media/record-store/'+file:'',
   'https://www.youtube.com/watch?v='+id,'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',
   'THE Verse Alkemist',id,/teaser/i.test(title)
-])];
+]),...fallbackLocal];
 activeVideos.forEach(([title,source,,,artist,youtubeId],index)=>videoChoice.add(new Option((artist?artist+' · ':'')+title+(!source&&youtubeId?' · YouTube':''),index)));
 const videoEntry=entry=>[entry.title,entry.preview,entry.url,entry.cover,entry.artist,entry.youtubeId,entry.teaser,entry.fullVideoUrl];
 const monitors=[];
@@ -263,7 +270,8 @@ function describeVideo(item){
   link.href=item[2];
   const teaser=item[6]||/teaser/i.test(item[0]);
   link.textContent=teaser?(item[5]?'Watch teaser on YouTube':'Open teaser on platform'):
-    item[2].includes('distrokid.com')?'Open full video on DistroVid':item[5]?'Watch full video on YouTube':'Open full video in Apple Music';
+    item[2].includes('distrokid.com')?'Open full video on DistroVid':item[5]?'Watch full video on YouTube':
+    item[2].endsWith('.mp4')?'Open full video':'Open full video in Apple Music';
   const fullLink=document.getElementById('watch-full-video');
   fullLink.hidden=!item[7];
   if(item[7])fullLink.href=item[7];

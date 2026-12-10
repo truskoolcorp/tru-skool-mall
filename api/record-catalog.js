@@ -6,6 +6,7 @@ const artists = [
 
 const channelId = 'UCxm__KM9V9qFO2WN6NhkykA';
 const localPreviews = {
+  '8nGzCVdeVwM': { file: 'built-like-me.mp4', track: 'Built Like Me' },
   'ZYA0r9JM6eA': { file: 'hit-em.mp4', track: 'Hit Em (Sativa Mix)' },
   'XzaJHXcl-ok': { file: 'beside-me-teaser.mp4', teaser: true },
   'Wa5JkaDX1Ww': { file: 'none-of-em.mp4', teaser: true, trackAliases: ["None of 'em (Alchemy MIX)", "None of 'em (Past Blaster MIX)", "None of 'em (Njp MIX)"] },
@@ -33,9 +34,17 @@ const gallery = {
 
 function galleryVideo(key, date = '', youtubeId) {
   const [title, page, stream] = gallery[key];
+  const local = localPreviews[youtubeId];
   return { id: youtubeId ? 'youtube:' + youtubeId : page, title, date, artist: artists[0].name, youtubeId,
     cover: 'https://image.mux.com/' + stream + '/thumbnail.jpg?width=640&height=360&fit_mode=preserve',
-    preview: 'https://stream.mux.com/' + stream + '.m3u8', url: 'https://distrokid.com/videos/watch/' + page };
+    preview: local ? '/media/record-store/' + local.file : 'https://stream.mux.com/' + stream + '.m3u8',
+    track: local?.track, url: 'https://distrokid.com/videos/watch/' + page };
+}
+
+function localVideo(name, title, trackAliases) {
+  const file = '/media/record-store/' + name;
+  return { id: 'local:' + name, title, date: '', artist: artists[0].name,
+    preview: file + '.mp4', url: file + '.mp4', cover: file + '-poster.jpg', trackAliases };
 }
 
 function youtubeVideo(id, title, date = '') {
@@ -107,6 +116,12 @@ module.exports = async function handler(req, res) {
     const videos = [...new Map([...officialUploads.map(([id, title]) => youtubeVideo(id, title)),
       ...(channelVideos || [])].map(video => [video.id, video])).values()];
     videos.push(galleryVideo('fea', '2026-09-15'));
+    videos.push(localVideo('wanderlust', 'Wanderlust™ Music Video', ['Wanderlust']));
+    videos.push(localVideo('not-steve', 'Not Steve: The Guy Everyone Keeps Mistaking!', [
+      'Not Steve (Alchemy MIX)', 'Not Steve (Down Home MIX)', 'Not Steve (Brisket & Beans MIX)',
+      'Not Steve (Beer & Horseshoes MIX)', 'Not Steve (Bouncey & Bbq MIX)',
+      'Not Steve (Check the Tag MIX)', 'Not Steve (2-Step & Slide MIX)',
+    ]));
     for (const feed of feeds) {
       if (feed.status !== 'fulfilled') continue;
       const { entity, name, entries } = feed.value;
