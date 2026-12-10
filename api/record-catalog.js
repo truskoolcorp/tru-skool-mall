@@ -150,6 +150,9 @@ module.exports = async function handler(req, res) {
       rosterArtist: artists[0].name, releaseId: '', date: '2025-01-01',
       preview: '/media/record-store/wyd-preview.mp3', cover: '',
       url: 'https://www.versealkemist.net/music' });
+    tracks.push({ id: 'site:shades-of-grey', title: 'Shades of Grey (The Safe Word)',
+      artist: artists[0].name, rosterArtist: artists[0].name, releaseId: '', date: '2025-01-01',
+      preview: '', cover: '', url: 'https://www.versealkemist.net/music' });
     res.setHeader('Cache-Control', partial ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=120');
     return res.json({ artists: artists.map(artist => artist.name), releases: unique(releases),
       tracks: unique(tracks), videos: unique(videos), youtubeLive: channelVideos !== null, partial });

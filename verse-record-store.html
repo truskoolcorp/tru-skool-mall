@@ -629,7 +629,7 @@ if(window.AFRAME){
         const label=document.createElement('span');
         label.textContent=item.title;
         const detail=document.createElement('small');
-        detail.textContent=item.artist+(item.preview?' · Preview':' · Open release');
+        detail.textContent=item.artist+(item.preview?' · Preview':item.url?' · View platform links':' · Open release');
         label.append(detail);
         button.append(image,label);
         button.onclick=()=>item.preview?playTrack(item.title,item.preview,item.releaseId||item.url,item.artist,button):
