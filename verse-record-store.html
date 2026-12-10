@@ -816,6 +816,22 @@ if(window.AFRAME){
   cabinet(-2.25,1.55,.86,'LISTENING','Listening station');
   for(const x of [-2.84,-1.66])studioSpeaker(x);
   const listeningVinyl=deck(-2.25,-3.22,'Listening station');
+  // A low lounge sits behind the standing space at the listening console.
+  mesh('a-plane',{x:-2.72,y:.012,z:-1.22},{width:3.15,height:1.75,rotation:'-90 0 0',
+    material:'color:#493542; roughness:1; side:double'});
+  function loungeSeat(x,z,width){
+    contactShadow(x,z,width+.25,.88);
+    for(const dx of [-width/2+.11,width/2-.11])for(const dz of [-.25,.25])
+      box(x+dx,.19,z+dz,.09,.38,.09,'#5a392c',wood);
+    box(x,.39,z,width,.17,.61,'#735357');
+    box(x,.48,z-.035,width-.13,.15,.49,'#a87b78');
+    box(x,.74,z+.255,width,.55,.16,'#8d6265');
+    for(const dx of [-width/2+.09,width/2-.09])
+      box(x+dx,.61,z,.18,.38,.59,'#8d6265');
+  }
+  loungeSeat(-3.12,-1.02,1.48);
+  loungeSeat(-1.52,-1.18,.65);
+  loungeSeat(-3.86,-2.05,.62);
   AFRAME.registerComponent('listening-booth-motion',{
     tick(time,delta){
       const playing=!trackAudio.paused&&!trackAudio.ended&&trackAudio.readyState>=2;
@@ -1039,10 +1055,12 @@ if(window.AFRAME){
     if(nextZ>=exitZ){ returnToMall(); return; }
     const z=Math.max(-2.25,nextZ);
     // Leave space around the record bins while allowing visitors to reach both booths.
-    const inRecordBin=(x,z)=>[-2.7,2.7].some(binX=>[.3,2.5].some(binZ=>
-      Math.abs(x-binX)<.89&&Math.abs(z-binZ)<.73));
-    if(!inRecordBin(nextX,p.z))p.x=nextX;
-    if(!inRecordBin(p.x,z))p.z=z;
+    const blocked=(x,z)=>[-2.7,2.7].some(binX=>[.3,2.5].some(binZ=>
+      Math.abs(x-binX)<.89&&Math.abs(z-binZ)<.73))||
+      [[-3.12,-1.02,.95,.58],[-1.52,-1.18,.52,.58],[-3.86,-2.05,.49,.58]]
+        .some(([seatX,seatZ,halfWidth,halfDepth])=>Math.abs(x-seatX)<halfWidth&&Math.abs(z-seatZ)<halfDepth);
+    if(!blocked(nextX,p.z))p.x=nextX;
+    if(!blocked(p.x,z))p.z=z;
   }
   function turn(direction){if(!videoRoom.open&&!rackDialog.open&&!trackDialog.open)rig.object3D.rotation.y+=direction;}
   const stick=document.getElementById('stick');
