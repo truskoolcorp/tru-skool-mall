@@ -335,6 +335,23 @@
     var scene = document.querySelector('a-scene');
     if (!scene) return;
     buildRetailWalls(scene);
+    const entryWordmark = document.getElementById('cafe-entry-wordmark');
+    if (entryWordmark) {
+      // Canvas includes accented glyphs that the scene's default font atlas omits.
+      const canvas = document.createElement('canvas');
+      canvas.id = 'cafe-entry-lettering';
+      canvas.width = 768;
+      canvas.height = 96;
+      canvas.hidden = true;
+      const paint = canvas.getContext('2d');
+      paint.font = '600 58px Georgia, serif';
+      paint.fillStyle = '#f0d7ae';
+      paint.textAlign = 'center';
+      paint.textBaseline = 'middle';
+      paint.fillText('Café Sativa®', 384, 49);
+      document.body.appendChild(canvas);
+      entryWordmark.setAttribute('src', '#cafe-entry-lettering');
+    }
     var cafe = document.createElement('a-text');
     cafe.setAttribute('value', 'CAFE SATIVA');
     cafe.setAttribute('position', '4.87 3.65 -18');

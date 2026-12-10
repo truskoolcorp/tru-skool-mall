@@ -472,8 +472,19 @@ AFRAME.registerComponent('fix-avatar', {
       material="src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .20 .20; color: #694234; roughness: .76"></a-box>
     <a-box position=".01 2.71 0" width=".16" height=".32" depth="2.39"
       material="color: #3a2a27; roughness: .68"></a-box>
-    <a-text value="CAFÉ SATIVA®" align="center" width="4.3" color="#f0d7ae"
-      position="-.09 2.72 0" rotation="0 -90 0"></a-text>
+    <a-image id="cafe-entry-wordmark" width="2.29" height=".29"
+      position="-.081 2.71 0" rotation="0 -90 0"
+      material="shader: flat; transparent: true"></a-image>
+    <a-image src="/assets/brand/cafe-sativa-official.webp" width=".44" height=".516"
+      position=".176 1.91 0" rotation="0 -90 0"
+      material="shader: standard; transparent: true; alphaTest: .10; roughness: .8"></a-image>
+    <a-box class="clickable" cafe-sativa-portal position=".092 1.12 .72"
+      width=".045" height=".43" depth=".045"
+      material="color: #b28b62; metalness: .5; roughness: .36"></a-box>
+    <a-box position=".131 1.28 .72" width=".09" height=".038" depth=".044"
+      material="color: #b28b62; metalness: .5; roughness: .36"></a-box>
+    <a-box position=".131 .96 .72" width=".09" height=".038" depth=".044"
+      material="color: #b28b62; metalness: .5; roughness: .36"></a-box>
     <a-box position=".08 1.28 -.99" width=".035" height="2.42" depth=".035"
       material="color: #a78057; roughness: .4; metalness: .42"></a-box>
     <a-box position=".08 1.28 .99" width=".035" height="2.42" depth=".035"
@@ -754,7 +765,7 @@ AFRAME.registerComponent('fix-avatar', {
 <script src="js/mall-tuner.js"></script>
 <!-- Furniture tuner — only active when the URL contains ?tuner=1. Zero cost otherwise. -->
 <script src="js/furniture-tuner.js"></script>
-<script src="js/doorway-signs.js?v=record-store-emblem"></script>
+<script src="js/doorway-signs.js?v=cafe-inner-entry"></script>
 <!-- js/debug-collision.js is available but not auto-loaded. To use:
      add <script src="js/debug-collision.js"></script> temporarily,
      then visit with ?debug=collision or call DebugCollision.enable()
