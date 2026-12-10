@@ -36,7 +36,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <link rel="stylesheet" href="/css/movement-pad.css?v=1">
 </head>
 <body>
-<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="now-listening" hidden>Now playing</button><button id="console">DJ booth</button><button id="watch">Music videos</button><a href="https://www.versealkemist.net/shop">Shop merch</a><button id="manage-featured" hidden>Manage displays</button></header>
+<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="now-listening" hidden>Now playing</button><button id="stand-up" hidden>Stand up</button><button id="console">DJ booth</button><button id="watch">Music videos</button><a href="https://www.versealkemist.net/shop">Shop merch</a><button id="manage-featured" hidden>Manage displays</button></header>
 <div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-entity id="shop"></a-entity>
 <a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .record-fixture; far: 14" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
@@ -877,12 +877,31 @@ if(window.AFRAME){
   // A low lounge sits behind the standing space at the listening console.
   mesh('a-plane',{x:-2.72,y:.012,z:-1.22},{width:3.15,height:1.75,rotation:'-90 0 0',
     material:'color:#493542; roughness:1; side:double'});
+  let seatedAt=null;
+  const standButton=document.getElementById('stand-up');
+  function standUp(){
+    if(!seatedAt)return;
+    rig.object3D.position.set(seatedAt.x,0,Math.max(-2.25,seatedAt.z-.69));
+    seatedAt=null;
+    standButton.hidden=true;
+  }
+  standButton.onclick=standUp;
   function loungeSeat(x,z,width){
     contactShadow(x,z,width+.25,.88);
     for(const dx of [-width/2+.11,width/2-.11])for(const dz of [-.25,.25])
       box(x+dx,.19,z+dz,.09,.38,.09,'#5a392c',wood);
     box(x,.39,z,width,.17,.61,'#735357');
-    box(x,.48,z-.035,width-.13,.15,.49,'#a87b78');
+    const cushion=box(x,.48,z-.035,width-.13,.15,.49,'#a87b78');
+    cushion.classList.add('record-fixture');
+    cushion.addEventListener('click',()=>{
+      seatedAt={x,z};
+      rig.object3D.position.set(x,-.62,z-.04);
+      rig.object3D.rotation.y=x<-3.5?-.5:x>-2?.35:0;
+      const look=camera.components['look-controls'];
+      if(look?.yawObject)look.yawObject.rotation.y=0;
+      if(look?.pitchObject)look.pitchObject.rotation.x=0;
+      standButton.hidden=false;
+    });
     box(x,.74,z+.255,width,.55,.16,'#8d6265');
     for(const dx of [-width/2+.09,width/2-.09])
       box(x+dx,.61,z,.18,.38,.59,'#8d6265');
@@ -1106,6 +1125,7 @@ if(window.AFRAME){
 
   function walk(step){
     if(videoRoom.open||rackDialog.open||trackDialog.open||!rig.object3D)return;
+    standUp();
     const yaw=rig.object3D.rotation.y+(camera.components['look-controls']?.yawObject?.rotation.y||0);
     const p=rig.object3D.position;
     const nextX=Math.max(-4.05,Math.min(4.05,p.x-Math.sin(yaw)*step));
