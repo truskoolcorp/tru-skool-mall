@@ -546,37 +546,6 @@ function teleportToStore(storeId) {
 window.teleportToStore = teleportToStore;
 
 // ═══════════════════════════════════════════════════
-// WELCOME TOOLTIP
-// ═══════════════════════════════════════════════════
-
-function showWelcome() {
-  var tooltip = document.getElementById('welcome-tooltip');
-  if (!tooltip) return;
-  // Only show welcome to first-time visitors. Once dismissed (or auto-hidden),
-  // remember so subsequent visits don't re-open the tooltip.
-  try {
-    if (localStorage.getItem('mall_welcome_seen') === '1') return;
-  } catch (e) { /* localStorage unavailable — fall through and show */ }
-  tooltip.classList.remove('hidden');
-  // Auto-dismiss after 8 seconds
-  setTimeout(function() { dismissWelcome(); }, 8000);
-}
-
-function dismissWelcome() {
-  var tooltip = document.getElementById('welcome-tooltip');
-  if (tooltip) tooltip.classList.add('hidden');
-  try { localStorage.setItem('mall_welcome_seen', '1'); } catch (e) {}
-}
-window.dismissWelcome = dismissWelcome;
-
-// Show welcome 2 seconds after entering mall
-var _origEnterMall = window.enterMall;
-window.enterMall = function(mode) {
-  _origEnterMall(mode);
-  setTimeout(showWelcome, 2000);
-};
-
-// ═══════════════════════════════════════════════════
 // HASH ROUTING — auto-teleport on page load
 // ═══════════════════════════════════════════════════
 // When index.html is loaded with a hash like #cafe-sativa-foyer
