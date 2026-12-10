@@ -80,6 +80,10 @@
         var recess = direction * 4.12;
         var stone = 'src: assets/textures/Marble020_1K-PNG_Color.png; color: #777071; roughness: .8';
         var wall = 'src: assets/showrooms/materials/plaster-diff.jpg; color: #464044; roughness: .9';
+        if (def.room === 'wanderlust') {
+          stone = 'src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; roughnessMap: assets/showrooms/materials/wood-rough.jpg; normalScale: .20 .20; color: #8c674d; roughness: .86';
+          wall = 'src: assets/showrooms/materials/plaster-diff.jpg; normalMap: assets/showrooms/materials/plaster-nor_gl.jpg; color: #4a6557; roughness: .92';
+        }
         [-1, 1].forEach(function (side) {
           panel(face, 1.65, side * 2.26, .18, 3.3, 1.9, def.room === 'bijadi' && side === -direction ? stone + '; color: #e2d5c3' : stone);
           panel((face + recess) / 2, 1.26, side * 1.24, .9, 2.52, .12, wall);
@@ -88,11 +92,12 @@
           'concrete-rose': 'concrete-rose-mural.webp',
           'faithfully-faded': 'faithfully-faded-mural.webp',
           bijadi: 'bijadi-logo.webp',
+          hoe: 'hoe-approved-logo.webp',
         }[def.room];
         if (artwork) {
           const pier = -direction * 2.26;
           const logo = document.createElement('a-image');
-          logo.setAttribute('src', '/assets/brand/' + artwork);
+          logo.setAttribute('src', def.room === 'hoe' ? '/assets/showrooms/hoe-approved-logo.webp' : '/assets/brand/' + artwork);
           logo.setAttribute('position', [face + direction * .094, 1.91, pier].join(' '));
           logo.setAttribute('rotation', yaw);
           logo.setAttribute('width', '1.22');
@@ -196,7 +201,7 @@
         return part;
       }
       const bronze = 'color:#75513a; metalness:.45; roughness:.43';
-      const fascia = 'src: assets/showrooms/materials/plaster-diff.jpg; color:#514249; roughness:.88';
+      const fascia = 'src: assets/showrooms/materials/plaster-diff.jpg; normalMap: assets/showrooms/materials/plaster-nor_gl.jpg; normalScale: .24 .24; color:#514249; roughness:.88';
       storefrontPart('-3.45 1.65 2.01', 3.42, 3.3, .24, fascia);
       storefrontPart('3.45 1.65 2.01', 3.42, 3.3, .24, fascia);
       storefrontPart('0 3.53 2.01', 10.32, .48, .24, fascia);
@@ -211,6 +216,12 @@
       storefrontPart('0 3.73 -4.92', 10.36, .18, 13.95, fascia);
       const walnut = 'src: assets/showrooms/materials/wood-diff.jpg; color:#6d4e3e; roughness:.74';
       storefrontPart('0 1.29 .62', 3.43, 2.58, .12, walnut);
+      for (const side of [-1, 1]) {
+        for (let slat = 0; slat < 9; slat++) {
+          const x = side * (1.92 + slat * .33);
+          storefrontPart(x + ' 1.64 2.17', .083, 2.91, .073, walnut);
+        }
+      }
       storefrontPart('0 .018 1.45', 3.4, .036, 1.6, walnut);
       for (const x of [-1.57,1.57]) {
         const glass=storefrontPart((x/2) + ' 1.26 1.76', 1.52, 2.48, .026,
@@ -326,6 +337,14 @@
     cafe.setAttribute('width', '3.2');
     cafe.setAttribute('color', '#f4d4a9');
     scene.appendChild(cafe);
+    const crest = document.createElement('a-image');
+    crest.setAttribute('src', '/assets/brand/cafe-sativa-official.webp');
+    crest.setAttribute('position', '4.88 3.65 -19.03');
+    crest.setAttribute('rotation', '0 -90 0');
+    crest.setAttribute('width', '.55');
+    crest.setAttribute('height', '.644');
+    crest.setAttribute('material', 'shader: standard; transparent: true; alphaTest: .10; roughness: .86');
+    scene.appendChild(crest);
     SIGNS.forEach(function (def) {
       var sign = buildSign(def);
       scene.appendChild(sign);

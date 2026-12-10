@@ -469,7 +469,7 @@ AFRAME.registerComponent('fix-avatar', {
   <a-entity id="cafe-sativa-entry" position="14.8 0 -18">
     <a-box class="clickable" cafe-sativa-portal solid-wall
       position=".25 1.28 0" width=".14" height="2.56" depth="2.19"
-      material="color: #291f20; roughness: .69"></a-box>
+      material="src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .20 .20; color: #694234; roughness: .76"></a-box>
     <a-box position=".01 2.71 0" width=".16" height=".32" depth="2.39"
       material="color: #3a2a27; roughness: .68"></a-box>
     <a-text value="CAFÉ SATIVA®" align="center" width="4.3" color="#f0d7ae"
@@ -754,7 +754,7 @@ AFRAME.registerComponent('fix-avatar', {
 <script src="js/mall-tuner.js"></script>
 <!-- Furniture tuner — only active when the URL contains ?tuner=1. Zero cost otherwise. -->
 <script src="js/furniture-tuner.js"></script>
-<script src="js/doorway-signs.js?v=storefront-murals"></script>
+<script src="js/doorway-signs.js?v=distinct-storefronts"></script>
 <!-- js/debug-collision.js is available but not auto-loaded. To use:
      add <script src="js/debug-collision.js"></script> temporarily,
      then visit with ?debug=collision or call DebugCollision.enable()
