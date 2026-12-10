@@ -170,7 +170,7 @@
     'Show kitchen and class floor', 'Beach courtyard floor', 'Cigar terrace floor', 'VIP lounge floor',
     'At the Table floor', 'Restrooms floor',
   ].map(nodeName));
-  const structuralWall = /^(Stage rear partition|Stage and Lounge partition|Stage west acoustic walnut|Lounge to (guest spine|courtyard)|Lounge–VIP divider|VIP to Cigar Terrace|Guest spine to |Entry (front|north|south|interior)|Gallery (west|rear|\/ Cold Stoned divider)|Cold Stoned (exterior pickup|\/ kitchen divider)|Show \/ production kitchen divider|Show kitchen \/ restroom divider|Restroom partition)/i;
+  const structuralWall = /^(Stage rear partition|Stage and Lounge partition|Stage west acoustic walnut|Lounge to (guest spine|courtyard)|Lounge–VIP divider|VIP to Cigar Terrace|Guest spine to |Entry (front|north|south|interior)|Gallery (west|rear|Cold Stoned divider)|Cold Stoned (exterior pickup|kitchen divider)|Show production kitchen divider|Show kitchen restroom divider|Restroom partition)/i;
   const corridorGlazing = /^(Stage rear partition|Lounge to guest spine|Guest spine to (Gallery|Cold Stoned|Show Kitchen))(?:[. ]?\d+)?$/i;
   const signs = document.getElementById('tour-signs');
   const publicSigns = [
@@ -789,7 +789,7 @@
         // The raised performance platform has no step-free route in this model.
         walls.push(new THREE.Box3().setFromObject(object));
       }
-      const name = object.name.replaceAll('_', ' ');
+      const name = object.name.replace(/[_/]+/g, ' ').replace(/ +/g, ' ');
       if (structuralWall.test(name)) {
         const bounds = new THREE.Box3().setFromObject(object);
         if (bounds.min.y < .45 && bounds.max.y > .45) {
