@@ -59,7 +59,24 @@
     if (Array.isArray(ids)) ids.filter(id => typeof id === 'string').forEach(id => saved.add(id));
   } catch { /* Visitors can still save during this visit. */ }
 
+  const returnVisit = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+    ? history.state?.showroomVisit : null;
   let showingSaved = false;
+  let selectedProductId;
+
+  window.addEventListener('pagehide', () => {
+    if (!ready) return;
+    const { x, z } = rig.object3D.position;
+    const look = camera.components['look-controls'];
+    try {
+      history.replaceState({ ...history.state, showroomVisit: {
+        x, z, yaw: rig.object3D.rotation.y,
+        lookYaw: look?.yawObject?.rotation.y ?? 0,
+        pitch: look?.pitchObject?.rotation.x ?? 0,
+        panelOpen: dialog.open, selectedProductId, showingSaved,
+      } }, '');
+    } catch { /* The browser may restrict history updates during navigation. */ }
+  });
   const savedButton = document.createElement('button');
   savedButton.type = 'button';
   savedButton.textContent = 'Saved products';
@@ -74,6 +91,7 @@
 
   function openCollection(id, savedOnly = false) {
     showingSaved = savedOnly;
+    selectedProductId = id;
     savedButton.setAttribute('aria-pressed', String(savedOnly));
     const selected = products.find(product => product.id === id);
     if (!dialog.open) priorFocus = document.activeElement;
@@ -278,6 +296,14 @@
   function finish() {
     text('EXIT TO MALL', 0, 2.45, 8.18, 3.2, '#fff1e9', 180);
     reset();
+    if (returnVisit && ['x', 'z', 'yaw', 'lookYaw', 'pitch'].every(key => Number.isFinite(returnVisit[key]))
+      && canWalk(returnVisit.x, returnVisit.z)) {
+      rig.object3D.position.set(returnVisit.x, 0, returnVisit.z);
+      rig.object3D.rotation.y = returnVisit.yaw;
+      const look = camera.components['look-controls'];
+      if (look?.yawObject) look.yawObject.rotation.y = returnVisit.lookYaw;
+      if (look?.pitchObject) look.pitchObject.rotation.x = returnVisit.pitch;
+    }
     ready = true;
     clearTimeout(deadline);
     controls.forEach(button => { button.disabled = false; });
@@ -429,14 +455,10 @@
         fit.textContent = 'Oversized, relaxed fit with an attached hood. Compare garment measurements before choosing a size.';
         const views = document.createElement('a');
         views.href = product.image;
-        views.target = '_blank';
-        views.rel = 'noopener';
         views.textContent = 'Inspect front and back photos';
         image.alt = 'Front and back of the Maroon Hooded Baseball Jersey Dress';
         const sizeGuide = document.createElement('a');
         sizeGuide.href = new URL('/size-guide', product.url).href;
-        sizeGuide.target = '_blank';
-        sizeGuide.rel = 'noopener';
         sizeGuide.textContent = 'Open the size guide';
         card.append(detail, fit, views, sizeGuide);
         link.textContent = 'Choose your size in store';
@@ -483,7 +505,8 @@
       list.append(card);
     });
     const requestedProduct = new URLSearchParams(location.search).get('product');
-    if (products.some(product => product.id === requestedProduct)) openCollection(requestedProduct);
+    if (returnVisit?.panelOpen) openCollection(returnVisit.selectedProductId, returnVisit.showingSaved);
+    else if (!returnVisit && products.some(product => product.id === requestedProduct)) openCollection(requestedProduct);
     if (!window.AFRAME) { fail(); return; }
     AFRAME.registerComponent('showroom-movement', {
       init() {
