@@ -131,11 +131,14 @@ function playTrack(title,source,release,artist,button){
   releaseLink.href=/^\d+$/.test(release)?'https://music.apple.com/us/album/'+release:release;
   releaseLink.textContent=/^\d+$/.test(release)?'Open release in Apple Music':'More listening options';
   const query=encodeURIComponent(title+' '+artist);
+  const soundcloudTrack=title==='W.Y.D.'?'https://soundcloud.com/tru-skool-r-entertainment/wyd':
+    title==='Already Gone'&&artist==='Ahnika Merlot'?'https://soundcloud.com/ahnikamerlot/already-gone':
+    'https://soundcloud.com/search?q='+query;
   const platforms=[
     ['Spotify','https://open.spotify.com/search/'+query],
     ['Amazon Music','https://music.amazon.com/search/'+query],
     ['YouTube Music','https://music.youtube.com/search?q='+query],
-    ['SoundCloud','https://soundcloud.com/search?q='+query],
+    ['SoundCloud',soundcloudTrack],
   ];
   document.getElementById('track-platforms').replaceChildren(...platforms.map(([name,url])=>{
     const link=document.createElement('a');
