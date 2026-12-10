@@ -33,7 +33,7 @@
     { room: 'faithfully-faded', label: 'Faithfully Faded',    pos: [-10, 0, -22],  side: 'left',  color: '#FFADED', sub: 'Just be Blunt.',     name: 'FAITHFULLY FADED' },
     { room: 'hoe', label: 'H.O.E.',              pos: [10, 0, -22],   side: 'right', color: '#ef986a', sub: 'Peace on Purpose',      name: 'H.O.E.' },
     { room: 'wanderlust', label: 'Wanderlust',          pos: [-10, 0, -38],  side: 'left',  color: '#60c890', sub: 'Travel · Adventure', name: 'WANDERLUST' },
-    { label: 'The Verse Alkemist',  pos: [0, 0, -58],    side: 'back',  color: '#a060e0', sub: 'Walls of the World', name: 'THE VERSE ALKEMIST' },
+    { label: 'The Verse Alkemist',  pos: [0, 0, -58],    side: 'back',  color: '#a060e0', sub: 'Record store · Enter', name: 'THE VERSE ALKEMIST', href: 'verse-record-store.html' },
   ];
 
   var signByLabel = {};
@@ -43,8 +43,8 @@
     root.className = 'doorway-sign clickable';
     root.setAttribute('position', def.pos.join(' '));
     root.setAttribute('data-store', def.label);
-    if (def.room) root.addEventListener('click', function () {
-      window.location.assign(def.room + '-showroom.html');
+    if (def.room || def.href) root.addEventListener('click', function () {
+      window.location.assign(def.href || def.room + '-showroom.html');
     });
     root.setAttribute('data-sign-label', def.label);
 
@@ -171,18 +171,30 @@
         root.appendChild(signboard);
       }
     } else {
-      text.setAttribute('position', '0 7 -4.8');
-      sub.setAttribute('position', '0 6.2 -4.8');
-      strip.setAttribute('position', '0 5.5 -4.8');
-      strip.setAttribute('width', '8');
-      strip.setAttribute('depth', '0.02');
-      lamp.setAttribute('position', '0 6 -3');
+      function storefrontPart(position, width, height, depth, material) {
+        const part = document.createElement('a-box');
+        for (const [key, value] of Object.entries({ position, width, height, depth, material })) {
+          part.setAttribute(key, value);
+        }
+        root.appendChild(part);
+      }
+      const bronze = 'color:#75513a; metalness:.45; roughness:.43';
+      storefrontPart('-1.68 1.3 2.03', .15, 2.6, .18, bronze);
+      storefrontPart('1.68 1.3 2.03', .15, 2.6, .18, bronze);
+      storefrontPart('0 2.85 2.03', 3.55, .55, .18, 'color:#251b23; roughness:.8');
+      storefrontPart('0 .012 2.03', 3.4, .024, .72, bronze);
+      text.setAttribute('position', '0 2.94 2.13');
+      sub.setAttribute('position', '0 2.72 2.13');
+      strip.setAttribute('position', '0 2.56 2.13');
+      strip.setAttribute('width', '3.45');
+      strip.setAttribute('depth', '0.04');
+      lamp.setAttribute('position', '0 2.4 2.45');
     }
 
     text.setAttribute('value', def.name);
     text.setAttribute('align', 'center');
     text.setAttribute('color', def.color);
-    text.setAttribute('width', def.side === 'back' ? '12' : '5.1');
+    text.setAttribute('width', def.side === 'back' ? '5.2' : '5.1');
     text.setAttribute('font', 'mozillavr');
 
     sub.setAttribute('value', def.sub);
