@@ -842,3 +842,23 @@ body {
   #mall-touch-controls { bottom: max(12px, env(safe-area-inset-bottom)); left: max(10px, env(safe-area-inset-left)); }
   #mall-scene canvas { touch-action: none; }
 }
+
+/* Keep the entry action and navigation clear of the account badge. */
+#verse-arrival-actions:not(.hidden) { display:flex; flex-wrap:wrap; gap:5px; }
+#mall-joystick { position:relative; width:82px; height:82px; border-radius:50%; border:1px solid #aa8b65; background:#221b19e8; touch-action:none; }
+#mall-joystick span { position:absolute; inset:24px; border-radius:50%; background:#aa8b65; pointer-events:none; }
+#mall-touch-controls { align-items:flex-end; }
+#mall-touch-controls summary { padding:8px; border-radius:8px; background:#221b19e8; cursor:pointer; }
+#mall-touch-controls details[open] > div { display:flex; flex-wrap:wrap; gap:4px; }
+@media (max-width: 700px) {
+  #hud-top { padding:10px 8px; gap:6px; pointer-events:none; }
+  #location-label { max-width:calc(100% - 130px); }
+  #hud-controls { display:flex; flex-wrap:wrap; gap:4px; pointer-events:auto; }
+  #hud-controls .hud-btn { width:38px; height:38px; font-size:15px; }
+  #hud-controls #btn-directory { width:auto; padding:0 10px; }
+  #hud-controls #btn-help, #hud-controls #plaza-theme-toggle { display:none; }
+  #verse-arrival-actions .verse-web-link { display:none !important; }
+  #verse-arrival-actions .hud-btn { height:38px; }
+  #mall-member-pill { max-width:46%; padding:4px 8px !important; font-size:11px !important; }
+  #mall-member-pill span { min-width:0; }
+}
