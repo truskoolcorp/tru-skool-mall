@@ -6,6 +6,7 @@
 <title>THE Verse Alkemist™ Record Store | Tru Skool Mall</title>
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <style>
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:#171318;color:#fff4e8;font:16px system-ui}
 header{position:fixed;z-index:2;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.7rem;background:#1a1415ee}
 h1{font:1.2rem Georgia;margin:0 auto 0 0}
@@ -13,19 +14,22 @@ a,button,select{font:inherit;color:inherit;background:#322421;border:1px solid #
 dialog{background:#21191b;color:inherit;border:1px solid #a87d58;border-radius:.6rem;width:min(34rem,85vw)}
 dialog::backdrop{background:#000a} iframe{display:block;width:100%;height:180px;border:0;margin:1rem 0}
 #room{position:fixed;inset:0} #room[hidden]{display:none}
+canvas,footer button,#stick{touch-action:none}
+#stick{width:88px;height:88px;border-radius:50%;border:1px solid #a87d58;position:relative;background:#322421}
+#stick span{position:absolute;width:31px;height:31px;left:28px;top:28px;border-radius:50%;background:#a87d58;pointer-events:none}
 footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;padding:.45rem;border-radius:.5rem;display:flex;gap:.35rem;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="console">DJ booth</button><a href="https://www.versealkemist.net/shop">Shop merch</a></header>
-<div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" vr-mode-ui="enabled:false">
+<div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-entity id="shop"></a-entity>
 <a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .record-fixture; far: 14" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
 <a-entity light="type:ambient; intensity:.85; color:#f6d5bd"></a-entity>
 <a-entity position="-2 2.8 -1" light="type:point; intensity:8; decay:2; distance:9; color:#ffbd80"></a-entity>
 <a-entity position="2 2.8 2" light="type:point; intensity:7; decay:2; distance:9; color:#ffc590"></a-entity>
 </a-scene></div>
-<footer aria-label="Movement controls"><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></footer>
+<footer aria-label="Movement controls"><div id="stick" aria-label="Drag to walk and turn"><span></span></div><details><summary>Arrow controls</summary><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></details></footer>
 <dialog id="player"><form method="dialog"><button>Close</button></form><h2 id="station">Listening station</h2>
 <label for="record">Pick a release</label> <select id="record">
 <option value="1892237205">Gold From the Grit</option><option value="1817682598">Country Drip City Flex</option><option value="1831961211">Dream Heavy</option>
@@ -135,11 +139,71 @@ if(window.AFRAME){
     if(nextZ>=6.15){ location.assign(document.getElementById('mall-exit').href); return; }
     p.z=Math.max(-2.25,nextZ);
   }
-  function turn(direction){if(!player.open)rig.object3D.rotation.y+=direction*Math.PI/12;}
+  function turn(direction){if(!player.open)rig.object3D.rotation.y+=direction;}
+  const stick=document.getElementById('stick');
+  const knob=stick.firstElementChild;
+  const keys=new Set();
+  const movementKeys=new Set(['w','s','a','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+  let stickPointer, stickX=0, stickY=0;
+  function updateStick(event){
+    const bounds=stick.getBoundingClientRect();
+    const x=(event.clientX-bounds.left-bounds.width/2)/34;
+    const y=(event.clientY-bounds.top-bounds.height/2)/34;
+    const radius=Math.max(1,Math.hypot(x,y));
+    stickX=x/radius;
+    stickY=y/radius;
+    knob.style.transform='translate('+stickX*34+'px,'+stickY*34+'px)';
+  }
+  stick.addEventListener('pointerdown',event=>{
+    if(stickPointer!==undefined)return;
+    stickPointer=event.pointerId;
+    stick.setPointerCapture(stickPointer);
+    updateStick(event);
+  });
+  stick.addEventListener('pointermove',event=>{if(event.pointerId===stickPointer)updateStick(event);});
+  function resetInput(){
+    keys.clear();
+    stickPointer=undefined;
+    stickX=stickY=0;
+    knob.style.transform='';
+  }
+  for(const event of ['pointerup','pointercancel','lostpointercapture']){
+    stick.addEventListener(event,input=>{if(input.pointerId===stickPointer)resetInput();});
+  }
+  window.addEventListener('blur',resetInput);
+  player.addEventListener('close',resetInput);
+  document.addEventListener('keydown',event=>{
+    const key=event.key.length===1?event.key.toLowerCase():event.key;
+    if(player.open||!movementKeys.has(key))return;
+    if(event.target.closest('input,textarea,select,[contenteditable]'))return;
+    event.preventDefault();
+    keys.add(key);
+  });
+  document.addEventListener('keyup',event=>keys.delete(event.key.length===1?event.key.toLowerCase():event.key));
+  AFRAME.registerComponent('record-store-movement',{
+    tick(_time,delta){
+      if(player.open)return;
+      const dt=Math.min(delta/1000,.05);
+      const held=(...names)=>Number(names.some(name=>keys.has(name)));
+      let forward=held('w','ArrowUp')-held('s','ArrowDown')-stickY;
+      let turning=held('a','ArrowLeft')-held('d','ArrowRight')-stickX;
+      const session=this.el.sceneEl.renderer?.xr?.getSession();
+      for(const source of session?.inputSources||[]){
+        const axes=source.gamepad?.axes;
+        if(!axes||axes.length<4||Math.hypot(axes[2],axes[3])<=.16)continue;
+        turning-=axes[2];
+        forward-=axes[3];
+        break;
+      }
+      if(turning)turn(Math.max(-1,Math.min(1,turning))*dt*1.65);
+      if(forward)walk(Math.max(-1,Math.min(1,forward))*dt*2.15);
+    }
+  });
+  rig.setAttribute('record-store-movement','');
   document.querySelectorAll('[data-step],[data-turn]').forEach(button=>{
     const action=button.dataset.step
       ? ()=>walk(Number(button.dataset.step)*.24)
-      : ()=>turn(Number(button.dataset.turn));
+      : ()=>turn(Number(button.dataset.turn)*Math.PI/18);
     let repeat;
     function stop(){clearInterval(repeat);}
     button.addEventListener('pointerdown',event=>{
@@ -152,13 +216,7 @@ if(window.AFRAME){
     for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,stop);
     button.addEventListener('click',event=>{if(event.detail===0)action();});
   });
-  document.addEventListener('keydown',event=>{
-    if(player.open||event.target.closest('button,a,select'))return;
-    if(['w','ArrowUp'].includes(event.key))walk(.22);
-    if(['s','ArrowDown'].includes(event.key))walk(-.22);
-    if(['a','ArrowLeft'].includes(event.key))turn(1);
-    if(['d','ArrowRight'].includes(event.key))turn(-1);
-  });
+
 }
 </script>
 </body>
