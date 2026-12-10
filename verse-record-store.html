@@ -184,8 +184,8 @@ const videoEntry=entry=>[entry.title,entry.preview,entry.url,entry.cover,entry.a
 const monitors=[];
 let activeMonitor=null;
 let nowShowing=null;
-const monitorGuide=['The Verse Alkemist · Welcome','/media/record-store/monitor-guide.mp4',
-  '/media/record-store/monitor-guide.mp4','','THE Verse Alkemist'];
+const monitorGuide=['The Verse Alkemist · Welcome','https://tru-skool-mall.vercel.app/media/record-store/monitor-guide.mp4',
+  'https://tru-skool-mall.vercel.app/media/record-store/monitor-guide.mp4','','THE Verse Alkemist'];
 let guideSeen=false;
 let frameRequest=0;
 const screenCanvas=document.createElement('canvas');
@@ -347,16 +347,12 @@ async function startVideo(monitor,item,{muted=false,listeningPreview=false}={}){
 }
 function openVideoControls(monitor){
   if(!monitor)return;
-  if(nowShowing===monitorGuide){
-    stopPlayback();
-    activeMonitor=monitor;
-  }
   // A control panel for the actual wall display, with no second player.
   if(activeMonitor!==monitor){
     stopPlayback();
     activeMonitor=monitor;
   }
-  const item=nowShowing||monitor.defaultVideo||videos[monitor.index];
+  const item=(nowShowing===monitorGuide?null:nowShowing)||monitor.defaultVideo||videos[monitor.index];
   videoChoice.value=String(Math.max(0,activeVideos.findIndex(entry=>entry[2]===item[2])));
   describeVideo(item);
   if(!videoRoom.open)videoRoom.show();
@@ -376,7 +372,12 @@ function monitorClick(monitor){
   }
   if(!guideSeen){
     guideSeen=true;
-    startVideo(monitor,monitorGuide,{muted:true});
+    startVideo(monitor,monitorGuide).then(()=>{
+      if(nowShowing!==monitorGuide)return;
+      openVideoControls(monitor);
+      video.hidden=false;
+      videoStatus.textContent='Welcome guide · Choose a video any time to interrupt.';
+    });
     return;
   }
   if(activeMonitor===monitor&&listeningVideo){
@@ -432,7 +433,11 @@ video.addEventListener('play',()=>{
 });
 video.addEventListener('pause',()=>{playback.textContent='Play on monitor';});
 video.addEventListener('ended',()=>{
-  if(nowShowing===monitorGuide){openVideoControls(activeMonitor);return;}
+  if(nowShowing===monitorGuide){
+    paintScreen();
+    videoStatus.textContent='Choose a video to continue.';
+    return;
+  }
   playback.textContent='Replay';
 });
 video.addEventListener('error',()=>{
