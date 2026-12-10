@@ -8,6 +8,12 @@
     return 23 + Math.sin(x * .075) * 2.4 + Math.sin(x * .20 + .7) * .75;
   }
 
+  function sandElevation(x, z, slope) {
+    const ripples = Math.sin(x * .43 + z * .68) * Math.sin(z * .42 - x * .26) * .075;
+    const dune = Math.max(0, Math.sin(x * .12 + .7)) * Math.exp(-((z - 9.5) ** 2) / 15) * .29;
+    return -.09 - slope * 1.05 + ripples * THREE.MathUtils.clamp(slope * 4, 0, 1) + dune;
+  }
+
   function makeBeach() {
     const geometry = new THREE.PlaneGeometry(xEnd - xStart, 45, 80, 26);
     geometry.rotateX(-Math.PI / 2);
@@ -22,11 +28,10 @@
       const z = positions.getZ(i);
       const shore = shoreline(x);
       const slope = (z - terraceEdge) / (shore - terraceEdge);
-      const detail = Math.sin(x * .43 + z * .68) * Math.sin(z * .42 - x * .26) * .075;
-      const dunes = Math.max(0, Math.sin(x * .12 + .7)) * Math.exp(-((z - 9.5) ** 2) / 15) * .29;
-      positions.setY(i, -.09 - slope * 1.05 + detail * Math.min(1, Math.max(0, slope * 4)) + dunes);
+      positions.setY(i, sandElevation(x, z, slope));
       uvs.setXY(i, x / 2.15, z / 2.15);
-      color.set('#fff2d6').lerp(wet, THREE.MathUtils.smoothstep(slope, .68, 1));
+      const variation = .97 + .03 * Math.sin(x * .65 + z * .41) + .025 * Math.sin(x * 1.83 - z * 1.37);
+      color.set('#fff2d6').lerp(wet, THREE.MathUtils.smoothstep(slope, .68, 1)).multiplyScalar(variation);
       colors.push(color.r, color.g, color.b);
     }
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -58,14 +63,16 @@
       const cluster = i % 2 ? 39 : 2;
       const x = cluster + Math.sin(i * 2.4) * (1.3 + i * .12);
       const z = 13 + Math.cos(i * 1.94) * (1 + i * .09);
-      const height = -.09 - (z - terraceEdge) / (shoreline(x) - terraceEdge) * 1.05;
+      const slope = (z - terraceEdge) / (shoreline(x) - terraceEdge);
+      const height = sandElevation(x, z, slope);
       const scale = .11 + .16 * (1 + Math.cos(i * 5.2));
-      dummy.position.set(x, height + scale * .22, z);
+      dummy.position.set(x, height + scale * .04, z);
       dummy.rotation.set(i * .15, i * 1.13, i * .24);
       dummy.scale.set(scale * 1.9, scale * .66, scale);
       dummy.updateMatrix();
       stones.setMatrixAt(i, dummy.matrix);
-      stones.setColorAt(i, new THREE.Color().setHSL(.055 + i % 3 * .018, .10, .22 + i % 6 * .024));
+      // Geometry already carries charcoal and weathering tones; tint modestly.
+      stones.setColorAt(i, new THREE.Color().setScalar(.77 + i % 6 * .038));
     }
     details.add(stones);
     return details;
