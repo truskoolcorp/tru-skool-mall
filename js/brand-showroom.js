@@ -296,10 +296,16 @@
         src: '/assets/brand/bijadi-logo.webp', position: '0 2.85 -5.89',
         width: .94, height: .94, material: 'shader: flat; transparent: true; alphaTest: .04',
       });
+    } else if (brandId === 'concrete-rose') {
+      box(0, 2.85, -5.95, 1.42, 1.42, .07, '#8a5d50', .38);
+      entity('a-image', {
+        src: '/assets/brand/concrete-rose-showroom.webp', position: '0 2.85 -5.91',
+        width: 1.34, height: 1.34, material: 'shader: flat',
+      });
     } else {
       text(brand.sign, 0, 3, -5.94, brandId === 'hoe' ? 5 : 8, brand.accent);
     }
-    text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, brandId === 'bijadi' ? 2.17 : 2.45, -5.93, 4);
+    text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, brandId === 'concrete-rose' ? 2.04 : brandId === 'bijadi' ? 2.17 : 2.45, -5.93, 4);
     text('COLLECTION', 0, 3.65, 5.8, 3, brand.accent);
     text('BACK TO MALL', 0, 2.7, 8.35, 3, '#42382f', 180);
     const cabinet = 'src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .23 .23; roughnessMap: assets/showrooms/materials/wood-rough.jpg; color: #77685f; roughness: .8';
@@ -429,16 +435,18 @@
       const interior = model.getObject3D('mesh');
       if (interior) {
         textureInterior(interior);
-        if (brandId === 'hoe') {
+        if (brandId === 'hoe' || brandId === 'faithfully-faded') {
+          const isHoe = brandId === 'hoe';
           const lettering = interior.getObjectByName('HERO_brand_lettering');
           const tagline = interior.getObjectByName('HERO_secondary_lettering');
-          new THREE.TextureLoader().load('assets/showrooms/hoe-approved-logo.webp', texture => {
+          const artwork = isHoe ? 'assets/showrooms/hoe-approved-logo.webp' : '/assets/brand/faithfully-faded-showroom.webp';
+          new THREE.TextureLoader().load(artwork, texture => {
             texture.colorSpace = THREE.SRGBColorSpace;
             const sign = new THREE.Mesh(
               new THREE.PlaneGeometry(1.58, 1.58),
               new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .02, toneMapped: false })
             );
-            sign.name = 'H.O.E. approved feature-wall sign';
+            sign.name = brand.name + ' feature-wall sign';
             sign.position.set(0, 2.26, -7.74);
             interior.add(sign);
             if (lettering) lettering.visible = false;
