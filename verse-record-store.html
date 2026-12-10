@@ -323,6 +323,7 @@ async function startVideo(monitor,item,{muted=false,listeningPreview=false}={}){
   }
   listeningVideo=listeningPreview?item:null;
   video.loop=listeningPreview;
+  if(listeningPreview)video.currentTime=0;
   monitor.label.setAttribute('value',listeningPreview?'MUSIC VIDEO PREVIEW · '+item[0]:item[0]);
   describeVideo(item);
   video.muted=muted||audioOwner!=='monitor';
