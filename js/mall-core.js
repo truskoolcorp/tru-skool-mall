@@ -48,7 +48,7 @@ const ZONES = [
   { id: 'hoe',              pos: {x:7, z:-22},  size: {w:8.4, d:8},   label: 'H.O.E.™',            guide: 'laviche' },
   { id: 'wanderlust',       pos: {x:-7, z:-38}, size: {w:8.4, d:8},   label: 'Wanderlust',        guide: 'ginger' },
   { id: 'cafe-sativa',      pos: {x:27, z:-29}, size: {w:22, d:22},  label: 'Cafe Sativa',       guide: 'laviche' },
-  { id: 'verse-alkemist',   pos: {x:0, z:-58},  size: {w:12, d:10}, label: 'The Verse Alkemist', guide: 'laviche' },
+  { id: 'verse-alkemist',   pos: {x:0, z:-58},  size: {w:12, d:10.3}, label: 'The Verse Alkemist', guide: 'laviche' },
 ];
 
 // ═══════════════════════════════════════════════════
@@ -253,7 +253,10 @@ function startZoneDetection() {
       }
     }
 
-    if (detectedZone && detectedZone.label !== MallState.currentZone) {
+    if (!detectedZone) {
+      detectedZone = { id: 'corridor', label: 'Mall Corridor', guide: 'laviche' };
+    }
+    if (detectedZone.label !== MallState.currentZone) {
       MallState.currentZone = detectedZone.label;
       MallState.currentGuide = detectedZone.guide;
 
