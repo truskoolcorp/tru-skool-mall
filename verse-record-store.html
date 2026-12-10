@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE Verse Alkemist™ Record Store | Tru Skool Mall</title>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<style>
+body{margin:0;background:#171318;color:#fff4e8;font:16px system-ui}
+header{position:fixed;z-index:2;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.7rem;background:#1a1415ee}
+h1{font:1.2rem Georgia;margin:0 auto 0 0}
+a,button,select{font:inherit;color:inherit;background:#322421;border:1px solid #a87d58;border-radius:.4rem;padding:.55rem .7rem}
+dialog{background:#21191b;color:inherit;border:1px solid #a87d58;border-radius:.6rem;width:min(34rem,85vw)}
+dialog::backdrop{background:#000a} iframe{display:block;width:100%;height:180px;border:0;margin:1rem 0}
+#room{position:fixed;inset:0} #room[hidden]{display:none}
+footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;padding:.45rem;border-radius:.5rem;display:flex;gap:.35rem;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist">Back to Mall</a><button id="listen">Listening station</button><button id="console">DJ booth</button><a href="https://www.versealkemist.net/shop">Shop merch</a></header>
+<div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" vr-mode-ui="enabled:false">
+<a-entity id="shop"></a-entity>
+<a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
+<a-entity light="type:ambient; intensity:.85; color:#f6d5bd"></a-entity>
+<a-entity position="-2 2.8 -1" light="type:point; intensity:8; decay:2; distance:9; color:#ffbd80"></a-entity>
+<a-entity position="2 2.8 2" light="type:point; intensity:7; decay:2; distance:9; color:#ffc590"></a-entity>
+</a-scene></div>
+<footer aria-label="Movement controls"><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></footer>
+<dialog id="player"><form method="dialog"><button>Close</button></form><h2 id="station">Listening station</h2>
+<label for="record">Pick a release</label> <select id="record">
+<option value="1892237205">Gold From the Grit</option><option value="1817682598">Country Drip City Flex</option><option value="1831961211">Dream Heavy</option>
+</select>
+<iframe id="preview" title="Apple Music release preview" allow="autoplay; encrypted-media"></iframe>
+<a id="full-release" href="https://www.versealkemist.net/music">Open release in Apple Music</a> <a href="https://www.versealkemist.net/music">Browse all releases</a>
+</dialog>
+<script>
+const player=document.getElementById('player');
+const record=document.getElementById('record');
+const preview=document.getElementById('preview');
+function selectRecord(){
+  preview.src='https://embed.music.apple.com/us/album/'+record.value;
+  document.getElementById('full-release').href='https://music.apple.com/us/album/'+record.value;
+}
+record.addEventListener('change',selectRecord);
+function openStation(title){
+  document.getElementById('station').textContent=title;
+  player.showModal();
+  selectRecord();
+}
+document.getElementById('listen').onclick=()=>openStation('Listening station');
+document.getElementById('console').onclick=()=>openStation('DJ booth · Pick a release');
+player.addEventListener('close',()=>preview.removeAttribute('src'));
+
+if(window.AFRAME){
+  const shop=document.getElementById('shop');
+  const rig=document.getElementById('rig');
+  const camera=document.getElementById('view');
+  function mesh(tag,position,attributes){
+    const object=document.createElement(tag);
+    object.setAttribute('position',position);
+    for(const [name,value] of Object.entries(attributes)) object.setAttribute(name,value);
+    shop.append(object);
+    return object;
+  }
+  function box(x,y,z,width,height,depth,color,extra=''){
+    return mesh('a-box',{x,y,z},{width,height,depth,material:'color:'+color+'; roughness:.74;'+extra});
+  }
+  function disc(x,y,z,radius,height,color){
+    return mesh('a-cylinder',{x,y,z},{radius,height,material:'color:'+color+'; roughness:.5'});
+  }
+  function sign(value,x,y,z,width){
+    mesh('a-text',{x,y,z},{value,width,align:'center',color:'#ffe2b7'});
+  }
+
+  box(0,-.08,0,9,.16,13,'#392b27');
+  box(0,3.8,0,9,.14,13,'#272126');
+  box(0,1.9,-6.5,9,3.8,.2,'#241c25');
+  for(const x of [-4.5,4.5]) box(x,1.9,0,.2,3.8,13,'#34272a');
+  box(0,1.9,6.5,9,3.8,.18,'#34272a');
+  for(let i=0;i<32;i++) box(-4.2+i*.27,1.6,-6.32,.095,3,.13,'#614234');
+  sign('THE VERSE ALKEMIST',0,2.85,-6.12,8);
+
+  const sleeves=['#732f45','#d08748','#3c4259','#c9a477','#52665d','#38252e'];
+  for(const x of [-2.7,2.7]){
+    for(const z of [.3,2.5]){
+      box(x,.49,z,1.28,.97,.94,'#674334');
+      box(x,.91,z+.46,1.26,.24,.055,'#94644d');
+      for(let i=0;i<12;i++){
+        const sleeve=box(x,1.04,z+.32-i*.057,1.02,.37,.025,sleeves[i%sleeves.length]);
+        sleeve.setAttribute('rotation','-11 0 0');
+      }
+    }
+  }
+  sign('BROWSE RELEASES',-2.7,1.55,2.2,2.8);
+  sign('BROWSE RELEASES',2.7,1.55,2.2,2.8);
+
+  box(-2.25,.51,-3.35,1.55,1.02,.74,'#6e4937');
+  box(-2.25,1.05,-3.35,1.61,.08,.8,'#a27151');
+  box(-2.25,1.34,-3.57,.62,.44,.055,'#181619');
+  sign('LISTENING STATION',-2.25,1.41,-3.53,2.1);
+  for(const x of [-2.83,-1.67]) box(x,1.22,-3.56,.23,.26,.23,'#202024');
+
+  box(1.45,.49,-3.35,3.05,.98,1.04,'#694633');
+  box(1.45,1.02,-3.35,3.17,.085,1.12,'#9b6b4c');
+  for(const x of [.67,2.25]){
+    box(x,1.12,-3.35,.72,.13,.73,'#15141c');
+    disc(x,1.206,-3.36,.29,.038,'#746a64');
+    disc(x,1.23,-3.36,.26,.014,'#101014');
+    disc(x,1.241,-3.36,.067,.012,'#965644');
+    for(let i=0;i<3;i++) box(x-.23+i*.12,1.19,-3.02,.073,.023,.048,'#bc8969','emissive:#9f6548;emissiveIntensity:.35');
+  }
+  box(1.46,1.12,-3.35,.7,.13,.76,'#201e26');
+  for(let row=0;row<3;row++) for(let col=0;col<4;col++) disc(1.23+col*.15,1.22,-3.62+row*.12,.028,.052,'#78747b');
+  for(let i=0;i<4;i++){
+    box(1.23+i*.15,1.19,-3.18,.022,.014,.19,'#101016');
+    box(1.23+i*.15,1.211,-3.21+i*.025,.064,.033,.036,'#a6a0a9');
+  }
+  box(.1,1.12,-3.35,.39,.11,.68,'#231d24');
+  for(let i=0;i<8;i++) box(.025+(i%2)*.14,1.19,-3.60+Math.floor(i/2)*.13,.09,.024,.09,'#814452','emissive:#592638;emissiveIntensity:.55');
+  sign('DJ BOOTH',1.45,1.8,-3.9,3.6);
+  for(const x of [-3.35,3.35]) box(x,3.55,-1,1.4,.05,7,'#ffc794','emissive:#ffc794;emissiveIntensity:.7');
+
+  function walk(step){
+    if(player.open||!rig.object3D)return;
+    const yaw=rig.object3D.rotation.y+(camera.components['look-controls']?.yawObject?.rotation.y||0);
+    const p=rig.object3D.position;
+    p.x=Math.max(-.95,Math.min(.95,p.x-Math.sin(yaw)*step));
+    p.z=Math.max(-2.25,Math.min(5.5,p.z-Math.cos(yaw)*step));
+  }
+  function turn(direction){if(!player.open)rig.object3D.rotation.y+=direction*Math.PI/12;}
+  document.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>walk(Number(button.dataset.step)*.48));
+  document.querySelectorAll('[data-turn]').forEach(button=>button.onclick=()=>turn(Number(button.dataset.turn)));
+  document.addEventListener('keydown',event=>{
+    if(player.open||event.target.closest('button,a,select'))return;
+    if(['w','ArrowUp'].includes(event.key))walk(.22);
+    if(['s','ArrowDown'].includes(event.key))walk(-.22);
+    if(['a','ArrowLeft'].includes(event.key))turn(1);
+    if(['d','ArrowRight'].includes(event.key))turn(-1);
+  });
+}
+</script>
+</body>
+</html>
