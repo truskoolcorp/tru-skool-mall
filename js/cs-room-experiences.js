@@ -179,7 +179,7 @@
     humidorFrame = requestAnimationFrame(frame);
   }
 
-  function addSelectionMenu(titleText, options, target = content) {
+  function addSelectionMenu(titleText, options, target = content, selectedName) {
     const heading = document.createElement('h3');
     heading.textContent = titleText;
     const list = document.createElement('div');
@@ -222,11 +222,12 @@
       });
       choice.setAttribute('aria-pressed', 'false');
       list.append(choice);
+      if (name === selectedName) choice.click();
     }
     target.append(heading, list, selection);
   }
 
-  function showRoom(room) {
+  function showRoom(room, selectedFlavor) {
     title.textContent = room.title;
     const label = document.createElement('p');
     label.className = 'tour-experience-meta';
@@ -288,7 +289,7 @@
     if (rooms.includes(room)) {
       content.append(jumpButton('Go to ' + room.room, destination));
     }
-    if (room.room === 'Cold Stoned') addSelectionMenu('Flavor preview', gelatoFlavors);
+    if (room.room === 'Cold Stoned') addSelectionMenu('Flavor preview', gelatoFlavors, content, selectedFlavor);
     if (room.room === 'Cigar Lounge') {
       const menu = document.createElement('details');
       const toggle = document.createElement('summary');
@@ -682,6 +683,7 @@
       light.position.set(x, .405, .06);
       rack.add(light);
     }
+    const room = rooms.find(entry => entry.room === 'Cold Stoned');
     const scoop = new THREE.PlaneGeometry(.61, .38, 36, 24);
     scoop.rotateX(-Math.PI / 2);
     gelatoFlavors.forEach(([label, color], index) => {
@@ -750,9 +752,9 @@
       tag.position.set(x, .101, .212);
       tag.rotation.x = -.48;
       rack.add(tag);
+      exhibits.push({ room, face: tag, activate: () => open(() => showRoom(room, label)) });
     });
     scoop.dispose();
-    const room = rooms.find(entry => entry.room === 'Cold Stoned');
     const sign = new THREE.Mesh(
       new THREE.PlaneGeometry(.42, .21),
       new THREE.MeshBasicMaterial({ map: printDisplay('Flavor menu', room.room), toneMapped: false })
@@ -762,7 +764,7 @@
     scene.object3D.add(rack);
     sign.updateWorldMatrix(true, false);
     exhibits.push({
-      room, face: sign, marker: makeLabel(room, 'gelato-case', false),
+      room, face: sign, marker: makeLabel({ ...room, label: 'Browse gelato flavors' }, 'gelato-case', false, () => open(() => showRoom(room))),
       point: sign.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -.17, .01)),
     });
   }
@@ -892,7 +894,7 @@
       );
       ray.setFromCamera(pointer, scene.camera);
       ray.far = 8;
-      const visible = exhibits.filter(exhibit => !exhibit.marker.hidden);
+      const visible = exhibits.filter(exhibit => !exhibit.marker?.hidden);
       const hit = ray.intersectObjects(visible.map(exhibit => exhibit.face), false)[0];
       if (!hit) return;
       // Do not select displays through the room walls or furniture.
@@ -902,9 +904,9 @@
 
     function setHover(next) {
       if (hovered === next) return;
-      hovered?.marker.classList.remove('is-artwork-hovered');
+      hovered?.marker?.classList.remove('is-artwork-hovered');
       hovered = next;
-      hovered?.marker.classList.add('is-artwork-hovered');
+      hovered?.marker?.classList.add('is-artwork-hovered');
       canvas.style.cursor = hovered ? 'pointer' : '';
     }
 
@@ -1114,6 +1116,7 @@
       const bounds = canvas.getBoundingClientRect();
       this.eye.setFromMatrixPosition(camera.matrixWorld);
       for (const { marker, point, face } of exhibits) {
+        if (!marker) continue;
         this.view.copy(point).applyMatrix4(camera.matrixWorldInverse);
         this.screen.copy(this.view).applyMatrix4(camera.projectionMatrix);
         const { x, y } = this.screen;
