@@ -25,9 +25,9 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-entity id="shop"></a-entity>
 <a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .record-fixture; far: 14" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
-<a-entity light="type:ambient; intensity:.85; color:#f6d5bd"></a-entity>
-<a-entity position="-2 2.8 -1" light="type:point; intensity:8; decay:2; distance:9; color:#ffbd80"></a-entity>
-<a-entity position="2 2.8 2" light="type:point; intensity:7; decay:2; distance:9; color:#ffc590"></a-entity>
+<a-entity light="type:ambient; intensity:.44; color:#f6d5bd"></a-entity>
+<a-entity position="-2 2.8 -1" light="type:point; intensity:6; decay:2; distance:9; color:#ffbd80"></a-entity>
+<a-entity position="2 2.8 2" light="type:point; intensity:5; decay:2; distance:9; color:#ffc590"></a-entity>
 </a-scene></div>
 <footer aria-label="Movement controls"><div id="stick" aria-label="Drag to walk and turn"><span></span></div><details><summary>Arrow controls</summary><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></details></footer>
 <dialog id="player"><form method="dialog"><button>Close</button></form><h2 id="station">Listening station</h2>
@@ -76,12 +76,15 @@ if(window.AFRAME){
     mesh('a-text',{x,y,z},{value,width,align:'center',color:'#ffe2b7'});
   }
 
-  box(0,-.08,0,9,.16,13,'#392b27');
+  const wood = 'src:/assets/showrooms/materials/wood-diff.jpg; normalMap:/assets/showrooms/materials/wood-nor_gl.jpg; normalScale:.22 .22; roughnessMap:/assets/showrooms/materials/wood-rough.jpg;';
+  const plaster = 'src:/environment/wall-color.jpg; normalMap:/environment/wall-normal.jpg; normalScale:.2 .2; repeat:3 2;';
+  const brass = 'metalness:.55; roughness:.37;';
+  box(0,-.08,0,9,.16,13,'#926d56',wood+'repeat:3 4;');
   box(0,3.8,0,9,.14,13,'#272126');
   box(0,1.9,-6.5,9,3.8,.2,'#241c25');
-  for(const x of [-4.5,4.5]) box(x,1.9,0,.2,3.8,13,'#34272a');
+  for(const x of [-4.5,4.5]) box(x,1.9,0,.2,3.8,13,'#544147',plaster);
   box(0,1.9,6.5,9,3.8,.18,'#34272a');
-  for(let i=0;i<32;i++) box(-4.2+i*.27,1.6,-6.32,.095,3,.13,'#614234');
+  for(let i=0;i<32;i++) box(-4.2+i*.27,1.6,-6.32,.095,3,.13,'#a27959',wood+'repeat:1 2;');
   sign('THE VERSE ALKEMIST',0,2.85,-6.12,8);
 
   function interactive(fixture, title){
@@ -92,7 +95,11 @@ if(window.AFRAME){
   const sleeves=['#732f45','#d08748','#3c4259','#c9a477','#52665d','#38252e'];
   for(const x of [-2.7,2.7]){
     for(const z of [.3,2.5]){
-      interactive(box(x,.49,z,1.28,.97,.94,'#674334'),'Browse releases');
+      interactive(box(x,.52,z,1.28,.89,.94,'#a67553',wood),'Browse releases');
+      box(x,.07,z,1.15,.14,.8,'#211b1b');
+      box(x,.83,z+.477,1.19,.025,.02,'#ae8057',brass);
+      box(x,.76,z+.48,.53,.105,.022,'#2b2122');
+      sign('RECORDS',x,.76,z+.498,1.15);
       box(x,.91,z+.46,1.26,.24,.055,'#94644d');
       for(let i=0;i<12;i++){
         const sleeve=box(x,1.04,z+.32-i*.057,1.02,.37,.025,sleeves[i%sleeves.length]);
@@ -105,18 +112,28 @@ if(window.AFRAME){
   sign('BROWSE RELEASES',2.7,1.55,2.2,2.8);
 
   interactive(box(-2.25,.51,-3.35,1.55,1.02,.74,'#6e4937'),'Listening station');
-  box(-2.25,1.05,-3.35,1.61,.08,.8,'#a27151');
+  box(-2.25,1.05,-3.35,1.61,.08,.8,'#a27151',wood);
   box(-2.25,1.34,-3.57,.62,.44,.055,'#181619');
   sign('LISTENING STATION',-2.25,1.41,-3.53,2.1);
   for(const x of [-2.83,-1.67]) box(x,1.22,-3.56,.23,.26,.23,'#202024');
 
   interactive(box(1.45,.49,-3.35,3.05,.98,1.04,'#694633'),'DJ booth · Pick a release');
-  box(1.45,1.02,-3.35,3.17,.085,1.12,'#9b6b4c');
+  box(1.45,1.02,-3.35,3.17,.085,1.12,'#a57b58',wood);
+  box(1.45,.68,-2.823,2.88,.025,.026,'#b48661',brass);
+  box(1.45,.055,-3.35,2.79,.11,.93,'#211a1b');
+  for(let i=0;i<19;i++) box(.15+i*.144,.37,-2.817,.043,.47,.035,'#72503c',wood);
   for(const x of [.67,2.25]){
     box(x,1.12,-3.35,.72,.13,.73,'#15141c');
     disc(x,1.206,-3.36,.29,.038,'#746a64');
     interactive(disc(x,1.23,-3.36,.26,.014,'#101014'),'DJ booth · Pick a release');
     disc(x,1.241,-3.36,.067,.012,'#965644');
+    disc(x,1.254,-3.36,.009,.021,'#a29b96');
+    for(const radius of [.11,.15,.19,.23]){
+      const groove=mesh('a-ring',{x,y:1.239,z:-3.36},{'radius-inner':radius-.0015,'radius-outer':radius,rotation:'-90 0 0',material:'color:#333037; roughness:.48'});
+      groove.setAttribute('segments-theta',40);
+    }
+    const arm=box(x+.24,1.248,-3.43,.017,.024,.31,'#827c79',brass);
+    arm.setAttribute('rotation','0 24 0');
     for(let i=0;i<3;i++) box(x-.23+i*.12,1.19,-3.02,.073,.023,.048,'#bc8969','emissive:#9f6548;emissiveIntensity:.35');
   }
   box(1.46,1.12,-3.35,.7,.13,.76,'#201e26');
@@ -128,7 +145,7 @@ if(window.AFRAME){
   box(.1,1.12,-3.35,.39,.11,.68,'#231d24');
   for(let i=0;i<8;i++) box(.025+(i%2)*.14,1.19,-3.60+Math.floor(i/2)*.13,.09,.024,.09,'#814452','emissive:#592638;emissiveIntensity:.55');
   sign('DJ BOOTH',1.45,1.8,-3.9,3.6);
-  for(const x of [-3.35,3.35]) box(x,3.55,-1,1.4,.05,7,'#ffc794','emissive:#ffc794;emissiveIntensity:.7');
+  for(const x of [-3.35,3.35]) box(x,3.55,-1,0.1,.035,7,'#ffc794','emissive:#ffc794;emissiveIntensity:.48');
 
   function walk(step){
     if(player.open||!rig.object3D)return;
