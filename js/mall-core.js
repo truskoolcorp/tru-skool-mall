@@ -592,6 +592,37 @@ window.enterMall = function(mode) {
 // navigation between same-mall locations without page refresh.
 (function () {
   document.addEventListener('DOMContentLoaded', function () {
+    const rig = document.getElementById('camera-rig');
+    const scene = document.querySelector('a-scene');
+    const cameraLook = () => document.getElementById('camera')?.components['look-controls'];
+    window.addEventListener('pagehide', () => {
+      if (!scene?.hasLoaded || !rig || MallState.mode !== 'virtual' ||
+          document.getElementById('hud').classList.contains('hidden')) return;
+      const { x, y, z } = rig.object3D.position;
+      const look = cameraLook();
+      try {
+        history.replaceState({ ...history.state, mallVisit: {
+          x, y, z, yaw: rig.object3D.rotation.y,
+          lookYaw: look?.yawObject?.rotation.y ?? 0,
+          pitch: look?.pitchObject?.rotation.x ?? 0,
+        } }, '');
+      } catch { /* The browser may restrict history updates during navigation. */ }
+    });
+    const visit = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'
+      ? history.state?.mallVisit : null;
+    if (scene && rig && visit && ['x', 'y', 'z', 'yaw', 'lookYaw', 'pitch'].every(key => Number.isFinite(visit[key]))) {
+      const restoreVisit = () => {
+        window.enterMall('virtual');
+        rig.setAttribute('position', { x: visit.x, y: visit.y, z: visit.z });
+        rig.object3D.rotation.y = visit.yaw;
+        const look = cameraLook();
+        if (look?.yawObject) look.yawObject.rotation.y = visit.lookYaw;
+        if (look?.pitchObject) look.pitchObject.rotation.x = visit.pitch;
+      };
+      if (scene.hasLoaded) restoreVisit();
+      else scene.addEventListener('loaded', restoreVisit, { once: true });
+      return;
+    }
     var hash = window.location.hash.replace(/^#/, '');
     if (!hash) return;
     if (hash === 'cafe-sativa-foyer') {
@@ -620,7 +651,6 @@ window.enterMall = function(mode) {
     // Teleport AFTER the scene is fully loaded — the rig's position
     // setter only takes effect once the camera-rig entity is in
     // the DOM with its position attribute initialized.
-    var scene = document.querySelector('a-scene');
     if (!scene) return;
 
     function doTeleport() {
