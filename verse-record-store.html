@@ -117,6 +117,7 @@ screenCanvas.height=432;
 const screenContext=screenCanvas.getContext('2d');
 const playback=document.getElementById('video-playback');
 const stopVideo=document.getElementById('video-stop');
+let hlsPlayer, hlsLibrary;
 const youtubePlayer=document.getElementById('youtube-player');
 const videoStatus=document.getElementById('video-status');
 
@@ -153,6 +154,8 @@ function stopYouTube(){
 videoRoom.addEventListener('close',stopYouTube);
 function stopPlayback(){
   stopYouTube();
+  hlsPlayer?.destroy();
+  hlsPlayer=undefined;
   cancelAnimationFrame(frameRequest);
   frameRequest=0;
   video.pause();
@@ -171,11 +174,35 @@ function describeVideo(item){
   document.getElementById('video-details').textContent=item[0]+(item[4]?' · '+item[4]:' · THE Verse Alkemist');
   const link=document.getElementById('full-video');
   link.href=item[2];
-  link.textContent=item[5]?'Open on YouTube':'Open full video in Apple Music';
-  playback.textContent=item[5]?'Watch here':video.paused?'Play':'Pause';
+  link.textContent=item[2].includes('distrokid.com')?'Open on DistroVid':item[5]?'Open on YouTube':'Open full video in Apple Music';
+  playback.textContent=!item[1]&&item[5]?'Watch here':video.paused?'Play':'Pause';
 }
-function startVideo(monitor,item){
-  if(item?.[5]){
+async function loadMonitorSource(item){
+  if(!item[1].endsWith('.m3u8')||video.canPlayType('application/vnd.apple.mpegurl')){
+    video.src=item[1];
+    return;
+  }
+  hlsLibrary ||= import('https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.mjs')
+    .then(({default:Hls})=>Hls).catch(error=>{hlsLibrary=undefined;throw error;});
+  const Hls=await hlsLibrary;
+  if(nowShowing!==item)return;
+  if(!Hls.isSupported())throw new Error('HLS unavailable');
+  hlsPlayer=new Hls({capLevelToPlayerSize:false,startLevel:1});
+  await new Promise((resolve,reject)=>{
+    hlsPlayer.on(Hls.Events.MANIFEST_PARSED,resolve);
+    hlsPlayer.on(Hls.Events.DESTROYING,resolve);
+    hlsPlayer.on(Hls.Events.ERROR,(_,details)=>{
+      if(details.fatal){
+        reject(new Error('Video stream unavailable'));
+        if(nowShowing===item)videoStatus.textContent='The monitor stream is unavailable. Open the full video below.';
+      }
+    });
+    hlsPlayer.loadSource(item[1]);
+    hlsPlayer.attachMedia(video);
+  });
+}
+async function startVideo(monitor,item){
+  if(!item?.[1]&&item?.[5]){
     stopPlayback();
     describeVideo(item);
     youtubePlayer.src='https://www.youtube.com/embed/'+item[5]+'?autoplay=1&playsinline=1';
@@ -194,7 +221,16 @@ function startVideo(monitor,item){
     screenContext.fillStyle='#080809';
     screenContext.fillRect(0,0,screenCanvas.width,screenCanvas.height);
     if(!attachScreen(monitor))return;
-    video.src=item[1];
+    try{await loadMonitorSource(item);}
+    catch{
+      if(nowShowing===item){
+        stopPlayback();
+        describeVideo(item);
+        videoStatus.textContent='The monitor stream is unavailable. Open the full video below.';
+      }
+      return;
+    }
+    if(nowShowing!==item)return;
   }
   describeVideo(item);
   videoStatus.textContent='';
@@ -219,7 +255,7 @@ function openVideoControls(monitor){
     if(!videoRoom.open||!feed.length)return;
     const selectedUrl=activeVideos[Number(videoChoice.value)]?.[2];
     activeVideos=feed.map(entry=>[entry.title,entry.preview,entry.url.split('?')[0],entry.cover,entry.artist,entry.youtubeId]);
-    videoChoice.replaceChildren(...activeVideos.map(([title,,,,artist,youtubeId],i)=>new Option(artist+' · '+title+(youtubeId?' · YouTube':''),i)));
+    videoChoice.replaceChildren(...activeVideos.map(([title,source,,,artist,youtubeId],i)=>new Option(artist+' · '+title+(!source&&youtubeId?' · YouTube':''),i)));
     videoChoice.value=String(Math.max(0,activeVideos.findIndex(entry=>entry[2]===selectedUrl)));
   }).catch(()=>{});
 }

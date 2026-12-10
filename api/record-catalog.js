@@ -6,6 +6,8 @@ const artists = [
 
 const channelId = 'UCxm__KM9V9qFO2WN6NhkykA';
 const officialUploads = [
+  ['fsZs_OSpxvg', 'WOEs'],
+  ['8nGzCVdeVwM', 'Built Like Me'],
   ['ZYA0r9JM6eA', 'Hit Em (Official Music Video)'],
   ['zToK959Vwc8', 'Hold My Drink! (Official Music Video)'],
   ['1trSWRb1CyA', 'Tapped In (Official Music Video)'],
@@ -15,7 +17,20 @@ const officialUploads = [
   ['G1LrFFrMJ2A', 'No Soy De Aqui (Video Teaser)'],
 ];
 
+const gallery = {
+  fea: ['Fea After Midnight (Sativa Hybrid Mix)', 'dv-5ZbhS36Ht', 'uadgd9wh3s1eAZISIVATjN9zLf007OBM7bdTQKR0086zw'],
+  fsZs_OSpxvg: ['WOEs (Write-Off Energy song)', 'dv-C2o7tT6Ny', '4zgVPY01Pwi9VJPXDz003dHp1401npjS9sySxzJPWfNTUw'],
+  '8nGzCVdeVwM': ['Built Like Me', 'dv-Kn0A0zhY4', 'oX8Uhox6KSlhGgHJwpy012zUbmU3NRrV02K7qnyVoDwik'],
+};
+
+function galleryVideo(key, date = '', youtubeId) {
+  const [title, page, stream] = gallery[key];
+  return { id: youtubeId ? 'youtube:' + youtubeId : page, title, date, artist: artists[0].name, youtubeId,
+    preview: 'https://stream.mux.com/' + stream + '.m3u8', url: 'https://distrokid.com/videos/watch/' + page };
+}
+
 function youtubeVideo(id, title, date = '') {
+  if (Object.hasOwn(gallery, id)) return galleryVideo(id, date, id);
   return { id: 'youtube:' + id, title, date, artist: artists[0].name, youtubeId: id,
     preview: '', url: 'https://www.youtube.com/watch?v=' + id };
 }
@@ -78,6 +93,7 @@ module.exports = async function handler(req, res) {
     const releases = [];
     const videos = [...new Map([...officialUploads.map(([id, title]) => youtubeVideo(id, title)),
       ...(channelVideos || [])].map(video => [video.id, video])).values()];
+    videos.push(galleryVideo('fea', '2026-09-15'));
     for (const feed of feeds) {
       if (feed.status !== 'fulfilled') continue;
       const { entity, name, entries } = feed.value;
