@@ -284,15 +284,19 @@
     text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, 2.45, -5.93, 4);
     text('COLLECTION', 0, 3.65, 5.8, 3, brand.accent);
     text('BACK TO MALL', 0, 2.7, 8.35, 3, '#42382f', 180);
+    const cabinet = 'src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .23 .23; roughnessMap: assets/showrooms/materials/wood-rough.jpg; color: #77685f; roughness: .8';
+    const countertop = paving + '; repeat: 1.5 1; roughness: .46';
     const counterHeight = ['wanderlust', 'concrete-rose'].includes(brandId) ? 1.0 : 1.3;
-    box(0, counterHeight / 2, -4.8, 2, counterHeight, .7, '#353132');
-    box(0, counterHeight + .03, -4.8, 2.1, .06, .8, brand.accent, .35);
+    box(0, counterHeight / 2, -4.8, 2, counterHeight, .7, '#353132').setAttribute('material', cabinet);
+    box(0, counterHeight + .03, -4.8, 2.1, .06, .8, brand.accent, .35).setAttribute('material', countertop);
     // Side bays are separate from the open aisle. Product images retain aspect ratio.
     products.forEach((product, i) => {
       const x = i % 2 ? 3.8 : -3.8;
       const z = i < 2 ? -1.4 : -4.4;
-      box(x, .35, z, 1.6, .7, 1.3, '#2b272b');
-      box(x, .73, z, 1.68, .06, 1.38, brand.accent, .4);
+      box(x, .045, z, 1.45, .09, 1.15, '#1f1b1b');
+      box(x, .385, z, 1.6, .61, 1.3, '#2b272b').setAttribute('material', cabinet);
+      box(x, .681, z, 1.62, .022, 1.32, brand.accent, .42);
+      box(x, .73, z, 1.68, .06, 1.38, brand.accent, .4).setAttribute('material', countertop);
       const yaw = x > 0 ? -28 : 28;
       buildProductFixture(product, x, 1.70, z, yaw, 1.65);
     });
