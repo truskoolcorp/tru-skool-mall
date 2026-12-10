@@ -1117,24 +1117,27 @@
         this.view.copy(point).applyMatrix4(camera.matrixWorldInverse);
         this.screen.copy(this.view).applyMatrix4(camera.projectionMatrix);
         const { x, y } = this.screen;
-        marker.hidden = this.view.z >= -.25 || this.view.lengthSq() > 64 ||
+        let hidden = this.view.z >= -.25 || this.view.lengthSq() > 64 ||
           Math.abs(x) > .84 || Math.abs(y) > .65;
-        if (marker.hidden) continue;
-        this.direction.subVectors(point, this.eye);
-        if (face.geometry.type === 'PlaneGeometry') {
+        if (!hidden && face.geometry.type === 'PlaneGeometry') {
+          this.direction.subVectors(point, this.eye);
           this.facing.set(0, 0, 1).transformDirection(face.matrixWorld);
-          if (this.facing.dot(this.direction) >= 0) {
-            marker.hidden = true;
-            continue;
-          }
+          hidden = this.facing.dot(this.direction) >= 0;
         }
-        const distance = this.direction.length();
-        this.sightline.set(this.eye, this.direction.normalize());
-        marker.hidden = isOccluded(this.sightline, sightlineGeometry, distance, face);
-        if (marker.hidden) continue;
+        let distance;
+        if (!hidden) {
+          this.direction.subVectors(point, this.eye);
+          distance = this.direction.length();
+          this.sightline.set(this.eye, this.direction.normalize());
+          hidden = isOccluded(this.sightline, sightlineGeometry, distance, face);
+        }
+        if (marker.hidden !== hidden) marker.hidden = hidden;
+        if (hidden) continue;
         marker.classList.toggle('is-nearby', distance <= 4);
-        marker.style.left = bounds.left + (x + 1) * bounds.width / 2 + 'px';
-        marker.style.top = bounds.top + (1 - y) * bounds.height / 2 + 'px';
+        const left = Math.round(bounds.left + (x + 1) * bounds.width / 2) + 'px';
+        const top = Math.round(bounds.top + (1 - y) * bounds.height / 2) + 'px';
+        if (marker.style.left !== left) marker.style.left = left;
+        if (marker.style.top !== top) marker.style.top = top;
       }
     },
   });
