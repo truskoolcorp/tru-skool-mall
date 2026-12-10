@@ -105,7 +105,23 @@ if(window.AFRAME){
 
   const wood = 'src:/assets/showrooms/materials/wood-diff.jpg; normalMap:/assets/showrooms/materials/wood-nor_gl.jpg; normalScale:.22 .22; roughnessMap:/assets/showrooms/materials/wood-rough.jpg;';
   const plaster = 'src:/environment/wall-color.jpg; normalMap:/environment/wall-normal.jpg; normalScale:.2 .2; repeat:3 2;';
-  const brushed = 'src:/assets/showrooms/materials/metal-diff.jpg; normalMap:/assets/showrooms/materials/metal-nor_gl.jpg; normalScale:.14 .14; roughnessMap:/assets/showrooms/materials/metal-rough.jpg; metalness:.54;';
+  const brushCanvas=document.createElement('canvas');
+  brushCanvas.width=256;
+  brushCanvas.height=128;
+  const brush=brushCanvas.getContext('2d');
+  const grains=brush.createImageData(brushCanvas.width,brushCanvas.height);
+  for(let y=0;y<brushCanvas.height;y++){
+    const band=Math.sin(y*7.289)*12+Math.sin(y*.34)*6;
+    for(let x=0;x<brushCanvas.width;x++){
+      const offset=(y*brushCanvas.width+x)*4;
+      const gray=168+band+Math.sin(x*.09+y*2.7)*6;
+      grains.data[offset]=grains.data[offset+1]=grains.data[offset+2]=gray;
+      grains.data[offset+3]=255;
+    }
+  }
+  brush.putImageData(grains,0,0);
+  const brushTexture=brushCanvas.toDataURL('image/png');
+  const brushed='src:url('+brushTexture+'); metalness:.54; roughness:.39;';
   const brass = 'metalness:.55; roughness:.37;';
   box(0,-.08,0,9,.16,13,'#926d56',wood+'repeat:3 4; roughness:.91; metalness:0;');
   box(0,3.8,0,9,.14,13,'#272126');
