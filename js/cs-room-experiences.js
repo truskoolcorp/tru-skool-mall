@@ -371,8 +371,8 @@
   const exhibitLocations = [
     null,
     { position: [18.5, 1.59, -17.32], title: 'Andromeda’s cookbook' },
-    { position: [11.99, 1.61, -9.18], yaw: -Math.PI / 2, title: 'Stage program' },
-    { position: [20.4, 1.59, -9.916], title: 'Bar menu' },
+    { position: [7.25, 1.36, -5.75], yaw: Math.PI, width: .56, stand: true, title: 'Stage program' },
+    { position: [18.95, 1.36, -5.75], yaw: Math.PI, width: .56, stand: true, title: 'Bar menu' },
     { position: [26.3, 1.56, .082], title: 'Cigar Lounge listening station' },
     { position: [39, .808, 2.16], pitch: -Math.PI / 2, width: .56, title: 'At the Table program' },
     { position: [24.42, 1.58, .082], width: .68, title: 'Courtyard events' },
@@ -765,6 +765,15 @@
         face.position.z = .019;
         frame.add(face);
         scene.object3D.add(frame);
+        if (mount?.stand) {
+          const finish = new THREE.MeshStandardMaterial({ color: '#45342a', metalness: .55, roughness: .43 });
+          const standHeight = y - height / 2;
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(.022, .028, standHeight, 12), finish);
+          post.position.set(x, standHeight / 2, z);
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(.15, .16, .025, 20), finish);
+          base.position.set(x, .015, z);
+          scene.object3D.add(post, base);
+        }
         exhibits.push({
           room, face, marker: makeLabel(room, index, isArt),
           point: pitch ? new THREE.Vector3(x, y + .09, z) :
