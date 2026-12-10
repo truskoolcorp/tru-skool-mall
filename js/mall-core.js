@@ -744,3 +744,47 @@ document.querySelectorAll('[data-mall-key]').forEach(button => {
     pulse = setTimeout(() => setPressed(false), 180);
   });
 });
+
+const mallJoystick = document.getElementById('mall-joystick');
+if (mallJoystick) {
+  const knob = mallJoystick.firstElementChild;
+  let activePointer;
+  function setJoystick(x, y) {
+    const tank = document.getElementById('camera-rig')?.components['tank-controls'];
+    if (tank) {
+      tank.keys.ArrowLeft = x < -.23;
+      tank.keys.ArrowRight = x > .23;
+      tank.keys.ArrowUp = y < -.23;
+      tank.keys.ArrowDown = y > .23;
+    }
+    knob.style.transform = 'translate(' + 25*x + 'px,' + 25*y + 'px)';
+  }
+  function updateJoystick(event) {
+    const rect = mallJoystick.getBoundingClientRect();
+    const x = (event.clientX - rect.left - rect.width / 2) / 30;
+    const y = (event.clientY - rect.top - rect.height / 2) / 30;
+    const scale = Math.max(1, Math.hypot(x, y));
+    setJoystick(x / scale, y / scale);
+  }
+  mallJoystick.addEventListener('pointerdown', event => {
+    if (activePointer !== undefined || event.button !== 0) return;
+    activePointer = event.pointerId;
+    mallJoystick.setPointerCapture(activePointer);
+    updateJoystick(event);
+  });
+  mallJoystick.addEventListener('pointermove', event => {
+    if (event.pointerId === activePointer) updateJoystick(event);
+  });
+  function releaseJoystick() {
+    activePointer = undefined;
+    setJoystick(0, 0);
+  }
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    mallJoystick.addEventListener(event, input => {
+      if (input.pointerId === activePointer) releaseJoystick();
+    });
+  }
+  window.addEventListener('blur', () => {
+    if (activePointer !== undefined) releaseJoystick();
+  });
+}
