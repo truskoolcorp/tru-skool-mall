@@ -27,6 +27,7 @@ const TELEPORT_POSITIONS = {
   'hoe-foyer': { x: 2.9, y: 0, z: -22, yaw: -Math.PI / 2, label: 'H.O.E.™' },
   'wanderlust':       { x: -7,   y: 0,   z: -38, label: 'Wanderlust' },
   'cafe-sativa':      { x: 13,   y: 0,   z: -18, yaw: -Math.PI / 2, label: 'Café Sativa®' },
+  'verse-alkemist-exit': { x: 0, y: 0, z: -52.5, yaw: Math.PI, label: 'Mall Corridor' },
   'verse-alkemist':   { x: 0,    y: 0,   z: -55, label: 'The Verse Alkemist' },
 
   // Exit routes land on the corridor side and face along the concourse.
