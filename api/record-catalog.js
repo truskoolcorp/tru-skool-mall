@@ -6,6 +6,7 @@ const artists = [
 
 const channelId = 'UCxm__KM9V9qFO2WN6NhkykA';
 const localPreviews = {
+  'Wa5JkaDX1Ww': { file: 'none-of-em.mp4', trackAliases: ["None of 'em (Alchemy MIX)", "None of 'em (Past Blaster MIX)", "None of 'em (Njp MIX)"] },
   '1trSWRb1CyA': { file: 'tapped-in.mp4', track: 'Tapped In' },
   'y-z4py7zZ1A': { file: 'bye-felicia.mp4', track: 'Bye Felicia' },
   'G1LrFFrMJ2A': { file: 'no-soy-de-aqui-teaser.mp4', track: 'No Soy De Aquí Ni Soy De Allá', teaser: true },
@@ -40,6 +41,7 @@ function youtubeVideo(id, title, date = '') {
   const local = localPreviews[id];
   return { id: 'youtube:' + id, title, date, artist: artists[0].name, youtubeId: id,
     preview: local ? '/media/record-store/' + local.file : '', track: local?.track,
+    trackAliases: local?.trackAliases,
     teaser: Boolean(local?.teaser), url: 'https://www.youtube.com/watch?v=' + id };
 }
 

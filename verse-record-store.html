@@ -86,7 +86,7 @@ async function syncListeningMonitor(){
   const {videos:feed}=await loadCatalog().catch(()=>({videos:[]}));
   if(generation!==trackPreviewGeneration||trackAudio.paused||!monitors[0])return;
   const canonical=value=>(value||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const match=feed.find(item=>item.preview&&canonical(item.track||item.title)===canonical(track.title)
+  const match=feed.find(item=>item.preview&&(item.trackAliases||[item.track||item.title]).some(name=>canonical(name)===canonical(track.title))
     &&canonical(item.artist)===canonical(track.artist));
   if(match)startVideo(monitors[0],videoEntry(match),{muted:true,listeningPreview:true});
 }
@@ -160,7 +160,7 @@ const video=document.getElementById('music-video');
 const fallbackUploads=[
   ['Hit Em (Official Music Video)','ZYA0r9JM6eA'],
   ['Beside Me — Official MV Teaser','XzaJHXcl-ok'],
-  ['None of ‘Em - Official Music Video Teaser','Wa5JkaDX1Ww'],
+  ['None of ‘Em - Official Music Video Teaser','Wa5JkaDX1Ww','none-of-em.mp4'],
   ['Hold My Drink! (Official Music Video)','zToK959Vwc8'],
   ['Tapped In (Official Music Video)','1trSWRb1CyA','tapped-in.mp4'],
   ['Blowin in the Breeze @ Smokey’s','YRx-qruG6SY'],
