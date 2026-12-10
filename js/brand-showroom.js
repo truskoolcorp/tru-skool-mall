@@ -277,7 +277,10 @@
     const plaster = 'src: /environment/wall-color.jpg; normalMap: /environment/wall-normal.jpg; normalScale: .19 .19; repeat: 3 1.25; roughness: .86';
     box(-5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
     box(5.1, 2, 0, .2, 4, 12.2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
-    box(0, 2, -6.1, 10.2, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + (brandId === 'bijadi' ? '#e2d5c3' : brand.wall));
+    const backWall = brandId === 'concrete-rose'
+      ? 'src: assets/textures/concrete.jpg; normalMap: /environment/wall-normal.jpg; normalScale: .32 .32; repeat: 5 2; roughness: .94; color: #777071'
+      : plaster + '; color: ' + (brandId === 'bijadi' ? '#e2d5c3' : brand.wall);
+    box(0, 2, -6.1, 10.2, 4, .2, brand.wall).setAttribute('material', backWall);
     box(-3.35, 2, 6, 3.3, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
     box(3.35, 2, 6, 3.3, 4, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
     box(0, 3.65, 6, 3.4, .7, .2, brand.wall).setAttribute('material', plaster + '; color: ' + brand.wall);
@@ -305,7 +308,7 @@
     text(brand.signLine || (brandId === 'hoe' ? 'PEACE ON PURPOSE' : brandId === 'concrete-rose' ? 'LUXURY MEETS STRENGTH' : 'JUST BE BLUNT.'), 0, muralArtwork ? 1.18 : 2.45, -5.98, 4, brandId === 'bijadi' ? '#3d302a' : '#fff1e9');
     text('COLLECTION', 0, 3.65, 5.8, 3, brand.accent);
     text('BACK TO MALL', 0, 2.7, 8.35, 3, '#42382f', 180);
-    const cabinet = 'src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .23 .23; roughnessMap: assets/showrooms/materials/wood-rough.jpg; color: #77685f; roughness: .8';
+    const cabinet = brandId === 'concrete-rose' ? backWall + '; repeat: 1 1; color: #8c7c75' : 'src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .23 .23; roughnessMap: assets/showrooms/materials/wood-rough.jpg; color: #77685f; roughness: .8';
     const countertop = paving + '; repeat: 1.5 1; roughness: .46';
     const counterHeight = ['wanderlust', 'concrete-rose'].includes(brandId) ? 1.0 : 1.3;
     box(0, counterHeight / 2, -4.8, 2, counterHeight, .7, '#353132').setAttribute('material', cabinet);
