@@ -17,7 +17,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 </style>
 </head>
 <body>
-<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist">Back to Mall</a><button id="listen">Listening station</button><button id="console">DJ booth</button><a href="https://www.versealkemist.net/shop">Shop merch</a></header>
+<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="console">DJ booth</button><a href="https://www.versealkemist.net/shop">Shop merch</a></header>
 <div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" vr-mode-ui="enabled:false">
 <a-entity id="shop"></a-entity>
 <a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .record-fixture; far: 14" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
@@ -131,11 +131,27 @@ if(window.AFRAME){
     const yaw=rig.object3D.rotation.y+(camera.components['look-controls']?.yawObject?.rotation.y||0);
     const p=rig.object3D.position;
     p.x=Math.max(-.95,Math.min(.95,p.x-Math.sin(yaw)*step));
-    p.z=Math.max(-2.25,Math.min(5.5,p.z-Math.cos(yaw)*step));
+    const nextZ=p.z-Math.cos(yaw)*step;
+    if(nextZ>=6.15){ location.assign(document.getElementById('mall-exit').href); return; }
+    p.z=Math.max(-2.25,nextZ);
   }
   function turn(direction){if(!player.open)rig.object3D.rotation.y+=direction*Math.PI/12;}
-  document.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>walk(Number(button.dataset.step)*.48));
-  document.querySelectorAll('[data-turn]').forEach(button=>button.onclick=()=>turn(Number(button.dataset.turn)));
+  document.querySelectorAll('[data-step],[data-turn]').forEach(button=>{
+    const action=button.dataset.step
+      ? ()=>walk(Number(button.dataset.step)*.24)
+      : ()=>turn(Number(button.dataset.turn));
+    let repeat;
+    function stop(){clearInterval(repeat);}
+    button.addEventListener('pointerdown',event=>{
+      if(!event.isPrimary || event.button!==0)return;
+      button.setPointerCapture(event.pointerId);
+      stop();
+      action();
+      repeat=setInterval(action,105);
+    });
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,stop);
+    button.addEventListener('click',event=>{if(event.detail===0)action();});
+  });
   document.addEventListener('keydown',event=>{
     if(player.open||event.target.closest('button,a,select'))return;
     if(['w','ArrowUp'].includes(event.key))walk(.22);
