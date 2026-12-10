@@ -15,6 +15,7 @@ dialog{background:#21191b;color:inherit;border:1px solid #a87d58;border-radius:.
 #video-room{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;margin:0;width:min(22rem,calc(100vw - 3rem));z-index:5;box-shadow:0 12px 30px #0008}
 #youtube-player,#music-video:not([hidden]){display:block;width:100%;aspect-ratio:16/9;border:0;background:#080809}#youtube-player[hidden]{display:none}
 #video-room h2{margin:.5rem 0}#video-release{max-width:100%;margin:.3rem 0 .7rem}#video-room form{float:right}#video-room a{display:inline-block;margin-top:.4rem}#video-room a[hidden]{display:none}
+#track-platforms{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}#track-platforms a{font-size:.8rem;padding:.4rem .55rem}
 #featured-fields select{display:block;width:100%;margin-top:.3rem} #featured-settings{max-height:85dvh;overflow:auto}
 #record-rack{width:min(35rem,88vw);max-height:85dvh}
 .rack-results,.rack-filters{display:grid;gap:.45rem}.rack-filters input{min-width:0;background:#322421;color:inherit;border:1px solid #a87d58;padding:.55rem;font:inherit}.rack-filters[hidden]{display:none}
@@ -46,7 +47,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <footer class="record-movement" aria-label="Movement controls"><div id="stick" aria-label="Drag to walk and turn"><span></span></div><details><summary>Arrow controls</summary><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></details></footer>
 <dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">TV controls</h2><p id="video-details"></p><label for="video-release">Choose a video</label> <select id="video-release"></select><div><button id="video-playback" type="button">Play</button> <button id="video-stop" type="button">Stop</button> <button id="video-detail-play" type="button">Watch in panel</button></div><p id="video-status" role="status"></p><video id="music-video" hidden crossorigin="anonymous" playsinline preload="none"></video><iframe id="youtube-player" title="YouTube music video" hidden allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a id="full-video" target="_blank" rel="noopener">Open video</a> <a id="watch-full-video" target="_blank" rel="noopener" hidden>Watch full video</a></dialog>
 <dialog id="record-rack" aria-labelledby="rack-title"><form method="dialog"><button>Close</button></form><h2 id="rack-title">Browse the record bin</h2><p>Search songs or browse releases. Pick a song to listen at the booth.</p><div id="rack-list" role="group" aria-label="Tracks"></div></dialog>
-<dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <button id="stop-listening">Stop preview</button> <a id="track-release">Open release in Apple Music</a><p role="status" id="track-status"></p></dialog>
+<dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <button id="stop-listening">Stop preview</button><p><a id="track-release" target="_blank" rel="noopener">Open release in Apple Music</a></p><nav id="track-platforms" aria-label="Find this song on other platforms"></nav><p role="status" id="track-status"></p></dialog>
 <dialog id="featured-settings" aria-labelledby="featured-title">
 <form method="dialog"><button>Close</button></form>
 <h2 id="featured-title">Featured displays</h2>
@@ -126,7 +127,24 @@ function playTrack(title,source,release,artist,button){
     if(look?.pitchObject)look.pitchObject.rotation.x=-.07;
   }
   document.getElementById('track-title').textContent=title;
-  document.getElementById('track-release').href='https://music.apple.com/us/album/'+release;
+  const releaseLink=document.getElementById('track-release');
+  releaseLink.href=/^\d+$/.test(release)?'https://music.apple.com/us/album/'+release:release;
+  releaseLink.textContent=/^\d+$/.test(release)?'Open release in Apple Music':'More listening options';
+  const query=encodeURIComponent(title+' '+artist);
+  const platforms=[
+    ['Spotify','https://open.spotify.com/search/'+query],
+    ['Amazon Music','https://music.amazon.com/search/'+query],
+    ['YouTube Music','https://music.youtube.com/search?q='+query],
+    ['SoundCloud','https://soundcloud.com/search?q='+query],
+  ];
+  document.getElementById('track-platforms').replaceChildren(...platforms.map(([name,url])=>{
+    const link=document.createElement('a');
+    link.href=url;
+    link.target='_blank';
+    link.rel='noopener';
+    link.textContent='Find on '+name;
+    return link;
+  }));
   trackStatus.textContent='';
   trackAudio.src=source;
   trackDialog.showModal();
@@ -614,8 +632,8 @@ if(window.AFRAME){
         detail.textContent=item.artist+(item.preview?' · Preview':' · Open release');
         label.append(detail);
         button.append(image,label);
-        button.onclick=()=>item.preview?playTrack(item.title,item.preview,item.releaseId,item.artist,button):
-          location.assign('https://music.apple.com/us/album/'+item.releaseId);
+        button.onclick=()=>item.preview?playTrack(item.title,item.preview,item.releaseId||item.url,item.artist,button):
+          location.assign(item.url||'https://music.apple.com/us/album/'+item.releaseId);
         results.append(button);
       }
     }

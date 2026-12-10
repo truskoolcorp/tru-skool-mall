@@ -146,6 +146,10 @@ module.exports = async function handler(req, res) {
       }
     }
     const partial = feeds.some(feed => feed.status === 'rejected');
+    tracks.push({ id: 'local:wyd', title: 'W.Y.D.', artist: artists[0].name,
+      rosterArtist: artists[0].name, releaseId: '', date: '2025-01-01',
+      preview: '/media/record-store/wyd-preview.mp3', cover: '',
+      url: 'https://www.versealkemist.net/music' });
     res.setHeader('Cache-Control', partial ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=120');
     return res.json({ artists: artists.map(artist => artist.name), releases: unique(releases),
       tracks: unique(tracks), videos: unique(videos), youtubeLive: channelVideos !== null, partial });
