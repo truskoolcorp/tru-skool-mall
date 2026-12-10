@@ -184,6 +184,9 @@ const videoEntry=entry=>[entry.title,entry.preview,entry.url,entry.cover,entry.a
 const monitors=[];
 let activeMonitor=null;
 let nowShowing=null;
+const monitorGuide=['The Verse Alkemist · Welcome','/media/record-store/monitor-guide.mp4',
+  '/media/record-store/monitor-guide.mp4','','THE Verse Alkemist'];
+let guideSeen=false;
 let frameRequest=0;
 const screenCanvas=document.createElement('canvas');
 screenCanvas.width=768;
@@ -344,6 +347,10 @@ async function startVideo(monitor,item,{muted=false,listeningPreview=false}={}){
 }
 function openVideoControls(monitor){
   if(!monitor)return;
+  if(nowShowing===monitorGuide){
+    stopPlayback();
+    activeMonitor=monitor;
+  }
   // A control panel for the actual wall display, with no second player.
   if(activeMonitor!==monitor){
     stopPlayback();
@@ -363,6 +370,15 @@ function openVideoControls(monitor){
   }).catch(()=>{});
 }
 function monitorClick(monitor){
+  if(activeMonitor===monitor&&nowShowing===monitorGuide){
+    openVideoControls(monitor);
+    return;
+  }
+  if(!guideSeen){
+    guideSeen=true;
+    startVideo(monitor,monitorGuide,{muted:true});
+    return;
+  }
   if(activeMonitor===monitor&&listeningVideo){
     claimAudio('monitor');
     video.currentTime=0;
@@ -415,7 +431,10 @@ video.addEventListener('play',()=>{
   frameRequest=requestAnimationFrame(paintScreen);
 });
 video.addEventListener('pause',()=>{playback.textContent='Play on monitor';});
-video.addEventListener('ended',()=>{playback.textContent='Replay';});
+video.addEventListener('ended',()=>{
+  if(nowShowing===monitorGuide){openVideoControls(activeMonitor);return;}
+  playback.textContent='Replay';
+});
 video.addEventListener('error',()=>{
   if(nowShowing)videoStatus.textContent='This preview could not load. Choose another video or open the full video.';
 });
@@ -875,16 +894,7 @@ if(window.AFRAME){
     patchDisplays(catalog,settings.featured);
     return {catalog,featured:settings.featured||{}};
   }
-  loadFeatured().then(()=>{
-    const monitor=monitors[0];
-    const playDefault=()=>{
-      if(!nowShowing&&!videoRoom.open&&!rackDialog.open&&monitor.defaultVideo){
-        startVideo(monitor,monitor.defaultVideo,{muted:true});
-      }
-    };
-    if(monitor.videoSurface.getObject3D('mesh'))playDefault();
-    else monitor.videoSurface.addEventListener('object3dset',playDefault,{once:true});
-  }).catch(()=>{});
+  loadFeatured().catch(()=>{});
   async function adminToken(){
     await window.MallAuth?.init();
     const result=await window.MallAuth?._client?.auth.getSession();
