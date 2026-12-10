@@ -21,8 +21,8 @@ dialog{background:#21191b;color:inherit;border:1px solid #a87d58;border-radius:.
 .rack-track small{display:block;color:#e3ba94;margin-top:.25rem}
 .rack-track:focus-visible,.rack-track:hover{background:#533a30}
 @media (prefers-reduced-motion:no-preference){.rack-track img{transition:transform .18s ease}.rack-track:hover img,.rack-track:focus-visible img{transform:perspective(220px) rotateY(-12deg) translateX(3px)}}
-#track-player audio{display:block;width:100%;margin:1rem 0}
-dialog::backdrop{background:#000a} iframe{display:block;width:100%;height:180px;border:0;margin:1rem 0}
+#track-player audio{display:block;width:100%;margin:1rem 0;color-scheme:dark}
+dialog::backdrop{background:#000a}
 #room{position:fixed;inset:0} #room[hidden]{display:none}
 canvas,footer button,#stick{touch-action:none}
 #stick{width:88px;height:88px;border-radius:50%;border:1px solid #a87d58;position:relative;background:#322421}
@@ -40,13 +40,6 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <a-entity position="2 2.8 2" light="type:point; intensity:5; decay:2; distance:9; color:#ffe5cb"></a-entity>
 </a-scene></div>
 <footer aria-label="Movement controls"><div id="stick" aria-label="Drag to walk and turn"><span></span></div><details><summary>Arrow controls</summary><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></details></footer>
-<dialog id="player"><form method="dialog"><button>Close</button></form><h2 id="station">Listening station</h2>
-<label for="record">Pick a release</label> <select id="record">
-<option value="1892237205">Gold From the Grit</option><option value="1817682598">Country Drip City Flex</option><option value="1831961211">Dream Heavy</option>
-</select>
-<iframe id="preview" title="Apple Music release preview" allow="autoplay; encrypted-media"></iframe>
-<a id="full-release" href="https://www.versealkemist.net/music">Open release in Apple Music</a> <a href="https://www.versealkemist.net/music">Browse all releases</a>
-</dialog>
 <dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">Music video previews</h2><label for="video-release">Choose a video</label> <select id="video-release"></select><video id="music-video" controls playsinline preload="metadata"></video><a id="full-video">Open full video in Apple Music</a></dialog>
 <dialog id="record-rack" aria-labelledby="rack-title"><form method="dialog"><button>Close</button></form><h2 id="rack-title">Browse the record bin</h2><p>Scroll or swipe through the tracks. Pick one to listen at the booth.</p><div id="rack-list" role="group" aria-label="Tracks"></div></dialog>
 <dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <a id="track-release">Open release in Apple Music</a><p role="status" id="track-status"></p></dialog>
@@ -142,31 +135,6 @@ videoRoom.addEventListener('close',()=>{
   video.removeAttribute('src');
   video.load();
 });
-const player=document.getElementById('player');
-const record=document.getElementById('record');
-const preview=document.getElementById('preview');
-function selectRecord(){
-  preview.src='https://embed.music.apple.com/us/album/'+record.value;
-  document.getElementById('full-release').href='https://music.apple.com/us/album/'+record.value;
-}
-record.addEventListener('change',selectRecord);
-function openStation(title, release){
-  if(release)record.value=release;
-  document.getElementById('station').textContent=title;
-  player.showModal();
-  selectRecord();
-  loadCatalog().then(({releases})=>{
-    if(!player.open||!releases.length)return;
-    const current=record.value;
-    record.replaceChildren(...releases.map(item=>new Option(item.artist+' · '+item.title,item.id)));
-    if(releases.some(item=>item.id===current))record.value=current;
-    else selectRecord();
-  }).catch(()=>{});
-}
-document.getElementById('listen').onclick=()=>openStation('Listening station');
-document.getElementById('console').onclick=()=>openStation('DJ booth · Pick a release');
-player.addEventListener('close',()=>preview.removeAttribute('src'));
-
 if(window.AFRAME){
   const shop=document.getElementById('shop');
   const rig=document.getElementById('rig');
@@ -220,7 +188,7 @@ if(window.AFRAME){
 
   function interactive(fixture, title, release){
     fixture.classList.add('record-fixture');
-    fixture.addEventListener('click',()=>{if(title==='Browse releases')openRack(release);else openStation(title,release);});
+    fixture.addEventListener('click',()=>{openRack(release,title);});
   }
 
   const artwork = [
@@ -234,8 +202,11 @@ if(window.AFRAME){
     const display=mesh('a-plane',{x,y:2.08,z:-5.991},{width:.64,height:.64,material:'src:url('+cover+'); shader:flat; color:#eee0d5;'});
     interactive(display,'Featured releases',release);
   });
-  async function openRack(preferred){
+  document.getElementById('listen').onclick=()=>openRack(null,'Listening station');
+  document.getElementById('console').onclick=()=>openRack(null,'DJ booth');
+  async function openRack(preferred,title='Browse releases'){
     if(rackDialog.open)return;
+    document.getElementById('rack-title').textContent=title;
     rackDialog.showModal();
     const status=document.createElement('p');
     status.setAttribute('role','status');
@@ -421,7 +392,7 @@ if(window.AFRAME){
   for(const x of [-3.35,3.35]) box(x,3.55,-1,0.1,.035,7,'#ffc794','emissive:#ffc794;emissiveIntensity:.48');
 
   function walk(step){
-    if(player.open||videoRoom.open||rackDialog.open||trackDialog.open||!rig.object3D)return;
+    if(videoRoom.open||rackDialog.open||trackDialog.open||!rig.object3D)return;
     const yaw=rig.object3D.rotation.y+(camera.components['look-controls']?.yawObject?.rotation.y||0);
     const p=rig.object3D.position;
     p.x=Math.max(-.95,Math.min(.95,p.x-Math.sin(yaw)*step));
@@ -429,7 +400,7 @@ if(window.AFRAME){
     if(nextZ>=6.15){ location.assign(document.getElementById('mall-exit').href); return; }
     p.z=Math.max(-2.25,nextZ);
   }
-  function turn(direction){if(!player.open&&!videoRoom.open&&!rackDialog.open&&!trackDialog.open)rig.object3D.rotation.y+=direction;}
+  function turn(direction){if(!videoRoom.open&&!rackDialog.open&&!trackDialog.open)rig.object3D.rotation.y+=direction;}
   const stick=document.getElementById('stick');
   const knob=stick.firstElementChild;
   const keys=new Set();
@@ -461,10 +432,11 @@ if(window.AFRAME){
     stick.addEventListener(event,input=>{if(input.pointerId===stickPointer)resetInput();});
   }
   window.addEventListener('blur',resetInput);
-  player.addEventListener('close',resetInput);
+  rackDialog.addEventListener('close',resetInput);
+  videoRoom.addEventListener('close',resetInput);
   document.addEventListener('keydown',event=>{
     const key=event.key.length===1?event.key.toLowerCase():event.key;
-    if(player.open||videoRoom.open||rackDialog.open||trackDialog.open||!movementKeys.has(key))return;
+    if(videoRoom.open||rackDialog.open||trackDialog.open||!movementKeys.has(key))return;
     if(event.target.closest('input,textarea,select,[contenteditable]'))return;
     event.preventDefault();
     keys.add(key);
@@ -472,7 +444,7 @@ if(window.AFRAME){
   document.addEventListener('keyup',event=>keys.delete(event.key.length===1?event.key.toLowerCase():event.key));
   AFRAME.registerComponent('record-store-movement',{
     tick(_time,delta){
-      if(player.open||videoRoom.open||rackDialog.open||trackDialog.open)return;
+      if(videoRoom.open||rackDialog.open||trackDialog.open)return;
       const dt=Math.min(delta/1000,.05);
       const held=(...names)=>Number(names.some(name=>keys.has(name)));
       let forward=held('w','ArrowUp')-held('s','ArrowDown')-stickY;
