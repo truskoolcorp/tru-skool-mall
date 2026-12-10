@@ -12,6 +12,7 @@ header{position:fixed;z-index:2;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:.
 h1{font:1.2rem Georgia;margin:0 auto 0 0}
 a,button,select{font:inherit;color:inherit;background:#322421;border:1px solid #a87d58;border-radius:.4rem;padding:.55rem .7rem}
 dialog{background:#21191b;color:inherit;border:1px solid #a87d58;border-radius:.6rem;width:min(34rem,85vw)}
+#video-room video{display:block;width:100%;max-height:58vh;background:#000;margin:1rem 0} #video-release{max-width:100%}
 dialog::backdrop{background:#000a} iframe{display:block;width:100%;height:180px;border:0;margin:1rem 0}
 #room{position:fixed;inset:0} #room[hidden]{display:none}
 canvas,footer button,#stick{touch-action:none}
@@ -21,7 +22,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 </style>
 </head>
 <body>
-<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="console">DJ booth</button><a href="https://www.versealkemist.net/shop">Shop merch</a></header>
+<header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="console">DJ booth</button><button id="watch">Music videos</button><a href="https://www.versealkemist.net/shop">Shop merch</a></header>
 <div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-entity id="shop"></a-entity>
 <a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .record-fixture; far: 14" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
@@ -37,7 +38,32 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <iframe id="preview" title="Apple Music release preview" allow="autoplay; encrypted-media"></iframe>
 <a id="full-release" href="https://www.versealkemist.net/music">Open release in Apple Music</a> <a href="https://www.versealkemist.net/music">Browse all releases</a>
 </dialog>
+<dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">Music video previews</h2><label for="video-release">Choose a video</label> <select id="video-release"></select><video id="music-video" controls playsinline preload="metadata"></video><a id="full-video">Open full video in Apple Music</a></dialog>
 <script>
+const videos=[["Give and Take (Una Mas)","https://video-ssl.itunes.apple.com/itunes-assets/Video221/v4/21/ed/21/21ed21aa-2306-0ba4-2be1-b6e6034026d4/mzvf_3562771731613732295.640x480.h264lc.U.p.m4v","https://music.apple.com/us/music-video/give-and-take-una-mas/1825960872","https://is1-ssl.mzstatic.com/image/thumb/Video221/v4/e2/d6/1e/e2d61ea6-5b20-5c0a-e121-3cb2761f128e/Job8eb6cb84-58da-43a0-8905-28ce52a7c770-197115790-PreviewImage_preview_image_15000_video_sdr-Time1752189883827.png/300x300bb.jpg"],["Legacy in Transit (Oak Cliff Hustler Mix)","https://video-ssl.itunes.apple.com/itunes-assets/Video211/v4/11/ac/bf/11acbf32-d757-75d4-2542-17a51d167867/mzvf_10358386855055546682.640x480.h264lc.U.p.m4v","https://music.apple.com/us/music-video/legacy-in-transit-oak-cliff-hustler-mix/1831611476","https://is1-ssl.mzstatic.com/image/thumb/Video221/v4/76/02/71/76027176-3f3e-4e9b-c8c1-27183e9f5179/Jobc3f68aff-cf98-42da-834d-8c3ee31a13fb-199455243-PreviewImage_preview_image_15000_video_sdr-Time1754520894136.png/300x300bb.jpg"],["V.I.B.E. (Lyric Video)","https://video-ssl.itunes.apple.com/itunes-assets/Video221/v4/81/96/23/819623ad-a58b-6dc3-c699-0350a8253ead/mzvf_17528015956759194627.720w.h264lc.U.p.m4v","https://music.apple.com/us/music-video/v-i-b-e-lyric-video/1851055361","https://is1-ssl.mzstatic.com/image/thumb/Video211/v4/ea/ab/ef/eaabef51-e452-bc3f-da5a-b6c122494fde/Jobc2ad2d51-6bb0-4536-953f-98f943efe6f0-207927123-PreviewImage_preview_image_45000_video_sdr-Time1762379790317.png/300x300bb.jpg"]];
+const videoRoom=document.getElementById('video-room');
+const videoChoice=document.getElementById('video-release');
+const video=document.getElementById('music-video');
+videos.forEach(([title],index)=>videoChoice.add(new Option(title,index)));
+function selectVideo(){
+  const [title,source,full,poster]=videos[Number(videoChoice.value)];
+  video.setAttribute('aria-label',title);
+  video.poster=poster;
+  video.src=source;
+  document.getElementById('full-video').href=full;
+}
+function openVideo(index=0){
+  videoChoice.value=String(index);
+  selectVideo();
+  videoRoom.showModal();
+}
+document.getElementById('watch').onclick=()=>openVideo();
+videoChoice.addEventListener('change',selectVideo);
+videoRoom.addEventListener('close',()=>{
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+});
 const player=document.getElementById('player');
 const record=document.getElementById('record');
 const preview=document.getElementById('preview');
@@ -79,6 +105,7 @@ if(window.AFRAME){
 
   const wood = 'src:/assets/showrooms/materials/wood-diff.jpg; normalMap:/assets/showrooms/materials/wood-nor_gl.jpg; normalScale:.22 .22; roughnessMap:/assets/showrooms/materials/wood-rough.jpg;';
   const plaster = 'src:/environment/wall-color.jpg; normalMap:/environment/wall-normal.jpg; normalScale:.2 .2; repeat:3 2;';
+  const brushed = 'src:/assets/showrooms/materials/metal-diff.jpg; normalMap:/assets/showrooms/materials/metal-nor_gl.jpg; normalScale:.14 .14; roughnessMap:/assets/showrooms/materials/metal-rough.jpg; metalness:.54;';
   const brass = 'metalness:.55; roughness:.37;';
   box(0,-.08,0,9,.16,13,'#926d56',wood+'repeat:3 4; roughness:.91; metalness:0;');
   box(0,3.8,0,9,.14,13,'#272126');
@@ -157,8 +184,25 @@ if(window.AFRAME){
   box(1.45,.68,-2.823,2.88,.025,.026,'#b48661',brass);
   box(1.45,.055,-3.35,2.79,.11,.93,'#211a1b');
   for(let i=0;i<19;i++) box(.15+i*.144,.37,-2.817,.043,.47,.035,'#72503c',wood);
+  function videoMonitor(index,x,y,z,width){
+    const height=width*.5625;
+    box(x,y,z,width+.09,height+.08,.075,'#18171a',brushed);
+    const screen=mesh('a-plane',{x,y,z:z+.041},{width,height,material:'shader:flat; src:url('+videos[index][3]+');'});
+    screen.classList.add('record-fixture');
+    screen.addEventListener('click',()=>openVideo(index));
+    box(x,y-height/2-.022,z+.043,.035,.01,.004,'#7ae0ba','emissive:#47a990;emissiveIntensity:.75');
+    sign('WATCH VIDEO',x,y-height/2-.11,z+.054,1.8);
+  }
+  videoMonitor(0,-2.25,2.1,-5.985,1.66);
+  videoMonitor(1,2.45,2.23,-5.985,1.74);
   for(const x of [.67,2.25]){
-    box(x,1.12,-3.35,.72,.13,.73,'#15141c');
+    box(x,1.12,-3.35,.72,.13,.73,'#29272a',brushed);
+    box(x,1.12,-2.979,.70,.09,.014,'#242125',brushed);
+    for(const dx of [-.21,-.12,.13,.21]){
+      const port=mesh('a-ring',{x:x+dx,y:1.123,z:-2.970},{'radius-inner':.012,'radius-outer':.020,material:'color:#8f795c; metalness:.6; roughness:.36'});
+      port.setAttribute('segments-theta',18);
+    }
+    for(const dx of [-.29,.29])for(const dz of [-.27,.27])disc(x+dx,1.069,-3.35+dz,.032,.039,'#151416');
     disc(x,1.206,-3.36,.29,.038,'#746a64');
     interactive(disc(x,1.23,-3.36,.26,.014,'#101014'),'DJ booth · Pick a release');
     disc(x,1.241,-3.36,.067,.012,'#965644');
@@ -171,19 +215,21 @@ if(window.AFRAME){
     arm.setAttribute('rotation','0 24 0');
     for(let i=0;i<3;i++) box(x-.23+i*.12,1.19,-3.02,.073,.023,.048,'#bc8969','emissive:#9f6548;emissiveIntensity:.35');
   }
-  box(1.46,1.12,-3.35,.7,.13,.76,'#201e26');
+  box(1.46,1.12,-3.35,.7,.13,.76,'#302b31',brushed);
+  box(1.46,1.121,-2.961,.68,.092,.012,'#28242a',brushed);
+  for(let i=0;i<5;i++) box(1.33+i*.055,1.133,-2.952,.032,.016,.005,'#18171b');
   for(let row=0;row<3;row++) for(let col=0;col<4;col++) disc(1.23+col*.15,1.22,-3.62+row*.12,.028,.052,'#78747b');
   for(let i=0;i<4;i++){
     box(1.23+i*.15,1.19,-3.18,.022,.014,.19,'#101016');
     box(1.23+i*.15,1.211,-3.21+i*.025,.064,.033,.036,'#a6a0a9');
   }
-  box(.1,1.12,-3.35,.39,.11,.68,'#231d24');
+  box(.1,1.12,-3.35,.39,.11,.68,'#302b31',brushed);
   for(let i=0;i<8;i++) box(.025+(i%2)*.14,1.19,-3.60+Math.floor(i/2)*.13,.09,.024,.09,'#814452','emissive:#592638;emissiveIntensity:.55');
   sign('DJ BOOTH',1.45,1.8,-3.9,3.6);
   for(const x of [-3.35,3.35]) box(x,3.55,-1,0.1,.035,7,'#ffc794','emissive:#ffc794;emissiveIntensity:.48');
 
   function walk(step){
-    if(player.open||!rig.object3D)return;
+    if(player.open||videoRoom.open||!rig.object3D)return;
     const yaw=rig.object3D.rotation.y+(camera.components['look-controls']?.yawObject?.rotation.y||0);
     const p=rig.object3D.position;
     p.x=Math.max(-.95,Math.min(.95,p.x-Math.sin(yaw)*step));
@@ -226,7 +272,7 @@ if(window.AFRAME){
   player.addEventListener('close',resetInput);
   document.addEventListener('keydown',event=>{
     const key=event.key.length===1?event.key.toLowerCase():event.key;
-    if(player.open||!movementKeys.has(key))return;
+    if(player.open||videoRoom.open||!movementKeys.has(key))return;
     if(event.target.closest('input,textarea,select,[contenteditable]'))return;
     event.preventDefault();
     keys.add(key);
@@ -234,7 +280,7 @@ if(window.AFRAME){
   document.addEventListener('keyup',event=>keys.delete(event.key.length===1?event.key.toLowerCase():event.key));
   AFRAME.registerComponent('record-store-movement',{
     tick(_time,delta){
-      if(player.open)return;
+      if(player.open||videoRoom.open)return;
       const dt=Math.min(delta/1000,.05);
       const held=(...names)=>Number(names.some(name=>keys.has(name)));
       let forward=held('w','ArrowUp')-held('s','ArrowDown')-stickY;
