@@ -43,7 +43,7 @@
   <div id="room-hud">
     <div class="room-title">Cigar Lounge</div>
     <div class="room-tagline">Modern Luxury · Cigars · Conversation</div>
-    <a href="index.html#cafe-sativa-foyer" class="back-link">← Back to Café Sativa</a>
+    <a href="cs-walkthrough.html?room=cigar-lounge" class="back-link">← Back to Café Sativa</a>
   </div>
 
   <a-scene
@@ -104,6 +104,7 @@
     // ═══════════════════════════════════════════════════════════
 
     CSRoom.boot({
+      backUrl: 'cs-walkthrough.html?room=cigar-lounge',
       id: 'cigar',
       name: 'Cigar Lounge',
       tagline: 'Modern Luxury · Cigars · Conversation',
