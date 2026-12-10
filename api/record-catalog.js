@@ -109,11 +109,12 @@ module.exports = async function handler(req, res) {
     }
     const channelRequest = youtubeFeed().catch(() => null);
     const feeds = await Promise.allSettled(artists.flatMap(({ name, ids }) =>
-      ids.flatMap(id => ['album', 'musicVideo'].map(async entity => ({
+      ids.flatMap(id => ['album', 'song', 'musicVideo'].map(async entity => ({
         entity, name, entries: await lookup(String(id), entity),
       })))));
     const channelVideos = await channelRequest;
     const releases = [];
+    const tracks = [];
     const videos = [...new Map([...officialUploads.map(([id, title]) => youtubeVideo(id, title)),
       ...(channelVideos || [])].map(video => [video.id, video])).values()];
     videos.push(galleryVideo('fea', '2026-09-15'));
@@ -133,6 +134,11 @@ module.exports = async function handler(req, res) {
           releases.push({ id: String(item.collectionId), title: item.collectionName, artist: item.artistName || name, rosterArtist: name, date,
             cover: item.artworkUrl100?.replace('100x100bb', '300x300bb') || '' });
         }
+        if (entity === 'song' && item.kind === 'song' && item.trackId && item.collectionId) {
+          tracks.push({ id: String(item.trackId), title: item.trackName, artist: item.artistName || name,
+            rosterArtist: name, releaseId: String(item.collectionId), date,
+            preview: item.previewUrl || '', cover: item.artworkUrl100?.replace('100x100bb', '300x300bb') || '' });
+        }
         if (entity === 'musicVideo' && item.kind === 'music-video' && item.trackId) {
           videos.push({ id: String(item.trackId), title: item.trackName, artist: item.artistName || name, date,
             preview: item.previewUrl || '', url: item.trackViewUrl, cover: item.artworkUrl100?.replace('100x100bb', '300x300bb') || '' });
@@ -141,7 +147,8 @@ module.exports = async function handler(req, res) {
     }
     const partial = feeds.some(feed => feed.status === 'rejected');
     res.setHeader('Cache-Control', partial ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=120');
-    return res.json({ artists: artists.map(artist => artist.name), releases: unique(releases), videos: unique(videos), youtubeLive: channelVideos !== null, partial });
+    return res.json({ artists: artists.map(artist => artist.name), releases: unique(releases),
+      tracks: unique(tracks), videos: unique(videos), youtubeLive: channelVideos !== null, partial });
   } catch {
     return res.status(503).json({ error: 'Music catalog is temporarily unavailable' });
   }

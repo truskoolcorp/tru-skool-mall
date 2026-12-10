@@ -45,7 +45,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 </a-scene></div>
 <footer class="record-movement" aria-label="Movement controls"><div id="stick" aria-label="Drag to walk and turn"><span></span></div><details><summary>Arrow controls</summary><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></details></footer>
 <dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">TV controls</h2><p id="video-details"></p><label for="video-release">Choose a video</label> <select id="video-release"></select><div><button id="video-playback" type="button">Play</button> <button id="video-stop" type="button">Stop</button> <button id="video-detail-play" type="button">Watch in panel</button></div><p id="video-status" role="status"></p><video id="music-video" hidden crossorigin="anonymous" playsinline preload="none"></video><iframe id="youtube-player" title="YouTube music video" hidden allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a id="full-video" target="_blank" rel="noopener">Open video</a> <a id="watch-full-video" target="_blank" rel="noopener" hidden>Watch full video</a></dialog>
-<dialog id="record-rack" aria-labelledby="rack-title"><form method="dialog"><button>Close</button></form><h2 id="rack-title">Browse the record bin</h2><p>Scroll or swipe through the tracks. Pick one to listen at the booth.</p><div id="rack-list" role="group" aria-label="Tracks"></div></dialog>
+<dialog id="record-rack" aria-labelledby="rack-title"><form method="dialog"><button>Close</button></form><h2 id="rack-title">Browse the record bin</h2><p>Search songs or browse releases. Pick a song to listen at the booth.</p><div id="rack-list" role="group" aria-label="Tracks"></div></dialog>
 <dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <button id="stop-listening">Stop preview</button> <a id="track-release">Open release in Apple Music</a><p role="status" id="track-status"></p></dialog>
 <dialog id="featured-settings" aria-labelledby="featured-title">
 <form method="dialog"><button>Close</button></form>
@@ -572,20 +572,53 @@ if(window.AFRAME){
     if(!rackDialog.open)return;
     const search=document.createElement('input');
     search.type='search';
-    search.placeholder='Search releases or artists';
-    search.setAttribute('aria-label','Search releases or artists');
+    search.placeholder='Search songs, releases or artists';
+    search.setAttribute('aria-label','Search songs, releases or artists');
     const filter=document.createElement('select');
     filter.setAttribute('aria-label','Filter by artist');
     filter.add(new Option('All artists',''));
     catalog.artists.forEach(name=>filter.add(new Option(name,name)));
     const controls=document.createElement('div');
     controls.className='rack-filters';
-    controls.append(search,filter);
+    const songsButton=document.createElement('button');
+    songsButton.type='button';
+    songsButton.textContent='Songs';
+    const releasesButton=document.createElement('button');
+    releasesButton.type='button';
+    releasesButton.textContent='Releases';
+    controls.append(songsButton,releasesButton,search,filter);
     const results=document.createElement('div');
     results.className='rack-results';
     rackList.replaceChildren(controls,status,results);
     const releases=[...catalog.releases];
+    const songs=[...(catalog.tracks||[])];
     if(preferred)releases.sort((a,b)=>Number(b.id===preferred)-Number(a.id===preferred));
+    let view=preferred?'releases':'songs';
+    function showSongs(){
+      const query=search.value.trim().toLowerCase();
+      const matches=songs.filter(item=>(!filter.value||[item.artist,item.rosterArtist].includes(filter.value))
+        &&(!query||[item.title,item.artist,item.rosterArtist].some(value=>value.toLowerCase().includes(query))));
+      status.textContent=matches.length+' songs'+(catalog.partial?' · Some feeds are temporarily unavailable':'');
+      results.replaceChildren();
+      for(const item of matches){
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='rack-track';
+        const image=new Image(64,64);
+        image.loading='lazy';
+        if(item.cover)image.src=item.cover;
+        image.alt='';
+        const label=document.createElement('span');
+        label.textContent=item.title;
+        const detail=document.createElement('small');
+        detail.textContent=item.artist+(item.preview?' · Preview':' · Open release');
+        label.append(detail);
+        button.append(image,label);
+        button.onclick=()=>item.preview?playTrack(item.title,item.preview,item.releaseId,item.artist,button):
+          location.assign('https://music.apple.com/us/album/'+item.releaseId);
+        results.append(button);
+      }
+    }
     function showReleases(){
       const query=search.value.trim().toLowerCase();
       const matches=releases.filter(item=>(!filter.value||[item.artist,item.rosterArtist].includes(filter.value))
@@ -643,9 +676,16 @@ if(window.AFRAME){
       link.textContent='Open release in Apple Music';
       results.append(link);
     }
-    search.addEventListener('input',showReleases);
-    filter.addEventListener('change',showReleases);
-    showReleases();
+    function showView(){
+      songsButton.setAttribute('aria-pressed',String(view==='songs'));
+      releasesButton.setAttribute('aria-pressed',String(view==='releases'));
+      (view==='songs'?showSongs:showReleases)();
+    }
+    songsButton.onclick=()=>{view='songs';showView();};
+    releasesButton.onclick=()=>{view='releases';showView();};
+    search.addEventListener('input',showView);
+    filter.addEventListener('change',showView);
+    showView();
     rackList.scrollTop=0;
   }
   const shadowCanvas = document.createElement('canvas');
