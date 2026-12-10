@@ -72,6 +72,8 @@ document.getElementById('stop-listening').onclick=()=>{
   trackAudio.currentTime=0;
 };
 trackAudio.addEventListener('play',()=>{
+  if(trackAudio.paused)return;
+  claimAudio('track');
   nowListening.hidden=false;
   nowListening.textContent='Now playing';
   nowListening.title=document.getElementById('track-title').textContent;
@@ -92,7 +94,7 @@ let rackSelection, returnFromBooth, trackPreviewGeneration=0, listeningVideo;
 function playTrack(title,source,release,artist,button){
   clearListeningVideo();
   rackSelection=button;
-  if(!video.paused&&!video.muted)video.pause();
+  claimAudio('track');
   rackDialog.close();
   const rig=document.getElementById('rig');
   const look=document.getElementById('view').components?.['look-controls'];
@@ -195,6 +197,18 @@ function attachScreen(monitor){
   monitor.videoSurface.object3D.visible=true;
   return true;
 }
+let audioOwner;
+function claimAudio(player){
+  audioOwner=player;
+  if(player!=='track'){
+    // Keep an active monitor intact while changing from its silent preview to full playback.
+    listeningVideo=null;
+    trackAudio.pause();
+  }
+  if(player!=='monitor'&&!video.muted)video.pause();
+  if(player!=='youtube')stopYouTube();
+}
+document.getElementById('full-video').addEventListener('click',()=>claimAudio('external'));
 function stopYouTube(){
   youtubePlayer.hidden=true;
   youtubePlayer.removeAttribute('src');
@@ -262,6 +276,7 @@ async function startVideo(monitor,item,{muted=false,listeningPreview=false}={}){
     videoStatus.textContent='This video is available on Apple Music.';
     return;
   }
+  if(!muted)claimAudio('monitor');
   if(activeMonitor!==monitor||nowShowing?.[2]!==item[2]||video.error){
     stopPlayback();
     activeMonitor=monitor;
@@ -285,7 +300,7 @@ async function startVideo(monitor,item,{muted=false,listeningPreview=false}={}){
   video.loop=listeningPreview;
   monitor.label.setAttribute('value',listeningPreview?'MUSIC VIDEO PREVIEW · '+item[0]:item[0]);
   describeVideo(item);
-  video.muted=muted;
+  video.muted=muted||audioOwner!=='monitor';
   videoStatus.textContent='';
   video.play().catch(error=>{
     if(error.name==='AbortError'||nowShowing!==item)return;
@@ -315,13 +330,13 @@ function openVideoControls(monitor){
 }
 function monitorClick(monitor){
   if(activeMonitor===monitor&&listeningVideo){
-    listeningVideo=null;
-    trackAudio.pause();
+    claimAudio('monitor');
     video.currentTime=0;
     startVideo(monitor,nowShowing);
     return;
   }
   if(activeMonitor===monitor&&nowShowing){
+    claimAudio('monitor');
     video.muted=false;
     openVideoControls(monitor);
     return;
@@ -342,6 +357,7 @@ videoChoice.addEventListener('change',()=>{
 detailVideo.addEventListener('click',async ()=>{
   const item=activeVideos[Number(videoChoice.value)];
   if(item?.[5]){
+    claimAudio('youtube');
     stopPlayback();
     describeVideo(item);
     youtubePlayer.src='https://www.youtube.com/embed/'+item[5]+'?autoplay=1&playsinline=1';
@@ -354,7 +370,7 @@ detailVideo.addEventListener('click',async ()=>{
 });
 playback.addEventListener('click',()=>{
   const item=activeVideos[Number(videoChoice.value)];
-  if(!video.paused&&nowShowing?.[2]===item?.[2]&&!video.ended)video.pause();
+  if(!video.paused&&!video.muted&&nowShowing?.[2]===item?.[2]&&!video.ended)video.pause();
   else startVideo(activeMonitor,item);
 });
 stopVideo.addEventListener('click',()=>{stopPlayback();videoStatus.textContent='Stopped';});
