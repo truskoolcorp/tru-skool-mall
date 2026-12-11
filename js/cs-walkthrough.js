@@ -317,7 +317,7 @@
 
   const roomStops = new Map([
     ['gallery', { x: 3.75, z: -17, yaw: 0 }],
-    ['stage', { x: 6, z: -8.7, yaw: 2.88 }],
+    ['stage', { x: 6, z: -8.7, yaw: 2.4 }],
     ['main-lounge-bar', { x: 18, z: -8.7, yaw: 2.55 }],
     ['cold-stoned', { x: 9.8, z: -13.6, yaw: 0 }],
     ['show-kitchen', { x: 17.5, z: -13.6, yaw: 0 }],

@@ -1066,8 +1066,8 @@
     mountGalleryCollection(model);
     const bar = { slug: 'main-lounge-bar', feed: 'bar', name: 'The Horseshoe Bar', width: 2.05, bounds: [12, 25, -10, 0] };
     const lounge = { slug: 'cigar-lounge', feed: 'cigarLounge', name: 'VIP Cigar Lounge', width: 1.76, bounds: [25, 34, -10, 0] };
-    mountWallMonitor({ ...bar, position: [12.24, 1.99, -3.9], yaw: Math.PI / 2, isWelcomeScreen: true });
-    mountWallMonitor({ ...bar, position: [24.84, 1.99, -3.9], yaw: -Math.PI / 2, isWelcomeScreen: false });
+    mountWallMonitor({ ...bar, position: [12.17, 1.675, -3.375], yaw: Math.PI / 2, isWelcomeScreen: true });
+    mountWallMonitor({ ...bar, position: [24.905, 1.675, -2.95], yaw: -Math.PI / 2, isWelcomeScreen: false });
     // The center sconce sits between the two artworks on the seating wall.
     const fixturePosition = new THREE.Vector3();
     model.traverse(object => {
@@ -1080,7 +1080,7 @@
 
     const roomScreens = [
       { slug: 'gallery', feed: 'gallery', name: 'Gallery', position: [1.5, 2.68, -20.72], yaw: 0, width: 1.52, bounds: [0, 7.5, -21, -13.8] },
-      { slug: 'stage', feed: 'stage', name: 'Stage & Cabaret', position: [.026, 2.42, -1.3], yaw: Math.PI / 2, width: 1.72, bounds: [0, 12, -10, 0] },
+      { slug: 'stage', feed: 'stage', name: 'Stage & Cabaret', position: [.026, 1.675, -5], yaw: Math.PI / 2, width: 1.72, bounds: [0, 12, -10, 0] },
       { slug: 'show-kitchen', feed: 'kitchen', name: 'Show Kitchen', position: [17.15, 2.48, -17.23], yaw: 0, width: 1.63, bounds: [13, 24, -17.4, -12.4] },
       { slug: 'cold-stoned', feed: 'coldStoned', name: 'Cold Stoned', position: [10.48, 2.71, -20.81], yaw: 0, width: 1.45, bounds: [7.5, 13, -21, -12.4] },
       { slug: 'at-the-table', feed: 'table', name: 'At the Table', position: [39, 2.51, 4.12], yaw: Math.PI, width: 1.58, bounds: [35, 43, -1.15, 4.35] },
@@ -1412,7 +1412,7 @@
         if (marker.hidden !== markerHidden) marker.hidden = markerHidden;
         updateScreen?.(!hidden, this.eye);
         if (hidden) continue;
-        marker.classList.toggle('is-nearby', distance <= 4);
+        marker.classList.toggle('is-nearby', distance <= (updateScreen ? 10 : 4));
         const left = Math.round(bounds.left + (x + 1) * bounds.width / 2) + 'px';
         const top = Math.round(bounds.top + (1 - y) * bounds.height / 2) + 'px';
         if (marker.style.left !== left) marker.style.left = left;
