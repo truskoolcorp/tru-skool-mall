@@ -338,7 +338,7 @@
   document.addEventListener('cs-seat', event => {
     if (!ready || leaving || tourScene.renderer?.xr?.getSession()) return;
     const { x, z, yaw } = event.detail;
-    if (Math.hypot(x - previous.x, z - previous.z) > 2.4 || !canWalk(x, z)) return;
+    if (Math.hypot(x - previous.x, z - previous.z) > 2.8 || !canWalk(x, z)) return;
     placeView({ x, z }, yaw);
     rig.object3D.position.y = -.43;
     standButton.hidden = false;

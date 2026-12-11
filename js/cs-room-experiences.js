@@ -1137,7 +1137,7 @@
         }));
         const seat = { title: 'Cold Stoned seating', tag: 'Café table ' + table, label: 'Sit here' };
         exhibits.push({ room: seat, activate, face: chair.children[0], marker: makeLabel(seat, id, true, activate),
-          point: new THREE.Vector3(x, .92, z), interactionDistance: 2.4 });
+          point: new THREE.Vector3(x, .92, z), interactionDistance: 2.8 });
       }
     }
   }
