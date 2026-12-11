@@ -86,7 +86,7 @@
     'show-kitchen': { intro: '/media/cafe-sativa/andromeda-kitchen.mp4', tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
     stage: { tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
     'main-lounge-bar': {
-      intro: '/media/cafe-sativa/laviche-bar-welcome.mp4',
+      intro: '/media/cafe-sativa/laviche-walkthrough-welcome.mp4',
       tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
     },
     'cigar-lounge': { intro: '/media/cafe-sativa/cigar-lounge-host.mp4', tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
@@ -889,7 +889,7 @@
 
   function mountWallMonitor({ slug, feed, name, position, yaw, width, isWelcomeScreen, bounds }) {
     const room = rooms.find(entry => roomSlug(entry) === slug);
-    const key = 'cs-' + feed + '-monitor-welcome-v1';
+    const key = 'cs-' + feed + '-monitor-welcome-' + (feed === 'bar' ? 'v2' : 'v1');
     const id = feed + (isWelcomeScreen ? '-monitor' : '-program');
     const height = width * 9 / 16;
     const finish = new THREE.MeshStandardMaterial({ color: '#24211e', metalness: .45, roughness: .55 });
