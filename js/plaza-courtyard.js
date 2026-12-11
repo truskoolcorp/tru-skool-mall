@@ -681,6 +681,33 @@
     sand.name = 'Grand Entrance beach sand';
     group.add(sand);
 
+    // Keep a paved approach from the arch to the fountain, with sand beyond the edge.
+    const textureLoader = new THREE.TextureLoader();
+    const stoneColor = textureLoader.load('/assets/showrooms/materials/plaster-diff.jpg');
+    stoneColor.colorSpace = THREE.SRGBColorSpace;
+    const stoneNormal = textureLoader.load('/assets/showrooms/materials/plaster-nor_gl.jpg');
+    const stoneRoughness = textureLoader.load('/assets/showrooms/materials/plaster-rough.jpg');
+    const paving = new THREE.InstancedMesh(new THREE.BoxGeometry(.676, .042, .707),
+      new THREE.MeshStandardMaterial({
+        map: stoneColor, normalMap: stoneNormal, roughnessMap: stoneRoughness,
+        roughness: .93, normalScale: new THREE.Vector2(.29, .29),
+      }), 8 * 7);
+    paving.name = 'Grand Entrance stone approach';
+    const paver = new THREE.Object3D();
+    for (let row = 0; row < 7; row++) {
+      for (let col = 0; col < 8; col++) {
+        const index = row * 8 + col;
+        const tone = Math.sin(index * 9.17) * .022;
+        paver.position.set((col - 3.5) * .692, .039, 3.73 + row * .725);
+        paver.rotation.y = index % 2 * Math.PI;
+        paver.updateMatrix();
+        paving.setMatrixAt(index, paver.matrix);
+        grain.setHSL(.095 + tone * .3, .11, .77 + tone);
+        paving.setColorAt(index, grain);
+      }
+    }
+    group.add(paving);
+
     const basalt = new THREE.InstancedMesh(window.MallCoastalMaterials.basaltGeometry(),
       new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .93 }), 30);
     basalt.name = 'Grand Entrance volcanic rock';

@@ -337,26 +337,26 @@ const ProductCatalog = {
     // ═══════════════════════════════════════════════════
     // CAFE SATIVA — cafe-sativa.com
     // "Sip. Smoke. Vibe." — VIRTUAL LOUNGE VENUE
-    // NOT a coffee shop. Six spaces + membership tiers.
-    // Physical Tenerife venue 2026.
-    // ═══════════════════════════════════════════════════
+    // Official venue pages own current prices, availability and event schedules.
     'cafe-sativa': {
-      name: 'Cafe Sativa',
-      tagline: 'Sip. Smoke. Vibe.',
+      name: 'Café Sativa®',
+      tagline: 'SIP | SMOKE | VIBE',
       url: 'https://www.cafe-sativa.com',
       color: '#c09060',
       products: [
-        { id: 'cs-001', name: 'VIP Membership', price: 24.99, category: 'Membership', img: 'assets/products/cs-candle.jpg', desc: 'Monthly VIP. All live events, exclusive VIP-only experiences, priority guest Q&A, 20% merch discount, priority seating when Tenerife opens 2026. 2.1K+ community members.', featured: true },
-        { id: 'cs-002', name: 'Regular Membership', price: 9.99, category: 'Membership', img: 'assets/products/cs-tray.jpg', desc: 'Monthly access to all live events on The Stage, buy/sell in The Gallery art marketplace, event recordings library, and member badge with perks.' },
-        { id: 'cs-003', name: 'The Stage — Live Events', price: 0, category: 'The Stage', img: 'assets/products/cs-tee.jpg', desc: '"At The Table" interview series + live music performances. Next: Chef Maria Santos cooking demo. Ahnika Merlot live set Fridays. Free with membership.' },
-        { id: 'cs-004', name: 'The Kitchen — Cooking Class', price: 25, category: 'The Kitchen', img: 'assets/products/cs-tray.jpg', desc: 'Live cooking classes with international chefs. Next: Nordic-Spanish Fusion, Mon 7PM EST. Recipes, techniques, and community. 47 events hosted to date.' },
-        { id: 'cs-005', name: 'The Gallery — Art Marketplace', price: 0, category: 'The Gallery', img: 'assets/products/cs-candle.jpg', desc: 'Art exhibitions, buy/sell original work, artist spotlights. Current exhibition: "Digital Dreams" — 23 pieces available. 156 artworks sold.' },
-        { id: 'cs-006', name: 'The Cigar Lounge', price: 0, category: 'Cigar Lounge', img: 'assets/products/cs-tee.jpg', desc: 'Tastings, ratings, ASMR sessions, expert recommendations. This week: Cuban vs. Dominican Showdown. Cigar & Whiskey Pairing Experience Tuesdays.' },
-        { id: 'cs-007', name: 'The Bar — Cocktails', price: 0, category: 'The Bar', img: 'assets/products/cs-tray.jpg', desc: 'Signature cocktails, mixology classes, spirit education. Cocktail of the Week: Canary Island Old Fashioned. Part of the virtual lounge experience.' },
-      ]
+        { id: 'cs-001', name: 'VIP Membership', category: 'Membership', url: 'https://www.cafe-sativa.com/membership', desc: 'See current VIP membership benefits and pricing.', featured: true },
+        { id: 'cs-002', name: 'Regular Membership', category: 'Membership', url: 'https://www.cafe-sativa.com/membership', desc: 'Compare current Café Sativa membership options.' },
+        { id: 'cs-003', name: 'The Stage', category: 'The Stage', url: 'https://www.cafe-sativa.com/stage', desc: 'See current programming and replays.' },
+        { id: 'cs-004', name: 'Five Tables, One Kitchen', category: 'The Kitchen', url: 'https://www.cafe-sativa.com/kitchen/five-tables-one-kitchen?from=mall', desc: 'Preview Andromeda’s recipes and find the digital cookbook.' },
+        { id: 'cs-005', name: 'The Gallery', category: 'The Gallery', url: 'https://www.cafe-sativa.com/gallery', desc: 'Browse the current exhibition and available artwork.' },
+        { id: 'cs-006', name: 'VIP Cigar Lounge', category: 'Cigar Lounge', url: 'https://www.cafe-sativa.com/cigar-lounge', desc: 'Explore the lounge and its listening room.' },
+        { id: 'cs-007', name: 'The Horseshoe Bar', category: 'The Bar', url: 'https://www.cafe-sativa.com/bar', desc: 'Explore the bar and its pairings.' },
+        { id: 'cs-008', name: 'Cold Stoned', category: 'Gelato', url: 'https://www.cafe-sativa.com/cold-stoned', desc: 'See Freya’s gelato lineup.' },
+        { id: 'cs-009', name: 'At the Table', category: 'Conversations', url: 'https://www.cafe-sativa.com/at-the-table', desc: 'Catch up on Café Sativa conversations.' },
+        { id: 'cs-010', name: 'Events & courtyard programming', category: 'Events', url: 'https://www.cafe-sativa.com/events', desc: 'See the current event calendar.' },
+      ],
     },
 
-    // ═══════════════════════════════════════════════════
     // THE VERSE ALKEMIST — versealkemist.net (Shopify)
     // REAL IMAGES from Shopify CDN
     // ═══════════════════════════════════════════════════
