@@ -1126,7 +1126,7 @@
     }
 
     for (const [table, x] of [[1, 8.4], [2, 12.1]]) {
-      const tableZ = -15.75;
+      const tableZ = -16.35;
       copyFurniture(tableParts, x, tableZ, 0, 'Cold Stoned café table ' + table);
       for (const side of [-1, 1]) {
         const z = tableZ + side * .72;
@@ -1137,7 +1137,7 @@
         }));
         const seat = { title: 'Cold Stoned seating', tag: 'Café table ' + table, label: 'Sit here' };
         exhibits.push({ room: seat, activate, face: chair.children[0], marker: makeLabel(seat, id, true, activate),
-          point: new THREE.Vector3(x, .92, z), interactionDistance: 2.8 });
+          point: new THREE.Vector3(x, .92, z), interactionDistance: 3 });
       }
     }
   }
