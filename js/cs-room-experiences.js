@@ -1182,8 +1182,9 @@
     mountWallMonitor({ ...kitchen, position: [13.095, 1.675, -14.9], yaw: Math.PI / 2, isWelcomeScreen: true });
     mountWallMonitor({ ...kitchen, position: [23.905, 1.675, -14.9], yaw: -Math.PI / 2, isWelcomeScreen: false });
 
+    const galleryPaintingPosition = [3.75, 1.65, -20.67];
     const roomScreens = [
-      { slug: 'gallery', feed: 'gallery', name: 'Gallery', position: [3.66, 2.68, -20.72], yaw: 0, width: 1.52, bounds: [0, 7.5, -21, -13.8] },
+      { slug: 'gallery', feed: 'gallery', name: 'Gallery', position: [galleryPaintingPosition[0], 2.68, -20.72], yaw: 0, width: 1.52, bounds: [0, 7.5, -21, -13.8] },
       { slug: 'stage', feed: 'stage', name: 'Stage & Cabaret', position: [.026, 1.675, -5], yaw: Math.PI / 2, width: 1.72, bounds: [0, 12, -10, 0] },
       { slug: 'at-the-table', feed: 'table', name: 'At the Table', position: [39, 2.51, 4.12], yaw: Math.PI, width: 1.58, bounds: [35, 43, -1.15, 4.35] },
     ];
@@ -1193,7 +1194,7 @@
       const mount = exhibitLocations[index];
       const isArt = index === 0;
       if (!mount && !isArt) return;
-      const [x, y, z] = isArt ? [3.75, 1.65, -20.67] : mount.position;
+      const [x, y, z] = isArt ? galleryPaintingPosition : mount.position;
       const yaw = mount?.yaw ?? 0;
       const pitch = mount?.pitch ?? 0;
       const width = isArt ? 1.65 : mount.width ?? .78;
