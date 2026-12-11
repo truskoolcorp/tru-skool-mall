@@ -82,19 +82,16 @@
   }
 
   const roomGuides = {
-    gallery: { intro: '/media/cafe-sativa/zaria-gallery.mp4', tip: 'Select the saxophone artwork to open its label and ask about the piece. Walk around the bronze sculpture to see it from the other side.' },
-    'show-kitchen': { intro: '/media/cafe-sativa/andromeda-kitchen.mp4', tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
+    gallery: { intro: '/room-monitor/scenes/gallery.mp4', tip: 'Select the saxophone artwork to open its label and ask about the piece. Walk around the bronze sculpture to see it from the other side.' },
+    'show-kitchen': { intro: '/room-monitor/scenes/show-kitchen.mp4', tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
     stage: { tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
-    'main-lounge-bar': {
-      intro: '/media/cafe-sativa/laviche-walkthrough-welcome.mp4',
-      tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
+    'main-lounge-bar': { intro: '/room-monitor/scenes/horseshoe-bar.mp4', tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
     },
-    'cigar-lounge': { intro: '/media/cafe-sativa/cigar-lounge-host.mp4', tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
-    'at-the-table': {
-      tip: 'Select the program on the table for Café Sativa conversations and the event calendar.',
+    'cigar-lounge': { intro: '/room-monitor/scenes/cigar-lounge.mp4', tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
+    'at-the-table': { intro: '/room-monitor/scenes/at-the-table.mp4', tip: 'Select the program on the table for Café Sativa conversations and the event calendar.',
     },
     'beach-courtyard': { tip: 'Select the Courtyard events display for the calendar or to ask about hosting, sponsoring, or vending.' },
-    'cold-stoned': { tip: 'Select the flavor display on the gelato counter to browse Freya’s tasting flight and individual flavors.' },
+    'cold-stoned': { intro: '/room-monitor/scenes/cold-stoned.mp4', tip: 'Select the flavor display on the gelato counter to browse Freya’s tasting flight and individual flavors.' },
   };
   let guideVideo;
 
@@ -887,9 +884,12 @@
     exhibits.push({ room: lounge, face: door, point, activate, marker });
   }
 
+  let monitorProgram;
+
   function mountWallMonitor({ slug, feed, name, position, yaw, width, isWelcomeScreen, bounds }) {
     const room = rooms.find(entry => roomSlug(entry) === slug);
-    const key = 'cs-' + feed + '-monitor-welcome-' + (feed === 'bar' ? 'v2' : 'v1');
+    const guide = roomGuides[slug];
+    const key = 'cs-' + feed + '-walkthrough-scene-v1';
     const id = feed + (isWelcomeScreen ? '-monitor' : '-program');
     const height = width * 9 / 16;
     const finish = new THREE.MeshStandardMaterial({ color: '#24211e', metalness: .45, roughness: .55 });
@@ -944,7 +944,7 @@
       : '/media/cafe-sativa/cafe-terrace-loop.mp4';
     let featured = fallback;
     let instructionUntil = 0;
-    let intro = isWelcomeScreen ? roomGuides[slug]?.intro : undefined;
+    const intro = isWelcomeScreen ? guide?.intro : undefined;
     let needsGesture = false;
 
     function play(src, isWelcome) {
@@ -961,7 +961,7 @@
     function showProgram() {
       welcome = false;
       if (visible && !document.hidden) play(featured, false);
-      else showCard(name, feed === 'bar' ? 'Explore the Bar menu and Kitchen × Bar pairing' : 'Explore the humidor and listening station');
+      else showCard(name, 'Select this screen to replay the room introduction');
     }
 
     showProgram();
@@ -981,8 +981,7 @@
       }
       seen = true;
       try { localStorage.setItem(key, '1'); } catch { /* Session fallback. */ }
-      showCard(feed === 'bar' ? 'Find the Bar menu' : 'Explore the lounge',
-        feed === 'bar' ? 'Select the nearby display for menus and pairings' : 'Select the humidor or the podcast listening station');
+      showCard(name, 'Select the nearby room display for details');
       instructionUntil = performance.now() + 7000;
     });
 
@@ -996,15 +995,11 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) video.pause();
     });
-    fetch('/room-monitor/program.json', { signal: AbortSignal.timeout(6000) })
+    monitorProgram ??= fetch('/room-monitor/program.json', { signal: AbortSignal.timeout(6000) })
       .then(response => response.ok ? response.json() : null)
-      .then(program => {
+      .catch(() => null);
+    monitorProgram.then(program => {
         const mediaId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
-        const hostId = program?.[feed]?.hostWelcomeMediaId;
-        if (isWelcomeScreen && mediaId(hostId)) {
-          intro = '/room-monitor/items/' + hostId;
-          if (started && visible && !seen) replay();
-        }
         const id = program?.[feed]?.featuredMediaId;
         if (!mediaId(id)) return;
         featured = '/room-monitor/items/' + id;
@@ -1020,7 +1015,7 @@
       point: new THREE.Vector3(position[0] + Math.sin(yaw) * .046, position[1] - height / 2 - .07, position[2]),
       updateScreen(inView, eye) {
         visible = inView && eye.x > bounds[0] && eye.x < bounds[1] &&
-          eye.z > -10 && eye.z < 0;
+          eye.z > bounds[2] && eye.z < bounds[3];
         if (!visible || document.hidden) {
           if (!video.paused) video.pause();
           return;
@@ -1056,8 +1051,8 @@
     });
     mountCounterFixtures(model);
     mountGalleryCollection(model);
-    const bar = { slug: 'main-lounge-bar', feed: 'bar', name: 'The Horseshoe Bar', width: 2.05, bounds: [12, 25] };
-    const lounge = { slug: 'cigar-lounge', feed: 'cigarLounge', name: 'VIP Cigar Lounge', width: 1.76, bounds: [25, 34] };
+    const bar = { slug: 'main-lounge-bar', feed: 'bar', name: 'The Horseshoe Bar', width: 2.05, bounds: [12, 25, -10, 0] };
+    const lounge = { slug: 'cigar-lounge', feed: 'cigarLounge', name: 'VIP Cigar Lounge', width: 1.76, bounds: [25, 34, -10, 0] };
     mountWallMonitor({ ...bar, position: [12.24, 1.99, -3.9], yaw: Math.PI / 2, isWelcomeScreen: true });
     mountWallMonitor({ ...bar, position: [24.84, 1.99, -3.9], yaw: -Math.PI / 2, isWelcomeScreen: false });
     // The center sconce sits between the two artworks on the seating wall.
@@ -1067,8 +1062,17 @@
       object.getWorldPosition(fixturePosition);
       if (fixturePosition.x > 33.5 && Math.abs(fixturePosition.z + 4.6) < .05) object.visible = false;
     });
-    mountWallMonitor({ ...lounge, position: [25.16, 1.99, -3.4], yaw: Math.PI / 2, isWelcomeScreen: true });
-    mountWallMonitor({ ...lounge, position: [33.83, 2.16, -4.6], yaw: -Math.PI / 2, isWelcomeScreen: false });
+    mountWallMonitor({ ...lounge, position: [25.16, 1.99, -3.4], yaw: Math.PI / 2, isWelcomeScreen: false });
+    mountWallMonitor({ ...lounge, position: [33.83, 2.16, -4.6], yaw: -Math.PI / 2, isWelcomeScreen: true });
+
+    const roomScreens = [
+      { slug: 'gallery', feed: 'gallery', name: 'Gallery', position: [1.5, 2.68, -20.72], yaw: 0, width: 1.52, bounds: [0, 7.5, -21, -13.8] },
+      { slug: 'stage', feed: 'stage', name: 'Stage & Cabaret', position: [3.3, 2.42, -.35], yaw: Math.PI, width: 1.72, bounds: [0, 12, -10, 0] },
+      { slug: 'show-kitchen', feed: 'kitchen', name: 'Show Kitchen', position: [17.15, 2.48, -17.23], yaw: 0, width: 1.63, bounds: [13, 24, -17.4, -12.4] },
+      { slug: 'cold-stoned', feed: 'coldStoned', name: 'Cold Stoned', position: [10.48, 2.71, -20.81], yaw: 0, width: 1.45, bounds: [7.5, 13, -21, -12.4] },
+      { slug: 'at-the-table', feed: 'table', name: 'At the Table', position: [39, 2.51, 4.12], yaw: Math.PI, width: 1.58, bounds: [35, 43, -1.15, 4.35] },
+    ];
+    for (const screen of roomScreens) mountWallMonitor({ ...screen, isWelcomeScreen: true });
 
     rooms.forEach((room, index) => {
       const mount = exhibitLocations[index];

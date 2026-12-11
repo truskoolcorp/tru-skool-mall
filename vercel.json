@@ -61,6 +61,10 @@
     {
       "source": "/room-monitor/items/:id",
       "destination": "https://www.cafe-sativa.com/api/content/media/items/:id"
+    },
+    {
+      "source": "/room-monitor/scenes/:file",
+      "destination": "https://t360.truskool.net/investors/scenes/:file"
     }
   ]
 }
