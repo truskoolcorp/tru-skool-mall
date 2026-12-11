@@ -97,7 +97,6 @@
     'beach-courtyard': { tip: 'Select the Courtyard events display for the calendar or to ask about hosting, sponsoring, or vending.' },
     'cold-stoned': { tip: 'Select the flavor display on the gelato counter to browse Freya’s tasting flight and individual flavors.' },
   };
-  const seenGuides = new Set();
   let guideVideo;
 
   function stopGuideVideo() {
@@ -108,18 +107,10 @@
     guideVideo = undefined;
   }
 
-  function showGuide(room, firstVisit = false) {
+  function showGuide(room) {
     const slug = roomSlug(room);
     const guide = roomGuides[slug];
     if (!guide) return;
-    const key = 'cs-welcome-v1:' + slug;
-    if (firstVisit) {
-      if (dialog.open || window.__csModalOpen || seenGuides.has(slug)) return;
-      try { if (localStorage.getItem(key)) { seenGuides.add(slug); return; } } catch { /* Session fallback. */ }
-      seenGuides.add(slug);
-      try { localStorage.setItem(key, '1'); } catch { /* Session fallback. */ }
-    }
-
     const render = () => {
       stopGuideVideo();
       title.textContent = room.room;
@@ -137,7 +128,6 @@
         video.setAttribute('aria-label', room.room + ' introduction');
         video.src = new URL(guide.intro, site).href;
         content.prepend(video);
-        if (firstVisit) video.play().catch(() => { /* Guests can use the play control. */ });
       }
       title.focus();
     };
@@ -172,7 +162,6 @@
       if (arrivalLabel) arrivalAction.textContent = arrivalLabel;
       dialog.close();
       (arrivalLabel ? arrivalAction : directory).focus();
-      if (arrivalRoom) showGuide(arrivalRoom, true);
     });
     const row = document.createElement('div');
     row.className = 'tour-experience-actions';
@@ -1198,7 +1187,6 @@
   if (scene.renderer) enableControllerSelection();
   else scene.addEventListener('render-target-loaded', enableControllerSelection, { once: true });
 
-  const linkedGuideRoom = new URLSearchParams(location.search).get('room');
   AFRAME.registerComponent('cs-room-tags', {
     init() {
       this.view = new THREE.Vector3();
@@ -1217,7 +1205,7 @@
       if (!camera || !canvas) return;
       const bounds = canvas.getBoundingClientRect();
       this.eye.setFromMatrixPosition(camera.matrixWorld);
-      for (const { room, marker, point, face } of exhibits) {
+      for (const { marker, point, face } of exhibits) {
         if (!marker) continue;
         this.view.copy(point).applyMatrix4(camera.matrixWorldInverse);
         this.screen.copy(this.view).applyMatrix4(camera.projectionMatrix);
@@ -1238,8 +1226,6 @@
         }
         if (marker.hidden !== hidden) marker.hidden = hidden;
         if (hidden) continue;
-        if (linkedGuideRoom && linkedGuideRoom === roomSlug(room) && !seenGuides.has(linkedGuideRoom) && distance <= 5 && !scene.is('vr-mode') &&
-            !document.body.hasAttribute('data-tour-loading')) showGuide(room, true);
         marker.classList.toggle('is-nearby', distance <= 4);
         const left = Math.round(bounds.left + (x + 1) * bounds.width / 2) + 'px';
         const top = Math.round(bounds.top + (1 - y) * bounds.height / 2) + 'px';
