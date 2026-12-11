@@ -863,3 +863,27 @@ body {
   #mall-member-pill span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #mall-member-pill a { white-space:nowrap; flex-shrink:0; }
 }
+
+.mode-browse-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: .75rem;
+  color: #efc99a;
+}
+@media (max-width: 700px), (pointer: coarse) and (max-height: 550px) {
+  #mode-selector { box-sizing: border-box; padding: max(.5rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left)); }
+  #mode-selector .mode-card { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: .8rem; }
+  #mode-selector .mode-logo { margin-bottom: .65rem; }
+  #mode-selector .logo-mark { font-size: 30px; }
+  #mode-selector .mode-subtitle { margin-bottom: .65rem; }
+  #mode-selector .mode-btn { min-height: 44px; padding: .45rem .7rem; }
+  #mode-selector .mode-icon { font-size: 1.25rem; }
+  #hud-controls .hud-btn, #verse-arrival-actions .hud-btn { min-width: 44px; min-height: 44px; }
+  .dir-close { min-width: 44px; min-height: 44px; }
+}
+@media (pointer: coarse) and (max-height: 450px) and (min-width: 601px) {
+  #mode-selector .mode-card { width: min(100%, 36rem); max-width: none; }
+  #mode-selector .mode-buttons { flex-direction: row; align-items: stretch; }
+  #mode-selector .mode-btn { flex: 1 1 0; min-width: 0; }
+}

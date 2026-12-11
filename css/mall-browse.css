@@ -41,3 +41,9 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .card-actions { display: flex; flex-wrap: wrap; gap: .45rem; padding: 0 .8rem .8rem; margin-top: auto; }
 .card-actions a, .card-actions button { padding: .35rem .5rem; min-height: 44px; border: 1px solid var(--line); border-radius: .35rem; }
 .card-actions button[aria-pressed="true"], #saved-products[aria-pressed="true"] { border-color: var(--gold); }
+
+header a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 380px) {
+  header .brand { letter-spacing: .08em; }
+  header .button { padding-inline: .5rem; }
+}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE Verse Alkemist™ Record Store | Tru Skool Mall</title>
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <style>
@@ -32,8 +32,13 @@ canvas,footer button,#stick{touch-action:none}
 #stick{width:88px;height:88px;border-radius:50%;border:1px solid #a87d58;position:relative;background:#322421}
 #stick span{position:absolute;width:31px;height:31px;left:28px;top:28px;border-radius:50%;background:#a87d58;pointer-events:none}
 footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;padding:.45rem;border-radius:.5rem;display:flex;gap:.35rem;flex-wrap:wrap}
+@media (pointer: coarse) {
+  header { padding: max(.45rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) .45rem max(.5rem, env(safe-area-inset-left)); gap: .35rem; }
+  header a, header button { box-sizing: border-box; min-height: 44px; }
+  #video-room { box-sizing: border-box; max-height: calc(100dvh - 1.5rem); overflow: auto; }
+}
 </style>
-<link rel="stylesheet" href="/css/movement-pad.css?v=1">
+<link rel="stylesheet" href="/css/movement-pad.css?v=compact-arrows">
 </head>
 <body>
 <header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="now-listening" hidden>Now playing</button><button id="stand-up" hidden>Stand up</button><button id="console">DJ booth</button><button id="watch">Music videos</button><a href="https://www.versealkemist.net/shop">Shop merch</a><button id="manage-featured" hidden>Manage displays</button></header>
@@ -44,7 +49,7 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 <a-entity position="-2 2.8 -1" light="type:point; intensity:6; decay:2; distance:9; color:#ffe0c0"></a-entity>
 <a-entity position="2 2.8 2" light="type:point; intensity:5; decay:2; distance:9; color:#ffe5cb"></a-entity>
 </a-scene></div>
-<footer class="record-movement" aria-label="Movement controls"><div id="stick" aria-label="Drag to walk and turn"><span></span></div><details><summary>Arrow controls</summary><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></details></footer>
+<footer class="record-movement" aria-label="Movement controls"><div id="stick" aria-label="Drag to walk and turn"><span></span></div><details><summary>Arrow controls</summary><div><button data-turn="1" aria-label="Turn left">↶</button><button data-step="1">Forward</button><button data-step="-1">Back</button><button data-turn="-1" aria-label="Turn right">↷</button></div></details></footer>
 <dialog id="video-room" aria-labelledby="video-title"><form method="dialog"><button>Close</button></form><h2 id="video-title">TV controls</h2><p id="video-details"></p><label for="video-release">Choose a video</label> <select id="video-release"></select><div><button id="video-playback" type="button">Play</button> <button id="video-stop" type="button">Stop</button> <button id="video-detail-play" type="button">Watch in panel</button></div><p id="video-status" role="status"></p><video id="music-video" hidden crossorigin="anonymous" playsinline preload="none"></video><iframe id="youtube-player" title="YouTube music video" hidden allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a id="full-video" target="_blank" rel="noopener">Open video</a> <a id="watch-full-video" target="_blank" rel="noopener" hidden>Watch full video</a></dialog>
 <dialog id="record-rack" aria-labelledby="rack-title"><form method="dialog"><button>Close</button></form><h2 id="rack-title">Browse the record bin</h2><p>Search songs or browse releases. Pick a song to listen at the booth.</p><div id="rack-list" role="group" aria-label="Tracks"></div></dialog>
 <dialog id="track-player" aria-labelledby="track-title"><form method="dialog"><button>Close</button></form><p>Listening station · Track preview</p><h2 id="track-title"></h2><audio id="track-audio" controls preload="none"></audio><button id="back-to-bin">Back to the bin</button> <button id="stop-listening">Stop preview</button><p><a id="track-release" target="_blank" rel="noopener">Open release in Apple Music</a></p><nav id="track-platforms" aria-label="Find this song on other platforms"></nav><p role="status" id="track-status"></p></dialog>

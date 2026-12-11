@@ -51,3 +51,11 @@ body:has(#mode-selector:not(.hidden)) #mall-touch-controls { display: none; }
   touch-action: none;
 }
 #tour-controls > p { display: none; }
+
+@media (max-width: 360px), (pointer: coarse) and (max-height: 450px) {
+  :is(#mall-touch-controls, #tour-controls, footer.record-movement, .mall-movement-pad) details { min-width: 0; }
+  :is(#mall-touch-controls, #tour-controls, footer.record-movement, .mall-movement-pad) details[open] > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(44px, 1fr));
+  }
+}
