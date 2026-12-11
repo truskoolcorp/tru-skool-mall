@@ -330,7 +330,7 @@
     ['stage', { x: 6, z: -8.7, yaw: 2.4 }],
     ['main-lounge-bar', { x: 18, z: -8.7, yaw: 2.55 }],
     ['cold-stoned', { x: 10.25, z: -13.6, yaw: 0 }],
-    ['show-kitchen', { x: 17.5, z: -13.6, yaw: 0 }],
+    ['show-kitchen', { x: 17.5, z: -12.85, yaw: .53 }],
     ['cigar-lounge', { x: 30, z: -6.1, yaw: -1.94 }],
     ['at-the-table', { x: 39, z: -0.9, yaw: Math.PI }],
     ['beach-courtyard', { x: 12, z: 2, yaw: Math.PI }],

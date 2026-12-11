@@ -1125,10 +1125,13 @@
     mountWallMonitor({ ...coldStoned, position: [7.595, 1.675, -16.7], yaw: Math.PI / 2, isWelcomeScreen: true });
     mountWallMonitor({ ...coldStoned, position: [12.905, 1.675, -16.7], yaw: -Math.PI / 2, isWelcomeScreen: false });
 
+    const kitchen = { slug: 'show-kitchen', feed: 'kitchen', name: 'Show Kitchen', width: 1.63, bounds: [13, 24, -17.4, -12.4] };
+    mountWallMonitor({ ...kitchen, position: [13.095, 1.675, -14.9], yaw: Math.PI / 2, isWelcomeScreen: true });
+    mountWallMonitor({ ...kitchen, position: [23.905, 1.675, -14.9], yaw: -Math.PI / 2, isWelcomeScreen: false });
+
     const roomScreens = [
       { slug: 'gallery', feed: 'gallery', name: 'Gallery', position: [1.5, 2.68, -20.72], yaw: 0, width: 1.52, bounds: [0, 7.5, -21, -13.8] },
       { slug: 'stage', feed: 'stage', name: 'Stage & Cabaret', position: [.026, 1.675, -5], yaw: Math.PI / 2, width: 1.72, bounds: [0, 12, -10, 0] },
-      { slug: 'show-kitchen', feed: 'kitchen', name: 'Show Kitchen', position: [17.15, 2.48, -17.23], yaw: 0, width: 1.63, bounds: [13, 24, -17.4, -12.4] },
       { slug: 'at-the-table', feed: 'table', name: 'At the Table', position: [39, 2.51, 4.12], yaw: Math.PI, width: 1.58, bounds: [35, 43, -1.15, 4.35] },
     ];
     for (const screen of roomScreens) mountWallMonitor({ ...screen, isWelcomeScreen: true });
