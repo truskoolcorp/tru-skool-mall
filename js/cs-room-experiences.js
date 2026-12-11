@@ -84,7 +84,7 @@
   const roomGuides = {
     gallery: { intro: '/room-monitor/scenes/gallery.mp4', instructions: '/media/cafe-sativa/gallery-guide.mp4', tip: 'Select the saxophone artwork to open its label and ask about the piece. Walk around the bronze sculpture to see it from the other side.' },
     'show-kitchen': { intro: '/room-monitor/scenes/show-kitchen.mp4', instructions: '/media/cafe-sativa/show-kitchen-guide.mp4', tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
-    stage: { tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
+    stage: { intro: '/room-monitor/scenes/stage.mp4', instructions: '/media/cafe-sativa/stage-guide.mp4', tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
     'main-lounge-bar': { intro: '/room-monitor/scenes/horseshoe-bar.mp4', instructions: '/media/cafe-sativa/horseshoe-bar-guide.mp4', tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
     },
     'cigar-lounge': { intro: '/room-monitor/scenes/cigar-lounge.mp4', instructions: '/media/cafe-sativa/cigar-lounge-guide.mp4', tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
@@ -1079,7 +1079,7 @@
 
     const roomScreens = [
       { slug: 'gallery', feed: 'gallery', name: 'Gallery', position: [1.5, 2.68, -20.72], yaw: 0, width: 1.52, bounds: [0, 7.5, -21, -13.8] },
-      { slug: 'stage', feed: 'stage', name: 'Stage & Cabaret', position: [3.3, 2.42, -.35], yaw: Math.PI, width: 1.72, bounds: [0, 12, -10, 0] },
+      { slug: 'stage', feed: 'stage', name: 'Stage & Cabaret', position: [4.35, 2.42, -.35], yaw: Math.PI, width: 1.72, bounds: [0, 12, -10, 0] },
       { slug: 'show-kitchen', feed: 'kitchen', name: 'Show Kitchen', position: [17.15, 2.48, -17.23], yaw: 0, width: 1.63, bounds: [13, 24, -17.4, -12.4] },
       { slug: 'cold-stoned', feed: 'coldStoned', name: 'Cold Stoned', position: [10.48, 2.71, -20.81], yaw: 0, width: 1.45, bounds: [7.5, 13, -21, -12.4] },
       { slug: 'at-the-table', feed: 'table', name: 'At the Table', position: [39, 2.51, 4.12], yaw: Math.PI, width: 1.58, bounds: [35, 43, -1.15, 4.35] },
