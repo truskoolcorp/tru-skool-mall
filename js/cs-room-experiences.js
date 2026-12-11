@@ -69,6 +69,33 @@
   const directory = document.getElementById('tour-experiences');
   const tags = document.getElementById('tour-room-tags');
 
+  const soundButton = document.getElementById('tour-room-sound');
+  const soundMonitors = [];
+  const soundPreferenceKey = 'cs-room-sound-muted';
+  let soundEnabled = false;
+  let mutedByGuest = false;
+  try { mutedByGuest = localStorage.getItem(soundPreferenceKey) === '1'; } catch {}
+
+  function setRoomSound(enabled) {
+    soundEnabled = enabled;
+    soundButton.setAttribute('aria-pressed', String(enabled));
+    soundButton.title = enabled ? 'Mute room sound' : 'Enable room sound';
+    for (const update of soundMonitors) update();
+  }
+
+  soundButton.addEventListener('click', () => {
+    mutedByGuest = soundEnabled;
+    try { localStorage.setItem(soundPreferenceKey, mutedByGuest ? '1' : '0'); } catch {}
+    setRoomSound(!mutedByGuest);
+  });
+  for (const eventType of ['click', 'pointerup', 'keydown']) {
+    document.addEventListener(eventType, event => {
+      if (!event.isTrusted || mutedByGuest || soundEnabled || soundButton.contains(event.target) ||
+          navigator.userActivation?.isActive === false) return;
+      setRoomSound(true);
+    }, { capture: true });
+  }
+
   function button(label, action) {
     const element = document.createElement('button');
     element.type = 'button';
@@ -955,15 +982,38 @@
     const instructions = isWelcomeScreen ? guide?.instructions : undefined;
     let needsGesture = false;
 
-    function play(src, isWelcome) {
-      welcome = isWelcome;
-      video.loop = !isWelcome;
-      video.src = src;
+    let manualProgram = false;
+    function updateMute() {
+      video.muted = !soundEnabled || !(welcome || manualProgram);
+    }
+
+    function startPlayback() {
       video.play().catch(error => {
         if (error.name === 'AbortError') return;
+        if (error.name === 'NotAllowedError' && !video.muted) {
+          setRoomSound(false);
+          startPlayback();
+          return;
+        }
         needsGesture = error.name === 'NotAllowedError';
         showCard(name, needsGesture ? 'Click the screen to start video' : 'Video temporarily unavailable');
       });
+    }
+
+    soundMonitors.push(() => {
+      updateMute();
+      if (!video.muted && visible && !document.hidden && !video.ended && video.hasAttribute('src')) {
+        startPlayback();
+      }
+    });
+
+    function play(src, isWelcome, withProgramSound = false) {
+      welcome = isWelcome;
+      manualProgram = withProgramSound;
+      video.loop = !isWelcome;
+      video.src = src;
+      updateMute();
+      startPlayback();
     }
 
     function showProgram() {
@@ -1002,8 +1052,10 @@
       started = true;
       instructionUntil = 0;
       if (intro) play(intro, true);
-      else if (!video.paused && video.currentSrc.endsWith(featured)) return;
-      else play(featured, false);
+      else if (!video.paused && video.currentSrc.endsWith(featured)) {
+        manualProgram = true;
+        updateMute();
+      } else play(featured, false, true);
     };
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) video.pause();
@@ -1025,7 +1077,8 @@
       : { ...room, title: name + ' programming', tag: 'Featured content', label: 'Play featured video' };
     exhibits.push({
       room: monitor, face, activate: replay, marker: makeLabel(monitor, id, true, replay),
-      point: new THREE.Vector3(position[0] + Math.sin(yaw) * .046, position[1] - height / 2 - .07, position[2]),
+      point: new THREE.Vector3(position[0] + Math.sin(yaw) * .046,
+        position[1] + (slug === 'gallery' ? height / 2 + .05 : -height / 2 - .07), position[2]),
       updateScreen(inView, eye) {
         visible = inView && eye.x > bounds[0] && eye.x < bounds[1] &&
           eye.z > bounds[2] && eye.z < bounds[3];
@@ -1041,7 +1094,7 @@
           instructionUntil = 0;
           showProgram();
         } else if (!needsGesture && video.paused && !video.ended && !video.error && video.hasAttribute('src')) {
-          video.play().catch(() => {});
+          startPlayback();
         }
       },
     });
@@ -1130,7 +1183,7 @@
     mountWallMonitor({ ...kitchen, position: [23.905, 1.675, -14.9], yaw: -Math.PI / 2, isWelcomeScreen: false });
 
     const roomScreens = [
-      { slug: 'gallery', feed: 'gallery', name: 'Gallery', position: [1.5, 2.68, -20.72], yaw: 0, width: 1.52, bounds: [0, 7.5, -21, -13.8] },
+      { slug: 'gallery', feed: 'gallery', name: 'Gallery', position: [3.66, 2.68, -20.72], yaw: 0, width: 1.52, bounds: [0, 7.5, -21, -13.8] },
       { slug: 'stage', feed: 'stage', name: 'Stage & Cabaret', position: [.026, 1.675, -5], yaw: Math.PI / 2, width: 1.72, bounds: [0, 12, -10, 0] },
       { slug: 'at-the-table', feed: 'table', name: 'At the Table', position: [39, 2.51, 4.12], yaw: Math.PI, width: 1.58, bounds: [35, 43, -1.15, 4.35] },
     ];
