@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Browse Tru Skool Mall shops, music and Café Sativa experiences.">
   <title>Shops & Experiences | Tru Skool Mall</title>
-  <link rel="stylesheet" href="/css/mall-browse.css">
+  <link rel="stylesheet" href="/css/mall-browse.css?v=shared-saved-products">
   <script defer src="/js/product-catalog.js?v=venue-catalog"></script>
-  <script defer src="/js/mall-browse.js"></script>
+  <script defer src="/js/mall-browse.js?v=shared-saved-products"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -26,6 +26,8 @@
       <a href="#wanderlust">Wanderlust</a>
       <a href="#verse-alkemist">THE Verse Alkemist™</a>
     </nav>
+    <button id="saved-products" class="button" type="button" aria-pressed="false" hidden>Saved products</button>
+    <p id="saved-empty" hidden>No saved products. Save items here or in a 3D showroom.</p>
     <div id="stores">
       <noscript><p>Browse the official sites.</p>
         <ul>

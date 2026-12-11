@@ -33,3 +33,11 @@ nav a:hover, .button:hover { background: var(--panel); border-color: var(--gold)
 .card small { display: block; color: var(--subtle); padding: 0 .8rem .7rem; }
 .investor { border-top: 1px solid var(--line); padding-top: 1.2rem; }
 .investor h2 { margin-bottom: .6rem; }
+
+[hidden] { display: none !important; }
+button.button, .card-actions button { color: var(--gold); background: transparent; font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+#saved-products { margin-bottom: 1rem; }
+.card-actions { display: flex; flex-wrap: wrap; gap: .45rem; padding: 0 .8rem .8rem; margin-top: auto; }
+.card-actions a, .card-actions button { padding: .35rem .5rem; min-height: 44px; border: 1px solid var(--line); border-radius: .35rem; }
+.card-actions button[aria-pressed="true"], #saved-products[aria-pressed="true"] { border-color: var(--gold); }

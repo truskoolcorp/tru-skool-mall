@@ -9,6 +9,53 @@
     ['verse-alkemist', '/verse-record-store.html', 'Enter the record store'],
   ];
 
+  const savedKey = 'tru-skool-saved-products-v1';
+  const filter = document.getElementById('saved-products');
+  const empty = document.getElementById('saved-empty');
+  let saved = new Set();
+  const productCards = [];
+
+  function readSaved() {
+    try {
+      const ids = JSON.parse(localStorage.getItem(savedKey) || '[]');
+      if (Array.isArray(ids)) saved = new Set(ids.filter(id => typeof id === 'string'));
+    } catch { /* The visitor can still save during this visit. */ }
+  }
+
+  function showSaved() {
+    const filtered = filter.getAttribute('aria-pressed') === 'true';
+    let count = 0;
+    for (const { id, card, button, name } of productCards) {
+      const isSaved = saved.has(id);
+      card.hidden = filtered && (!button || !isSaved);
+      if (button) {
+        button.textContent = isSaved ? 'Remove from saved' : 'Save';
+        button.setAttribute('aria-label', button.textContent + ' ' + name);
+        button.setAttribute('aria-pressed', String(isSaved));
+        if (isSaved) count++;
+      }
+    }
+    for (const section of container.querySelectorAll('.department')) {
+      section.hidden = filtered && !section.querySelector('.card:not([hidden])');
+    }
+    empty.hidden = !filtered || count > 0;
+    filter.textContent = 'Saved products' + (count ? ' (' + count + ')' : '');
+    document.getElementById('departments').hidden = filtered;
+  }
+
+  filter.addEventListener('click', () => {
+    filter.setAttribute('aria-pressed', String(filter.getAttribute('aria-pressed') !== 'true'));
+    showSaved();
+  });
+  window.addEventListener('pageshow', () => { readSaved(); if (!filter.hidden) showSaved(); });
+  window.addEventListener('storage', event => {
+    if (event.key === savedKey || event.key === null) {
+      readSaved();
+      if (!filter.hidden) showSaved();
+    }
+  });
+  readSaved();
+
   function anchor(label, href, className) {
     const link = document.createElement('a');
     link.textContent = label;
@@ -56,11 +103,46 @@
         status.textContent = 'Pre-order';
         card.append(status);
       }
+      productCards.push({ id: product.id, name: product.name, card, showroom: store.showroom });
       cards.append(card);
     }
     section.append(heading, cards);
     container.append(section);
   }
+
+  fetch('/assets/showrooms/products.json?v=showroom-colors')
+    .then(response => {
+      if (!response.ok) throw new Error('Showroom catalog unavailable');
+      return response.json();
+    })
+    .then(({ products }) => {
+      const showroomIds = new Set(products.map(product => product.id));
+      for (const item of productCards) {
+        if (!item.showroom || !showroomIds.has(item.id)) continue;
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+        const destination = new URL(item.showroom, location.href);
+        destination.searchParams.set('product', item.id);
+        const showroomLink = anchor('See in 3D', destination);
+        showroomLink.setAttribute('aria-label', 'See ' + item.name + ' in 3D');
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.addEventListener('click', () => {
+          readSaved();
+          if (saved.has(item.id)) saved.delete(item.id);
+          else saved.add(item.id);
+          try { localStorage.setItem(savedKey, JSON.stringify([...saved])); } catch {}
+          showSaved();
+          if (item.card.hidden) filter.focus();
+        });
+        item.button = save;
+        actions.append(showroomLink, save);
+        item.card.append(actions);
+      }
+      filter.hidden = false;
+      showSaved();
+    })
+    .catch(() => { /* Official store and showroom links remain available. */ });
 
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 })();
