@@ -9,16 +9,32 @@
       new PerformanceObserver(list => {
         for (const event of list.getEntries()) {
           if (!event.interactionId || event.duration < 160) continue;
-          console.info('Café input timing', {
+          console.info('Café input timing', JSON.stringify({
             event: event.name,
             target: event.target?.id || event.target?.localName,
             total: event.duration,
             inputDelay: Math.round(event.processingStart - event.startTime),
             handler: Math.round(event.processingEnd - event.processingStart),
             presentation: Math.max(0, Math.round(event.startTime + event.duration - event.processingEnd)),
-          });
+          }));
         }
       }).observe({ type: 'event', durationThreshold: 160 });
+      if (PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')) {
+        new PerformanceObserver(list => {
+          for (const frame of list.getEntries()) {
+            if (!frame.firstUIEventTimestamp || frame.duration < 160) continue;
+            console.info('Café input frame', JSON.stringify({
+              duration: Math.round(frame.duration),
+              blocking: Math.round(frame.blockingDuration),
+              scripts: frame.scripts.map(script => ({
+                file: script.sourceURL?.split('/').pop(),
+                function: script.sourceFunctionName,
+                duration: Math.round(script.duration),
+              })),
+            }));
+          }
+        }).observe({ type: 'long-animation-frame' });
+      }
     }
   </script>
   <title>Café Sativa® Walkthrough | Tru Skool® Mall</title>
