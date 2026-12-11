@@ -1,7 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/private-try-on.js": { "maxDuration": 90 }
+    "api/private-try-on.js": {
+      "maxDuration": 90
+    }
   },
   "rewrites": [
     {
@@ -47,6 +49,18 @@
     {
       "source": "/exhibits/five-tables-cover.webp",
       "destination": "https://www.cafe-sativa.com/kitchen/five-tables-cover.webp"
+    },
+    {
+      "source": "/room-monitor/bar-intro.mp4",
+      "destination": "https://www.cafe-sativa.com/api/content/media/approved-bar.mp4"
+    },
+    {
+      "source": "/room-monitor/program.json",
+      "destination": "https://www.cafe-sativa.com/room-monitor-program.json"
+    },
+    {
+      "source": "/room-monitor/items/:id",
+      "destination": "https://www.cafe-sativa.com/api/content/media/items/:id"
     }
   ]
 }

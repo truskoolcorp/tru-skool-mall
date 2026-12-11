@@ -888,6 +888,129 @@
     exhibits.push({ room: lounge, face: door, point, activate, marker });
   }
 
+  function mountBarMonitor() {
+    const room = rooms.find(entry => roomSlug(entry) === 'main-lounge-bar');
+    const key = 'cs-bar-monitor-welcome-v1';
+    const width = 1.68;
+    const height = width * 9 / 16;
+    const finish = new THREE.MeshStandardMaterial({ color: '#24211e', metalness: .45, roughness: .55 });
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(width + .05, height + .05, .07), finish);
+    housing.name = 'Horseshoe Bar suspended monitor';
+    housing.position.set(18.86, 2.43, -5.48);
+    housing.rotation.y = Math.PI;
+    const bracket = new THREE.Mesh(new THREE.BoxGeometry(.06, .43, .06), finish);
+    bracket.position.y = height / 2 + .21;
+    housing.add(bracket);
+
+    const card = document.createElement('canvas');
+    card.width = 640;
+    card.height = 360;
+    const ctx = card.getContext('2d');
+    const poster = new THREE.CanvasTexture(card);
+    poster.colorSpace = THREE.SRGBColorSpace;
+    const material = new THREE.MeshBasicMaterial({ map: poster, toneMapped: false });
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+    face.position.z = .038;
+    housing.add(face);
+    scene.object3D.add(housing);
+
+    function showCard(title, subtitle) {
+      ctx.fillStyle = '#171412';
+      ctx.fillRect(0, 0, 640, 360);
+      ctx.strokeStyle = '#a58056';
+      ctx.strokeRect(24, 24, 592, 312);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f1d8b8';
+      ctx.font = '44px Georgia';
+      ctx.fillText(title, 320, 151, 540);
+      ctx.font = '24px sans-serif';
+      ctx.fillText(subtitle, 320, 215, 535);
+      poster.needsUpdate = true;
+      material.map = poster;
+    }
+
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    const texture = new THREE.VideoTexture(video);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    let seen = false;
+    try { seen = localStorage.getItem(key) === '1'; } catch { /* Session fallback. */ }
+    let started = false;
+    let welcome = false;
+    let visible = false;
+    let featured;
+    let instructionUntil = 0;
+    const intro = '/room-monitor/bar-intro.mp4';
+
+    function play(src, isWelcome) {
+      welcome = isWelcome;
+      video.src = src;
+      video.play().catch(() => showCard('The Horseshoe Bar', 'Select the screen to replay the welcome'));
+    }
+
+    function showProgram() {
+      welcome = false;
+      if (featured && visible && !document.hidden) play(featured, false);
+      else showCard('The Horseshoe Bar', 'Explore the Bar menu and Kitchen × Bar pairing');
+    }
+
+    showProgram();
+    video.addEventListener('playing', () => { material.map = texture; });
+    video.addEventListener('error', () => showCard('The Horseshoe Bar', 'Select the screen to replay the welcome'));
+    video.addEventListener('ended', () => {
+      if (!welcome) {
+        showProgram();
+        return;
+      }
+      seen = true;
+      try { localStorage.setItem(key, '1'); } catch { /* Session fallback. */ }
+      showCard('Find the Bar menu', 'Select the nearby display for menus and pairings');
+      instructionUntil = performance.now() + 7000;
+    });
+
+    const replay = () => {
+      started = true;
+      instructionUntil = 0;
+      play(intro, true);
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) video.pause();
+    });
+    fetch('/room-monitor/program.json', { signal: AbortSignal.timeout(6000) })
+      .then(response => response.ok ? response.json() : null)
+      .then(program => {
+        const id = program?.bar?.featuredMediaId;
+        if (typeof id !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) return;
+        featured = '/room-monitor/items/' + id;
+        if (started && seen && !welcome) showProgram();
+      })
+      .catch(() => { /* Keep the local welcome and program card usable. */ });
+
+    const monitor = { ...room, title: 'Bar monitor', tag: 'Room welcome', label: 'Replay Bar welcome' };
+    exhibits.push({
+      room: monitor, face, activate: replay, marker: makeLabel(monitor, 'bar-monitor', true, replay),
+      point: new THREE.Vector3(18.86, 1.89, -5.526),
+      updateScreen(inView) {
+        visible = inView;
+        if (!visible || document.hidden) {
+          video.pause();
+          return;
+        }
+        if (!started) {
+          started = true;
+          if (seen) showProgram();
+          else replay();
+        } else if (instructionUntil && performance.now() >= instructionUntil) {
+          instructionUntil = 0;
+          showProgram();
+        } else if (video.paused && !video.ended && video.currentTime > 0) {
+          video.play().catch(() => {});
+        }
+      },
+    });
+  }
+
   function mountExhibits() {
     const model = venue.getObject3D('mesh');
     if (!model || mounted) return;
@@ -905,6 +1028,7 @@
     });
     mountCounterFixtures(model);
     mountGalleryCollection(model);
+    mountBarMonitor();
 
     rooms.forEach((room, index) => {
       const mount = exhibitLocations[index];
@@ -1205,7 +1329,7 @@
       if (!camera || !canvas) return;
       const bounds = canvas.getBoundingClientRect();
       this.eye.setFromMatrixPosition(camera.matrixWorld);
-      for (const { marker, point, face } of exhibits) {
+      for (const { marker, point, face, updateScreen } of exhibits) {
         if (!marker) continue;
         this.view.copy(point).applyMatrix4(camera.matrixWorldInverse);
         this.screen.copy(this.view).applyMatrix4(camera.projectionMatrix);
@@ -1225,6 +1349,7 @@
           hidden = isOccluded(this.sightline, sightlineGeometry, distance, face);
         }
         if (marker.hidden !== hidden) marker.hidden = hidden;
+        updateScreen?.(!hidden && distance <= 6);
         if (hidden) continue;
         marker.classList.toggle('is-nearby', distance <= 4);
         const left = Math.round(bounds.left + (x + 1) * bounds.width / 2) + 'px';
