@@ -86,12 +86,10 @@
     'show-kitchen': { tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
     stage: { tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
     'main-lounge-bar': {
-      intro: '/api/content/media/approved-bar.mp4',
       tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
     },
     'cigar-lounge': { tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
     'at-the-table': {
-      intro: '/api/content/media/items/883d6da7-1fad-443a-ac71-d914a0122d3c',
       tip: 'Select the program on the table for Café Sativa conversations and the event calendar.',
     },
     'beach-courtyard': { tip: 'Select the Courtyard events display for the calendar or to ask about hosting, sponsoring, or vending.' },
@@ -927,8 +925,12 @@
     }
 
     const video = document.createElement('video');
+    video.defaultMuted = true;
     video.muted = true;
     video.playsInline = true;
+    video.preload = 'none';
+    video.hidden = true;
+    document.body.append(video);
     const texture = new THREE.VideoTexture(video);
     texture.colorSpace = THREE.SRGBColorSpace;
     let seen = false;
@@ -937,15 +939,20 @@
     let welcome = false;
     let visible = false;
     let featured = isWelcomeScreen
-      ? '/room-monitor/items/ce5e63d9-36af-4e7f-8e95-cab5878e8cd0'
+      ? '/room-monitor/bar-intro.mp4'
       : '/room-monitor/items/883d6da7-1fad-443a-ac71-d914a0122d3c';
     let instructionUntil = 0;
-    const intro = '/room-monitor/bar-intro.mp4';
+    let intro;
+    let needsGesture = false;
 
     function play(src, isWelcome) {
       welcome = isWelcome;
       video.src = src;
-      video.play().catch(() => showCard('The Horseshoe Bar', 'Select the screen to replay the welcome'));
+      video.play().catch(error => {
+        if (error.name === 'AbortError') return;
+        needsGesture = error.name === 'NotAllowedError';
+        showCard('The Horseshoe Bar', needsGesture ? 'Click the screen to start video' : 'Video temporarily unavailable');
+      });
     }
 
     function showProgram() {
@@ -955,8 +962,8 @@
     }
 
     showProgram();
-    video.addEventListener('playing', () => { material.map = texture; });
-    video.addEventListener('error', () => showCard('The Horseshoe Bar', 'Select the screen to replay the welcome'));
+    video.addEventListener('playing', () => { needsGesture = false; material.map = texture; });
+    video.addEventListener('error', () => showCard('The Horseshoe Bar', 'Video temporarily unavailable'));
     video.addEventListener('ended', () => {
       if (!welcome) {
         showProgram();
@@ -969,10 +976,10 @@
     });
 
     const replay = () => {
-      if (!isWelcomeScreen) { open(() => showRoom(room)); return; }
       started = true;
       instructionUntil = 0;
-      play(intro, true);
+      if (intro) play(intro, true);
+      else play(featured, false);
     };
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) video.pause();
@@ -980,16 +987,22 @@
     fetch('/room-monitor/program.json', { signal: AbortSignal.timeout(6000) })
       .then(response => response.ok ? response.json() : null)
       .then(program => {
+        const mediaId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
+        const hostId = program?.bar?.hostWelcomeMediaId;
+        if (isWelcomeScreen && mediaId(hostId)) {
+          intro = '/room-monitor/items/' + hostId;
+          if (started && visible && !seen) replay();
+        }
         const id = program?.bar?.featuredMediaId;
-        if (typeof id !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) return;
+        if (!mediaId(id)) return;
         featured = '/room-monitor/items/' + id;
         if (started && !isWelcomeScreen) showProgram();
       })
       .catch(() => { /* Keep the local welcome and program card usable. */ });
 
     const monitor = isWelcomeScreen
-      ? { ...room, title: 'Bar monitor', tag: 'Room welcome', label: 'Replay Bar welcome' }
-      : { ...room, title: 'Bar programming', tag: 'Featured content', label: 'Explore Bar programming' };
+      ? { ...room, title: 'Bar monitor', tag: 'Room video', label: 'Play Bar video' }
+      : { ...room, title: 'Bar programming', tag: 'Featured content', label: 'Play featured video' };
     exhibits.push({
       room: monitor, face, activate: replay, marker: makeLabel(monitor, isWelcomeScreen ? 'bar-monitor' : 'bar-program', true, replay),
       point: new THREE.Vector3(housing.position.x + (isWelcomeScreen ? .046 : -.046), 1.34, -3.9),
@@ -1001,12 +1014,12 @@
         }
         if (!started) {
           started = true;
-          if (seen || !isWelcomeScreen) showProgram();
+          if (seen || !intro) showProgram();
           else replay();
         } else if (instructionUntil && performance.now() >= instructionUntil) {
           instructionUntil = 0;
           showProgram();
-        } else if (video.paused && !video.ended && video.currentTime > 0) {
+        } else if (!needsGesture && video.paused && !video.ended && video.currentTime > 0) {
           video.play().catch(() => {});
         }
       },
@@ -1154,12 +1167,12 @@
       if (start?.pointerId !== event.pointerId ||
           Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) >= 7) return;
       const point = { clientX: event.clientX, clientY: event.clientY };
-      requestAnimationFrame(() => {
+      requestAnimationFrame(() => setTimeout(() => {
         const exhibit = hitExhibit(point, true);
         if (!exhibit) return;
         if (exhibit.activate) exhibit.activate();
         else open(() => showRoom(exhibit.room));
-      });
+      }, 0));
     }, { passive: true });
   }
 
@@ -1167,7 +1180,7 @@
   else scene.addEventListener('render-target-loaded', enableExhibitPointer, { once: true });
 
   function enableControllerSelection() {
-    const xr = scene.renderer.xr;
+    const xr = scene.renderer?.xr;
     const rig = document.getElementById('tour-rig').object3D;
     const ray = new THREE.Raycaster();
     ray.far = 4;
