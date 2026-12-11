@@ -181,7 +181,8 @@
         }
       `,
     }));
-    sky.renderOrder = -10;
+    // Let opaque room geometry fill the depth buffer before shading the sky.
+    sky.renderOrder = 100;
     sky.name = 'Café Sativa coastal sky';
     return sky;
   }

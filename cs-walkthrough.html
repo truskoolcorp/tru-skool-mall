@@ -3,6 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    if (new URLSearchParams(location.search).get('inputTrace') === '1' &&
+        window.PerformanceObserver?.supportedEntryTypes?.includes('event')) {
+      new PerformanceObserver(list => {
+        for (const event of list.getEntries()) {
+          if (!event.interactionId || event.duration < 160) continue;
+          console.info('Café input timing', {
+            event: event.name,
+            target: event.target?.id || event.target?.localName,
+            total: event.duration,
+            inputDelay: Math.round(event.processingStart - event.startTime),
+            handler: Math.round(event.processingEnd - event.processingStart),
+            presentation: Math.max(0, Math.round(event.startTime + event.duration - event.processingEnd)),
+          });
+        }
+      }).observe({ type: 'event', durationThreshold: 160 });
+    }
+  </script>
   <title>Café Sativa® Walkthrough | Tru Skool® Mall</title>
   <link rel="stylesheet" href="css/cs-walkthrough.css?v=transparent-xr">
   <link rel="stylesheet" href="css/cs-room-experiences.css?v=nearby-interactions">
@@ -16,7 +34,7 @@
   <script src="js/cs-walkthrough.js?v=official-venue-logo" defer></script>
   <script src="js/cs-room-experiences.js?v=laviche-bar-welcome" defer></script>
   <script src="js/coastal-materials.js?v=weathered-basalt" defer></script>
-  <script src="js/cs-beach-view.js?v=grounded-basalt" defer></script>
+  <script src="js/cs-beach-view.js?v=depth-first-sky" defer></script>
   <script src="/api/config.js" defer></script>
   <script src="js/supabase-client.js" defer></script>
   <script src="js/member-pill.js?v=in-venue-sign-in" defer></script>
@@ -131,7 +149,7 @@
   </div>
   <a-scene
     id="tour-scene"
-    renderer="antialias: true; colorManagement: true"
+    renderer="antialias: true; colorManagement: true; maxCanvasWidth: 2560; maxCanvasHeight: 1600"
     background="color: #24211d"
     loading-screen="enabled: false"
     webxr="optionalFeatures: dom-overlay; overlayElement: #tour-xr-overlay"
