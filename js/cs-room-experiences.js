@@ -82,13 +82,13 @@
   }
 
   const roomGuides = {
-    gallery: { tip: 'Select the saxophone artwork to open its label and ask about the piece. Walk around the bronze sculpture to see it from the other side.' },
-    'show-kitchen': { tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
+    gallery: { intro: '/media/cafe-sativa/zaria-gallery.mp4', tip: 'Select the saxophone artwork to open its label and ask about the piece. Walk around the bronze sculpture to see it from the other side.' },
+    'show-kitchen': { intro: '/media/cafe-sativa/andromeda-kitchen.mp4', tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
     stage: { tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
     'main-lounge-bar': {
       tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
     },
-    'cigar-lounge': { tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
+    'cigar-lounge': { intro: '/media/cafe-sativa/cigar-lounge-host.mp4', tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
     'at-the-table': {
       tip: 'Select the program on the table for Café Sativa conversations and the event calendar.',
     },
@@ -124,7 +124,7 @@
         video.preload = 'none';
         video.style.cssText = 'display:block;width:100%;max-height:48vh';
         video.setAttribute('aria-label', room.room + ' introduction');
-        video.src = new URL(guide.intro, site).href;
+        video.src = guide.intro;
         content.prepend(video);
       }
       title.focus();
@@ -943,7 +943,7 @@
       : '/media/cafe-sativa/cafe-terrace-loop.mp4';
     let featured = fallback;
     let instructionUntil = 0;
-    let intro;
+    let intro = isWelcomeScreen ? roomGuides[slug]?.intro : undefined;
     let needsGesture = false;
 
     function play(src, isWelcome) {
@@ -1012,7 +1012,7 @@
       .catch(() => { /* Keep the local welcome and program card usable. */ });
 
     const monitor = isWelcomeScreen
-      ? { ...room, title: name + ' monitor', tag: 'Room video', label: feed === 'bar' ? 'Play Bar video' : 'Play lounge video' }
+      ? { ...room, title: name + ' monitor', tag: 'Room video', label: intro ? 'Replay host welcome' : 'Play Bar video' }
       : { ...room, title: name + ' programming', tag: 'Featured content', label: 'Play featured video' };
     exhibits.push({
       room: monitor, face, activate: replay, marker: makeLabel(monitor, id, true, replay),
