@@ -1080,8 +1080,9 @@
       point: new THREE.Vector3(position[0] + Math.sin(yaw) * .046,
         position[1] + (slug === 'gallery' ? height / 2 + .05 : -height / 2 - .07), position[2]),
       updateScreen(inView, eye) {
-        visible = inView && eye.x > bounds[0] && eye.x < bounds[1] &&
+        const inRoom = eye.x > bounds[0] && eye.x < bounds[1] &&
           eye.z > bounds[2] && eye.z < bounds[3];
+        visible = inRoom && (Boolean(intro) || inView);
         if (!visible || document.hidden) {
           if (!video.paused) video.pause();
           return;
