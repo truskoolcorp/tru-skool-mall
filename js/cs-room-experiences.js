@@ -1058,13 +1058,15 @@
     const lounge = { slug: 'cigar-lounge', feed: 'cigarLounge', name: 'VIP Cigar Lounge', width: 1.76, bounds: [25, 34] };
     mountWallMonitor({ ...bar, position: [12.24, 1.99, -3.9], yaw: Math.PI / 2, isWelcomeScreen: true });
     mountWallMonitor({ ...bar, position: [24.84, 1.99, -3.9], yaw: -Math.PI / 2, isWelcomeScreen: false });
-    // Replace the artwork by the humidor while keeping the terrace-side artwork.
+    // The center sconce sits between the two artworks on the seating wall.
+    const fixturePosition = new THREE.Vector3();
     model.traverse(object => {
-      if (!/^Cigar[ _]Room[ _](picture[ _]frame|artwork[ _](panel|color[ _]relief)|art[ _]light)/i.test(object.name)) return;
-      if (object.getWorldPosition(new THREE.Vector3()).z < -5.8) object.visible = false;
+      if (!/^(Sconce[ _]backplate|Antique.brass[ _]wall[ _]sconce[ _]diffuser|Wall[ _]sconce[ _]brass[ _]end|Evening[ _]practical[ _]wall[ _]sconce)/i.test(object.name)) return;
+      object.getWorldPosition(fixturePosition);
+      if (fixturePosition.x > 33.5 && Math.abs(fixturePosition.z + 4.6) < .05) object.visible = false;
     });
     mountWallMonitor({ ...lounge, position: [25.16, 1.99, -3.4], yaw: Math.PI / 2, isWelcomeScreen: true });
-    mountWallMonitor({ ...lounge, position: [33.83, 2.02, -6.72], yaw: -Math.PI / 2, isWelcomeScreen: false });
+    mountWallMonitor({ ...lounge, position: [33.83, 2.16, -4.6], yaw: -Math.PI / 2, isWelcomeScreen: false });
 
     rooms.forEach((room, index) => {
       const mount = exhibitLocations[index];
