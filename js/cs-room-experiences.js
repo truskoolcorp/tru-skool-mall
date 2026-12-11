@@ -7,7 +7,7 @@
       image: '/gallery/where-the-brass-meets-the-tide-display.webp',
       tag: 'Café Sativa Studio · Digital art · On display',
       description: 'A brass saxophone at an open window catches the last light over the water. This piece is on display. The listing has the artwork and its story.',
-      links: [['View artwork', '/gallery/where-the-brass-meets-the-tide'], ['Explore the collection', '/gallery']],
+      links: [['View artwork', '/gallery/where-the-brass-meets-the-tide'], ['Inquire about this artwork', '/contact?topic=general&artwork=where-the-brass-meets-the-tide'], ['Explore the collection', '/gallery']],
     },
     {
       room: 'Show Kitchen',
@@ -81,6 +81,70 @@
     return room.room.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
   }
 
+  const roomGuides = {
+    gallery: { tip: 'Select the saxophone artwork to open its label and ask about the piece. Walk around the bronze sculpture to see it from the other side.' },
+    'show-kitchen': { tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
+    stage: { tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
+    'main-lounge-bar': {
+      intro: '/api/content/media/approved-bar.mp4',
+      tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
+    },
+    'cigar-lounge': { tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
+    'at-the-table': {
+      intro: '/api/content/media/items/883d6da7-1fad-443a-ac71-d914a0122d3c',
+      tip: 'Select the program on the table for Café Sativa conversations and the event calendar.',
+    },
+    'beach-courtyard': { tip: 'Select the Courtyard events display for the calendar or to ask about hosting, sponsoring, or vending.' },
+    'cold-stoned': { tip: 'Select the flavor display on the gelato counter to browse Freya’s tasting flight and individual flavors.' },
+  };
+  const seenGuides = new Set();
+  let guideVideo;
+
+  function stopGuideVideo() {
+    if (!guideVideo) return;
+    guideVideo.pause();
+    guideVideo.removeAttribute('src');
+    guideVideo.load();
+    guideVideo = undefined;
+  }
+
+  function showGuide(room, firstVisit = false) {
+    const slug = roomSlug(room);
+    const guide = roomGuides[slug];
+    if (!guide) return;
+    const key = 'cs-welcome-v1:' + slug;
+    if (firstVisit) {
+      if (dialog.open || window.__csModalOpen || seenGuides.has(slug)) return;
+      try { if (localStorage.getItem(key)) { seenGuides.add(slug); return; } } catch { /* Session fallback. */ }
+      seenGuides.add(slug);
+      try { localStorage.setItem(key, '1'); } catch { /* Session fallback. */ }
+    }
+
+    const render = () => {
+      stopGuideVideo();
+      title.textContent = room.room;
+      const directions = document.createElement('p');
+      directions.textContent = guide.tip;
+      const details = button('Explore this room', () => showRoom(room));
+      content.replaceChildren(directions, details);
+      if (guide.intro) {
+        const video = document.createElement('video');
+        guideVideo = video;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'none';
+        video.style.cssText = 'display:block;width:100%;max-height:48vh';
+        video.setAttribute('aria-label', room.room + ' introduction');
+        video.src = new URL(guide.intro, site).href;
+        content.prepend(video);
+        if (firstVisit) video.play().catch(() => { /* Guests can use the play control. */ });
+      }
+      title.focus();
+    };
+    if (dialog.open) render();
+    else open(render);
+  }
+
   const arrivalLabels = new Map([
     ['stage', 'See what’s on'],
     ['main-lounge-bar', 'View bar menu'],
@@ -108,6 +172,7 @@
       if (arrivalLabel) arrivalAction.textContent = arrivalLabel;
       dialog.close();
       (arrivalLabel ? arrivalAction : directory).focus();
+      if (arrivalRoom) showGuide(arrivalRoom, true);
     });
     const row = document.createElement('div');
     row.className = 'tour-experience-actions';
@@ -228,6 +293,7 @@
   }
 
   function showRoom(room, selectedFlavor) {
+    stopGuideVideo();
     title.textContent = room.title;
     const label = document.createElement('p');
     label.className = 'tour-experience-meta';
@@ -249,6 +315,10 @@
         } catch { /* Browser Back still returns to the saved walkthrough position. */ }
       });
       actions.append(link);
+    }
+    if (roomGuides[roomSlug(room)]) {
+      const guide = roomGuides[roomSlug(room)];
+      actions.append(button(guide.intro ? 'Replay room welcome' : 'Room guide', () => showGuide(room)));
     }
     if (room.links.length) {
       const hint = document.createElement('p');
@@ -368,7 +438,9 @@
 
   directory.addEventListener('click', () => open(showDirectory));
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
     window.__csModalOpen = false;
+    stopGuideVideo();
     moveHumidor(false);
   });
 
@@ -1126,6 +1198,7 @@
   if (scene.renderer) enableControllerSelection();
   else scene.addEventListener('render-target-loaded', enableControllerSelection, { once: true });
 
+  const linkedGuideRoom = new URLSearchParams(location.search).get('room');
   AFRAME.registerComponent('cs-room-tags', {
     init() {
       this.view = new THREE.Vector3();
@@ -1144,7 +1217,7 @@
       if (!camera || !canvas) return;
       const bounds = canvas.getBoundingClientRect();
       this.eye.setFromMatrixPosition(camera.matrixWorld);
-      for (const { marker, point, face } of exhibits) {
+      for (const { room, marker, point, face } of exhibits) {
         if (!marker) continue;
         this.view.copy(point).applyMatrix4(camera.matrixWorldInverse);
         this.screen.copy(this.view).applyMatrix4(camera.projectionMatrix);
@@ -1165,6 +1238,8 @@
         }
         if (marker.hidden !== hidden) marker.hidden = hidden;
         if (hidden) continue;
+        if (linkedGuideRoom && linkedGuideRoom === roomSlug(room) && !seenGuides.has(linkedGuideRoom) && distance <= 5 && !scene.is('vr-mode') &&
+            !document.body.hasAttribute('data-tour-loading')) showGuide(room, true);
         marker.classList.toggle('is-nearby', distance <= 4);
         const left = Math.round(bounds.left + (x + 1) * bounds.width / 2) + 'px';
         const top = Math.round(bounds.top + (1 - y) * bounds.height / 2) + 'px';
