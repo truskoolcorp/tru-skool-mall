@@ -86,6 +86,7 @@
     'show-kitchen': { intro: '/media/cafe-sativa/andromeda-kitchen.mp4', tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
     stage: { tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
     'main-lounge-bar': {
+      intro: '/media/cafe-sativa/laviche-bar-welcome.mp4',
       tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
     },
     'cigar-lounge': { intro: '/media/cafe-sativa/cigar-lounge-host.mp4', tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
