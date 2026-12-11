@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Preview the Café Sativa Tenerife concept and the Gallery’s Tidal Inversion sculpture in your space.">
+  <title>View in your space | Café Sativa®</title>
+  <link rel="stylesheet" href="/css/mall-ar.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+  <script defer src="/js/mall-ar.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">TRU SKOOL MALL</a>
+    <a href="/cs-walkthrough.html">Enter Café Sativa in 3D</a>
+  </header>
+  <main>
+    <h1>View in your space</h1>
+    <nav aria-label="AR previews">
+      <a href="#tabletop">Café Sativa tabletop</a>
+      <a href="#tidal-inversion">Tidal Inversion</a>
+    </nav>
+    <section id="tabletop">
+      <div>
+        <h2>Café Sativa® tabletop</h2>
+        <p>Explore a roof-off miniature of the Tenerife venue concept. The model is approximately 64 × 36 cm at 1:75 scale.</p>
+        <div class="room-links">
+          <a href="/cs-walkthrough.html?room=stage">Stage</a>
+          <a href="/cs-walkthrough.html?room=gallery">Gallery</a>
+          <a href="/cs-walkthrough.html?room=show-kitchen">Show Kitchen</a>
+        </div>
+      </div>
+      <div class="preview">
+        <model-viewer id="venue-preview" src="/assets/ar/cafe-sativa-tabletop.glb" ios-src="/assets/ar/cafe-sativa-tabletop.usdz"
+          alt="Roof-off model of the Café Sativa venue concept" camera-controls touch-action="pan-y"
+          camera-orbit="26deg 28deg 105%" shadow-intensity="1" ar ar-modes="quick-look scene-viewer" ar-scale="fixed">
+          <button type="button" class="ar-button" slot="ar-button">Place tabletop model</button>
+        </model-viewer>
+        <p class="status" role="status">Loading 3D preview…</p>
+      </div>
+    </section>
+    <section id="tidal-inversion">
+      <div>
+        <h2>Tidal Inversion</h2>
+        <p>Place the bronze-tone digital sculpture from the Café Sativa Gallery at its virtual display size, about 60 × 46 × 56 cm (width × height × depth).</p>
+        <div class="room-links">
+          <a href="/cs-walkthrough.html?room=gallery">See it in the Gallery</a>
+          <a href="https://www.cafe-sativa.com/contact?topic=general&amp;artwork=tidal-inversion">Inquire about the piece</a>
+        </div>
+      </div>
+      <div class="preview">
+        <model-viewer id="art-preview" src="/assets/ar/tidal-inversion.glb" ios-src="/assets/ar/tidal-inversion.usdz"
+          alt="Tidal Inversion, a looping bronze-tone digital sculpture" camera-controls touch-action="pan-y"
+          camera-orbit="35deg 70deg 112%" shadow-intensity="1" ar ar-modes="quick-look scene-viewer" ar-scale="fixed">
+          <button type="button" class="ar-button" slot="ar-button">Place sculpture</button>
+        </model-viewer>
+        <p class="status" role="status">Loading 3D preview…</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

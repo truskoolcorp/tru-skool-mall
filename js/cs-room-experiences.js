@@ -364,6 +364,12 @@
       });
       actions.append(share, feedback);
     }
+    if (room.title === 'Tidal Inversion') {
+      const ar = document.createElement('a');
+      ar.href = '/ar.html#tidal-inversion';
+      ar.textContent = 'View sculpture in your space';
+      actions.append(ar);
+    }
     const back = button('All rooms', showDirectory);
     content.replaceChildren(label);
     if (room.image) {

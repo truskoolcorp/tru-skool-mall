@@ -48,7 +48,7 @@
   <script src="js/host-hand-pose.js" defer></script>
   <script src="js/visitor-footsteps.js?v=natural-footfalls" defer></script>
   <script src="js/cs-walkthrough.js?v=venue-contact-detail" defer></script>
-  <script src="js/cs-room-experiences.js?v=aurelio-lounge-feature" defer></script>
+  <script src="js/cs-room-experiences.js?v=gallery-ar-preview" defer></script>
   <script src="js/coastal-materials.js?v=weathered-basalt" defer></script>
   <script src="js/cs-beach-view.js?v=depth-first-sky" defer></script>
   <script src="/api/config.js" defer></script>
@@ -98,7 +98,7 @@
           <span>Standard walkthrough</span>
           <button type="button" id="tour-fullscreen" hidden>Fullscreen</button>
           <button type="button" id="tour-mode-vr" disabled>Checking VR…</button>
-          <button type="button" id="tour-mode-ar" disabled>Checking AR…</button>
+          <a href="/ar.html">View in your space</a>
           <span id="tour-mode-status" role="status"></span>
         </div>
       </details>
@@ -234,7 +234,7 @@
   const scene = document.getElementById('tour-scene');
   const status = document.getElementById('tour-mode-status');
   const fullscreen = document.getElementById('tour-fullscreen');
-  for (const [mode, method] of [['vr', 'enterVR'], ['ar', 'enterAR']]) {
+  for (const [mode, method] of [['vr', 'enterVR']]) {
     const button = document.getElementById('tour-mode-' + mode);
     const check = () => Promise.resolve()
       .then(() => navigator.xr?.isSessionSupported('immersive-' + mode))
