@@ -109,16 +109,16 @@
   }
 
   const roomGuides = {
-    gallery: { intro: '/room-monitor/scenes/gallery.mp4', instructions: '/media/cafe-sativa/gallery-guide.mp4', tip: 'Select the saxophone artwork to open its label and ask about the piece. Walk around the bronze sculpture to see it from the other side.' },
-    'show-kitchen': { intro: '/room-monitor/scenes/show-kitchen.mp4', instructions: '/media/cafe-sativa/show-kitchen-guide.mp4', tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
-    stage: { intro: '/room-monitor/scenes/stage.mp4', instructions: '/media/cafe-sativa/stage-guide.mp4', tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
-    'main-lounge-bar': { intro: '/room-monitor/scenes/horseshoe-bar.mp4', instructions: '/media/cafe-sativa/horseshoe-bar-guide.mp4', tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
+    gallery: { intro: '/media/cafe-sativa/room-intros/gallery.mp4', instructions: '/media/cafe-sativa/gallery-guide.mp4', tip: 'Select the saxophone artwork to open its label and ask about the piece. Walk around the bronze sculpture to see it from the other side.' },
+    'show-kitchen': { intro: '/media/cafe-sativa/room-intros/show-kitchen.mp4', instructions: '/media/cafe-sativa/show-kitchen-guide.mp4', tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
+    stage: { intro: '/media/cafe-sativa/room-intros/stage.mp4', instructions: '/media/cafe-sativa/stage-guide.mp4', tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
+    'main-lounge-bar': { intro: '/media/cafe-sativa/room-intros/horseshoe-bar.mp4', instructions: '/media/cafe-sativa/horseshoe-bar-guide.mp4', tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
     },
-    'cigar-lounge': { intro: '/room-monitor/scenes/cigar-lounge.mp4', instructions: '/media/cafe-sativa/cigar-lounge-guide.mp4', tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
+    'cigar-lounge': { intro: '/media/cafe-sativa/room-intros/cigar-lounge.mp4', instructions: '/media/cafe-sativa/cigar-lounge-guide.mp4', tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
     'at-the-table': { intro: '/room-monitor/scenes/at-the-table.mp4', instructions: '/media/cafe-sativa/at-the-table-guide.mp4', tip: 'Select the program on the table for Café Sativa conversations and the event calendar.',
     },
     'beach-courtyard': { tip: 'Select the Courtyard events display for the calendar or to ask about hosting, sponsoring, or vending.' },
-    'cold-stoned': { intro: '/room-monitor/scenes/cold-stoned.mp4', instructions: '/media/cafe-sativa/cold-stoned-guide.mp4', tip: 'Select the flavor display on the gelato counter to browse Freya’s tasting flight and individual flavors.' },
+    'cold-stoned': { intro: '/media/cafe-sativa/room-intros/cold-stoned.mp4', instructions: '/media/cafe-sativa/cold-stoned-guide.mp4', tip: 'Select the flavor display on the gelato counter to browse Freya’s tasting flight and individual flavors.' },
   };
   let guideVideo;
 
