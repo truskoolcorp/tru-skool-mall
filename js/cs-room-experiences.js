@@ -886,16 +886,16 @@
     exhibits.push({ room: lounge, face: door, point, activate, marker });
   }
 
-  function mountBarMonitor(isWelcomeScreen) {
-    const room = rooms.find(entry => roomSlug(entry) === 'main-lounge-bar');
-    const key = 'cs-bar-monitor-welcome-v1';
-    const width = 2.05;
+  function mountWallMonitor({ slug, feed, name, position, yaw, width, isWelcomeScreen, bounds }) {
+    const room = rooms.find(entry => roomSlug(entry) === slug);
+    const key = 'cs-' + feed + '-monitor-welcome-v1';
+    const id = feed + (isWelcomeScreen ? '-monitor' : '-program');
     const height = width * 9 / 16;
     const finish = new THREE.MeshStandardMaterial({ color: '#24211e', metalness: .45, roughness: .55 });
     const housing = new THREE.Mesh(new THREE.BoxGeometry(width + .05, height + .05, .07), finish);
-    housing.name = isWelcomeScreen ? 'Bar welcome wall monitor' : 'Bar programming wall monitor';
-    housing.position.set(isWelcomeScreen ? 12.24 : 24.84, 1.99, -3.9);
-    housing.rotation.y = isWelcomeScreen ? Math.PI / 2 : -Math.PI / 2;
+    housing.name = name + (isWelcomeScreen ? ' welcome wall monitor' : ' programming wall monitor');
+    housing.position.set(...position);
+    housing.rotation.y = yaw;
 
     const card = document.createElement('canvas');
     card.width = 640;
@@ -953,14 +953,14 @@
       video.play().catch(error => {
         if (error.name === 'AbortError') return;
         needsGesture = error.name === 'NotAllowedError';
-        showCard('The Horseshoe Bar', needsGesture ? 'Click the screen to start video' : 'Video temporarily unavailable');
+        showCard(name, needsGesture ? 'Click the screen to start video' : 'Video temporarily unavailable');
       });
     }
 
     function showProgram() {
       welcome = false;
       if (visible && !document.hidden) play(featured, false);
-      else showCard('The Horseshoe Bar', 'Explore the Bar menu and Kitchen × Bar pairing');
+      else showCard(name, feed === 'bar' ? 'Explore the Bar menu and Kitchen × Bar pairing' : 'Explore the humidor and listening station');
     }
 
     showProgram();
@@ -971,7 +971,7 @@
         play(fallback, false);
         return;
       }
-      showCard('The Horseshoe Bar', 'Video temporarily unavailable');
+      showCard(name, 'Video temporarily unavailable');
     });
     video.addEventListener('ended', () => {
       if (!welcome) {
@@ -980,7 +980,8 @@
       }
       seen = true;
       try { localStorage.setItem(key, '1'); } catch { /* Session fallback. */ }
-      showCard('Find the Bar menu', 'Select the nearby display for menus and pairings');
+      showCard(feed === 'bar' ? 'Find the Bar menu' : 'Explore the lounge',
+        feed === 'bar' ? 'Select the nearby display for menus and pairings' : 'Select the humidor or the podcast listening station');
       instructionUntil = performance.now() + 7000;
     });
 
@@ -997,12 +998,12 @@
       .then(response => response.ok ? response.json() : null)
       .then(program => {
         const mediaId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
-        const hostId = program?.bar?.hostWelcomeMediaId;
+        const hostId = program?.[feed]?.hostWelcomeMediaId;
         if (isWelcomeScreen && mediaId(hostId)) {
           intro = '/room-monitor/items/' + hostId;
           if (started && visible && !seen) replay();
         }
-        const id = program?.bar?.featuredMediaId;
+        const id = program?.[feed]?.featuredMediaId;
         if (!mediaId(id)) return;
         featured = '/room-monitor/items/' + id;
         if (started && !isWelcomeScreen) showProgram();
@@ -1010,13 +1011,14 @@
       .catch(() => { /* Keep the local welcome and program card usable. */ });
 
     const monitor = isWelcomeScreen
-      ? { ...room, title: 'Bar monitor', tag: 'Room video', label: 'Play Bar video' }
-      : { ...room, title: 'Bar programming', tag: 'Featured content', label: 'Play featured video' };
+      ? { ...room, title: name + ' monitor', tag: 'Room video', label: feed === 'bar' ? 'Play Bar video' : 'Play lounge video' }
+      : { ...room, title: name + ' programming', tag: 'Featured content', label: 'Play featured video' };
     exhibits.push({
-      room: monitor, face, activate: replay, marker: makeLabel(monitor, isWelcomeScreen ? 'bar-monitor' : 'bar-program', true, replay),
-      point: new THREE.Vector3(housing.position.x + (isWelcomeScreen ? .046 : -.046), 1.34, -3.9),
-      updateScreen(inView) {
-        visible = inView;
+      room: monitor, face, activate: replay, marker: makeLabel(monitor, id, true, replay),
+      point: new THREE.Vector3(position[0] + Math.sin(yaw) * .046, position[1] - height / 2 - .07, position[2]),
+      updateScreen(inView, eye) {
+        visible = inView && eye.x > bounds[0] && eye.x < bounds[1] &&
+          eye.z > -10 && eye.z < 0;
         if (!visible || document.hidden) {
           video.pause();
           return;
@@ -1052,8 +1054,17 @@
     });
     mountCounterFixtures(model);
     mountGalleryCollection(model);
-    mountBarMonitor(true);
-    mountBarMonitor(false);
+    const bar = { slug: 'main-lounge-bar', feed: 'bar', name: 'The Horseshoe Bar', width: 2.05, bounds: [12, 25] };
+    const lounge = { slug: 'cigar-lounge', feed: 'cigarLounge', name: 'VIP Cigar Lounge', width: 1.76, bounds: [25, 34] };
+    mountWallMonitor({ ...bar, position: [12.24, 1.99, -3.9], yaw: Math.PI / 2, isWelcomeScreen: true });
+    mountWallMonitor({ ...bar, position: [24.84, 1.99, -3.9], yaw: -Math.PI / 2, isWelcomeScreen: false });
+    // Replace the artwork by the humidor while keeping the terrace-side artwork.
+    model.traverse(object => {
+      if (!/^Cigar[ _]Room[ _](picture[ _]frame|artwork[ _](panel|color[ _]relief)|art[ _]light)/i.test(object.name)) return;
+      if (object.getWorldPosition(new THREE.Vector3()).z < -5.8) object.visible = false;
+    });
+    mountWallMonitor({ ...lounge, position: [25.16, 1.99, -3.4], yaw: Math.PI / 2, isWelcomeScreen: true });
+    mountWallMonitor({ ...lounge, position: [33.83, 2.02, -6.72], yaw: -Math.PI / 2, isWelcomeScreen: false });
 
     rooms.forEach((room, index) => {
       const mount = exhibitLocations[index];
@@ -1377,7 +1388,7 @@
         }
         const markerHidden = hidden || Math.abs(x) > .84;
         if (marker.hidden !== markerHidden) marker.hidden = markerHidden;
-        updateScreen?.(!hidden);
+        updateScreen?.(!hidden, this.eye);
         if (hidden) continue;
         marker.classList.toggle('is-nearby', distance <= 4);
         const left = Math.round(bounds.left + (x + 1) * bounds.width / 2) + 'px';
