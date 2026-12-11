@@ -939,8 +939,8 @@
     let welcome = false;
     let visible = false;
     const fallback = isWelcomeScreen
-      ? '/media/cafe-sativa/stage-ambience-v1.mp4'
-      : '/media/cafe-sativa/stage-golden-hour-surf-v3.mp4';
+      ? '/media/cafe-sativa/cafe-evening-loop.mp4'
+      : '/media/cafe-sativa/cafe-terrace-loop.mp4';
     let featured = fallback;
     let instructionUntil = 0;
     let intro;
@@ -989,6 +989,7 @@
       started = true;
       instructionUntil = 0;
       if (intro) play(intro, true);
+      else if (!video.paused && video.currentSrc.endsWith(featured)) return;
       else play(featured, false);
     };
     document.addEventListener('visibilitychange', () => {
@@ -1020,7 +1021,7 @@
         visible = inView && eye.x > bounds[0] && eye.x < bounds[1] &&
           eye.z > -10 && eye.z < 0;
         if (!visible || document.hidden) {
-          video.pause();
+          if (!video.paused) video.pause();
           return;
         }
         if (!started) {
@@ -1361,7 +1362,7 @@
     },
     tick(time) {
       if (time < this.nextUpdate) return;
-      this.nextUpdate = time + 33;
+      this.nextUpdate = time + 66;
       const camera = scene.camera;
       const canvas = scene.canvas;
       if (!camera || !canvas) return;
