@@ -22,7 +22,8 @@ const LoadingScreen = {
         <div class="loader-bar-track">
           <div class="loader-bar-fill" id="loader-fill"></div>
         </div>
-        <div class="loader-status" id="loader-status">Initializing experience...</div>
+        <div class="loader-status" id="loader-status" role="status">Loading the 3D mall…</div>
+        <a class="loader-browse" href="/browse.html">Browse shops and experiences</a>
         <div class="loader-brands">
           <span style="color:#c94060">Concrete Rose</span>
           <span style="color:#d4c0a8">BiJaDi</span>
@@ -46,7 +47,9 @@ const LoadingScreen = {
         transition: opacity 0.8s ease;
       }
       #loading-screen.fade-out { opacity: 0; pointer-events: none; }
-      .loader-content { text-align: center; max-width: 400px; padding: 40px; }
+      .loader-content { box-sizing: border-box; text-align: center; max-width: 400px; max-height: 100%; overflow-y: auto; padding: 24px; }
+      .loader-browse { display: inline-flex; align-items: center; min-height: 44px; margin-top: .65rem; color: #efc99a; }
+      @media (max-height: 500px) { .loader-logo { margin-bottom: 12px !important; } .loader-brands { margin-top: 12px !important; } }
       .loader-logo { margin-bottom: 48px; }
       .loader-mark {
         font-family: 'Playfair Display', Georgia, serif;
@@ -99,7 +102,7 @@ const LoadingScreen = {
       { pct: 60, msg: 'Placing product displays...' },
       { pct: 75, msg: 'Initializing AI guides...' },
       { pct: 90, msg: 'Preparing ambient audio...' },
-      { pct: 100, msg: 'Welcome to the mall.' },
+      { pct: 90, msg: 'Waiting for the 3D scene…' },
     ];
 
     let stepIdx = 0;
