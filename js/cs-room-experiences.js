@@ -938,15 +938,17 @@
     let started = false;
     let welcome = false;
     let visible = false;
-    let featured = isWelcomeScreen
-      ? '/room-monitor/bar-intro.mp4'
-      : '/room-monitor/items/883d6da7-1fad-443a-ac71-d914a0122d3c';
+    const fallback = isWelcomeScreen
+      ? '/media/cafe-sativa/stage-ambience-v1.mp4'
+      : '/media/cafe-sativa/stage-golden-hour-surf-v3.mp4';
+    let featured = fallback;
     let instructionUntil = 0;
     let intro;
     let needsGesture = false;
 
     function play(src, isWelcome) {
       welcome = isWelcome;
+      video.loop = !isWelcome;
       video.src = src;
       video.play().catch(error => {
         if (error.name === 'AbortError') return;
@@ -963,7 +965,14 @@
 
     showProgram();
     video.addEventListener('playing', () => { needsGesture = false; material.map = texture; });
-    video.addEventListener('error', () => showCard('The Horseshoe Bar', 'Video temporarily unavailable'));
+    video.addEventListener('error', () => {
+      if (!video.currentSrc.endsWith(fallback) && visible) {
+        featured = fallback;
+        play(fallback, false);
+        return;
+      }
+      showCard('The Horseshoe Bar', 'Video temporarily unavailable');
+    });
     video.addEventListener('ended', () => {
       if (!welcome) {
         showProgram();
