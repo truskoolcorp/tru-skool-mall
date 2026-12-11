@@ -936,7 +936,9 @@
     let started = false;
     let welcome = false;
     let visible = false;
-    let featured;
+    let featured = isWelcomeScreen
+      ? '/room-monitor/items/ce5e63d9-36af-4e7f-8e95-cab5878e8cd0'
+      : '/room-monitor/items/883d6da7-1fad-443a-ac71-d914a0122d3c';
     let instructionUntil = 0;
     const intro = '/room-monitor/bar-intro.mp4';
 
@@ -948,7 +950,7 @@
 
     function showProgram() {
       welcome = false;
-      if (!isWelcomeScreen && featured && visible && !document.hidden) play(featured, false);
+      if (visible && !document.hidden) play(featured, false);
       else showCard('The Horseshoe Bar', 'Explore the Bar menu and Kitchen × Bar pairing');
     }
 
@@ -1109,7 +1111,7 @@
       );
       ray.setFromCamera(pointer, scene.camera);
       ray.far = 8;
-      const visible = exhibits.filter(exhibit => !exhibit.marker?.hidden);
+      const visible = exhibits.filter(exhibit => exhibit.updateScreen || !exhibit.marker?.hidden);
       const hit = ray.intersectObjects(visible.map(exhibit => exhibit.face), false)[0];
       if (!hit) return;
       // Do not select displays through the room walls or furniture.
@@ -1335,8 +1337,10 @@
         this.view.copy(point).applyMatrix4(camera.matrixWorldInverse);
         this.screen.copy(this.view).applyMatrix4(camera.projectionMatrix);
         const { x, y } = this.screen;
-        let hidden = this.view.z >= -.25 || this.view.lengthSq() > 64 ||
-          Math.abs(x) > .84 || Math.abs(y) > .65;
+        // A wide wall screen can already be visible when its marker is near the edge.
+        const limit = updateScreen ? 1.24 : .84;
+        let hidden = this.view.z >= -.25 || this.view.lengthSq() > (updateScreen ? 100 : 64) ||
+          Math.abs(x) > limit || Math.abs(y) > .65;
         if (!hidden && face.geometry.type === 'PlaneGeometry') {
           this.direction.subVectors(point, this.eye);
           this.facing.set(0, 0, 1).transformDirection(face.matrixWorld);
@@ -1349,8 +1353,9 @@
           this.sightline.set(this.eye, this.direction.normalize());
           hidden = isOccluded(this.sightline, sightlineGeometry, distance, face);
         }
-        if (marker.hidden !== hidden) marker.hidden = hidden;
-        updateScreen?.(!hidden && distance <= 8);
+        const markerHidden = hidden || Math.abs(x) > .84;
+        if (marker.hidden !== markerHidden) marker.hidden = markerHidden;
+        updateScreen?.(!hidden);
         if (hidden) continue;
         marker.classList.toggle('is-nearby', distance <= 4);
         const left = Math.round(bounds.left + (x + 1) * bounds.width / 2) + 'px';
