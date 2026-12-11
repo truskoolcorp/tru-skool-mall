@@ -888,19 +888,16 @@
     exhibits.push({ room: lounge, face: door, point, activate, marker });
   }
 
-  function mountBarMonitor() {
+  function mountBarMonitor(isWelcomeScreen) {
     const room = rooms.find(entry => roomSlug(entry) === 'main-lounge-bar');
     const key = 'cs-bar-monitor-welcome-v1';
-    const width = 1.68;
+    const width = 2.05;
     const height = width * 9 / 16;
     const finish = new THREE.MeshStandardMaterial({ color: '#24211e', metalness: .45, roughness: .55 });
     const housing = new THREE.Mesh(new THREE.BoxGeometry(width + .05, height + .05, .07), finish);
-    housing.name = 'Horseshoe Bar suspended monitor';
-    housing.position.set(18.86, 2.43, -5.48);
-    housing.rotation.y = Math.PI;
-    const bracket = new THREE.Mesh(new THREE.BoxGeometry(.06, .43, .06), finish);
-    bracket.position.y = height / 2 + .21;
-    housing.add(bracket);
+    housing.name = isWelcomeScreen ? 'Bar welcome wall monitor' : 'Bar programming wall monitor';
+    housing.position.set(isWelcomeScreen ? 12.24 : 24.84, 1.99, -3.9);
+    housing.rotation.y = isWelcomeScreen ? Math.PI / 2 : -Math.PI / 2;
 
     const card = document.createElement('canvas');
     card.width = 640;
@@ -951,7 +948,7 @@
 
     function showProgram() {
       welcome = false;
-      if (featured && visible && !document.hidden) play(featured, false);
+      if (!isWelcomeScreen && featured && visible && !document.hidden) play(featured, false);
       else showCard('The Horseshoe Bar', 'Explore the Bar menu and Kitchen × Bar pairing');
     }
 
@@ -970,6 +967,7 @@
     });
 
     const replay = () => {
+      if (!isWelcomeScreen) { open(() => showRoom(room)); return; }
       started = true;
       instructionUntil = 0;
       play(intro, true);
@@ -983,14 +981,16 @@
         const id = program?.bar?.featuredMediaId;
         if (typeof id !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) return;
         featured = '/room-monitor/items/' + id;
-        if (started && seen && !welcome) showProgram();
+        if (started && !isWelcomeScreen) showProgram();
       })
       .catch(() => { /* Keep the local welcome and program card usable. */ });
 
-    const monitor = { ...room, title: 'Bar monitor', tag: 'Room welcome', label: 'Replay Bar welcome' };
+    const monitor = isWelcomeScreen
+      ? { ...room, title: 'Bar monitor', tag: 'Room welcome', label: 'Replay Bar welcome' }
+      : { ...room, title: 'Bar programming', tag: 'Featured content', label: 'Explore Bar programming' };
     exhibits.push({
-      room: monitor, face, activate: replay, marker: makeLabel(monitor, 'bar-monitor', true, replay),
-      point: new THREE.Vector3(18.86, 1.89, -5.526),
+      room: monitor, face, activate: replay, marker: makeLabel(monitor, isWelcomeScreen ? 'bar-monitor' : 'bar-program', true, replay),
+      point: new THREE.Vector3(housing.position.x + (isWelcomeScreen ? .046 : -.046), 1.34, -3.9),
       updateScreen(inView) {
         visible = inView;
         if (!visible || document.hidden) {
@@ -999,7 +999,7 @@
         }
         if (!started) {
           started = true;
-          if (seen) showProgram();
+          if (seen || !isWelcomeScreen) showProgram();
           else replay();
         } else if (instructionUntil && performance.now() >= instructionUntil) {
           instructionUntil = 0;
@@ -1028,7 +1028,8 @@
     });
     mountCounterFixtures(model);
     mountGalleryCollection(model);
-    mountBarMonitor();
+    mountBarMonitor(true);
+    mountBarMonitor(false);
 
     rooms.forEach((room, index) => {
       const mount = exhibitLocations[index];
@@ -1349,7 +1350,7 @@
           hidden = isOccluded(this.sightline, sightlineGeometry, distance, face);
         }
         if (marker.hidden !== hidden) marker.hidden = hidden;
-        updateScreen?.(!hidden && distance <= 6);
+        updateScreen?.(!hidden && distance <= 8);
         if (hidden) continue;
         marker.classList.toggle('is-nearby', distance <= 4);
         const left = Math.round(bounds.left + (x + 1) * bounds.width / 2) + 'px';
