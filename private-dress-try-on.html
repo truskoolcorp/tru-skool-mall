@@ -11,7 +11,7 @@
   .photo-actions button { padding: .5rem .85rem; background: transparent; color: #ffaded; border: 1px solid currentColor; }
   #source-preview { max-height: 32vh; margin-block: .5rem; }
   select { min-width: 0; width: 100%; font: inherit; }
-  #save-result { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .85rem; border: 1px solid currentColor; border-radius: .4rem; }
+  #save-result, #shop-garment, #shop-preview { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .85rem; border: 1px solid currentColor; border-radius: .4rem; }
   [hidden] { display: none !important; }
   a { color: #ffaded; } img { display: block; max-width: 100%; max-height: 65vh; margin-block: 1rem; }
 </style>
@@ -29,6 +29,7 @@
         <option value="wanderlust-layover" data-showroom="wanderlust" data-product="wl-capsule-0" data-shop="https://wanderlustfashionstore.com/shop/layover-hooded-dress">Wanderlust · Layover Hooded Dress · Pre-order design preview</option>
       </select>
     </label>
+    <p><a id="shop-garment" href="https://www.faithfully-faded.com/shop/hooded-baseball-jersey-dress">Shop this garment</a><span id="garment-release" hidden>White colorway coming soon.</span><span id="jersey-size-guide"> · <a href="https://www.faithfully-faded.com/size-guide">Size guide</a></span></p>
     <label id="pilot-code">Pilot code <input name="code" type="password" required minlength="24" autocomplete="off"></label>
     <fieldset>
       <legend>Your photo</legend>
@@ -50,15 +51,18 @@
   <p id="status" role="status"></p>
   <img id="result" alt="Your generated garment preview" hidden>
   <a id="save-result" hidden>Download try-on image</a>
-  <p><a id="shop-garment" href="https://www.faithfully-faded.com/shop/hooded-baseball-jersey-dress">View garment in store</a><span id="garment-release" hidden>White colorway coming soon.</span><span id="jersey-size-guide"> · <a href="https://www.faithfully-faded.com/size-guide">Size guide</a></span></p>
+  <p id="result-shopping" hidden><a id="shop-preview">Shop this garment</a></p>
 </main>
 <script>
   const form = document.getElementById('try-on');
   const status = document.getElementById('status');
   const result = document.getElementById('result');
+  const shopPreview = document.getElementById('shop-preview');
+  const resultShopping = document.getElementById('result-shopping');
   const saveResult = document.getElementById('save-result');
 
   function clearResult() {
+    resultShopping.hidden = true;
     result.hidden = true;
     result.removeAttribute('src');
     saveResult.hidden = true;
@@ -145,8 +149,10 @@
     showroomLink.textContent = enteredFromShowroom ? 'Return to your showroom' : 'Back to product display';
     const shopLink = document.getElementById('shop-garment');
     shopLink.hidden = !shop;
-    if (shop) shopLink.href = shop;
-    else shopLink.removeAttribute('href');
+    for (const link of [shopLink, shopPreview]) {
+      if (shop) link.href = shop;
+      else link.removeAttribute('href');
+    }
     document.getElementById('garment-release').hidden = Boolean(shop);
     document.getElementById('jersey-size-guide').hidden = garment.value !== 'faithfully-faded-jersey';
     clearResult();
@@ -213,6 +219,7 @@
       saveResult.download = 'tru-skool-try-on-' + garment.value + '.jpg';
       saveResult.hidden = false;
       result.hidden = false;
+      resultShopping.hidden = !shopPreview.hasAttribute('href');
       result.alt = 'Virtual try-on preview for ' + garment.selectedOptions[0].textContent.trim();
       status.textContent = 'Your styling preview is ready.';
     } catch (error) {
