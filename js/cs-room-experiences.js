@@ -920,7 +920,7 @@
 
   let monitorProgram;
 
-  function mountWallMonitor({ slug, feed, name, position, yaw, width, isWelcomeScreen, bounds }) {
+  function mountWallMonitor({ slug, feed, name, position, yaw, width, isWelcomeScreen, bounds, hostFeature }) {
     const room = rooms.find(entry => roomSlug(entry) === slug);
     const guide = roomGuides[slug];
     const key = 'cs-' + feed + '-walkthrough-sequence-v1';
@@ -976,7 +976,7 @@
     const fallback = isWelcomeScreen
       ? '/media/cafe-sativa/cafe-evening-loop.mp4'
       : '/media/cafe-sativa/cafe-terrace-loop.mp4';
-    let featured = fallback;
+    let featured = hostFeature ? guide.intro : fallback;
     let instructionUntil = 0;
     const intro = isWelcomeScreen ? guide?.intro : undefined;
     const instructions = isWelcomeScreen ? guide?.instructions : undefined;
@@ -1010,7 +1010,7 @@
     function play(src, isWelcome, withProgramSound = false) {
       welcome = isWelcome;
       manualProgram = withProgramSound;
-      video.loop = !isWelcome;
+      video.loop = !isWelcome && !hostFeature;
       video.src = src;
       updateMute();
       startPlayback();
@@ -1019,6 +1019,7 @@
     function showProgram() {
       welcome = false;
       if (intro) showCard(name, 'Select this screen to replay the welcome and guide');
+      else if (hostFeature) showCard(name, 'Watch ' + hostFeature);
       else if (visible && !document.hidden) play(featured, false);
       else showCard(name, 'Select this screen to play featured video');
     }
@@ -1026,7 +1027,7 @@
     showProgram();
     video.addEventListener('playing', () => { needsGesture = false; material.map = texture; });
     video.addEventListener('error', () => {
-      if (!intro && !video.currentSrc.endsWith(fallback) && visible) {
+      if (!intro && !hostFeature && !video.currentSrc.endsWith(fallback) && visible) {
         featured = fallback;
         play(fallback, false);
         return;
@@ -1052,6 +1053,7 @@
       started = true;
       instructionUntil = 0;
       if (intro) play(intro, true);
+      else if (hostFeature) play(featured, false, true);
       else if (!video.paused && video.currentSrc.endsWith(featured)) {
         manualProgram = true;
         updateMute();
@@ -1066,7 +1068,7 @@
     monitorProgram.then(program => {
         const mediaId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
         const id = program?.[feed]?.featuredMediaId;
-        if (!mediaId(id)) return;
+        if (hostFeature || !mediaId(id)) return;
         featured = '/room-monitor/items/' + id;
         if (started && !isWelcomeScreen) showProgram();
       })
@@ -1074,7 +1076,7 @@
 
     const monitor = isWelcomeScreen
       ? { ...room, title: name + ' monitor', tag: 'Room video', label: intro ? 'Replay welcome and guide' : 'Play room video' }
-      : { ...room, title: name + ' programming', tag: 'Featured content', label: 'Play featured video' };
+      : { ...room, title: name + ' programming', tag: 'Featured content', label: hostFeature ? 'Watch ' + hostFeature : 'Play featured video' };
     exhibits.push({
       room: monitor, face, activate: replay, marker: makeLabel(monitor, id, true, replay),
       point: new THREE.Vector3(position[0] + Math.sin(yaw) * .046,
@@ -1172,7 +1174,7 @@
       object.getWorldPosition(fixturePosition);
       if (fixturePosition.x > 33.5 && Math.abs(fixturePosition.z + 4.6) < .05) object.visible = false;
     });
-    mountWallMonitor({ ...lounge, position: [25.16, 1.99, -3.4], yaw: Math.PI / 2, isWelcomeScreen: false });
+    mountWallMonitor({ ...lounge, position: [25.16, 1.99, -3.4], yaw: Math.PI / 2, isWelcomeScreen: false, hostFeature: 'Aurelio Vante' });
     mountWallMonitor({ ...lounge, position: [33.83, 2.16, -4.6], yaw: -Math.PI / 2, isWelcomeScreen: true });
 
     const coldStoned = { slug: 'cold-stoned', feed: 'coldStoned', name: 'Cold Stoned', width: 1.45, bounds: [7.5, 13, -21, -12.4] };
