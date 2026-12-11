@@ -968,14 +968,15 @@
 
     function showProgram() {
       welcome = false;
-      if (visible && !document.hidden) play(featured, false);
-      else showCard(name, 'Select this screen to replay the room introduction');
+      if (intro) showCard(name, 'Select this screen to replay the welcome and guide');
+      else if (visible && !document.hidden) play(featured, false);
+      else showCard(name, 'Select this screen to play featured video');
     }
 
     showProgram();
     video.addEventListener('playing', () => { needsGesture = false; material.map = texture; });
     video.addEventListener('error', () => {
-      if (!video.currentSrc.endsWith(fallback) && visible) {
+      if (!intro && !video.currentSrc.endsWith(fallback) && visible) {
         featured = fallback;
         play(fallback, false);
         return;
@@ -1039,7 +1040,7 @@
         } else if (instructionUntil && performance.now() >= instructionUntil) {
           instructionUntil = 0;
           showProgram();
-        } else if (!needsGesture && video.paused && !video.ended && video.hasAttribute('src')) {
+        } else if (!needsGesture && video.paused && !video.ended && !video.error && video.hasAttribute('src')) {
           video.play().catch(() => {});
         }
       },
