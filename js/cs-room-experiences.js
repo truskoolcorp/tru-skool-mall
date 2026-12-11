@@ -82,16 +82,16 @@
   }
 
   const roomGuides = {
-    gallery: { intro: '/room-monitor/scenes/gallery.mp4', tip: 'Select the saxophone artwork to open its label and ask about the piece. Walk around the bronze sculpture to see it from the other side.' },
-    'show-kitchen': { intro: '/room-monitor/scenes/show-kitchen.mp4', tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
+    gallery: { intro: '/room-monitor/scenes/gallery.mp4', instructions: '/media/cafe-sativa/gallery-guide.mp4', tip: 'Select the saxophone artwork to open its label and ask about the piece. Walk around the bronze sculpture to see it from the other side.' },
+    'show-kitchen': { intro: '/room-monitor/scenes/show-kitchen.mp4', instructions: '/media/cafe-sativa/show-kitchen-guide.mp4', tip: 'Select Andromeda’s cookbook display to preview a recipe or buy the digital cookbook.' },
     stage: { tip: 'Select the Stage program near the seating to find the premiere, upcoming shows, and available replays.' },
-    'main-lounge-bar': { intro: '/room-monitor/scenes/horseshoe-bar.mp4', tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
+    'main-lounge-bar': { intro: '/room-monitor/scenes/horseshoe-bar.mp4', instructions: '/media/cafe-sativa/horseshoe-bar-guide.mp4', tip: 'Select the Bar menu display beside the lounge seating to explore the menu and the Kitchen × Bar pairing.',
     },
-    'cigar-lounge': { intro: '/room-monitor/scenes/cigar-lounge.mp4', tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
-    'at-the-table': { intro: '/room-monitor/scenes/at-the-table.mp4', tip: 'Select the program on the table for Café Sativa conversations and the event calendar.',
+    'cigar-lounge': { intro: '/room-monitor/scenes/cigar-lounge.mp4', instructions: '/media/cafe-sativa/cigar-lounge-guide.mp4', tip: 'Select the cedar humidor to explore the tasting profiles, or select the listening station for the podcast.' },
+    'at-the-table': { intro: '/room-monitor/scenes/at-the-table.mp4', instructions: '/media/cafe-sativa/at-the-table-guide.mp4', tip: 'Select the program on the table for Café Sativa conversations and the event calendar.',
     },
     'beach-courtyard': { tip: 'Select the Courtyard events display for the calendar or to ask about hosting, sponsoring, or vending.' },
-    'cold-stoned': { intro: '/room-monitor/scenes/cold-stoned.mp4', tip: 'Select the flavor display on the gelato counter to browse Freya’s tasting flight and individual flavors.' },
+    'cold-stoned': { intro: '/room-monitor/scenes/cold-stoned.mp4', instructions: '/media/cafe-sativa/cold-stoned-guide.mp4', tip: 'Select the flavor display on the gelato counter to browse Freya’s tasting flight and individual flavors.' },
   };
   let guideVideo;
 
@@ -123,6 +123,13 @@
         video.style.cssText = 'display:block;width:100%;max-height:48vh';
         video.setAttribute('aria-label', room.room + ' introduction');
         video.src = guide.intro;
+        if (guide.instructions) {
+          video.addEventListener('ended', () => {
+            video.src = guide.instructions;
+            video.setAttribute('aria-label', room.room + ' instructions');
+            video.play().catch(() => { /* Guests can use the native player controls. */ });
+          }, { once: true });
+        }
         content.prepend(video);
       }
       title.focus();
@@ -889,7 +896,7 @@
   function mountWallMonitor({ slug, feed, name, position, yaw, width, isWelcomeScreen, bounds }) {
     const room = rooms.find(entry => roomSlug(entry) === slug);
     const guide = roomGuides[slug];
-    const key = 'cs-' + feed + '-walkthrough-scene-v1';
+    const key = 'cs-' + feed + '-walkthrough-sequence-v1';
     const id = feed + (isWelcomeScreen ? '-monitor' : '-program');
     const height = width * 9 / 16;
     const finish = new THREE.MeshStandardMaterial({ color: '#24211e', metalness: .45, roughness: .55 });
@@ -945,6 +952,7 @@
     let featured = fallback;
     let instructionUntil = 0;
     const intro = isWelcomeScreen ? guide?.intro : undefined;
+    const instructions = isWelcomeScreen ? guide?.instructions : undefined;
     let needsGesture = false;
 
     function play(src, isWelcome) {
@@ -979,6 +987,10 @@
         showProgram();
         return;
       }
+      if (instructions && video.getAttribute('src') === intro) {
+        play(instructions, true);
+        return;
+      }
       seen = true;
       try { localStorage.setItem(key, '1'); } catch { /* Session fallback. */ }
       showCard(name, 'Select the nearby room display for details');
@@ -1008,7 +1020,7 @@
       .catch(() => { /* Keep the local welcome and program card usable. */ });
 
     const monitor = isWelcomeScreen
-      ? { ...room, title: name + ' monitor', tag: 'Room video', label: intro ? 'Replay host welcome' : 'Play Bar video' }
+      ? { ...room, title: name + ' monitor', tag: 'Room video', label: intro ? 'Replay welcome and guide' : 'Play room video' }
       : { ...room, title: name + ' programming', tag: 'Featured content', label: 'Play featured video' };
     exhibits.push({
       room: monitor, face, activate: replay, marker: makeLabel(monitor, id, true, replay),
