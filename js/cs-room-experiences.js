@@ -1047,6 +1047,48 @@
     });
   }
 
+  function mountColdStonedSeating(model) {
+    const tableParts = ['Table', 'Table_pedestal', 'Dining_table_bronze_floor_plate']
+      .map(name => model.getObjectByName(name));
+    const chairParts = ['Seat', 'Stage_Cabaret_chair_seat_apron',
+      'Stage_Cabaret_chair_front_leg', 'Stage_Cabaret_chair_front_leg001',
+      'Stage_Cabaret_chair_rear_upright', 'Stage_Cabaret_chair_rear_upright001',
+      'Stage_Cabaret_chair_shaped_back', 'Stage_Cabaret_chair_inset_back_cushion']
+      .map(name => model.getObjectByName(name));
+    if ([...tableParts, ...chairParts].some(part => !part)) return;
+
+    function copyFurniture(parts, x, z, yaw, name) {
+      const group = new THREE.Group();
+      group.name = name;
+      group.position.set(x, 0, z);
+      group.rotation.y = yaw;
+      for (const part of parts) {
+        const copy = part.clone(false);
+        copy.position.x -= parts[0].position.x;
+        copy.position.z -= parts[0].position.z;
+        group.add(copy);
+      }
+      scene.object3D.add(group);
+      return group;
+    }
+
+    for (const [table, x] of [[1, 8.4], [2, 12.1]]) {
+      const tableZ = -15.75;
+      copyFurniture(tableParts, x, tableZ, 0, 'Cold Stoned café table ' + table);
+      for (const side of [-1, 1]) {
+        const z = tableZ + side * .72;
+        const id = 'cold-stoned-seat-' + table + (side < 0 ? '-back' : '-front');
+        const chair = copyFurniture(chairParts, x, z, -side * Math.PI / 2, id);
+        const activate = () => document.dispatchEvent(new CustomEvent('cs-seat', {
+          detail: { x, z, yaw: side > 0 ? 0 : Math.PI },
+        }));
+        const seat = { title: 'Cold Stoned seating', tag: 'Café table ' + table, label: 'Sit here' };
+        exhibits.push({ room: seat, activate, face: chair.children[0], marker: makeLabel(seat, id, true, activate),
+          point: new THREE.Vector3(x, .92, z), interactionDistance: 2.4 });
+      }
+    }
+  }
+
   function mountExhibits() {
     const model = venue.getObject3D('mesh');
     if (!model || mounted) return;
@@ -1064,6 +1106,7 @@
     });
     mountCounterFixtures(model);
     mountGalleryCollection(model);
+    mountColdStonedSeating(model);
     const bar = { slug: 'main-lounge-bar', feed: 'bar', name: 'The Horseshoe Bar', width: 2.05, bounds: [12, 25, -10, 0] };
     const lounge = { slug: 'cigar-lounge', feed: 'cigarLounge', name: 'VIP Cigar Lounge', width: 1.76, bounds: [25, 34, -10, 0] };
     mountWallMonitor({ ...bar, position: [12.17, 1.675, -3.375], yaw: Math.PI / 2, isWelcomeScreen: true });
@@ -1390,7 +1433,7 @@
       if (!camera || !canvas) return;
       const bounds = canvas.getBoundingClientRect();
       this.eye.setFromMatrixPosition(camera.matrixWorld);
-      for (const { marker, point, face, updateScreen } of exhibits) {
+      for (const { marker, point, face, updateScreen, interactionDistance } of exhibits) {
         if (!marker) continue;
         this.view.copy(point).applyMatrix4(camera.matrixWorldInverse);
         this.screen.copy(this.view).applyMatrix4(camera.projectionMatrix);
@@ -1415,7 +1458,7 @@
         if (marker.hidden !== markerHidden) marker.hidden = markerHidden;
         updateScreen?.(!hidden, this.eye);
         if (hidden) continue;
-        marker.classList.toggle('is-nearby', distance <= (updateScreen ? 10 : 4));
+        marker.classList.toggle('is-nearby', distance <= (interactionDistance ?? (updateScreen ? 10 : 4)));
         const left = Math.round(bounds.left + (x + 1) * bounds.width / 2) + 'px';
         const top = Math.round(bounds.top + (1 - y) * bounds.height / 2) + 'px';
         if (marker.style.left !== left) marker.style.left = left;

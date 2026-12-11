@@ -3,6 +3,7 @@
   const rig = document.getElementById('tour-rig');
   const camera = document.getElementById('tour-camera');
   const status = document.getElementById('tour-status');
+  const standButton = document.getElementById('tour-stand');
   const spawn = { x: -3.2, z: -11.2 };
   const controls = document.querySelectorAll('.tour-controls button');
   let ready = false;
@@ -210,6 +211,7 @@
     const dx = position.x - previous.x;
     const dz = position.z - previous.z;
     const steps = Math.ceil(Math.hypot(dx, dz) / .08);
+    if (steps && !standButton.hidden) standUp();
     for (let step = 0; step < steps; step++) {
       const x = previous.x + dx / steps;
       const z = previous.z + dz / steps;
@@ -226,8 +228,16 @@
     position.z = previous.z;
   }
 
+  function standUp() {
+    rig.object3D.position.y = 0;
+    standButton.hidden = true;
+  }
+  standButton.addEventListener('click', standUp);
+  tourScene.addEventListener('enter-vr', standUp);
+
   function placeView({ x, z }, yaw) {
     centerStick();
+    standButton.hidden = true;
     previous.x = x;
     previous.z = z;
     rig.object3D.position.set(previous.x, 0, previous.z);
@@ -325,6 +335,15 @@
     ['at-the-table', { x: 39, z: -0.9, yaw: Math.PI }],
     ['beach-courtyard', { x: 12, z: 2, yaw: Math.PI }],
   ]);
+  document.addEventListener('cs-seat', event => {
+    if (!ready || leaving || tourScene.renderer?.xr?.getSession()) return;
+    const { x, z, yaw } = event.detail;
+    if (Math.hypot(x - previous.x, z - previous.z) > 2.4 || !canWalk(x, z)) return;
+    placeView({ x, z }, yaw);
+    rig.object3D.position.y = -.43;
+    standButton.hidden = false;
+  });
+
   document.addEventListener('cs-room-jump', event => {
     if (!ready || leaving || tourScene.renderer?.xr?.getSession()) return;
     const stop = event.detail === 'concierge' ? { ...spawn, yaw: arrivalYaw } : roomStops.get(event.detail);
