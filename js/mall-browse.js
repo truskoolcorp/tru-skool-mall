@@ -64,6 +64,17 @@
     return link;
   }
 
+  function storeDestination(href, content) {
+    const link = new URL(href);
+    for (const [key, value] of Object.entries({
+      utm_source: 'tru_skool_mall', utm_medium: 'referral',
+      utm_campaign: 'mall_directory', utm_content: content,
+    })) {
+      if (!link.searchParams.has(key)) link.searchParams.set(key, value);
+    }
+    return link.href;
+  }
+
   for (const [id, room, roomLabel] of departments) {
     const store = catalog[id];
     if (!store) continue;
@@ -77,7 +88,7 @@
     const actions = document.createElement('div');
     actions.className = 'actions';
     actions.append(anchor(roomLabel || 'Enter showroom', room || store.showroom, 'button'),
-      anchor(id === 'cafe-sativa' ? 'Visit venue website' : 'View official store', store.url, 'button'));
+      anchor(id === 'cafe-sativa' ? 'Visit venue website' : 'View official store', storeDestination(store.url, id), 'button'));
     if (id === 'verse-alkemist') actions.append(anchor('Explore music', 'https://www.versealkemist.net/music', 'button'));
     heading.append(title, actions);
     const cards = document.createElement('div');
@@ -97,7 +108,7 @@
         image.addEventListener('error', () => image.remove(), { once: true });
         card.append(image);
       }
-      card.append(anchor(product.name, product.url));
+      card.append(anchor(product.name, storeDestination(product.url, product.id)));
       if (product.availability === 'pre-order') {
         const status = document.createElement('small');
         status.textContent = 'Pre-order';

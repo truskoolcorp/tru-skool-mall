@@ -718,9 +718,11 @@
         if (/plaster|concrete/i.test(name)) material.normalScale?.multiplyScalar(1.18);
       }
 
-      if (!/^(Host_desk|Gallery_low_installation_plinth|Table_Talks_bronze_trestle_floor_shoe|Dining_table_bronze_floor_plate|At_the_Table_chair_front_leg)(?:\d*)$/i.test(object.name)) return;
+      const chair = /^(Stage_Cabaret|Main_Lounge|Show_Kitchen|Courtyard|At_the_Table)_chair_seat_apron\d*$/i.test(object.name);
+      const base = /^(Host_desk|Gallery_low_installation_plinth|Table_Talks_bronze_trestle_floor_shoe|Dining_table_bronze_floor_plate|Lounge_coffee_table_pedestal|Cold_Stoned_display_counter)\d*$/i.test(object.name);
+      if (!chair && !base) return;
       const box = new THREE.Box3().setFromObject(object);
-      if (box.min.y > .05) return;
+      if ((!chair && box.min.y > .05) || (chair && box.min.y > .65)) return;
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       transform.position.set(center.x, .006, center.z);
