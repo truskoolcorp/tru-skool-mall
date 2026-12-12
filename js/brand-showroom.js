@@ -29,13 +29,17 @@
     { x: 0, z: -4.8, w: 2, d: .7 },
   ];
   const modelPath = {
-    'faithfully-faded': 'assets/showrooms/faithfully-faded-interior.glb',
+    'faithfully-faded': 'assets/showrooms/faithfully-faded-boutique.glb',
     hoe: 'assets/showrooms/hoe-interior.glb',
   }[brandId];
   const modeledObstacles = [-1, 1].flatMap(side => [
     ...[2.1, 5.25].map(y => ({ x: side * 2.05, z: 6 - y, w: .99, d: 1.52 })),
     ...[1.7, 3.9, 6.1].map(y => ({ x: side * 3.49, z: 6 - y, w: .8, d: 1.77 })),
   ]).concat({ x: 0, z: -1.46, w: 4.4, d: .78 });
+  const boutiqueObstacles = modeledObstacles.slice(0, -1).concat(
+    { x: 0, z: -1.82, w: 3.3, d: .35 },
+    ...[-2.65, 2.65].map(x => ({ x, z: -1.29, w: 1.72, d: 1.01 })),
+  );
   let modeled = false;
   let leaving = false;
   let ready = false;
@@ -134,7 +138,8 @@
       const foyer = Math.abs(x) <= 1.8 - r && z >= 6 && z <= 8.5 - r;
       if (!room && !foyer) return false;
       if (Math.abs(z - 6) < .20 + r && Math.abs(x) > 1.26 - r) return false;
-      return !modeledObstacles.some(o => Math.abs(x - o.x) < o.w / 2 + r && Math.abs(z - o.z) < o.d / 2 + r);
+      const furniture = brandId === 'faithfully-faded' ? boutiqueObstacles : modeledObstacles;
+      return !furniture.some(o => Math.abs(x - o.x) < o.w / 2 + r && Math.abs(z - o.z) < o.d / 2 + r);
     }
     const room = Math.abs(x) <= 5 - r && z >= -6 + r && z <= 6 - r;
     const foyer = Math.abs(x) <= 1.8 - r && z >= 5.5 && z <= 8.5 - r;
@@ -537,55 +542,6 @@
     });
   }
 
-  function dressFaithfullyFadedInterior(interior) {
-    const burgundy = new THREE.MeshStandardMaterial({ color: '#67203d', roughness: .8 });
-    const dark = new THREE.MeshStandardMaterial({ color: '#261521', roughness: .9 });
-    const pink = new THREE.MeshStandardMaterial({
-      color: '#ff91c5', emissive: '#ff69ac', emissiveIntensity: .65, roughness: .5,
-    });
-    function mount(name, geometry, material, x, y, z) {
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.name = name;
-      mesh.position.set(x, y, z);
-      interior.add(mesh);
-      return mesh;
-    }
-    function arch(name, x, z, width, spring, rise, trim, depth) {
-      const half = width / 2;
-      const profile = new THREE.Shape();
-      profile.moveTo(-half - trim, .08);
-      profile.lineTo(-half - trim, spring);
-      profile.absellipse(0, spring, half + trim, rise + trim, Math.PI, 0, true);
-      profile.lineTo(half + trim, .08);
-      profile.lineTo(half, .08);
-      profile.lineTo(half, spring);
-      profile.absellipse(0, spring, half, rise, 0, Math.PI, false);
-      profile.lineTo(-half, .08);
-      profile.closePath();
-      mount(name, new THREE.ExtrudeGeometry(profile, {
-        depth, bevelEnabled: false, curveSegments: 32,
-      }), burgundy, x, 0, z);
-      const points = [new THREE.Vector3(-half, .08, 0)];
-      for (let index = 0; index <= 48; index++) {
-        const angle = Math.PI * index / 48;
-        points.push(new THREE.Vector3(-half * Math.cos(angle), spring + rise * Math.sin(angle), 0));
-      }
-      points.push(new THREE.Vector3(half, .08, 0));
-      const light = new THREE.BufferGeometry().setFromPoints(points);
-      const line = new THREE.Line(light, new THREE.LineBasicMaterial({ color: '#ffb2da', toneMapped: false }));
-      line.position.set(x, 0, z + depth + .009);
-      interior.add(line);
-    }
-
-    arch('Faithfully Faded central curved feature wall', 0, -7.76, 2.92, 2.39, .75, .19, .23);
-    arch('Left curved merchandise alcove', -2.79, -7.82, 2, 2.05, .49, .15, .12);
-    arch('Right curved merchandise alcove', 2.79, -7.82, 2, 2.05, .49, .15, .12);
-    for (const side of [-1, 1]) {
-      mount('Burgundy ceiling cornice', new THREE.BoxGeometry(.21, .19, 7.45), dark, side * 3.75, 3.38, -3.87);
-      mount('Pink cove light', new THREE.BoxGeometry(.035, .035, 7.38), pink, side * 3.632, 3.34, -3.87);
-    }
-  }
-
   function build() {
     if (!modelPath) {
       buildLegacy();
@@ -605,7 +561,6 @@
       const interior = model.getObject3D('mesh');
       if (interior) {
         textureInterior(interior);
-        if (brandId === 'faithfully-faded') dressFaithfullyFadedInterior(interior);
         if (brandId === 'hoe' || brandId === 'faithfully-faded') {
           const isHoe = brandId === 'hoe';
           const lettering = interior.getObjectByName('HERO_brand_lettering');
@@ -619,7 +574,7 @@
                 : new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: .10, roughness: .88 })
             );
             sign.name = brand.name + ' feature-wall sign';
-            sign.position.set(0, isHoe ? 2.26 : 1.99, isHoe ? -7.74 : -7.792);
+            sign.position.set(0, isHoe ? 2.26 : 1.99, isHoe ? -7.74 : -7.62);
             interior.add(sign);
             if (lettering) lettering.visible = false;
             if (tagline) tagline.visible = false;
