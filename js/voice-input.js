@@ -1,7 +1,7 @@
 (() => {
   const preferenceKey = 'mall:spoken-replies';
-  let spokenReplies = false;
-  try { spokenReplies = localStorage.getItem(preferenceKey) === 'true'; } catch {}
+  let spokenReplies = true;
+  try { spokenReplies = localStorage.getItem(preferenceKey) !== 'false'; } catch {}
 
   function getSpokenReplies() { return spokenReplies; }
   function setSpokenReplies(enabled) {
@@ -10,8 +10,8 @@
     window.dispatchEvent(new Event('mall:voice-preference'));
   }
   window.addEventListener('storage', event => {
-    if (event.key !== preferenceKey) return;
-    spokenReplies = event.newValue === 'true';
+    if (event.key !== preferenceKey && event.key !== null) return;
+    spokenReplies = event.newValue !== 'false';
     window.dispatchEvent(new Event('mall:voice-preference'));
   });
 
