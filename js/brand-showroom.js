@@ -243,7 +243,7 @@
     'cr-2': 'set',
   };
   const garmentSource = product => garmentModels[product.id]
-    ? '/assets/garments/concrete-rose/' + garmentModels[product.id] + '.glb' + (product.id === 'cr-1' ? '' : '?v=front-waist') : '';
+    ? '/assets/garments/concrete-rose/' + garmentModels[product.id] + '.glb' + (product.id === 'cr-2' ? '?v=set-proportions' : product.id === 'cr-varsity-skirt' ? '?v=front-waist' : '') : '';
 
   function addGarmentViewer(card, product, source) {
     const trigger = document.createElement('button');
