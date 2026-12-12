@@ -658,6 +658,18 @@
   function lightReceptionAndBar(venue) {
     const desk = venue.getObjectByName(nodeName('Host desk'));
     const counter = venue.getObjectByName(nodeName('Honed basalt continuous countertop'));
+    const shelf = venue.getObjectByName(nodeName('Suspended oval bottle shelf'));
+    if (shelf) {
+      const bounds = new THREE.Box3().setFromObject(shelf);
+      const center = bounds.getCenter(new THREE.Vector3());
+      for (const fraction of [-.27, .27]) {
+        const light = new THREE.PointLight('#ffd4a2', .42, 1.65, 2);
+        light.name = 'Horseshoe Bar shelf light';
+        light.position.set(center.x + fraction * (bounds.max.x - bounds.min.x),
+          bounds.max.y + .26, center.z);
+        model.sceneEl.object3D.add(light);
+      }
+    }
     const accents = [];
 
     if (desk) {
@@ -753,6 +765,7 @@
         // and oiled wood from the dry plaster and exterior paving.
         if (/limestone|volcanic stone/i.test(name)) material.roughness *= .79;
         else if (/walnut/i.test(name)) material.roughness *= .85;
+        else if (/^Tinted bottle glass/i.test(name)) material.roughness = .17;
         if (/plaster|concrete/i.test(name)) material.normalScale?.multiplyScalar(1.18);
       }
 

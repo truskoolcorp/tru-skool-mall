@@ -27,10 +27,10 @@
     },
     {
       room: 'Main Lounge & Bar',
-      title: 'From behind the bar',
+      title: 'Horseshoe Bar menu',
       tag: 'Mixology and menu previews',
-      description: 'Try a self-guided Kitchen × Bar pairing with a dish from Andromeda’s Kitchen and an alcohol-free drink from The Bar.',
-      links: [['Try a Kitchen × Bar pairing', '/events/kitchen-and-bar'], ['Explore The Bar', '/bar']],
+      description: 'Explore Laviche’s drinks menu, or make a Kitchen × Bar pairing at home. The rotating recipe series matches a dish from Andromeda’s Kitchen with an alcohol-free drink, such as whipped feta with lemon and a Ginger Lime Fizz.',
+      links: [['Browse the drinks menu', '/bar'], ['Get the pairing recipes', '/events/kitchen-and-bar#recipes']],
     },
     {
       room: 'Cigar Lounge',

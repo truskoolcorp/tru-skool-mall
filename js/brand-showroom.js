@@ -508,6 +508,19 @@
         link.textContent = 'Choose your size in store';
       }
       card.append(link);
+      const relatedLooks = {
+        'cr-1': [['cr-2', 'See the jacket and skirt set'], ['cr-3', 'See the complete look with boots']],
+        'cr-2': [['cr-3', 'See the complete look with boots']],
+        'cr-3': [['cr-1', 'See the jacket on its own'], ['cr-2', 'See the jacket and skirt set']],
+      };
+      for (const [id, label] of relatedLooks[product.id] || []) {
+        if (!products.some(candidate => candidate.id === id)) continue;
+        const related = document.createElement('button');
+        related.type = 'button';
+        related.textContent = label;
+        related.addEventListener('click', () => openCollection(id));
+        card.append(related);
+      }
       if (product.id !== 'ff-0') {
         const photo = document.createElement('a');
         photo.href = product.image;
