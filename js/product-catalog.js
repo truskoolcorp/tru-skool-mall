@@ -57,7 +57,7 @@ const ProductCatalog = {
     "availability": "pre-order",
     "price": null,
     "category": "Dresses",
-    "img": "assets/showrooms/cr-cream-front-back.jpg",
+    "img": "assets/showrooms/corset-cream-front-back.webp",
     "url": "https://www.concrete-rose.world/product/concrete-rose-dress",
     "desc": "See the official store for current sizes, colors, availability, and pricing."
   },
@@ -67,7 +67,7 @@ const ProductCatalog = {
     "availability": "pre-order",
     "price": null,
     "category": "Dresses",
-    "img": "https://www.concrete-rose.world/images/black-corset-dress.png",
+    "img": "assets/showrooms/corset-black-front-back.webp",
     "url": "https://www.concrete-rose.world/product/steel-bloom-corset-dress",
     "desc": "See the official store for current sizes, colors, availability, and pricing."
   },
@@ -87,7 +87,7 @@ const ProductCatalog = {
     "availability": "pre-order",
     "price": null,
     "category": "Dresses",
-    "img": "https://www.concrete-rose.world/images/sage-corset-dress.png",
+    "img": "assets/showrooms/corset-sage-front-back.webp",
     "url": "https://www.concrete-rose.world/product/garden-district-corset-dress",
     "desc": "See the official store for current sizes, colors, availability, and pricing."
   },

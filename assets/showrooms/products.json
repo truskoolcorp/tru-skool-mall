@@ -188,8 +188,8 @@
       "id": "cr-0",
       "name": "Concrete Rose Dress",
       "url": "https://www.concrete-rose.world/product/concrete-rose-dress",
-      "source": "https://www.concrete-rose.world/images/cream-corset-front-back.jpg",
-      "image": "assets/showrooms/cr-cream-front-back.jpg",
+      "source": "https://www.concrete-rose.world/images/corset-cream-front-back.webp",
+      "image": "assets/showrooms/corset-cream-front-back.webp",
       "availability": "pre-order",
       "category": "Dresses"
     },
@@ -198,8 +198,8 @@
       "id": "cr-steel-bloom-corset-dress",
       "name": "Steel Bloom Corset Dress",
       "url": "https://www.concrete-rose.world/product/steel-bloom-corset-dress",
-      "source": "https://www.concrete-rose.world/images/black-corset-dress.png",
-      "image": "https://www.concrete-rose.world/images/black-corset-dress.png",
+      "source": "https://www.concrete-rose.world/images/corset-black-front-back.webp",
+      "image": "assets/showrooms/corset-black-front-back.webp",
       "category": "Dresses",
       "availability": "pre-order",
       "catalogOnly": true
@@ -220,8 +220,8 @@
       "id": "cr-garden-district-corset-dress",
       "name": "Garden District Corset Dress",
       "url": "https://www.concrete-rose.world/product/garden-district-corset-dress",
-      "source": "https://www.concrete-rose.world/images/sage-corset-dress.png",
-      "image": "https://www.concrete-rose.world/images/sage-corset-dress.png",
+      "source": "https://www.concrete-rose.world/images/corset-sage-front-back.webp",
+      "image": "assets/showrooms/corset-sage-front-back.webp",
       "category": "Dresses",
       "availability": "pre-order",
       "catalogOnly": true
