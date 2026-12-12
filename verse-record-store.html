@@ -612,7 +612,7 @@ if(window.AFRAME){
     box(0,1.9,-6.5,15,3.8,.2,'#302831',acousticFabric);
     for(const x of [-7.45,7.45])box(x,1.9,0,.2,3.8,13,'#544147',plaster);
   },{once:true});
-  recordRoom.setAttribute('gltf-model','url(assets/showrooms/verse-record-approved-interior.glb)');
+  recordRoom.setAttribute('gltf-model','url(assets/showrooms/verse-record-glass-interior.glb)');
   const exitHalfWidth=1.23;
   const exitZ=6.5;
   const exitHeight=2.58;
@@ -814,10 +814,11 @@ if(window.AFRAME){
   }
 
   const sleeves=['#732f45','#d08748','#3c4259','#c9a477','#52665d','#38252e'];
+  const recordCrateDepths=[1.32,3.52];
   for(const x of [-3.62,3.62]){
-    for(const z of [.3,2.5]){
+    for(const [row,z] of recordCrateDepths.entries()){
       contactShadow(x,z,2.1,1.65);
-      const [release, cover] = artwork[(z === .3 ? 1 : 0) + Number(x > 0)];
+      const [release, cover] = artwork[(1-row) + Number(x > 0)];
       const sleeveCover = mesh('a-plane',{x,y:1.04,z:z+.335},{width:.36,height:.36,rotation:'-11 0 0',material:'src:url('+cover+'); shader:flat; color:#e7ddd3;'});
       interactive(sleeveCover,'Browse releases',release);
       interactive(box(x,.52,z,1.28,.89,.94,'#a67553',wood),'Browse releases');
@@ -1238,7 +1239,7 @@ if(window.AFRAME){
       const edge=z<-1.2 ? 6.37 : 7.18;
       if(Math.abs(x)>edge || z>6.22 && Math.abs(x)>1.02) return true;
       if(z<-1.75 && [3.07,6.43].some(wall=>Math.abs(Math.abs(x)-wall)<.34)) return true;
-      return [-3.62,3.62].some(binX=>[.3,2.5].some(binZ=>Math.abs(x-binX)<.94&&Math.abs(z-binZ)<.78)) ||
+      return [-3.62,3.62].some(binX=>recordCrateDepths.some(binZ=>Math.abs(x-binX)<.94&&Math.abs(z-binZ)<.78)) ||
         Math.abs(Math.abs(x)-4.78)<1.02 && Math.abs(z+2.67)<.64;
     };
     if(!blocked(nextX,p.z))p.x=nextX;

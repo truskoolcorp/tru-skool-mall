@@ -97,6 +97,12 @@ for brand,plan in layout.items():
     ceiling=material('Ceiling',palette['ceiling'],.89)
     linen=material('Plum upholstery',tuple(v*.75 for v in palette['accent']),.95)
     warm=material('Recessed warm diffuser',(1,.77,.51),.54,glow=2.25)
+    if brand=='verse-record':
+        glass=material('Smoked tempered glass',(.22,.24,.31),.20,.06)
+        glass.diffuse_color=(.22,.24,.31,.23)
+        glass.surface_render_method='BLENDED'
+        glass.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=.23
+        glazing=material('Blackened steel glazing frame',(.052,.042,.049),.49,.52)
     points=plan['shell']
     def slab(name,z,mat):
         vertices=[(x,y,z) for x,y in points]
@@ -188,7 +194,11 @@ for brand,plan in layout.items():
             for j in range(20):
                 block('Listening pod acoustic wood slat',x-1.55+j*.163,11.04,1.7,.048,.084,3.30,oak,.016)
             for wall_x in (x-1.68,x+1.68):
-                block('Listening pod side divider',wall_x,9.77,1.63,.16,2.68,3.26,oak,.055)
+                block('Tempered tinted glass side panel',wall_x,9.77,1.63,.022,2.58,3.12,glass,.007)
+                for z in (.07,3.19):
+                    block('Steel glazing horizontal rail',wall_x,9.77,z,.085,2.68,.076,glazing,.012)
+                for y in (8.47,11.07):
+                    block('Steel glazing vertical jamb',wall_x,y,1.63,.085,.081,3.18,glazing,.012)
             block('Acoustic listening pod canopy',x,9.8,3.31,3.50,2.7,.25,ceiling,.075)
             tube('Recessed listening pod warm reveal',[(x-1.46,8.56,3.157),(x+1.46,8.56,3.157)],.018,warm)
             for y in (1.95,4.20,6.38):
@@ -204,5 +214,5 @@ for brand,plan in layout.items():
         ob=bpy.context.object
         ob.name='Warm directional downlight'
         ob.data.materials.append(warm)
-    bpy.ops.export_scene.gltf(filepath=str(root/f'{brand}-approved-interior.glb'),export_format='GLB')
+    bpy.ops.export_scene.gltf(filepath=str(root/f'{brand}-{"glass" if brand == "verse-record" else "approved"}-interior.glb'),export_format='GLB')
 
