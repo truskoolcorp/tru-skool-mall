@@ -37,6 +37,24 @@
       "availability": "pre-order"
     },
     {
+      "brand": "faithfully-faded",
+      "id": "ff-culture-joggers",
+      "name": "Culture Joggers",
+      "url": "https://www.faithfully-faded.com/shop/culture-joggers",
+      "image": "https://www.faithfully-faded.com/images/products/culture-joggers.webp",
+      "availability": "pre-order",
+      "catalogOnly": true
+    },
+    {
+      "brand": "faithfully-faded",
+      "id": "ff-verde-pullover",
+      "name": "Verde Edition Pullover",
+      "url": "https://www.faithfully-faded.com/shop/verde-pullover",
+      "image": "https://www.faithfully-faded.com/images/products/verde-edition-pullover.png",
+      "availability": "pre-order",
+      "catalogOnly": true
+    },
+    {
       "brand": "hoe",
       "id": "hoe-0",
       "name": "H.O.E. Premium Unisex T-Shirt / Burnt Orange",
