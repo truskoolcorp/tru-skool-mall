@@ -975,6 +975,12 @@ if(window.AFRAME){
   cabinet(-2.25,1.55,.86,'LISTENING','Listening station');
   for(const x of [-2.84,-1.66])studioSpeaker(x);
   const listeningVinyl=deck(-2.25,-3.22,'Listening station');
+  const receiverDepth = -3.67;
+  const receiverHeight = 1.155; // The .16 m receiver rests on the cabinet top at 1.075 m.
+  const receiverBody = box(-2.25,receiverHeight,receiverDepth,.72,.16,.17,hardware,brushed);
+  receiverBody.dataset.stationReceiver = 'left';
+  face(-2.30,receiverHeight+.01,receiverDepth+.089,.47,.088,receiver);
+  roundFront(-1.986,receiverHeight,receiverDepth+.097,.049,.039,'#969288',brass);
   // A low lounge sits behind the standing space at the listening console.
   mesh('a-plane',{x:-2.72,y:.012,z:-1.22},{width:3.15,height:1.75,rotation:'-90 0 0',
     material:'color:#493542; side:double;'+acousticFabric+'repeat:3 2;'});
@@ -1038,9 +1044,6 @@ if(window.AFRAME){
     }
   });
   shop.setAttribute('listening-booth-motion','');
-  box(-2.25,1.31,-3.71,.72,.16,.17,hardware,brushed);
-  face(-2.30,1.32,-3.621,.47,.088,receiver);
-  roundFront(-1.986,1.31,-3.613,.049,.039,'#969288',brass);
 
   cabinet(0,3.05,1.04,'DJ BOOTH','DJ booth · Pick a release',-4.30);
   const posterLoader=new THREE.TextureLoader();
