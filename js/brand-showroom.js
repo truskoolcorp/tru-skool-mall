@@ -335,8 +335,13 @@
       fallback.addEventListener('click', () => openCollection(fallback.dataset.product));
       garment.addEventListener('model-loaded', () => fallback.setAttribute('visible', false));
       garment.addEventListener('model-error', () => fallback.setAttribute('visible', true));
+      const isCorsetDisplay = product.id === 'cr-0';
+      if (isCorsetDisplay) {
+        fixturePart(-.475, .347, .48, .069, .019, 'color: #3b2b2b; roughness: .53');
+      }
       entity('a-text', {
-        value: product.name, position: '0 -.475 .28', width: 1.15, align: 'center',
+        value: product.name, position: isCorsetDisplay ? '0 -.475 .358' : '0 -.475 .28',
+        width: isCorsetDisplay ? .72 : 1.15, align: 'center',
         color: '#fff0ed', wrapCount: 34,
       }, display);
       return;
