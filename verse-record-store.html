@@ -556,17 +556,68 @@ if(window.AFRAME){
   const powderCoat='src:/assets/textures/metal.jpg; metalness:.12; roughness:.67;';
   const polishedAlloy='src:#hardware-grain; metalness:.74; roughness:.29;';
   const brass = 'metalness:.55; roughness:.37;';
-  box(0,-.08,0,9,.16,13,'#926d56',wood+'repeat:3 4; roughness:.91; metalness:0;');
-  box(0,3.8,0,9,.14,13,'#272126',mineralPlaster+'repeat:3 4;');
-  box(0,1.9,-6.5,9,3.8,.2,'#302831',acousticFabric+'repeat:5 2;');
-  for(const x of [-4.5,4.5]) box(x,1.9,0,.2,3.8,13,'#544147',plaster);
-  const exitHalfWidth=1.13;
+  const recordRoom=mesh('a-entity',{x:0,y:0,z:6.5},{});
+  recordRoom.addEventListener('model-loaded',()=>{
+    const interior=recordRoom.getObject3D('mesh');
+    const loader=new THREE.TextureLoader();
+    const finishes={
+      'Smoked timber':['wood',1.6],
+      'Wall plaster':['plaster',2.6],
+      'Ceiling':['plaster',3.1],
+      'Matte showroom limestone':['plaster',2.2],
+    };
+    const textures=new Map();
+    const texture=(base,suffix,color)=>{
+      const key=base+'-'+suffix;
+      if(!textures.has(key)){
+        const t=loader.load('/assets/showrooms/materials/'+key+'.jpg');
+        t.wrapS=t.wrapT=THREE.RepeatWrapping;
+        if(color)t.colorSpace=THREE.SRGBColorSpace;
+        textures.set(key,t);
+      }
+      return textures.get(key);
+    };
+    interior.updateMatrixWorld(true);
+    const inverse=interior.matrixWorld.clone().invert();
+    const point=new THREE.Vector3(), normal=new THREE.Vector3();
+    interior.traverse(node=>{
+      const finish=finishes[node.material?.name];
+      if(!node.isMesh||!finish)return;
+      const [base,scale]=finish;
+      const mat=node.material.clone();
+      mat.map=texture(base,'diff',true);
+      mat.normalMap=texture(base,'nor_gl',false);
+      mat.normalScale.set(.18,.18);
+      mat.roughness=.91;
+      node.material=mat;
+      const geom=node.geometry.clone();
+      const positions=geom.getAttribute('position'), normals=geom.getAttribute('normal');
+      const xf=inverse.clone().multiply(node.matrixWorld);
+      const nxf=new THREE.Matrix3().getNormalMatrix(xf);
+      const uv=new Float32Array(positions.count*2);
+      for(let i=0;i<positions.count;i++){
+        point.fromBufferAttribute(positions,i).applyMatrix4(xf);
+        normal.fromBufferAttribute(normals,i).applyMatrix3(nxf);
+        const ax=Math.abs(normal.x),ay=Math.abs(normal.y),az=Math.abs(normal.z);
+        uv[2*i]=(ax>ay&&ax>az?point.z:point.x)/scale;
+        uv[2*i+1]=(ay>ax&&ay>az?point.z:point.y)/scale;
+      }
+      geom.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+      node.geometry=geom;
+    });
+  },{once:true});
+  recordRoom.addEventListener('model-error',()=>{
+    box(0,-.08,0,15,.16,13,'#71554b',wood+'repeat:4 4;');
+    box(0,3.8,0,15,.14,13,'#272126',mineralPlaster);
+    box(0,1.9,-6.5,15,3.8,.2,'#302831',acousticFabric);
+    for(const x of [-7.45,7.45])box(x,1.9,0,.2,3.8,13,'#544147',plaster);
+  },{once:true});
+  recordRoom.setAttribute('gltf-model','url(assets/showrooms/verse-record-approved-interior.glb)');
+  const exitHalfWidth=1.23;
   const exitZ=6.5;
   const exitHeight=2.58;
   const returnToMall=()=>location.assign(document.getElementById('mall-exit').href);
-  const wallWidth=4.5-exitHalfWidth;
   for(const side of [-1,1]){
-    box(side*(exitHalfWidth+wallWidth/2),1.9,exitZ,wallWidth,3.8,.18,'#34272a',mineralPlaster);
     box(side*exitHalfWidth,exitHeight/2,exitZ,.12,exitHeight,.29,'#896349',wood);
     box(side*(exitHalfWidth-.083),exitHeight/2,6.82,.042,exitHeight,.75,'#59473b',wood);
   }
@@ -585,9 +636,8 @@ if(window.AFRAME){
     target.classList.add('record-fixture');
     target.addEventListener('click',returnToMall);
   }
-  for(let i=0;i<32;i++) box(-4.2+i*.27,1.6,-6.32,.095,3,.13,'#a27959',wood+'repeat:1 2;');
-  sign('THE VERSE ALKEMIST',0,2.85,-6.12,8);
-  mesh('a-image',{x:4.396,y:2.06,z:-3.05},{
+  sign('THE VERSE ALKEMIST',0,3.51,-6.30,7);
+  mesh('a-image',{x:7.32,y:2.06,z:.55},{
     src:'/assets/brand/verse-alkemist-emblem.webp',width:2.38,height:2.38,rotation:'0 -90 0',
     material:'shader:standard; transparent:true; alphaTest:.12; roughness:.68; emissive:#7c5021; emissiveIntensity:.07;',
   });
@@ -764,7 +814,7 @@ if(window.AFRAME){
   }
 
   const sleeves=['#732f45','#d08748','#3c4259','#c9a477','#52665d','#38252e'];
-  for(const x of [-2.7,2.7]){
+  for(const x of [-3.62,3.62]){
     for(const z of [.3,2.5]){
       contactShadow(x,z,2.1,1.65);
       const [release, cover] = artwork[(z === .3 ? 1 : 0) + Number(x > 0)];
@@ -827,8 +877,7 @@ if(window.AFRAME){
   function face(x,y,z,width,height,material){
     return mesh('a-plane',{x,y,z},{width,height,material});
   }
-  function cabinet(x,width,depth,title,action){
-    const z=-3.35;
+  function cabinet(x,width,depth,title,action,z=-3.35){
     const front=z+depth/2;
     contactShadow(x,z,width+.65,depth+.72);
     interactive(box(x,.52,z,width,.96,depth,walnut,wood),action);
@@ -911,17 +960,20 @@ if(window.AFRAME){
     ctx.fillText('33⅓ RPM',center,center+14);
   })+' transparent:true; alphaTest:.2;';
 
+  const leftStation = mesh('a-entity',{x:-2.5,y:0,z:0},{});
+  fixtureParent=leftStation;
   cabinet(-2.25,1.55,.86,'LISTENING','Listening station');
   for(const x of [-2.84,-1.66])studioSpeaker(x);
   const listeningVinyl=deck(-2.25,-3.22,'Listening station');
   // A low lounge sits behind the standing space at the listening console.
   mesh('a-plane',{x:-2.72,y:.012,z:-1.22},{width:3.15,height:1.75,rotation:'-90 0 0',
     material:'color:#493542; side:double;'+acousticFabric+'repeat:3 2;'});
+  fixtureParent=shop;
   let seatedAt=null;
   const standButton=document.getElementById('stand-up');
   function standUp(){
     if(!seatedAt)return;
-    rig.object3D.position.set(seatedAt.x,0,Math.max(-2.25,seatedAt.z-.69));
+    rig.object3D.position.set(seatedAt.x,0,Math.min(-1.65,seatedAt.z+.76));
     seatedAt=null;
     standButton.hidden=true;
   }
@@ -955,9 +1007,9 @@ if(window.AFRAME){
       part.addEventListener('click',sit);
     }
   }
-  loungeSeat(-3.12,-1.02,1.48);
-  loungeSeat(-1.52,-1.18,.65);
-  loungeSeat(-3.86,-2.05,.62);
+  loungeSeat(-4.78,-2.67,1.48);
+  loungeSeat(4.78,-2.67,1.48);
+  cabinet(4.75,1.57,.82,'LISTENING','Listening station',-3.75);
   AFRAME.registerComponent('listening-booth-motion',{
     tick(time,delta){
       const playing=!trackAudio.paused&&!trackAudio.ended&&trackAudio.readyState>=2;
@@ -980,7 +1032,7 @@ if(window.AFRAME){
   face(-2.30,1.32,-3.621,.47,.088,receiver);
   roundFront(-1.986,1.31,-3.613,.049,.039,'#969288',brass);
 
-  cabinet(1.45,3.05,1.04,'DJ BOOTH','DJ booth · Pick a release');
+  cabinet(0,3.05,1.04,'DJ BOOTH','DJ booth · Pick a release',-4.30);
   const posterLoader=new THREE.TextureLoader();
   function setMonitorPoster(monitor,title,url){
     const revision=(monitor.posterRevision||0)+1;
@@ -1025,8 +1077,8 @@ if(window.AFRAME){
     screen.addEventListener('click',()=>monitorClick(monitor));
     box(x,y-height/2-.022,z+.043,.035,.01,.004,'#7ae0ba','emissive:#47a990;emissiveIntensity:.75');
   }
-  videoMonitor(0,-2.25,2.1,-5.985,1.66);
-  videoMonitor(1,2.45,2.23,-5.985,1.74);
+  videoMonitor(0,0,2.30,-6.22,3.48);
+  videoMonitor(1,5.01,2.50,-4.41,1.60);
   const featuredDialog=document.getElementById('featured-settings');
   const featuredButton=document.getElementById('manage-featured');
   const featuredFields=document.getElementById('featured-fields');
@@ -1113,7 +1165,7 @@ if(window.AFRAME){
   };
   // Turn each device in place, keeping its top surface up and its layout position.
   function orientDJDevice(x,z,build){
-    const mount=mesh('a-entity',{x,y:0,z},{rotation:'0 180 0'});
+    const mount=mesh('a-entity',{x:x-1.45,y:0,z:z-.95},{rotation:'0 180 0'});
     const frame=document.createElement('a-entity');
     frame.setAttribute('position',[-x,0,-z].join(' '));
     mount.append(frame);
@@ -1177,15 +1229,18 @@ if(window.AFRAME){
     standUp();
     const yaw=rig.object3D.rotation.y+(camera.components['look-controls']?.yawObject?.rotation.y||0);
     const p=rig.object3D.position;
-    const nextX=Math.max(-4.05,Math.min(4.05,p.x-Math.sin(yaw)*step));
+    const nextX=p.x-Math.sin(yaw)*step;
     const nextZ=p.z-Math.cos(yaw)*step;
-    if(nextZ>=exitZ){ returnToMall(); return; }
-    const z=Math.max(-2.25,nextZ);
+    if(nextZ>=exitZ && Math.abs(p.x)<1.02){ returnToMall(); return; }
+    const z=Math.max(-3.68,nextZ);
     // Leave space around the record bins while allowing visitors to reach both booths.
-    const blocked=(x,z)=>[-2.7,2.7].some(binX=>[.3,2.5].some(binZ=>
-      Math.abs(x-binX)<.89&&Math.abs(z-binZ)<.73))||
-      [[-3.12,-1.02,.95,.58],[-1.52,-1.18,.52,.58],[-3.86,-2.05,.49,.58]]
-        .some(([seatX,seatZ,halfWidth,halfDepth])=>Math.abs(x-seatX)<halfWidth&&Math.abs(z-seatZ)<halfDepth);
+    const blocked=(x,z)=>{
+      const edge=z<-1.2 ? 6.37 : 7.18;
+      if(Math.abs(x)>edge || z>6.22 && Math.abs(x)>1.02) return true;
+      if(z<-1.75 && [3.07,6.43].some(wall=>Math.abs(Math.abs(x)-wall)<.34)) return true;
+      return [-3.62,3.62].some(binX=>[.3,2.5].some(binZ=>Math.abs(x-binX)<.94&&Math.abs(z-binZ)<.78)) ||
+        Math.abs(Math.abs(x)-4.78)<1.02 && Math.abs(z+2.67)<.64;
+    };
     if(!blocked(nextX,p.z))p.x=nextX;
     if(!blocked(p.x,z))p.z=z;
   }

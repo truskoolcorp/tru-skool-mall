@@ -28,9 +28,14 @@
     { x: -3.8, z: -4.4, w: 1.6, d: 1.3 }, { x: 3.8, z: -4.4, w: 1.6, d: 1.3 },
     { x: 0, z: -4.8, w: 2, d: .7 },
   ];
+  const approvedLayouts = {"wanderlust":{"shell":[[-6.3,0],[5.9,0],[5.9,2.7],[7.7,2.7],[7.7,12],[-3.6,12],[-3.6,9.7],[-6.3,9.7]],"displays":[["wl-capsule-0",-3.42,2.75,28],["wl-capsule-1",-4.68,5.8,35],["wl-capsule-2",4.85,4.55,-32],["wl-capsule-3",2.5,10.24,-18]],"furniture":[[-1.9,9.13,1.8,0.9],[-4.84,7.46,1.36,0.65],[6.97,7.15,0.69,4.76],[-5.87,3.38,0.65,4.47]]},"concrete-rose":{"shell":[[-5.8,0],[5.8,0],[5.8,2.5],[7,3.5],[7,9.6],[5.1,9.6],[5.1,13],[-5.1,13],[-5.1,9.6],[-7,9.6],[-7,3.5],[-5.8,2.5]],"displays":[["cr-1",-4.27,3.75,35],["cr-varsity-skirt",-5.01,5.64,42],["cr-2",-4.2,7.88,26],["cr-0",0,11.32,0]],"furniture":[[3.91,4.9,1.14,2.3],[4.76,8,1,1.67],[-5.92,6.43,0.65,4.3],[0,8.28,2.07,0.82]]},"hoe":{"shell":[[-7.5,0],[7.5,0],[7.5,8.7],[4.5,8.7],[4.5,11],[-5.3,11],[-5.3,9.1],[-7.5,9.1]],"displays":[["hoe-0",-4.76,2.49,34],["hoe-1",4.54,2.81,-35],["hoe-2",-4.43,5.21,33],["hoe-3",4.71,5.73,-31]],"furniture":[[-6.7,4.35,0.76,6.18],[6.72,4.43,0.76,6.42],[-2.37,8.68,1.8,0.64],[0,10.03,4,0.52]]}};
+  const approvedLayout = approvedLayouts[brandId];
+  const approvedFixtures = approvedLayout ? approvedLayout.displays.map(([,x,depth]) => [x,depth,1.40,1.03]).concat(approvedLayout.furniture) : [];
   const modelPath = {
     'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
-    hoe: 'assets/showrooms/hoe-interior.glb',
+    wanderlust: 'assets/showrooms/wanderlust-approved-interior.glb',
+    'concrete-rose': 'assets/showrooms/concrete-rose-approved-interior.glb',
+    hoe: 'assets/showrooms/hoe-approved-interior.glb',
   }[brandId];
   const modeledObstacles = [-1, 1].flatMap(side => [
     ...[2.1, 5.25].map(y => ({ x: side * 2.05, z: 6 - y, w: .99, d: 1.52 })),
@@ -161,7 +166,25 @@
     return rearX * rearX + rearZ * rearZ < 1;
   }
 
+  function insideApprovedShell(x, depth) {
+    const ring = approvedLayout.shell;
+    let visible = false;
+    for (let i = 0, end = ring.length - 1; i < ring.length; end = i++) {
+      const [ax, az] = ring[i], [bx, bz] = ring[end];
+      if ((az > depth) !== (bz > depth) && x < (bx - ax) * (depth - az) / (bz - az) + ax) visible = !visible;
+    }
+    return visible;
+  }
+
   function canWalk(x, z) {
+    if (modeled && approvedLayout) {
+      const depth = 6 - z;
+      const margin = .28;
+      const entry = Math.abs(x) <= 1.02;
+      if (depth < margin) return entry && z <= 8.22;
+      if (![[x-margin,depth],[x+margin,depth],[x,depth-margin],[x,depth+margin]].every(([a,b]) => insideApprovedShell(a,b))) return false;
+      return !approvedFixtures.some(([a,b,w,d]) => Math.abs(x-a) < w/2+margin && Math.abs(depth-b) < d/2+margin);
+    }
     const r = .28;
     if (modeled) {
       const boutique = brandId === 'faithfully-faded';
@@ -265,7 +288,7 @@
     group.add(fill);
 
     for (const [x, z] of displays) {
-      const spot = new THREE.SpotLight('#fff5ea', boutique ? 3.8 : 6.1, 5.6, Math.PI / 6, .88, 2);
+      const spot = new THREE.SpotLight('#fff5ea', boutique ? 3.8 : approvedLayout ? 4.0 : 6.1, 5.6, Math.PI / 6, .88, 2);
       spot.position.set(x * .74, 3.63, z + .55);
       spot.target.position.set(x, 1.17, z);
       group.add(spot, spot.target);
@@ -709,7 +732,7 @@
                 : new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: .10, roughness: .88 })
             );
             sign.name = brand.name + ' feature-wall sign';
-            sign.position.set(0, isHoe ? 2.26 : 1.99, isHoe ? -7.74 : -7.125);
+            sign.position.set(0, isHoe ? 2.49 : 1.99, isHoe ? -9.742 : -7.125);
             interior.add(sign);
             if (lettering) lettering.visible = false;
             if (tagline) tagline.visible = false;
@@ -719,6 +742,23 @@
       }
       modeled = true;
       box(0, -.10, 7.3, 5.6, .2, 2.8, brand.floor || '#34252b');
+      if (approvedLayout) {
+        const sign = {
+          wanderlust: ['WANDERLUST', 1.28, 2.8, -5.63, 5.1, '#eddfbd'],
+          'concrete-rose': ['CONCRETE ROSE', 0, 3.70, -6.22, 6, '#e8baaa'],
+          hoe: ['PEACE ON PURPOSE', 0, 1.86, -3.735, 5.2, '#f2e6d7'],
+        }[brandId];
+        text(...sign);
+        const fixtures = approvedLayout.displays.flatMap(([id,x,depth,yaw]) => {
+          const product = products.find(item => item.id === id);
+          return product ? [{product,x,z:6-depth,yaw}] : [];
+        });
+        lightRetailDisplays(fixtures.map(({x,z})=>[x,z]), true);
+        fixtures.forEach(({product,x,z,yaw}) => buildProductFixture(product,x,1.49,z,yaw,1));
+        document.body.dataset.showroomModel = 'true';
+        finish();
+        return;
+      }
       const displayCoordinates = brandId === 'faithfully-faded'
         ? boutiqueDisplays
         : displayProducts.map((_item, index) => {
