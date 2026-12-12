@@ -109,9 +109,9 @@
         card.append(image);
       }
       card.append(anchor(product.name, storeDestination(product.url, product.id)));
-      if (product.availability === 'pre-order') {
+      if (product.availability === 'pre-order' || product.availability === 'preview') {
         const status = document.createElement('small');
-        status.textContent = 'Pre-order';
+        status.textContent = product.availability === 'preview' ? 'Styling preview · Checkout unavailable' : 'Pre-order';
         card.append(status);
       }
       productCards.push({ id: product.id, name: product.name, card, showroom: store.showroom });
@@ -121,21 +121,21 @@
     container.append(section);
   }
 
-  fetch('/assets/showrooms/products.json?v=showroom-colors')
+  fetch('/assets/showrooms/products.json?v=concrete-rose-standard')
     .then(response => {
       if (!response.ok) throw new Error('Showroom catalog unavailable');
       return response.json();
     })
     .then(({ products }) => {
-      const showroomIds = new Set(products.map(product => product.id));
+      const showroomIds = new Map(products.map(product => [product.id, product]));
       for (const item of productCards) {
         if (!item.showroom || !showroomIds.has(item.id)) continue;
         const actions = document.createElement('div');
         actions.className = 'card-actions';
         const destination = new URL(item.showroom, location.href);
         destination.searchParams.set('product', item.id);
-        const showroomLink = anchor('See in 3D', destination);
-        showroomLink.setAttribute('aria-label', 'See ' + item.name + ' in 3D');
+        const showroomLink = anchor(showroomIds.get(item.id).catalogOnly ? 'View in showroom' : 'See in 3D', destination);
+        showroomLink.setAttribute('aria-label', (showroomIds.get(item.id).catalogOnly ? 'View ' + item.name + ' in showroom' : 'See ' + item.name + ' in 3D'));
         const save = document.createElement('button');
         save.type = 'button';
         save.addEventListener('click', () => {

@@ -24,49 +24,144 @@ const ProductCatalog = {
   "showroom": "concrete-rose-showroom.html",
   "color": "#b98577",
   "products": [
-    {
-      "id": "cr-0",
-      "name": "Concrete Rose Dress",
-      "availability": "pre-order",
-      "price": null,
-      "category": "Collection",
-      "img": "assets/showrooms/cr-0.jpg",
-      "url": "https://www.concrete-rose.world/product/concrete-rose-dress",
-      "desc": "See the official store for current sizes, colors, availability, and pricing.",
-      "featured": true
-    },
-    {
-      "id": "cr-1",
-      "name": "Varsity Jacket",
-      "price": null,
-      "category": "Collection",
-      "img": "assets/showrooms/cr-1.jpg",
-      "url": "https://www.concrete-rose.world/product/varsity-jacket",
-      "desc": "See the official store for current sizes, colors, availability, and pricing.",
-      "featured": false
-    },
-    {
-      "id": "cr-2",
-      "name": "Varsity Jacket & Skirt Set",
-      "price": null,
-      "category": "Collection",
-      "img": "assets/showrooms/cr-2.jpg",
-      "url": "https://www.concrete-rose.world/product/varsity-jacket-skirt-set",
-      "desc": "See the official store for current sizes, colors, availability, and pricing.",
-      "featured": false
-    },
-    {
-      "id": "cr-3",
-      "name": "Varsity Complete Look",
-      "availability": "pre-order",
-      "price": null,
-      "category": "Collection",
-      "img": "assets/showrooms/cr-3.jpg",
-      "url": "https://www.concrete-rose.world/product/varsity-complete-look",
-      "desc": "See the official store for current sizes, colors, availability, and pricing.",
-      "featured": false
-    }
-  ]
+  {
+    "id": "cr-1",
+    "name": "Varsity Jacket",
+    "price": null,
+    "category": "Outerwear",
+    "img": "assets/showrooms/cr-1.jpg",
+    "url": "https://www.concrete-rose.world/product/varsity-jacket",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-varsity-skirt",
+    "name": "Varsity Skirt",
+    "price": null,
+    "category": "Outerwear",
+    "img": "https://www.concrete-rose.world/images/CR_Skirt.png",
+    "url": "https://www.concrete-rose.world/product/varsity-skirt",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-2",
+    "name": "Varsity Jacket & Skirt Set",
+    "price": null,
+    "category": "Outerwear",
+    "img": "assets/showrooms/cr-2.jpg",
+    "url": "https://www.concrete-rose.world/product/varsity-jacket-skirt-set",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-0",
+    "name": "Concrete Rose Dress",
+    "availability": "pre-order",
+    "price": null,
+    "category": "Dresses",
+    "img": "assets/showrooms/cr-0.jpg",
+    "url": "https://www.concrete-rose.world/product/concrete-rose-dress",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-steel-bloom-corset-dress",
+    "name": "Steel Bloom Corset Dress",
+    "availability": "pre-order",
+    "price": null,
+    "category": "Dresses",
+    "img": "https://www.concrete-rose.world/images/black-corset-dress.png",
+    "url": "https://www.concrete-rose.world/product/steel-bloom-corset-dress",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-two-tone-trench-coat",
+    "name": "Two-Tone Trench Coat",
+    "availability": "pre-order",
+    "price": null,
+    "category": "Outerwear",
+    "img": "https://www.concrete-rose.world/images/two-tone-trench.png",
+    "url": "https://www.concrete-rose.world/product/two-tone-trench-coat",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-garden-district-corset-dress",
+    "name": "Garden District Corset Dress",
+    "availability": "pre-order",
+    "price": null,
+    "category": "Dresses",
+    "img": "https://www.concrete-rose.world/images/sage-corset-dress.png",
+    "url": "https://www.concrete-rose.world/product/garden-district-corset-dress",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-convertible-belt-clutch",
+    "name": "Convertible Belt Clutch",
+    "availability": "pre-order",
+    "price": null,
+    "category": "Accessories",
+    "img": "https://www.concrete-rose.world/images/clutch.png",
+    "url": "https://www.concrete-rose.world/product/convertible-belt-clutch",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-petal-lace-hoodie-dress",
+    "name": "Petal Lace Hoodie Dress",
+    "availability": "pre-order",
+    "price": null,
+    "category": "Dresses",
+    "img": "https://www.concrete-rose.world/images/lace-hoodie-dress.png",
+    "url": "https://www.concrete-rose.world/product/petal-lace-hoodie-dress",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-cloud-nine-loungewear-set",
+    "name": "Cloud Nine Loungewear Set",
+    "availability": "pre-order",
+    "price": null,
+    "category": "Loungewear",
+    "img": "https://www.concrete-rose.world/images/loungewear-set.png",
+    "url": "https://www.concrete-rose.world/product/cloud-nine-loungewear-set",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-rose-top-handle-bag",
+    "name": "Rose Top-Handle Bag",
+    "availability": "pre-order",
+    "price": null,
+    "category": "Accessories",
+    "img": "https://www.concrete-rose.world/images/rose-top-handle-bag.png",
+    "url": "https://www.concrete-rose.world/product/rose-top-handle-bag",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-rose-petal-mini-clutch",
+    "name": "Rose Petal Mini Clutch",
+    "availability": "pre-order",
+    "price": null,
+    "category": "Accessories",
+    "img": "https://www.concrete-rose.world/images/rose-petal-clutch.png",
+    "url": "https://www.concrete-rose.world/product/rose-petal-mini-clutch",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-cream-wool-belted-coat",
+    "name": "Cream Wool Belted Coat",
+    "availability": "pre-order",
+    "price": null,
+    "category": "Outerwear",
+    "img": "https://www.concrete-rose.world/images/cream-wool-coat.png",
+    "url": "https://www.concrete-rose.world/product/cream-wool-belted-coat",
+    "desc": "See the official store for current sizes, colors, availability, and pricing."
+  },
+  {
+    "id": "cr-3",
+    "name": "Varsity Complete Look",
+    "availability": "preview",
+    "price": null,
+    "category": "Outerwear",
+    "img": "assets/showrooms/cr-3.jpg",
+    "url": "https://www.concrete-rose.world/product/varsity-complete-look",
+    "desc": "Styling preview. Checkout is unavailable."
+  }
+]
 },
 
     // ═══════════════════════════════════════════════════

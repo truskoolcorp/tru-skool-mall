@@ -40,6 +40,7 @@
   let leaving = false;
   let ready = false;
   let products = [];
+  let displayProducts = [];
   let priorFocus;
   document.documentElement.style.setProperty('--accent', brand.accent);
   document.getElementById('brand-name').textContent = brand.name;
@@ -319,7 +320,7 @@
     box(0, counterHeight / 2, -4.8, 2, counterHeight, .7, '#353132').setAttribute('material', cabinet);
     box(0, counterHeight + .03, -4.8, 2.1, .06, .8, brand.accent, .35).setAttribute('material', countertop);
     // Side bays are separate from the open aisle. Product images retain aspect ratio.
-    products.forEach((product, i) => {
+    displayProducts.forEach((product, i) => {
       const x = i % 2 ? 3.8 : -3.8;
       const z = i < 2 ? -1.4 : -4.4;
       box(x, .045, z, 1.45, .09, 1.15, '#1f1b1b');
@@ -329,7 +330,7 @@
       const yaw = x > 0 ? -28 : 28;
       buildProductFixture(product, x, 1.70, z, yaw, 1.65);
     });
-    lightRetailDisplays(products.map((_item, index) => [index % 2 ? 3.8 : -3.8, index < 2 ? -1.4 : -4.4]), false);
+    lightRetailDisplays(displayProducts.map((_item, index) => [index % 2 ? 3.8 : -3.8, index < 2 ? -1.4 : -4.4]), false);
     finish();
   }
   function finish() {
@@ -463,8 +464,8 @@
       }
       modeled = true;
       box(0, -.10, 7.3, 5.6, .2, 2.8, brand.floor || '#34252b');
-      lightRetailDisplays(products.map((_item, index) => [(index % 2 ? 1 : -1) * 2.05, index < 2 ? 3.9 : .75]), true);
-      products.forEach((product, i) => {
+      lightRetailDisplays(displayProducts.map((_item, index) => [(index % 2 ? 1 : -1) * 2.05, index < 2 ? 3.9 : .75]), true);
+      displayProducts.forEach((product, i) => {
         const side = i % 2 ? 1 : -1;
         const z = i < 2 ? 3.9 : .75;
         buildProductFixture(product, side * 2.05, 1.49, z, -side * 42, 1);
@@ -478,18 +479,19 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json?v=showroom-colors').then(r => {
+  fetch('assets/showrooms/products.json?v=concrete-rose-standard').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {
     products = data.products.filter(p => p.brand === brandId);
+    displayProducts = products.filter(product => !product.catalogOnly);
     products.forEach(product => {
       const card = document.createElement('article');
       card.id = 'product-' + product.id;
       const image = document.createElement('img');
       image.src = product.image; image.alt = product.name; image.width = 300; image.height = 300;
       const name = document.createElement('h3'); name.textContent = product.name;
-      const link = document.createElement('a'); link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || 'View product in store';
+      const link = document.createElement('a'); link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || (product.availability === 'preview' ? 'View styling details' : 'View product in store');
       link.dataset.productAction = '';
       card.append(image, name);
       if (product.id === 'ff-0') {
@@ -509,7 +511,8 @@
       }
       card.append(link);
       const relatedLooks = {
-        'cr-1': [['cr-2', 'See the jacket and skirt set'], ['cr-3', 'See the complete look with boots']],
+        'cr-1': [['cr-varsity-skirt', 'See the matching skirt'], ['cr-2', 'See the jacket and skirt set'], ['cr-3', 'See the complete look with boots']],
+        'cr-varsity-skirt': [['cr-1', 'See the matching jacket'], ['cr-2', 'See the jacket and skirt set']],
         'cr-2': [['cr-3', 'See the complete look with boots']],
         'cr-3': [['cr-1', 'See the jacket on its own'], ['cr-2', 'See the jacket and skirt set']],
       };
@@ -557,9 +560,9 @@
         tryOn.textContent = label;
         card.append(tryOn);
       }
-      if (product.availability === 'pre-order') {
+      if (product.availability === 'pre-order' || product.availability === 'preview') {
         const label = document.createElement('strong');
-        label.textContent = 'Pre-order';
+        label.textContent = product.availability === 'preview' ? 'Styling preview · Checkout unavailable' : 'Pre-order';
         card.append(label);
       }
       const save = document.createElement('button');
