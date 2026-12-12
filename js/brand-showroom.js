@@ -29,7 +29,7 @@
     { x: 0, z: -4.8, w: 2, d: .7 },
   ];
   const modelPath = {
-    'faithfully-faded': 'assets/showrooms/faithfully-faded-reference-boutique.glb',
+    'faithfully-faded': 'assets/showrooms/faithfully-faded-showroom-wings.glb',
     hoe: 'assets/showrooms/hoe-interior.glb',
   }[brandId];
   const modeledObstacles = [-1, 1].flatMap(side => [
@@ -48,7 +48,7 @@
       { x: side * 3.78, z: -.25, w: 2.43, d: 1.27 },
       { x: side * 3.40, z: -2.59, w: 3.05, d: .45 },
     ]),
-    { x: 0, z: -2.31, w: 3.26, d: .66 },
+    { x: 0, z: -1.85, w: 3.44, d: 1.28 },
   );
   let modeled = false;
   let leaving = false;
@@ -172,6 +172,7 @@
     if (length < .01) return;
     const steps = Math.max(1, Math.ceil(Math.abs(distance) / .06));
     const p = rig.object3D.position;
+    const startingZ = p.z;
     for (let i = 0; i < steps; i++) {
       const x = p.x + v.x / length * distance / steps;
       const z = p.z + v.z / length * distance / steps;
@@ -183,6 +184,7 @@
       }
       if (canWalk(p.x, z)) p.z = z;
     }
+    if (brandId === 'faithfully-faded' && (startingZ <= 6 || p.z <= 6)) status.hidden = true;
   }
   function reset() {
     rig.object3D.position.set(0, 0, 7.5);
@@ -222,13 +224,23 @@
     const contacts = [];
     // A restrained base fill preserves fabric and skin colors. The local
     // spots provide the stronger light that real retail fixtures would cast.
-    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', .68));
-    const fill = new THREE.DirectionalLight('#fff7ee', .29);
+    const boutique = brandId === 'faithfully-faded' && modeledRoom;
+    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', boutique ? .44 : .68));
+    if (boutique) {
+      for (const side of [-1, 1]) {
+        const cove = new THREE.PointLight('#ee75b1', 6.4, 5.3, 2);
+        cove.position.set(side * 3.4, 2.67, -2.45);
+        const fabricFill = new THREE.PointLight('#ffd6ae', 3.4, 4.3, 2);
+        fabricFill.position.set(side * 3.75, 2.52, -.80);
+        group.add(cove, fabricFill);
+      }
+    }
+    const fill = new THREE.DirectionalLight('#fff7ee', boutique ? .14 : .29);
     fill.position.set(1, 5, 6);
     group.add(fill);
 
     for (const [x, z] of displays) {
-      const spot = new THREE.SpotLight('#fff5ea', 6.1, 5.6, Math.PI / 6, .88, 2);
+      const spot = new THREE.SpotLight('#fff5ea', boutique ? 3.8 : 6.1, 5.6, Math.PI / 6, .88, 2);
       spot.position.set(x * .74, 3.63, z + .55);
       spot.target.position.set(x, 1.17, z);
       group.add(spot, spot.target);
@@ -486,6 +498,79 @@
     status.textContent = brand.collections ? 'Walk through the doorway. Tap a display to explore the collection.' : 'Tap a display to view the product. Walk out through the entrance to return to the Mall.';
     document.body.dataset.ready = 'true';
   }
+  function butterflyWallTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#b980aa';
+    context.fillRect(0, 0, 512, 512);
+    for (const [x, y, angle, scale] of [[121,116,-.27,1],[368,366,.27,1.08],[333,81,.55,.49],[89,390,-.52,.62]]) {
+      context.save();
+      context.translate(x,y);
+      context.rotate(angle);
+      context.scale(scale,scale);
+      for (const side of [-1,1]) {
+        context.save();
+        context.scale(side,1);
+        context.beginPath();
+        context.moveTo(2,12);
+        context.bezierCurveTo(23,-69,96,-88,101,-59);
+        context.bezierCurveTo(105,-27,62,7,30,18);
+        context.bezierCurveTo(92,9,83,58,50,59);
+        context.bezierCurveTo(30,61,17,45,2,12);
+        context.fillStyle = '#805169';
+        context.fill();
+        context.strokeStyle = '#694254';
+        context.lineWidth = 2;
+        context.stroke();
+        for (const [ex,ey] of [[87,-56],[71,-26],[49,-10],[67,34],[43,51]]) {
+          context.beginPath();
+          context.moveTo(3,13);
+          context.quadraticCurveTo(ex*.49,ey*.76,ex,ey);
+          context.stroke();
+        }
+        context.restore();
+      }
+      context.restore();
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 4;
+    return texture;
+  }
+
+  function stockFaithfullyFadedWings() {
+    const shirtPositions = [-1, 1].flatMap(side => Array.from({ length: 5 }, (_, i) => {
+      const t = i / 4;
+      return [side * (2.12 + t * 2.40), 1.36, -(2.51 - .17 * Math.sin(Math.PI * t)), side * (18 - i * 7)];
+    }));
+    const capPositions = [-1, 1].flatMap(side => [
+      [side * 5.27, 1.13, -1.74, side * 16],
+      [side * 4.87, 1.69, -2.56, side * 16],
+    ]);
+    for (const [id, positions, size] of [['ff-2', shirtPositions, .83], ['ff-3', capPositions, .80]]) {
+      const product = products.find(item => item.id === id);
+      const source = product && garmentSource(product);
+      if (!source) continue;
+      const template = entity('a-entity', { visible: false });
+      template.addEventListener('model-error', () => template.remove(), { once: true });
+      template.addEventListener('model-loaded', () => {
+        const garment = template.getObject3D('mesh');
+        if (garment) for (const [x,y,z,angle] of positions) {
+          const rackItem = entity('a-entity', {
+            class: 'product-display', 'data-product': id,
+            position: `${x} ${y} ${z}`, rotation: `0 ${angle} 0`, scale: `${size} ${size} ${size}`,
+          });
+          rackItem.setObject3D('mesh', garment.clone());
+          rackItem.addEventListener('click', () => openCollection(id));
+        }
+        template.remove();
+      }, { once: true });
+      template.setAttribute('gltf-model', 'url(' + source + ')');
+    }
+  }
+
   function textureInterior(root) {
     // Metre-based box projection keeps material detail consistent across the exported fixtures.
     const finishes = {
@@ -495,6 +580,7 @@
       'Satin flooring': ['wood', 1.8, .38],
       'Fixture shadow': ['wood', 1.25, .24],
       'Display surface': ['stone', 1.4, .26],
+      'Matte showroom limestone': ['stone', 2.2, .14],
       'Brushed fixture trim': ['metal', .6, .15],
     };
     const textures = {};
@@ -511,6 +597,7 @@
     }
     const assets = 'assets/showrooms/materials/';
     const shared = 'assets/textures/';
+    const wallpaper = brandId === 'faithfully-faded' ? butterflyWallTexture() : null;
     root.updateMatrixWorld(true);
     const inverseRoot = root.matrixWorld.clone().invert();
     root.traverse(mesh => {
@@ -525,8 +612,9 @@
       if (surface === 'stone') {
         material.map = map(shared + 'Marble020_1K-PNG_Color.png', true);
         material.normalMap = map(shared + 'Marble020_1K-PNG_NormalGL.png');
-        material.roughnessMap = map(shared + 'Marble020_1K-PNG_Roughness.png');
-        material.roughness = .89;
+        material.roughnessMap = material.name === 'Matte showroom limestone'
+          ? null : map(shared + 'Marble020_1K-PNG_Roughness.png');
+        material.roughness = mesh.material.name === 'Matte showroom limestone' ? 1 : .89;
       } else if (surface === 'metal') {
         material.bumpMap = map(shared + 'metal.jpg');
         material.bumpScale = .002;
@@ -536,6 +624,7 @@
         material.roughnessMap = map(assets + surface + '-rough.jpg');
         material.roughness = .96;
       }
+      if (wallpaper && material.name === 'Wall plaster') material.map = wallpaper;
       material.normalScale.set(relief, relief);
       const geometry = mesh.geometry.clone();
       mesh.geometry = geometry;
@@ -590,7 +679,7 @@
                 : new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: .10, roughness: .88 })
             );
             sign.name = brand.name + ' feature-wall sign';
-            sign.position.set(0, isHoe ? 2.26 : 1.99, isHoe ? -7.74 : -7.91);
+            sign.position.set(0, isHoe ? 2.26 : 1.99, isHoe ? -7.74 : -7.125);
             interior.add(sign);
             if (lettering) lettering.visible = false;
             if (tagline) tagline.visible = false;
@@ -611,6 +700,7 @@
         const display = displayCoordinates[i];
         if (display) buildProductFixture(product, display.x, 1.49, display.z, display.yaw, 1);
       });
+      if (brandId === 'faithfully-faded') stockFaithfullyFadedWings();
       document.body.dataset.showroomModel = 'true';
       finish();
     }, { once: true });

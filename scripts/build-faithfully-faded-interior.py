@@ -18,11 +18,12 @@ def material(name, color, roughness=.6, metallic=0, glow=0):
     shader.inputs['Emission Strength'].default_value = glow
     return mat
 
-plaster = material('Wall plaster', (.19, .042, .093), .92)
+plaster = material('Wall plaster', (.19, .048, .11), .92)
 ceiling = material('Ceiling', (.04, .023, .034), .86)
-stone = material('Display surface', (.66, .52, .48), .76)
-oxblood = material('Oxblood lacquer', (.19, .035, .075), .48)
-velvet = material('Plum upholstery', (.16, .025, .09), .92)
+stone = material('Display surface', (.47, .39, .35), .88)
+floor = material('Matte showroom limestone', (.45,.40,.35), .96)
+oxblood = material('Oxblood lacquer', (.145, .023, .068), .48)
+velvet = material('Plum upholstery', (.092, .014, .062), .92)
 stitch = material('Upholstery piping', (.24, .052, .13), .92)
 brass = material('Brushed fixture trim', (.42, .25, .12), .35, .72)
 charcoal = material('Smoked timber', (.055, .029, .039), .75)
@@ -75,7 +76,7 @@ def extrusion(name, profile, front, depth, mat):
     obj.select_set(False)
     obj.data.materials.append(mat)
 
-block('Continuous stone floor from the threshold',0,5.3,-.08,12.45,10.6,.16,stone,.01)
+block('Continuous stone floor from the threshold',0,5.3,-.08,12.45,10.6,.16,floor,.01)
 block('Dark ceiling',0,5.3,4.24,12.55,10.7,.20,ceiling)
 block('Plaster rear shell',0,10.53,2.1,12.45,.16,4.2,plaster)
 for side in (-1,1):
@@ -168,18 +169,18 @@ for side in (-1,1):
         for z in (.54,1.10,1.66,2.22,2.72):
             block('Stone accessory shelf',cx,y-.31,z,.64,.29,.041,stone,.01)
             block('Warm case light',cx,y-.40,z-.029,.61,.022,.015,warm,.004)
-    tube('Curved brass wing rail',[(side*(1.9+i*.12),8.65-.22*math.sin(i*math.pi/25),1.82) for i in range(26)],.026,brass)
+    tube('Curved brass wing rail',[(side*(1.9+i*.12),8.65-.22*math.sin(i*math.pi/25),1.92) for i in range(26)],.026,brass)
     for x in (2.03,4.76):
-        tube('Retail rail upright',[(side*x,8.59,.04),(side*x,8.59,1.82)],.022,brass)
+        tube('Retail rail upright',[(side*x,8.59,.04),(side*x,8.59,1.92)],.022,brass)
 
 # The canopy sweeps forward above the projecting butterfly wall and back over both wings.
 def soffit(x):
-    prominence=math.exp(-(x/1.94)**4)
-    return (8.80-.80*prominence,3.54+.53*prominence)
+    prominence=math.exp(-(x/2.50)**4)
+    return (8.82-1.70*prominence,3.29+.58*prominence)
 sample=[-6.07+12.14*i/120 for i in range(121)]
 ribbon('Sculpted continuous canopy fascia', [((x,y,z),(x,y,4.17)) for x in sample for y,z in [soffit(x)]], oxblood)
-ribbon('Sculpted canopy underside', [((x,y,z),(x,y+.45,z)) for x in sample for y,z in [soffit(x)]], oxblood)
-tube('Continuous pink canopy reveal',[(x,y-.025,z+.06) for x in sample for y,z in [soffit(x)]],.027,pink)
+ribbon('Sculpted canopy underside', [((x,y,z),(x,y+.92,z)) for x in sample for y,z in [soffit(x)]], oxblood)
+tube('Continuous pink canopy reveal',[(x,y-.025,z+.12) for x in sample for y,z in [soffit(x)]],.027,pink)
 for side in (-1,1):
     for x in (1.45,3.60,5.55):
         tube('Dark curved ceiling rib',[(side*(x-.13*math.sin(i*math.pi/36)),.26+i*.267,4.11-.08*math.sin(i*math.pi/36)) for i in range(37)],.037,charcoal)
@@ -188,10 +189,10 @@ def rounded_panel(half,bottom,top,r):
     corners=((half-r,top-r,0),( -half+r,top-r,90),(-half+r,bottom+r,180),(half-r,bottom+r,270))
     return [(cx+r*math.cos(math.radians(angle+i*90/16)),cz+r*math.sin(math.radians(angle+i*90/16))) for cx,cz,angle in corners for i in range(17)]
 
-profile=rounded_panel(1.48,.10,3.55,.43)
-extrusion('Sculpted butterfly feature wall',rounded_panel(1.63,.02,3.68,.46),7.99,.64,oxblood)
-extrusion('Dark butterfly feature inset',profile,7.965,.04,charcoal)
-tube('Pink butterfly wall perimeter',[(x,7.942,z) for x,z in profile+[profile[0]]],.027,pink)
+profile=rounded_panel(1.54,.10,3.49,.47)
+extrusion('Sculpted butterfly feature wall',rounded_panel(1.72,.02,3.63,.52),7.21,1.28,oxblood)
+extrusion('Dark butterfly feature inset',profile,7.18,.04,charcoal)
+tube('Pink butterfly wall perimeter',[(x,7.158,z) for x,z in profile+[profile[0]]],.027,pink)
 
 # Bend the back corners into the side walls with a continuous curved surface.
 for side in (-1, 1):
@@ -210,4 +211,15 @@ for side in (-1, 1):
     wall.data.materials.append(plaster)
     tube('Continuous curved rear cove',[(x*.995,y-.035,3.91) for x,y in bend],.023,pink)
 
-bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-reference-boutique.glb'), export_format='GLB')
+# Moulded ceiling coffers carry the canopy's curves into both wings.
+for side in (-1,1):
+    for center_y in (2.05,4.52,6.99,9.33):
+        for inset in (0,.075):
+            points=[]
+            for n in range(73):
+                a=math.tau*n/72
+                x=side*(3.52+(2.18-inset)*math.copysign(abs(math.cos(a))**.45,math.cos(a)))
+                y=center_y+(1.10-inset)*math.copysign(abs(math.sin(a))**.45,math.sin(a))
+                points.append((x,y,4.103-.035*math.cos(a)**2))
+            tube('Curved ceiling coffer trim',points,.021 if inset else .026,charcoal)
+bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-showroom-wings.glb'), export_format='GLB')
