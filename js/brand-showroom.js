@@ -238,7 +238,16 @@
   }
 
   const corsetVersions = [["cr-0","Cream","cream"],["cr-steel-bloom-corset-dress","Black","black"],["cr-garden-district-corset-dress","Sage","sage"],["cr-corset-blue","Blue","blue"],["cr-corset-maroon","Maroon","maroon"],["cr-corset-copper","Copper","copper"]];
+  const garmentVersions = [
+    { label: 'Corset dress versions', options: corsetVersions },
+    { label: 'Varsity jacket colors', options: [['cr-1', 'Burgundy'], ['cr-varsity-jacket-white', 'White']] },
+    { label: 'Varsity skirt colors', options: [['cr-varsity-skirt', 'Burgundy'], ['cr-varsity-skirt-white', 'White']] },
+    { label: 'Varsity set colors', options: [['cr-2', 'Burgundy'], ['cr-4-white-varsity', 'White']] },
+  ];
   const garmentModels = {
+    'cr-varsity-jacket-white': 'jacket-white',
+    'cr-varsity-skirt-white': 'skirt-white',
+    'cr-4-white-varsity': 'set-white',
     'cr-0': 'corset-cream',
     'cr-steel-bloom-corset-dress': 'corset-black',
     'cr-garden-district-corset-dress': 'corset-sage',
@@ -326,12 +335,13 @@
         class: 'product-display', 'data-product': product.id,
       }, display);
       if (product.id === 'cr-0') garment.dataset.corsetFixture = '';
+      if (garmentVersions.some(({ options }) => options[0][0] === product.id)) garment.dataset.variantFixture = product.id;
       garment.addEventListener('click', () => openCollection(garment.dataset.product));
       const fallback = entity('a-image', {
         src: product.image, position: '0 .02 0', width: .75, height: .75, visible: false,
         class: 'product-display', 'data-product': product.id, material: 'shader:flat',
       }, display);
-      if (product.id === 'cr-0') fallback.dataset.corsetFixtureFallback = '';
+      if (garment.dataset.variantFixture) fallback.dataset.variantFallback = product.id;
       fallback.addEventListener('click', () => openCollection(fallback.dataset.product));
       garment.addEventListener('model-loaded', () => fallback.setAttribute('visible', false));
       garment.addEventListener('model-error', () => fallback.setAttribute('visible', true));
@@ -578,7 +588,7 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json?v=white-varsity-detail').then(r => {
+  fetch('assets/showrooms/products.json?v=varsity-color-models').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {
@@ -594,12 +604,13 @@
       if (product.url) link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || (product.availability === 'preview' ? 'View styling details' : 'View product in store');
       link.dataset.productAction = '';
       card.append(image, name);
-      if (brandId === 'concrete-rose' && corsetVersions.some(([id]) => id === product.id)) {
+      const versionGroup = brandId === 'concrete-rose' && garmentVersions.find(({ options }) => options.some(([id]) => id === product.id));
+      if (versionGroup) {
         const versions = document.createElement('div');
         versions.setAttribute('role', 'group');
-        versions.setAttribute('aria-label', 'Corset dress versions');
+        versions.setAttribute('aria-label', versionGroup.label);
         versions.style.cssText = 'display:flex;flex-wrap:wrap;gap:.45rem';
-        for (const [id, color] of corsetVersions) {
+        for (const [id, color] of versionGroup.options) {
           if (!products.some(candidate => candidate.id === id)) continue;
           const option = document.createElement('button');
           option.type = 'button';
@@ -610,8 +621,9 @@
             if (id === product.id) return;
             const wasViewing = card.querySelector('[data-garment-viewer][aria-expanded="true"]');
             const replacement = products.find(candidate => candidate.id === id);
-            const fixture = scene.querySelector('[data-corset-fixture]');
-            const fallback = scene.querySelector('[data-corset-fixture-fallback]');
+            const fixtureId = versionGroup.options[0][0];
+            const fixture = scene.querySelector('[data-variant-fixture="' + fixtureId + '"]');
+            const fallback = scene.querySelector('[data-variant-fallback="' + fixtureId + '"]');
             if (fixture && replacement) {
               fixture.dataset.product = id;
               fixture.setAttribute('gltf-model', 'url(' + garmentSource(replacement) + ')');
@@ -651,7 +663,11 @@
         link.textContent = 'Choose your size in store';
       }
       if (product.url) card.append(link);
-      else if (product.availability === 'design-preview') {
+      else if (product.availability === 'set-preview') {
+        const status = document.createElement('p');
+        status.textContent = 'Available as part of the White set pre-order.';
+        card.append(status);
+      } else if (product.availability === 'design-preview') {
         const status = document.createElement('p');
         status.textContent = 'Design preview · No orders yet';
         card.append(status);
@@ -659,8 +675,10 @@
       const relatedLooks = {
         'cr-1': [['cr-varsity-skirt', 'See the matching skirt'], ['cr-2', 'See the jacket and skirt set'], ['cr-3', 'See the complete look with boots']],
         'cr-varsity-skirt': [['cr-1', 'See the matching jacket'], ['cr-2', 'See the jacket and skirt set']],
-        'cr-2': [['cr-4-white-varsity', 'See White · Pre-order'], ['cr-3', 'See the complete look with boots']],
-        'cr-4-white-varsity': [['cr-2', 'See Burgundy']],
+        'cr-2': [['cr-3', 'See the complete look with boots']],
+        'cr-4-white-varsity': [['cr-varsity-jacket-white', 'Inspect the White jacket'], ['cr-varsity-skirt-white', 'Inspect the White skirt']],
+        'cr-varsity-jacket-white': [['cr-4-white-varsity', 'View the White set pre-order']],
+        'cr-varsity-skirt-white': [['cr-4-white-varsity', 'View the White set pre-order']],
         'cr-3': [['cr-1', 'See the jacket on its own'], ['cr-2', 'See the jacket and skirt set']],
       };
       for (const [id, label] of relatedLooks[product.id] || []) {

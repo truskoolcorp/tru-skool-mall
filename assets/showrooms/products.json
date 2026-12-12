@@ -338,6 +338,22 @@
       "availability": "pre-order",
       "catalogOnly": true,
       "linkLabel": "Pre-order in store"
+    },
+    {
+      "brand": "concrete-rose",
+      "id": "cr-varsity-jacket-white",
+      "name": "Varsity Jacket — White",
+      "image": "assets/showrooms/varsity-white-preorder.webp",
+      "catalogOnly": true,
+      "availability": "set-preview"
+    },
+    {
+      "brand": "concrete-rose",
+      "id": "cr-varsity-skirt-white",
+      "name": "Varsity Skirt — White",
+      "image": "assets/showrooms/varsity-white-preorder.webp",
+      "catalogOnly": true,
+      "availability": "set-preview"
     }
   ]
 }
