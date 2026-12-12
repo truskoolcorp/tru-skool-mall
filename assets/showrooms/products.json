@@ -188,8 +188,8 @@
       "id": "cr-0",
       "name": "Concrete Rose Dress",
       "url": "https://www.concrete-rose.world/product/concrete-rose-dress",
-      "source": "https://www.concrete-rose.world/images/cream-corset-dress.png",
-      "image": "assets/showrooms/cr-0.jpg",
+      "source": "https://www.concrete-rose.world/images/cream-corset-front-back.jpg",
+      "image": "assets/showrooms/cr-cream-front-back.jpg",
       "availability": "pre-order",
       "category": "Dresses"
     },

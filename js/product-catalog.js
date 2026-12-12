@@ -57,7 +57,7 @@ const ProductCatalog = {
     "availability": "pre-order",
     "price": null,
     "category": "Dresses",
-    "img": "assets/showrooms/cr-0.jpg",
+    "img": "assets/showrooms/cr-cream-front-back.jpg",
     "url": "https://www.concrete-rose.world/product/concrete-rose-dress",
     "desc": "See the official store for current sizes, colors, availability, and pricing."
   },
