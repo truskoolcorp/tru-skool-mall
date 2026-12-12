@@ -76,29 +76,62 @@ def extrusion(name, profile, front, depth, mat):
     obj.select_set(False)
     obj.data.materials.append(mat)
 
-block('Continuous stone floor from the threshold',0,5.3,-.08,12.45,10.6,.16,floor,.01)
-block('Dark ceiling',0,5.3,4.24,12.55,10.7,.20,ceiling)
-block('Plaster rear shell',0,10.53,2.1,12.45,.16,4.2,plaster)
+# The plan expands from a shallow entry into two rounded merchandising wings.
+profile_width=[(0,2.65),(1.15,3.55),(3.10,5.87),(5.15,7.53),(7.60,8.48),(9.85,8.05),(11.45,7.18),(12.4,5.76)]
+def half_width(y):
+    for (a,x0),(b,x1) in zip(profile_width,profile_width[1:]):
+        if a<=y<=b:
+            t=(y-a)/(b-a)
+            t=t*t*(3-2*t)
+            return x0+(x1-x0)*t
+    return profile_width[-1][1]
+
+wing=[(half_width(12.4*i/124),12.4*i/124) for i in range(125)]
+back_wall=[(5.76*math.cos(math.pi*i/80),12.4+.86*math.sin(math.pi*i/80)) for i in range(81)]
+outline=wing+back_wall[1:]+[(-x,y) for x,y in reversed(wing[:-1])]
+
+def shell_surface(name,z,material):
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata([(x,y,z) for x,y in outline],[],[tuple(range(len(outline)))])
+    mesh.update()
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    mesh.materials.append(material)
+    solid=obj.modifiers.new('Structural thickness','SOLIDIFY')
+    solid.thickness=.18
+
+shell_surface('Flared limestone floor',0,floor)
+shell_surface('Curved plan ceiling',4.24,ceiling)
+wall_mesh=bpy.data.meshes.new('Continuous flared shell')
+wall_mesh.from_pydata([(x,y,z) for x,y in outline for z in (0,4.24)],[],
+                     [(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(outline)-1)])
+wall_mesh.update()
+wall=bpy.data.objects.new('Continuous curved shopping wings',wall_mesh)
+bpy.context.collection.objects.link(wall)
+wall_mesh.materials.append(plaster)
+for face in wall_mesh.polygons:
+    face.use_smooth=True
+edge=wall.modifiers.new('Wall thickness','SOLIDIFY')
+edge.thickness=.19
+edge.offset=0
 for side in (-1,1):
-    block('Plaster side shell',side*6.19,5.25,2.1,.17,10.5,4.2,plaster)
-    block('Entry wing',side*3.79,.0,2.1,4.92,.16,4.2,plaster)
+    block('Entry return',side*2.,0,2.11,1.35,.17,4.22,oxblood)
     block('Rounded doorway jamb',side*1.35,-.10,1.36,.16,.27,2.72,oxblood,.055)
-    block('Recessed skirting',side*6.05,4.9,.09,.07,9.5,.18,charcoal)
-    # Continuous side merchandising rather than six isolated empty frames.
-    block('Continuous side cabinet',side*5.63,4.8,.39,.59,6.52,.68,charcoal,.065)
-    block('Satin stone side cabinet top',side*5.63,4.8,.75,.66,6.56,.075,stone)
-    for y in (2.2,4.6,7.0):
-        block('Lacquered wall bay',side*5.99,y,1.7,.14,1.94,1.80,oxblood,.09)
-        tube('Brass display rail',[(side*5.57,y-.74,2.08),(side*5.57,y+.74,2.08)],.019,brass)
-        for offset in (-.70,.70):
-            tube('Rail return',[(side*5.57,y+offset,2.08),(side*5.93,y+offset,2.08)],.015,brass)
-    cove = [(side*(5.94-.14*math.sin(math.pi*i/48)), .48+i*8.8/48,3.87) for i in range(49)]
-    tube('Recessed curved ceiling surround',cove,.13,oxblood)
-    tube('Continuous pink cove',[(x-side*.11,y,z-.062) for x,y,z in cove],.020,pink)
-    for y in (1.0,2.5,4.0,5.5,7.0):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=.077,depth=.068,location=(side*2.35,y,4.12))
+    cove = [(side*(x-.13),y,3.95) for x,y in wing[8:]]
+    tube('Continuous curved wall cornice',cove,.125,oxblood)
+    tube('Recessed rose cove',[(x-side*.11,y,z-.078) for x,y,z in cove],.019,pink)
+    tube('Continuous smoked-oak skirting',[(side*(x-.075),y,.096) for x,y in wing],.068,charcoal)
+    # Vertical joinery follows the curve rather than hiding it behind square walls.
+    for y in (3.4,4.6,6.0,7.5,9.0,10.4,11.55):
+        x=half_width(y)-.19
+        angle=math.atan2(-(half_width(y+.04)-half_width(y-.04))*side,.08)
+        seam=block('Smoked oak wall reveal',side*x,y,2.04,.10,.045,3.71,charcoal,.012)
+        seam.rotation_euler.z=angle
+    for y,x in ((1.5,1.65),(3.0,2.5),(5.0,4.6),(6.9,6.7),(8.6,6.85),(10.1,5.85),(11.55,3.7)):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=.077,depth=.068,location=(side*x,y,4.12))
         bpy.context.object.name='Recessed warm spotlight'
         bpy.context.object.data.materials.append(warm)
+tube('Rear curved cove',[(x,y-.13,3.95) for x,y in back_wall],.023,pink)
 block('Entry lintel',0,-.07,3.11,2.85,.25,.78,oxblood,.06)
 
 # A low circular hero display splits the entrance into two browsing paths.
@@ -113,7 +146,7 @@ def round_fixture(name,x,y,z,radius,depth,mat):
     obj.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
     return obj
 
-for x,y in ((-4.35,2.1),(4.3,2.35),(-4.30,4.14),(4.25,4.40)):
+for x,y in ((-3.75,2.65),(3.75,2.65),(-6.48,5.12),(6.48,5.12)):
     round_fixture('Wall-side retail pedestal',x,y,.44,.52,.88,charcoal)
     round_fixture('Wall-side retail pedestal top',x,y,.89,.59,.085,stone)
 
@@ -146,8 +179,8 @@ for side in (-1,1):
     for half in range(2):
         for i in range(3):
             t=(half*3+i)/5
-            x=side*(2.85+1.85*t)
-            y=6.37-.52*math.sin(math.pi*t)
+            x=side*(3.37+2.01*t)
+            y=6.68-.45*math.sin(math.pi*t)
             yaw=side*.37*(t-.5)
             for name,offset,z,w,d,h,mat in (
                 ('Sectional floating plinth',0,.19,.52,.70,.21,charcoal),
@@ -161,7 +194,7 @@ for side in (-1,1):
             if i==1:
                 pillow=block('Champagne throw cushion',x,y+.19,.79,.34,.15,.37,gold,.068)
                 pillow.rotation_euler=(.3,side*.23,yaw)
-    for x,y in ((5.27,8.04),(4.87,8.86)):
+    for x,y in ((7.22,7.42),(6.83,9.04)):
         cx=side*x
         shell=block('Illuminated merchandise case',cx,y,1.55,.77,.35,2.60,oxblood,.06)
         shell.rotation_euler.z=side*-.27
@@ -169,15 +202,15 @@ for side in (-1,1):
         for z in (.54,1.10,1.66,2.22,2.72):
             block('Stone accessory shelf',cx,y-.31,z,.64,.29,.041,stone,.01)
             block('Warm case light',cx,y-.40,z-.029,.61,.022,.015,warm,.004)
-    tube('Curved brass wing rail',[(side*(1.9+i*.12),8.65-.22*math.sin(i*math.pi/25),1.92) for i in range(26)],.026,brass)
-    for x in (2.03,4.76):
-        tube('Retail rail upright',[(side*x,8.59,.04),(side*x,8.59,1.92)],.022,brass)
+    tube('Curved brass wing rail',[(side*(2.36+i*.16),9.10-.30*math.sin(i*math.pi/25),1.92) for i in range(26)],.026,brass)
+    for x in (2.48,6.21):
+        tube('Retail rail upright',[(side*x,9.04,.04),(side*x,9.04,1.92)],.022,brass)
 
 # The canopy sweeps forward above the projecting butterfly wall and back over both wings.
 def soffit(x):
     prominence=math.exp(-(x/2.50)**4)
-    return (8.82-1.70*prominence,3.29+.58*prominence)
-sample=[-6.07+12.14*i/120 for i in range(121)]
+    return (8.69-1.45*prominence,3.29+.58*prominence)
+sample=[-7.75+15.50*i/120 for i in range(121)]
 ribbon('Sculpted continuous canopy fascia', [((x,y,z),(x,y,4.17)) for x in sample for y,z in [soffit(x)]], oxblood)
 ribbon('Sculpted canopy underside', [((x,y,z),(x,y+.92,z)) for x in sample for y,z in [soffit(x)]], oxblood)
 tube('Continuous pink canopy reveal',[(x,y-.025,z+.12) for x in sample for y,z in [soffit(x)]],.027,pink)
@@ -194,32 +227,15 @@ extrusion('Sculpted butterfly feature wall',rounded_panel(1.72,.02,3.63,.52),7.2
 extrusion('Dark butterfly feature inset',profile,7.18,.04,charcoal)
 tube('Pink butterfly wall perimeter',[(x,7.158,z) for x,z in profile+[profile[0]]],.027,pink)
 
-# Bend the back corners into the side walls with a continuous curved surface.
-for side in (-1, 1):
-    bend = [(side*(3.73+2.34*math.sin(i*math.pi/96)), 8.05+2.34*math.cos(i*math.pi/96)) for i in range(49)]
-    vertices = [(x,y,z) for x,y in bend for z in (0,4.14)]
-    faces = [(2*i,2*i+1,2*i+3,2*i+2) for i in range(48)]
-    if side == 1:
-        faces = [tuple(reversed(face)) for face in faces]
-    mesh = bpy.data.meshes.new('Curved plaster')
-    mesh.from_pydata(vertices, [], faces)
-    mesh.update()
-    for face in mesh.polygons:
-        face.use_smooth = True
-    wall = bpy.data.objects.new('Continuous curved rear wall',mesh)
-    bpy.context.collection.objects.link(wall)
-    wall.data.materials.append(plaster)
-    tube('Continuous curved rear cove',[(x*.995,y-.035,3.91) for x,y in bend],.023,pink)
-
 # Moulded ceiling coffers carry the canopy's curves into both wings.
 for side in (-1,1):
-    for center_y in (2.05,4.52,6.99,9.33):
+    for center_y,center_x,span in ((3.8,3.8,1.8),(6.35,4.65,2.38),(8.9,4.75,2.45),(11.35,3.8,1.72)):
         for inset in (0,.075):
             points=[]
             for n in range(73):
                 a=math.tau*n/72
-                x=side*(3.52+(2.18-inset)*math.copysign(abs(math.cos(a))**.45,math.cos(a)))
+                x=side*(center_x+(span-inset)*math.copysign(abs(math.cos(a))**.45,math.cos(a)))
                 y=center_y+(1.10-inset)*math.copysign(abs(math.sin(a))**.45,math.sin(a))
                 points.append((x,y,4.103-.035*math.cos(a)**2))
             tube('Curved ceiling coffer trim',points,.021 if inset else .026,charcoal)
-bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-showroom-wings.glb'), export_format='GLB')
+bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-flared-showroom.glb'), export_format='GLB')

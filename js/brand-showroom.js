@@ -29,7 +29,7 @@
     { x: 0, z: -4.8, w: 2, d: .7 },
   ];
   const modelPath = {
-    'faithfully-faded': 'assets/showrooms/faithfully-faded-showroom-wings.glb',
+    'faithfully-faded': 'assets/showrooms/faithfully-faded-flared-showroom.glb',
     hoe: 'assets/showrooms/hoe-interior.glb',
   }[brandId];
   const modeledObstacles = [-1, 1].flatMap(side => [
@@ -37,16 +37,18 @@
     ...[1.7, 3.9, 6.1].map(y => ({ x: side * 3.49, z: 6 - y, w: .8, d: 1.77 })),
   ]).concat({ x: 0, z: -1.46, w: 4.4, d: .78 });
   const boutiqueDisplays = [
-    { x: -4.35, z: 3.90, yaw: 32, diameter: 1.18 },
-    { x: 4.30, z: 3.65, yaw: -32, diameter: 1.18 },
-    { x: -4.30, z: 1.86, yaw: 28, diameter: 1.18 },
-    { x: 4.25, z: 1.60, yaw: -28, diameter: 1.18 },
+    { x: -3.75, z: 3.35, yaw: 32, diameter: 1.18 },
+    { x: 3.75, z: 3.35, yaw: -32, diameter: 1.18 },
+    { x: -6.48, z: .88, yaw: 32, diameter: 1.18 },
+    { x: 6.48, z: .88, yaw: -32, diameter: 1.18 },
   ];
+  const boutiqueWidth = [[0, 2.65], [1.15, 3.55], [3.10, 5.87], [5.15, 7.53], [7.60, 8.48], [9.85, 8.05], [11.45, 7.18], [12.4, 5.76]];
   const boutiqueObstacles = boutiqueDisplays.map(({ x, z, diameter }) => ({ x, z, w: diameter, d: diameter })).concat(
     ...[-1, 1].map(side => [
-      { x: side * 5.63, z: 1.20, w: .66, d: 6.56 },
-      { x: side * 3.78, z: -.25, w: 2.43, d: 1.27 },
-      { x: side * 3.40, z: -2.59, w: 3.05, d: .45 },
+      { x: side * 4.38, z: -.53, w: 2.56, d: 1.22 },
+      { x: side * 4.35, z: -2.97, w: 3.95, d: .50 },
+      { x: side * 7.22, z: -1.42, w: .83, d: .54 },
+      { x: side * 6.83, z: -3.04, w: .83, d: .54 },
     ]),
     { x: 0, z: -1.85, w: 3.44, d: 1.28 },
   );
@@ -141,15 +143,28 @@
   document.getElementById('close-collection').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => priorFocus?.focus());
 
+  function insideFlaredBoutique(x, z, clearance) {
+    const depth = 6 - z;
+    if (depth < 0 || depth >= 13.26 - clearance) return false;
+    const edgeDepth = Math.max(0, depth - clearance);
+    const interval = boutiqueWidth.findIndex(([end]) => end > edgeDepth);
+    if (interval > 0) {
+      const [a, left] = boutiqueWidth[interval - 1];
+      const [b, right] = boutiqueWidth[interval];
+      const t = (edgeDepth - a) / (b - a);
+      const width = left + (right - left) * t * t * (3 - 2 * t);
+      return Math.abs(x) < width - clearance;
+    }
+    const rearX = (Math.abs(x) + clearance) / 5.76;
+    const rearZ = Math.max(0, depth + clearance - 12.4) / .86;
+    return rearX * rearX + rearZ * rearZ < 1;
+  }
+
   function canWalk(x, z) {
     const r = .28;
     if (modeled) {
       const boutique = brandId === 'faithfully-faded';
-      const cornerX = Math.max(0, Math.abs(x) - 3.73);
-      const cornerZ = Math.max(0, -z - 2.05);
-      const room = boutique
-        ? Math.abs(x) <= 6.10 - r && z >= -4.40 + r && z <= 6 &&
-            (!cornerX || !cornerZ || Math.hypot(cornerX, cornerZ) <= 2.34 - r)
+      const room = boutique ? insideFlaredBoutique(x, z, r)
         : Math.abs(x) <= 3.96 - r && z >= -1.94 + r && z <= 6;
       const foyer = Math.abs(x) <= 1.8 - r && z >= 6 && z <= 8.5 - r;
       if (!room && !foyer) return false;
@@ -229,9 +244,9 @@
     if (boutique) {
       for (const side of [-1, 1]) {
         const cove = new THREE.PointLight('#ee75b1', 6.4, 5.3, 2);
-        cove.position.set(side * 3.4, 2.67, -2.45);
+        cove.position.set(side * 5.3, 2.67, -2.12);
         const fabricFill = new THREE.PointLight('#ffd6ae', 3.4, 4.3, 2);
-        fabricFill.position.set(side * 3.75, 2.52, -.80);
+        fabricFill.position.set(side * 5.8, 2.52, -.80);
         group.add(cove, fabricFill);
       }
     }
@@ -498,58 +513,20 @@
     status.textContent = brand.collections ? 'Walk through the doorway. Tap a display to explore the collection.' : 'Tap a display to view the product. Walk out through the entrance to return to the Mall.';
     document.body.dataset.ready = 'true';
   }
-  function butterflyWallTexture() {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 512;
-    const context = canvas.getContext('2d');
-    context.fillStyle = '#b980aa';
-    context.fillRect(0, 0, 512, 512);
-    for (const [x, y, angle, scale] of [[121,116,-.27,1],[368,366,.27,1.08],[333,81,.55,.49],[89,390,-.52,.62]]) {
-      context.save();
-      context.translate(x,y);
-      context.rotate(angle);
-      context.scale(scale,scale);
-      for (const side of [-1,1]) {
-        context.save();
-        context.scale(side,1);
-        context.beginPath();
-        context.moveTo(2,12);
-        context.bezierCurveTo(23,-69,96,-88,101,-59);
-        context.bezierCurveTo(105,-27,62,7,30,18);
-        context.bezierCurveTo(92,9,83,58,50,59);
-        context.bezierCurveTo(30,61,17,45,2,12);
-        context.fillStyle = '#805169';
-        context.fill();
-        context.strokeStyle = '#694254';
-        context.lineWidth = 2;
-        context.stroke();
-        for (const [ex,ey] of [[87,-56],[71,-26],[49,-10],[67,34],[43,51]]) {
-          context.beginPath();
-          context.moveTo(3,13);
-          context.quadraticCurveTo(ex*.49,ey*.76,ex,ey);
-          context.stroke();
-        }
-        context.restore();
-      }
-      context.restore();
-    }
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.anisotropy = 4;
-    return texture;
-  }
-
   function stockFaithfullyFadedWings() {
     const shirtPositions = [-1, 1].flatMap(side => Array.from({ length: 5 }, (_, i) => {
       const t = i / 4;
-      return [side * (2.12 + t * 2.40), 1.36, -(2.51 - .17 * Math.sin(Math.PI * t)), side * (18 - i * 7)];
+      return [side * (2.65 + t * 3.28), 1.36, -(2.97 - .23 * Math.sin(Math.PI * t)), side * (18 - i * 7)];
     }));
     const capPositions = [-1, 1].flatMap(side => [
-      [side * 5.27, 1.13, -1.74, side * 16],
-      [side * 4.87, 1.69, -2.56, side * 16],
+      [side * 7.22, 1.13, -1.11, side * 16],
+      [side * 6.83, 1.69, -2.73, side * 16],
     ]);
-    for (const [id, positions, size] of [['ff-2', shirtPositions, .83], ['ff-3', capPositions, .80]]) {
+    for (const [id, positions, size] of [
+      ['ff-2', shirtPositions.filter((_item, index) => index % 2 === 0), .83],
+      ['ff-1', shirtPositions.filter((_item, index) => index % 2 !== 0), .91],
+      ['ff-3', capPositions, .80],
+    ]) {
       const product = products.find(item => item.id === id);
       const source = product && garmentSource(product);
       if (!source) continue;
@@ -563,6 +540,14 @@
             position: `${x} ${y} ${z}`, rotation: `0 ${angle} 0`, scale: `${size} ${size} ${size}`,
           });
           rackItem.setObject3D('mesh', garment.clone());
+          if (id !== 'ff-3') {
+            const hanger = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+              new THREE.Vector3(-.14,.55,.01), new THREE.Vector3(0,.63,.01),
+              new THREE.Vector3(.025,.68,.01), new THREE.Vector3(.006,.70,.01),
+              new THREE.Vector3(-.018,.68,.01),
+            ]), new THREE.LineBasicMaterial({ color: '#432c35' }));
+            rackItem.object3D.add(hanger);
+          }
           rackItem.addEventListener('click', () => openCollection(id));
         }
         template.remove();
@@ -597,7 +582,6 @@
     }
     const assets = 'assets/showrooms/materials/';
     const shared = 'assets/textures/';
-    const wallpaper = brandId === 'faithfully-faded' ? butterflyWallTexture() : null;
     root.updateMatrixWorld(true);
     const inverseRoot = root.matrixWorld.clone().invert();
     root.traverse(mesh => {
@@ -624,7 +608,6 @@
         material.roughnessMap = map(assets + surface + '-rough.jpg');
         material.roughness = .96;
       }
-      if (wallpaper && material.name === 'Wall plaster') material.map = wallpaper;
       material.normalScale.set(relief, relief);
       const geometry = mesh.geometry.clone();
       mesh.geometry = geometry;
