@@ -366,7 +366,7 @@
     }
     if (room.title === 'Tidal Inversion') {
       const ar = document.createElement('a');
-      ar.href = '/ar.html#tidal-inversion';
+      ar.href = '/ar.html?from=walkthrough#tidal-inversion';
       ar.textContent = 'View sculpture in your space';
       actions.append(ar);
     }

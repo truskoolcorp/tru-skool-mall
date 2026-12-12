@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Preview the Café Sativa Tenerife concept and the Gallery’s Tidal Inversion sculpture in your space.">
   <title>View in your space | Café Sativa®</title>
-  <link rel="stylesheet" href="/css/mall-ar.css?v=placement">
+  <link rel="stylesheet" href="/css/mall-ar.css?v=ar-controls">
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
-  <script defer src="/js/mall-ar.js?v=placement"></script>
+  <script defer src="/js/mall-ar.js?v=ar-controls"></script>
 </head>
 <body>
   <header>
     <a class="brand" href="/">TRU SKOOL MALL</a>
-    <a href="/cs-walkthrough.html">Enter Café Sativa in 3D</a>
+    <a id="return-to-3d" href="/cs-walkthrough.html">Enter Café Sativa in 3D</a>
   </header>
   <main>
     <h1>View in your space</h1>
+    <p>Choose an object, then select Place. Close the camera with × to come back here.</p>
     <nav aria-label="AR previews">
       <a href="#tabletop">Café Sativa tabletop</a>
       <a href="#tidal-inversion">Tidal Inversion</a>
@@ -35,7 +36,8 @@
           alt="Roof-off model of the Café Sativa venue concept" camera-controls touch-action="pan-y"
           camera-orbit="26deg 28deg 105%" shadow-intensity="1" ar ar-modes="webxr quick-look scene-viewer" ar-placement="floor" xr-environment ar-scale="fixed">
           <button type="button" class="ar-button" slot="ar-button">Place tabletop model</button>
-          <p class="placement-prompt" role="status">Look at a clear tabletop and move slowly to find the surface.</p>
+          <p class="placement-prompt" role="status">Aim at a clear tabletop and move slowly. The model will settle when the surface is detected.</p>
+          <p class="placed-prompt" role="status">Placed. Drag to move, twist with two fingers to turn, or move around it. Tap × to close AR.</p>
           <p class="tracking-prompt" role="status">Tracking paused. Aim at a well-lit surface with visible detail.</p>
         </model-viewer>
         <p class="status" role="status">Loading 3D preview…</p>
@@ -55,7 +57,8 @@
           alt="Tidal Inversion, a looping bronze-tone digital sculpture" camera-controls touch-action="pan-y"
           camera-orbit="35deg 70deg 112%" shadow-intensity="1" ar ar-modes="webxr quick-look scene-viewer" ar-placement="floor" xr-environment ar-scale="fixed">
           <button type="button" class="ar-button" slot="ar-button">Place sculpture</button>
-          <p class="placement-prompt" role="status">Look at a clear area of the floor and move slowly to find the surface.</p>
+          <p class="placement-prompt" role="status">Aim at a clear tabletop or floor and move slowly. The sculpture will settle when the surface is detected.</p>
+          <p class="placed-prompt" role="status">Placed. Drag to move, twist with two fingers to turn, or move around it. Tap × to close AR.</p>
           <p class="tracking-prompt" role="status">Tracking paused. Aim at a well-lit surface with visible detail.</p>
         </model-viewer>
         <p class="status" role="status">Loading 3D preview…</p>
