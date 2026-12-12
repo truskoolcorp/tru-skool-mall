@@ -237,7 +237,14 @@
     scene.object3D.add(group);
   }
 
+  const corsetVersions = [["cr-0","Cream","cream"],["cr-steel-bloom-corset-dress","Black","black"],["cr-garden-district-corset-dress","Sage","sage"],["cr-corset-blue","Blue","blue"],["cr-corset-maroon","Maroon","maroon"],["cr-corset-copper","Copper","copper"]];
   const garmentModels = {
+    'cr-0': 'corset-cream',
+    'cr-steel-bloom-corset-dress': 'corset-black',
+    'cr-garden-district-corset-dress': 'corset-sage',
+    'cr-corset-blue': 'corset-blue',
+    'cr-corset-maroon': 'corset-maroon',
+    'cr-corset-copper': 'corset-copper',
     'cr-1': 'jacket',
     'cr-varsity-skirt': 'skirt',
     'cr-2': 'set',
@@ -249,6 +256,7 @@
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.textContent = 'Rotate in 3D';
+    trigger.dataset.garmentViewer = '';
     const panel = document.createElement('div');
     panel.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
@@ -306,12 +314,15 @@
         position: '0 -.427 0', 'gltf-model': 'url(' + source + ')',
         class: 'product-display', 'data-product': product.id,
       }, display);
-      garment.addEventListener('click', () => openCollection(product.id));
+      if (product.id === 'cr-0') garment.dataset.corsetFixture = '';
+      garment.addEventListener('click', () => openCollection(garment.dataset.product));
       const fallback = entity('a-image', {
         src: product.image, position: '0 .02 0', width: .75, height: .75, visible: false,
         class: 'product-display', 'data-product': product.id, material: 'shader:flat',
       }, display);
-      fallback.addEventListener('click', () => openCollection(product.id));
+      if (product.id === 'cr-0') fallback.dataset.corsetFixtureFallback = '';
+      fallback.addEventListener('click', () => openCollection(fallback.dataset.product));
+      garment.addEventListener('model-loaded', () => fallback.setAttribute('visible', false));
       garment.addEventListener('model-error', () => fallback.setAttribute('visible', true));
       entity('a-text', {
         value: product.name, position: '0 -.475 .28', width: 1.15, align: 'center',
@@ -551,7 +562,7 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json?v=corset-reference-pairs').then(r => {
+  fetch('assets/showrooms/products.json?v=corset-six-variants').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {
@@ -563,10 +574,10 @@
       const image = document.createElement('img');
       image.src = product.image; image.alt = product.name; image.width = 300; image.height = 300;
       const name = document.createElement('h3'); name.textContent = product.name;
-      const link = document.createElement('a'); link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || (product.availability === 'preview' ? 'View styling details' : 'View product in store');
+      const link = document.createElement('a');
+      if (product.url) link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || (product.availability === 'preview' ? 'View styling details' : 'View product in store');
       link.dataset.productAction = '';
       card.append(image, name);
-      const corsetVersions = [["cr-0","Cream"],["cr-steel-bloom-corset-dress","Black"],["cr-garden-district-corset-dress","Sage"]];
       if (brandId === 'concrete-rose' && corsetVersions.some(([id]) => id === product.id)) {
         const versions = document.createElement('div');
         versions.setAttribute('role', 'group');
@@ -581,8 +592,26 @@
           option.setAttribute('aria-pressed', String(id === product.id));
           option.addEventListener('click', () => {
             if (id === product.id) return;
+            const wasViewing = card.querySelector('[data-garment-viewer][aria-expanded="true"]');
+            const replacement = products.find(candidate => candidate.id === id);
+            const fixture = scene.querySelector('[data-corset-fixture]');
+            const fallback = scene.querySelector('[data-corset-fixture-fallback]');
+            if (fixture && replacement) {
+              fixture.dataset.product = id;
+              fixture.setAttribute('gltf-model', 'url(' + garmentSource(replacement) + ')');
+              if (fallback) {
+                fallback.dataset.product = id;
+                fallback.setAttribute('src', replacement.image);
+              }
+            }
             openCollection(id);
-            document.querySelector('#product-' + id + ' [data-corset-version="' + id + '"]')?.focus({ preventScroll: true });
+            const nextCard = document.getElementById('product-' + id);
+            const nextViewer = nextCard?.querySelector('[data-garment-viewer][aria-expanded="false"]');
+            if (wasViewing) {
+              wasViewing.click();
+              nextViewer?.click();
+            }
+            nextCard?.querySelector('[data-corset-version="' + id + '"]')?.focus({ preventScroll: true });
           });
           versions.append(option);
         }
@@ -605,7 +634,12 @@
         card.append(detail, fit, views, sizeGuide);
         link.textContent = 'Choose your size in store';
       }
-      card.append(link);
+      if (product.url) card.append(link);
+      else if (product.availability === 'design-preview') {
+        const status = document.createElement('p');
+        status.textContent = 'Design preview · No orders yet';
+        card.append(status);
+      }
       const relatedLooks = {
         'cr-1': [['cr-varsity-skirt', 'See the matching skirt'], ['cr-2', 'See the jacket and skirt set'], ['cr-3', 'See the complete look with boots']],
         'cr-varsity-skirt': [['cr-1', 'See the matching jacket'], ['cr-2', 'See the jacket and skirt set']],

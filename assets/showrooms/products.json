@@ -302,6 +302,30 @@
       "availability": "preview",
       "category": "Outerwear",
       "catalogOnly": true
+    },
+    {
+      "brand": "concrete-rose",
+      "id": "cr-corset-blue",
+      "name": "Concrete Rose Corset Dress — Blue",
+      "image": "assets/showrooms/corset-blue-front-back.webp",
+      "availability": "design-preview",
+      "catalogOnly": true
+    },
+    {
+      "brand": "concrete-rose",
+      "id": "cr-corset-maroon",
+      "name": "Concrete Rose Corset Dress — Maroon",
+      "image": "assets/showrooms/corset-maroon-front-back.webp",
+      "availability": "design-preview",
+      "catalogOnly": true
+    },
+    {
+      "brand": "concrete-rose",
+      "id": "cr-corset-copper",
+      "name": "Concrete Rose Corset Dress — Copper",
+      "image": "assets/showrooms/corset-copper-front-back.webp",
+      "availability": "design-preview",
+      "catalogOnly": true
     }
   ]
 }
