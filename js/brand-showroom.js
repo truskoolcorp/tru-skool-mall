@@ -29,7 +29,7 @@
     { x: 0, z: -4.8, w: 2, d: .7 },
   ];
   const modelPath = {
-    'faithfully-faded': 'assets/showrooms/faithfully-faded-open-boutique.glb',
+    'faithfully-faded': 'assets/showrooms/faithfully-faded-reference-boutique.glb',
     hoe: 'assets/showrooms/hoe-interior.glb',
   }[brandId];
   const modeledObstacles = [-1, 1].flatMap(side => [
@@ -37,17 +37,18 @@
     ...[1.7, 3.9, 6.1].map(y => ({ x: side * 3.49, z: 6 - y, w: .8, d: 1.77 })),
   ]).concat({ x: 0, z: -1.46, w: 4.4, d: .78 });
   const boutiqueDisplays = [
-    { x: -4.35, z: 3.50, yaw: 32, diameter: 1.18 },
-    { x: 4.30, z: 3.10, yaw: -32, diameter: 1.18 },
-    { x: -4.30, z: .30, yaw: 28, diameter: 1.18 },
-    { x: 4.25, z: -.05, yaw: -28, diameter: 1.18 },
+    { x: -4.35, z: 3.90, yaw: 32, diameter: 1.18 },
+    { x: 4.30, z: 3.65, yaw: -32, diameter: 1.18 },
+    { x: -4.30, z: 1.86, yaw: 28, diameter: 1.18 },
+    { x: 4.25, z: 1.60, yaw: -28, diameter: 1.18 },
   ];
   const boutiqueObstacles = boutiqueDisplays.map(({ x, z, diameter }) => ({ x, z, w: diameter, d: diameter })).concat(
     ...[-1, 1].map(side => [
       { x: side * 5.63, z: 1.20, w: .66, d: 6.56 },
-      { x: side * 3.60, z: -2.84, w: 1.72, d: 1.05 },
+      { x: side * 3.78, z: -.25, w: 2.43, d: 1.27 },
+      { x: side * 3.40, z: -2.59, w: 3.05, d: .45 },
     ]),
-    { x: 0, z: -4.20, w: 3.3, d: .25 },
+    { x: 0, z: -2.31, w: 3.26, d: .66 },
   );
   let modeled = false;
   let leaving = false;
@@ -589,7 +590,7 @@
                 : new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: .10, roughness: .88 })
             );
             sign.name = brand.name + ' feature-wall sign';
-            sign.position.set(0, isHoe ? 2.26 : 1.99, isHoe ? -7.74 : -10.06);
+            sign.position.set(0, isHoe ? 2.26 : 1.99, isHoe ? -7.74 : -7.91);
             interior.add(sign);
             if (lettering) lettering.visible = false;
             if (tagline) tagline.visible = false;

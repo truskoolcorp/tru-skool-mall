@@ -1,7 +1,7 @@
 (() => {
   const hosts = {
     'concrete-rose': { id: 'laviche', name: 'Laviche Cárdenas', model: 'laviche-concrete-rose', clip: 'Idle_4', position: '1.55 0 -4.10', rotation: '0 -12 0', welcome: 'Welcome to Concrete Rose™. I can show you the collection and help you find a piece.' },
-    'faithfully-faded': { id: 'ahnika', name: 'Ahnika Merlot', model: 'ahnika-faithfully-faded', clip: 'Idle_4', position: '2.05 0 -2.85', rotation: '0 -8 0', welcome: 'Welcome to Faithfully Faded®! Tell me what you’re looking for, or let’s browse the collection together.' },
+    'faithfully-faded': { id: 'ahnika', name: 'Ahnika Merlot', model: 'ahnika-faithfully-faded', clip: 'Idle_4', position: '1.85 0 -1.32', rotation: '0 -8 0', welcome: 'Welcome to Faithfully Faded®! Tell me what you’re looking for, or let’s browse the collection together.' },
     wanderlust: { id: 'ginger', name: 'Ginger Pelirroja', model: 'ginger-wanderlust', clip: 'Idle_4', position: '1.55 0 -4.10', height: 1.76, rotation: '0 -16 0', welcome: 'Welcome to Wanderlust! I can help you explore the collections and find something for your next adventure.' },
   };
   const host = hosts[document.body.dataset.brand];

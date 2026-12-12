@@ -94,14 +94,6 @@ for side in (-1,1):
     cove = [(side*(5.94-.14*math.sin(math.pi*i/48)), .48+i*8.8/48,3.87) for i in range(49)]
     tube('Recessed curved ceiling surround',cove,.13,oxblood)
     tube('Continuous pink cove',[(x-side*.11,y,z-.062) for x,y,z in cove],.020,pink)
-    # Lounge seating nests against the rear wall, clear of the display aisle.
-    x=side*3.6
-    block('Plum lounge upholstered base',x,8.82,.27,1.65,.84,.42,velvet,.13)
-    block('Plum lounge seat cushion',x,8.72,.51,1.48,.66,.23,velvet,.10)
-    block('Plum lounge back cushion',x,9.16,.69,1.62,.24,.64,velvet,.11)
-    for arm in (-1,1):
-        block('Lounge arm',x+arm*.74,8.75,.58,.21,.76,.36,velvet,.08)
-    tube('Lounge front piping',[(x-.64,8.39,.52),(x+.64,8.39,.52)],.009,stitch)
     for y in (1.0,2.5,4.0,5.5,7.0):
         bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=.077,depth=.068,location=(side*2.35,y,4.12))
         bpy.context.object.name='Recessed warm spotlight'
@@ -120,30 +112,86 @@ def round_fixture(name,x,y,z,radius,depth,mat):
     obj.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
     return obj
 
-for x,y in ((-4.35,2.5),(4.3,2.9),(-4.30,5.7),(4.25,6.05)):
+for x,y in ((-4.35,2.1),(4.3,2.35),(-4.30,4.14),(4.25,4.40)):
     round_fixture('Wall-side retail pedestal',x,y,.44,.52,.88,charcoal)
     round_fixture('Wall-side retail pedestal top',x,y,.89,.59,.085,stone)
 
-# A single sculptural canopy curves down across the room, carrying a continuous rose reveal.
-def canopy_height(x):
-    return 3.63+.40*math.exp(-(x/.94)**2)-.12*math.exp(-((abs(x)-2.20)/.66)**2)
-for front,depth in ((1.05,.55),(5.20,.32)):
-    points=[(-6.10+12.20*i/96,0) for i in range(97)]
-    underside=[(x,canopy_height(x)) for x,_ in points]
-    extrusion('Sculpted wave canopy',underside+[(6.1,4.17),(-6.1,4.17)],front,depth,oxblood)
-    tube('Wave canopy rose lighting',[(x,front-.012,h+.055) for x,h in underside],.025,pink)
-    tube('Canopy lower brass edge',[(x,front-.028,h+.014) for x,h in underside],.013,brass)
+# An upholstered sectional follows each wing, leaving the central sightline clear.
+gold = material('Champagne cushion upholstery', (.47,.32,.10), .89)
+case_back = material('Smoked glass case backing', (.075,.033,.059), .58)
+floor_glow = material('Concealed seat lighting', (.75,.035,.28), .66, glow=.65)
 
-def crown(half, spring, rise):
-    return [(half*math.cos(math.pi*i/48),spring+rise*math.sin(math.pi*i/48)) for i in range(49)]
+def ribbon(name, pairs, mat):
+    vertices=[point for pair in pairs for point in pair]
+    faces=[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(pairs)-1)]
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices,[],faces)
+    mesh.update()
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(mat)
+    if bpy.context.view_layer.objects.active:
+        bpy.context.view_layer.objects.active.select_set(False)
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active=obj
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    obj.select_set(False)
+    return obj
 
-extrusion('Sculpted butterfly feature wall', [(-1.65,.06),(1.65,.06),*crown(1.65,2.53,.91)],10.14,.23,oxblood)
-extrusion('Inset butterfly wall panel', [(-1.43,.30),(1.43,.30),*crown(1.43,2.52,.69)],10.12,.04,charcoal)
-outline=[(-1.43,10.09,.30),(-1.43,10.09,2.52)]
-outline.extend((x,10.09,z) for x,z in reversed(crown(1.43,2.52,.69)))
-outline.append((1.43,10.09,.30))
-tube('Rose-lit butterfly wall perimeter',outline,.018,pink)
+for side in (-1,1):
+    for half in range(2):
+        for i in range(3):
+            t=(half*3+i)/5
+            x=side*(2.85+1.85*t)
+            y=6.37-.52*math.sin(math.pi*t)
+            yaw=side*.37*(t-.5)
+            for name,offset,z,w,d,h,mat in (
+                ('Sectional floating plinth',0,.19,.52,.70,.21,charcoal),
+                ('Plum sectional upholstered base',0,.37,.53,.78,.28,velvet),
+                ('Plum sectional seat',-.035,.545,.54,.67,.15,velvet),
+                ('Plum sectional back',.34,.72,.54,.23,.49,velvet),
+                ('Concealed sectional pink light',-.32,.145,.49,.038,.032,floor_glow),
+            ):
+                part=block(name,x,y+offset,z,w,d,h,mat,min(.10,h*.23))
+                part.rotation_euler.z=yaw
+            if i==1:
+                pillow=block('Champagne throw cushion',x,y+.19,.79,.34,.15,.37,gold,.068)
+                pillow.rotation_euler=(.3,side*.23,yaw)
+    for x,y in ((5.27,8.04),(4.87,8.86)):
+        cx=side*x
+        shell=block('Illuminated merchandise case',cx,y,1.55,.77,.35,2.60,oxblood,.06)
+        shell.rotation_euler.z=side*-.27
+        block('Smoked merchandise case inset',cx,y-.19,1.57,.64,.035,2.37,case_back,.02)
+        for z in (.54,1.10,1.66,2.22,2.72):
+            block('Stone accessory shelf',cx,y-.31,z,.64,.29,.041,stone,.01)
+            block('Warm case light',cx,y-.40,z-.029,.61,.022,.015,warm,.004)
+    tube('Curved brass wing rail',[(side*(1.9+i*.12),8.65-.22*math.sin(i*math.pi/25),1.82) for i in range(26)],.026,brass)
+    for x in (2.03,4.76):
+        tube('Retail rail upright',[(side*x,8.59,.04),(side*x,8.59,1.82)],.022,brass)
 
+# The canopy sweeps forward above the projecting butterfly wall and back over both wings.
+def soffit(x):
+    prominence=math.exp(-(x/1.94)**4)
+    return (8.80-.80*prominence,3.54+.53*prominence)
+sample=[-6.07+12.14*i/120 for i in range(121)]
+ribbon('Sculpted continuous canopy fascia', [((x,y,z),(x,y,4.17)) for x in sample for y,z in [soffit(x)]], oxblood)
+ribbon('Sculpted canopy underside', [((x,y,z),(x,y+.45,z)) for x in sample for y,z in [soffit(x)]], oxblood)
+tube('Continuous pink canopy reveal',[(x,y-.025,z+.06) for x in sample for y,z in [soffit(x)]],.027,pink)
+for side in (-1,1):
+    for x in (1.45,3.60,5.55):
+        tube('Dark curved ceiling rib',[(side*(x-.13*math.sin(i*math.pi/36)),.26+i*.267,4.11-.08*math.sin(i*math.pi/36)) for i in range(37)],.037,charcoal)
+
+def rounded_panel(half,bottom,top,r):
+    corners=((half-r,top-r,0),( -half+r,top-r,90),(-half+r,bottom+r,180),(half-r,bottom+r,270))
+    return [(cx+r*math.cos(math.radians(angle+i*90/16)),cz+r*math.sin(math.radians(angle+i*90/16))) for cx,cz,angle in corners for i in range(17)]
+
+profile=rounded_panel(1.48,.10,3.55,.43)
+extrusion('Sculpted butterfly feature wall',rounded_panel(1.63,.02,3.68,.46),7.99,.64,oxblood)
+extrusion('Dark butterfly feature inset',profile,7.965,.04,charcoal)
+tube('Pink butterfly wall perimeter',[(x,7.942,z) for x,z in profile+[profile[0]]],.027,pink)
 
 # Bend the back corners into the side walls with a continuous curved surface.
 for side in (-1, 1):
@@ -162,4 +210,4 @@ for side in (-1, 1):
     wall.data.materials.append(plaster)
     tube('Continuous curved rear cove',[(x*.995,y-.035,3.91) for x,y in bend],.023,pink)
 
-bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-open-boutique.glb'), export_format='GLB')
+bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-reference-boutique.glb'), export_format='GLB')
