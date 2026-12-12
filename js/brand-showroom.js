@@ -243,7 +243,7 @@
     'cr-2': 'set',
   };
   const garmentSource = product => garmentModels[product.id]
-    ? '/assets/garments/concrete-rose/' + garmentModels[product.id] + '.glb' : '';
+    ? '/assets/garments/concrete-rose/' + garmentModels[product.id] + '.glb' + (product.id === 'cr-1' ? '' : '?v=front-waist') : '';
 
   function addGarmentViewer(card, product, source) {
     const trigger = document.createElement('button');
