@@ -468,9 +468,12 @@ AFRAME.registerComponent('fix-avatar', {
   ></a-box>
 
   <a-entity id="cafe-sativa-entry" position="14.8 0 -18">
+    <a-entity position="-.16 2.77 0" rotation="0 -90 0"
+      light="type: spot; color: #ffe3bc; intensity: 1.8; distance: 4; decay: 2; angle: 46; penumbra: .8; target: #cafe-entry-light-target"></a-entity>
+    <a-entity id="cafe-entry-light-target" position=".18 1.28 0"></a-entity>
     <a-box class="clickable" cafe-sativa-portal solid-wall
       position=".25 1.28 0" width=".14" height="2.56" depth="2.19"
-      material="src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .20 .20; color: #694234; roughness: .76"></a-box>
+      material="src: assets/showrooms/materials/wood-diff.jpg; normalMap: assets/showrooms/materials/wood-nor_gl.jpg; normalScale: .20 .20; roughnessMap: assets/showrooms/materials/wood-rough.jpg; color: #785844; roughness: .71"></a-box>
     <a-box position=".01 2.71 0" width=".16" height=".32" depth="2.39"
       material="color: #3a2a27; roughness: .68"></a-box>
     <a-image id="cafe-entry-wordmark" width="2.29" height=".29"

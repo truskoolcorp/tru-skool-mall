@@ -655,6 +655,44 @@
     model.sceneEl.appendChild(label);
   }
 
+  function lightReceptionAndBar(venue) {
+    const desk = venue.getObjectByName(nodeName('Host desk'));
+    const counter = venue.getObjectByName(nodeName('Honed basalt continuous countertop'));
+    const accents = [];
+
+    if (desk) {
+      const bounds = new THREE.Box3().setFromObject(desk);
+      const center = bounds.getCenter(new THREE.Vector3());
+      accents.push({
+        name: 'Reception desk light',
+        position: new THREE.Vector3(center.x, 3.08, center.z + .55),
+        target: new THREE.Vector3(center.x, bounds.max.y, center.z),
+        intensity: 4.2,
+      });
+    }
+    if (counter) {
+      const bounds = new THREE.Box3().setFromObject(counter);
+      const center = bounds.getCenter(new THREE.Vector3());
+      for (const offset of [-.25, .25]) {
+        const x = center.x + offset * (bounds.max.x - bounds.min.x);
+        accents.push({
+          name: 'Horseshoe Bar counter light',
+          position: new THREE.Vector3(x, 3.1, center.z - .48),
+          target: new THREE.Vector3(x, bounds.max.y, center.z - .48),
+          intensity: 3.1,
+        });
+      }
+    }
+
+    for (const { name, position, target, intensity } of accents) {
+      const light = new THREE.SpotLight('#ffe3bd', intensity, 4.2, Math.PI / 5, .82, 2);
+      light.name = name;
+      light.position.copy(position);
+      light.target.position.copy(target);
+      model.sceneEl.object3D.add(light, light.target);
+    }
+  }
+
   function lightGallery(venue) {
     const mounts = ['Gallery_art_mounting_panel', 'Gallery_art_mounting_panel001', 'Gallery_art_mounting_panel002'];
     for (const name of mounts) {
@@ -781,7 +819,7 @@
           vec3 ambientReflection = vec3(.47,.40,.32);
           vec3 color = mix(clearTint,ambientReflection,grazing*.72);
           color = mix(color,vec3(.86,.74,.57),lamp*.64);
-          float alpha = .085 + .21*grazing + .22*lamp;
+          float alpha = .055 + .23*grazing + .19*lamp;
           gl_FragColor = vec4(color,alpha);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -844,6 +882,7 @@
       });
     }
     lightGallery(venue);
+    lightReceptionAndBar(venue);
     restoreVisitPosition();
     // Paint the completed reception scene before exposing the canvas.
     requestAnimationFrame(() => requestAnimationFrame(() => {
