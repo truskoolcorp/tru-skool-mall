@@ -566,6 +566,28 @@
       const link = document.createElement('a'); link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || (product.availability === 'preview' ? 'View styling details' : 'View product in store');
       link.dataset.productAction = '';
       card.append(image, name);
+      const corsetVersions = [["cr-0","Cream"],["cr-steel-bloom-corset-dress","Black"],["cr-garden-district-corset-dress","Sage"]];
+      if (brandId === 'concrete-rose' && corsetVersions.some(([id]) => id === product.id)) {
+        const versions = document.createElement('div');
+        versions.setAttribute('role', 'group');
+        versions.setAttribute('aria-label', 'Corset dress versions');
+        versions.style.cssText = 'display:flex;flex-wrap:wrap;gap:.45rem';
+        for (const [id, color] of corsetVersions) {
+          if (!products.some(candidate => candidate.id === id)) continue;
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.textContent = color;
+          option.dataset.corsetVersion = id;
+          option.setAttribute('aria-pressed', String(id === product.id));
+          option.addEventListener('click', () => {
+            if (id === product.id) return;
+            openCollection(id);
+            document.querySelector('#product-' + id + ' [data-corset-version="' + id + '"]')?.focus({ preventScroll: true });
+          });
+          versions.append(option);
+        }
+        card.append(versions);
+      }
       const modelSource = garmentSource(product);
       if (modelSource) addGarmentViewer(card, product, modelSource);
       if (product.id === 'ff-0') {
