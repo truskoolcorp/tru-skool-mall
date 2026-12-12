@@ -250,7 +250,7 @@
     'cr-2': 'set',
   };
   const garmentSource = product => garmentModels[product.id]
-    ? '/assets/garments/concrete-rose/' + garmentModels[product.id] + '.glb' + (product.id === 'cr-2' ? '?v=set-proportions' : product.id === 'cr-varsity-skirt' ? '?v=front-waist' : '') : '';
+    ? '/assets/garments/concrete-rose/' + garmentModels[product.id] + '.glb' + (product.id === 'cr-2' ? '?v=set-proportions' : product.id === 'cr-varsity-skirt' ? '?v=front-waist' : garmentModels[product.id].startsWith('corset-') ? '?v=detail' : '') : '';
 
   function addGarmentViewer(card, product, source) {
     const trigger = document.createElement('button');
@@ -309,7 +309,18 @@
     }
     const source = garmentSource(product);
     if (source) {
-      fixturePart(-.475, 0, .87, .085, .54, 'color: #4a3037; roughness: .55');
+      if (product.id === 'cr-0') {
+        entity('a-cylinder', {
+          position: '0 -.49 0', radius: .34, height: .11, segmentsRadial: 48,
+          material: 'src: assets/textures/Marble020_1K-PNG_Color.png; color: #554849; roughness: .65',
+        }, display);
+        entity('a-cylinder', {
+          position: '0 -.543 0', radius: .345, height: .014, segmentsRadial: 48,
+          material: 'color: #9c7465; metalness: .62; roughness: .38',
+        }, display);
+      } else {
+        fixturePart(-.475, 0, .87, .085, .54, 'color: #4a3037; roughness: .55');
+      }
       const garment = entity('a-entity', {
         position: '0 -.427 0', 'gltf-model': 'url(' + source + ')',
         class: 'product-display', 'data-product': product.id,
@@ -562,7 +573,7 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json?v=corset-six-variants').then(r => {
+  fetch('assets/showrooms/products.json?v=white-varsity-detail').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {
@@ -643,7 +654,8 @@
       const relatedLooks = {
         'cr-1': [['cr-varsity-skirt', 'See the matching skirt'], ['cr-2', 'See the jacket and skirt set'], ['cr-3', 'See the complete look with boots']],
         'cr-varsity-skirt': [['cr-1', 'See the matching jacket'], ['cr-2', 'See the jacket and skirt set']],
-        'cr-2': [['cr-3', 'See the complete look with boots']],
+        'cr-2': [['cr-4-white-varsity', 'See White · Pre-order'], ['cr-3', 'See the complete look with boots']],
+        'cr-4-white-varsity': [['cr-2', 'See Burgundy']],
         'cr-3': [['cr-1', 'See the jacket on its own'], ['cr-2', 'See the jacket and skirt set']],
       };
       for (const [id, label] of relatedLooks[product.id] || []) {
@@ -681,7 +693,8 @@
       const fittingOptions = {
         'ff-0': [['faithfully-faded-jersey', 'Try it on']],
         'cr-0': [['concrete-rose-cream', 'Try it on']],
-        'cr-2': [['concrete-rose-varsity', 'Try it on'], ['concrete-rose-varsity-white', 'Try on White · Coming soon']],
+        'cr-2': [['concrete-rose-varsity', 'Try it on']],
+        'cr-4-white-varsity': [['concrete-rose-varsity-white', 'Try it on']],
         'wl-capsule-0': [['wanderlust-layover', 'Try it on']],
       };
       for (const [garment, label] of fittingOptions[product.id] || []) {

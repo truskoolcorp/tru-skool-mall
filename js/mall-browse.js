@@ -121,7 +121,7 @@
     container.append(section);
   }
 
-  fetch('/assets/showrooms/products.json?v=concrete-rose-standard')
+  fetch('/assets/showrooms/products.json?v=white-varsity-detail')
     .then(response => {
       if (!response.ok) throw new Error('Showroom catalog unavailable');
       return response.json();

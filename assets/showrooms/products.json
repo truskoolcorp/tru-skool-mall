@@ -326,6 +326,18 @@
       "image": "assets/showrooms/corset-copper-front-back.webp",
       "availability": "design-preview",
       "catalogOnly": true
+    },
+    {
+      "brand": "concrete-rose",
+      "id": "cr-4-white-varsity",
+      "name": "Varsity Jacket & Skirt Set — White",
+      "url": "https://www.concrete-rose.world/product/varsity-jacket-skirt-set-white",
+      "source": "https://www.concrete-rose.world/images/varsity-white-preorder.webp",
+      "image": "assets/showrooms/varsity-white-preorder.webp",
+      "category": "Outerwear",
+      "availability": "pre-order",
+      "catalogOnly": true,
+      "linkLabel": "Pre-order in store"
     }
   ]
 }

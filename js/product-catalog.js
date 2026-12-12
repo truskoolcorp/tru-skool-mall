@@ -152,6 +152,16 @@ const ProductCatalog = {
     "desc": "See the official store for current sizes, colors, availability, and pricing."
   },
   {
+  "id": "cr-4-white-varsity",
+  "name": "Varsity Jacket & Skirt Set — White",
+  "availability": "pre-order",
+  "price": null,
+  "category": "Outerwear",
+  "img": "assets/showrooms/varsity-white-preorder.webp",
+  "url": "https://www.concrete-rose.world/product/varsity-jacket-skirt-set-white",
+  "desc": "White Varsity jacket and matching burgundy skirt. Pre-order."
+},
+  {
     "id": "cr-3",
     "name": "Varsity Complete Look",
     "availability": "preview",
