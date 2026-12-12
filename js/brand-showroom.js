@@ -258,7 +258,10 @@
     'cr-varsity-skirt': 'skirt',
     'cr-2': 'set',
   };
-  const garmentSource = product => garmentModels[product.id]
+  const ffGarmentModels = { 'ff-1': 'hoodie', 'ff-3': 'cap' };
+  const garmentSource = product => ffGarmentModels[product.id]
+    ? '/assets/garments/faithfully-faded/' + ffGarmentModels[product.id] + '.glb'
+    : garmentModels[product.id]
     ? '/assets/garments/concrete-rose/' + garmentModels[product.id] + '.glb' + (product.id === 'cr-2' ? '?v=set-proportions' : product.id === 'cr-varsity-skirt' ? '?v=front-waist' : garmentModels[product.id].startsWith('corset-') ? '?v=detail' : garmentModels[product.id].endsWith('-white') ? '?v=clean-finish' : '') : '';
 
   function addGarmentViewer(card, product, source) {
@@ -327,6 +330,9 @@
           position: '0 -.543 0', radius: .345, height: .014, segmentsRadial: 48,
           material: 'color: #9c7465; metalness: .62; roughness: .38',
         }, display);
+      } else if (brandId === 'faithfully-faded') {
+        fixturePart(-.475, 0, .87, .085, .54, 'color: #422632; roughness: .62');
+        fixturePart(-.51, 0, .875, .012, .545, 'color: #a18370; metalness: .47; roughness: .46');
       } else {
         fixturePart(-.475, 0, .87, .085, .54, 'color: #4a3037; roughness: .55');
       }
@@ -588,7 +594,7 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json?v=varsity-color-models').then(r => {
+  fetch('assets/showrooms/products.json?v=corset-catalog-sync').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {
