@@ -279,7 +279,7 @@
     'cr-varsity-skirt': 'skirt',
     'cr-2': 'set',
   };
-  const ffGarmentModels = { 'ff-1': 'hoodie', 'ff-2': 'tee-reference', 'ff-3': 'cap' };
+  const ffGarmentModels = { 'ff-1': 'hoodie', 'ff-2': 'tee-cotton', 'ff-3': 'cap' };
   const garmentSource = product => ffGarmentModels[product.id]
     ? '/assets/garments/faithfully-faded/' + ffGarmentModels[product.id] + '.glb'
     : garmentModels[product.id]
