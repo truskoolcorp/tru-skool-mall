@@ -66,7 +66,7 @@ def extrusion(name, profile, front, depth, mat):
 import json
 import os
 
-root=Path(__file__).resolve().parents[1] / 'assets/showrooms'
+root=Path(__file__).resolve().parent
 styles={
  'verse-record':dict(wall=(.12,.075,.13),wood=(.23,.105,.043),stone=(.32,.23,.19),trim=(.40,.22,.085),accent=(.15,.040,.090),ceiling=(.082,.047,.076)),
  'wanderlust':dict(wall=(.64,.51,.36),wood=(.34,.186,.086),stone=(.71,.57,.40),trim=(.44,.29,.13), accent=(.16,.23,.11), ceiling=(.44,.248,.125)),
@@ -97,12 +97,6 @@ for brand,plan in layout.items():
     ceiling=material('Ceiling',palette['ceiling'],.89)
     linen=material('Plum upholstery',tuple(v*.75 for v in palette['accent']),.95)
     warm=material('Recessed warm diffuser',(1,.77,.51),.54,glow=2.25)
-    if brand=='verse-record':
-        glass=material('Smoked tempered glass',(.22,.24,.31),.20,.06)
-        glass.diffuse_color=(.22,.24,.31,.23)
-        glass.surface_render_method='BLENDED'
-        glass.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=.23
-        glazing=material('Blackened steel glazing frame',(.052,.042,.049),.49,.52)
     points=plan['shell']
     def slab(name,z,mat):
         vertices=[(x,y,z) for x,y in points]
@@ -130,7 +124,11 @@ for brand,plan in layout.items():
     block('Entry lintel',0,-.06,3.48,2.89,.30,1.2,oak,.04)
     def arch(name,cx,y,span,spring,rise,mat,depth):
         points=[(cx-span*math.cos(math.pi*i/72),spring+rise*math.sin(math.pi*i/72)) for i in range(73)]
-        extrusion(name,points+[(cx+span,4.04),(cx-span,4.04)],y,depth,mat)
+        outline = [(cx+span,4.04),(cx-span,4.04)]
+        if brand == 'wanderlust':
+            outline = [(cx+span+.34,spring),(cx+span+.34,4.04),
+                       (cx-span-.34,4.04),(cx-span-.34,spring)]
+        extrusion(name,points+outline,y,depth,mat)
         return points
     def plinth(x,y,w=1.18,d=.95):
         block('Smoked timber display plinth',x,y,.444,w,d,.89,oak,.095)
@@ -148,19 +146,37 @@ for brand,plan in layout.items():
     for _,x,y,_ in plan['displays']:
         plinth(x,y,1.32 if brand=='concrete-rose' else 1.20)
     if brand=='wanderlust':
+        ceramic = material('Glazed ceramic', (.33,.17,.09), .38)
         for x,y,w,d in plan['furniture']:
             display_rail(x,y,w,d)
         for cx,y,span,spring,rise in ((.73,3.55,2.4,2.12,1.48),(1.33,7.55,2.95,2.13,1.54)):
             arch('Deep limewash passage arch',cx,y,span,spring,rise,wall,.49)
+            for side in (-1, 1):
+                block('Limewash arch pier',cx+side*(span+.16),y+.245,spring/2,.36,.49,spring,wall,.025)
+                block('Stone arch foot',cx+side*(span+.16),y+.245,.05,.40,.52,.10,stone,.022)
         block('Recessed olive travel-edit wall',1.28,11.79,2.0,8.75,.22,3.95,accent,.10)
         for y in [1.0,2.3,3.9,5.2,6.7,8.4,10.3,11.5]:
             block('Exposed oak ceiling beam',.22,y,3.84,10.8,.18,.29,oak,.023)
-        for x,y in [(-2.74,9.1),(4.18,10.9),(-3.92,6.92),(5.3,6.17)]:
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=1,location=(x,y,.93))
-            vase=bpy.context.object
-            vase.name='Glazed terracotta vessel'
-            vase.scale=(.17,.17,.236)
-            vase.data.materials.append(trim)
+        for x, y, base in ((-4.84, 7.46, .7895), (6.97, 8.90, .7895)):
+            profile = [(0, 0), (.099, 0), (.125, .045), (.155, .12),
+                       (.14, .23), (.075, .32), (.07, .35), (.057, .35),
+                       (.059, .31), (.11, .23), (.11, .05), (0, .05)]
+            segments = 48
+            vertices = [(x + radius * math.cos(angle * math.tau / segments),
+                         y + radius * math.sin(angle * math.tau / segments), base + height)
+                        for radius, height in profile for angle in range(segments)]
+            faces = [(row * segments + angle, row * segments + (angle + 1) % segments,
+                      (row + 1) * segments + (angle + 1) % segments,
+                      (row + 1) * segments + angle)
+                     for row in range(len(profile) - 1) for angle in range(segments)]
+            mesh = bpy.data.meshes.new('Thrown ceramic profile')
+            mesh.from_pydata(vertices, [], faces)
+            mesh.update()
+            vessel = bpy.data.objects.new('Shelf-mounted ceramic vessel', mesh)
+            bpy.context.collection.objects.link(vessel)
+            vessel.data.materials.append(ceramic)
+            for polygon in mesh.polygons:
+                polygon.use_smooth = True
     elif brand=='concrete-rose':
         for x,y,w,d in plan['furniture'][:3]:display_rail(x,y,w,d)
         block('Burgundy velvet ottoman',0,8.28,.32,2.07,.82,.54,linen,.23)
@@ -194,11 +210,7 @@ for brand,plan in layout.items():
             for j in range(20):
                 block('Listening pod acoustic wood slat',x-1.55+j*.163,11.04,1.7,.048,.084,3.30,oak,.016)
             for wall_x in (x-1.68,x+1.68):
-                block('Tempered tinted glass side panel',wall_x,9.77,1.63,.022,2.58,3.12,glass,.007)
-                for z in (.07,3.19):
-                    block('Steel glazing horizontal rail',wall_x,9.77,z,.085,2.68,.076,glazing,.012)
-                for y in (8.47,11.07):
-                    block('Steel glazing vertical jamb',wall_x,y,1.63,.085,.081,3.18,glazing,.012)
+                block('Listening pod side divider',wall_x,9.77,1.63,.16,2.68,3.26,oak,.055)
             block('Acoustic listening pod canopy',x,9.8,3.31,3.50,2.7,.25,ceiling,.075)
             tube('Recessed listening pod warm reveal',[(x-1.46,8.56,3.157),(x+1.46,8.56,3.157)],.018,warm)
             for y in (1.95,4.20,6.38):
@@ -214,5 +226,6 @@ for brand,plan in layout.items():
         ob=bpy.context.object
         ob.name='Warm directional downlight'
         ob.data.materials.append(warm)
-    bpy.ops.export_scene.gltf(filepath=str(root/f'{brand}-{"glass" if brand == "verse-record" else "approved"}-interior.glb'),export_format='GLB')
-
+    bpy.ops.export_scene.gltf(filepath=str(root/f'{brand}-approved-interior.glb'),export_format='GLB')
+file=root/'showroom-layouts.json'
+file.write_text(json.dumps(layout,separators=(',',':')))

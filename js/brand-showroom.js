@@ -31,9 +31,16 @@
   const approvedLayouts = {"wanderlust":{"shell":[[-6.3,0],[5.9,0],[5.9,2.7],[7.7,2.7],[7.7,12],[-3.6,12],[-3.6,9.7],[-6.3,9.7]],"displays":[["wl-capsule-0",-3.42,2.75,28],["wl-capsule-1",-4.68,5.8,35],["wl-capsule-2",4.85,4.55,-32],["wl-capsule-3",2.5,10.24,-18]],"furniture":[[-1.9,9.13,1.8,0.9],[-4.84,7.46,1.36,0.65],[6.97,7.15,0.69,4.76],[-5.87,3.38,0.65,4.47]]},"concrete-rose":{"shell":[[-5.8,0],[5.8,0],[5.8,2.5],[7,3.5],[7,9.6],[5.1,9.6],[5.1,13],[-5.1,13],[-5.1,9.6],[-7,9.6],[-7,3.5],[-5.8,2.5]],"displays":[["cr-1",-4.27,3.75,35],["cr-varsity-skirt",-5.01,5.64,42],["cr-2",-4.2,7.88,26],["cr-0",0,11.32,0]],"furniture":[[3.91,4.9,1.14,2.3],[4.76,8,1,1.67],[-5.92,6.43,0.65,4.3],[0,8.28,2.07,0.82]]},"hoe":{"shell":[[-7.5,0],[7.5,0],[7.5,8.7],[4.5,8.7],[4.5,11],[-5.3,11],[-5.3,9.1],[-7.5,9.1]],"displays":[["hoe-0",-4.76,2.49,34],["hoe-1",4.54,2.81,-35],["hoe-2",-4.43,5.21,33],["hoe-3",4.71,5.73,-31]],"furniture":[[-6.7,4.35,0.76,6.18],[6.72,4.43,0.76,6.42],[-2.37,8.68,1.8,0.64],[0,10.03,4,0.52]]}};
   const approvedLayout = approvedLayouts[brandId];
   const approvedFixtures = approvedLayout ? approvedLayout.displays.map(([,x,depth]) => [x,depth,1.40,1.03]).concat(approvedLayout.furniture) : [];
+  if (brandId === 'wanderlust') {
+    // Match the four stone feet in the showroom model.
+    approvedFixtures.push(
+      [-1.83, 3.795, .40, .52], [3.29, 3.795, .40, .52],
+      [-1.78, 7.795, .40, .52], [4.44, 7.795, .40, .52]
+    );
+  }
   const modelPath = {
     'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
-    wanderlust: 'assets/showrooms/wanderlust-approved-interior.glb',
+    wanderlust: 'assets/showrooms/wanderlust-approved-interior.glb?v=supported-arches',
     'concrete-rose': 'assets/showrooms/concrete-rose-approved-interior.glb',
     hoe: 'assets/showrooms/hoe-approved-interior.glb',
   }[brandId];
@@ -746,7 +753,7 @@
         const sign = {
           wanderlust: ['WANDERLUST', 1.28, 2.8, -5.63, 5.1, '#eddfbd'],
           'concrete-rose': ['CONCRETE ROSE', 0, 3.70, -6.22, 6, '#e8baaa'],
-          hoe: ['PEACE ON PURPOSE', 0, 1.86, -3.735, 5.2, '#f2e6d7'],
+          hoe: ['PEACE ON PURPOSE', 0, 1.52, -3.735, 5.2, '#f2e6d7'],
         }[brandId];
         text(...sign);
         const fixtures = approvedLayout.displays.flatMap(([id,x,depth,yaw]) => {

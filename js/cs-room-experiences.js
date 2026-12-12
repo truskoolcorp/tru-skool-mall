@@ -22,8 +22,8 @@
       room: 'Stage',
       title: 'What’s on stage',
       tag: 'Live music, comedy and spoken word',
-      description: 'Discover Ahnika Merlot’s Already Gone premiere and browse the VIP recordings. See the Stage calendar for confirmed upcoming shows.',
-      links: [['See Ahnika’s Already Gone premiere', '/events/ahnika-already-gone'], ['Browse VIP recordings', '/vip/recordings'], ['See Stage programming', '/stage']],
+      description: 'See confirmed upcoming shows on the Stage calendar. Explore Ahnika Merlot’s Already Gone premiere and browse VIP recordings.',
+      links: [['See upcoming shows', '/stage'], ['Explore Ahnika’s Already Gone premiere', '/events/ahnika-already-gone'], ['Browse VIP recordings', '/vip/recordings']],
     },
     {
       room: 'Main Lounge & Bar',
