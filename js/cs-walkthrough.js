@@ -417,7 +417,6 @@
       for (const button of modeButtons) {
         button.setAttribute('aria-pressed', String(button.dataset.conciergeMode === mode));
       }
-      ask.hidden = voice;
       micControls.hidden = !voice;
       if (!voice) {
         microphone?.cancel();
