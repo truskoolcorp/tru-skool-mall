@@ -29,7 +29,7 @@
     { x: 0, z: -4.8, w: 2, d: .7 },
   ];
   const modelPath = {
-    'faithfully-faded': 'assets/showrooms/faithfully-faded-flared-showroom.glb',
+    'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
     hoe: 'assets/showrooms/hoe-interior.glb',
   }[brandId];
   const modeledObstacles = [-1, 1].flatMap(side => [
@@ -252,11 +252,11 @@
       }
     }
     if (boutique) {
-      const wallWash = new THREE.SpotLight('#ffd6ae', 17, 7, Math.PI / 5.5, .82, 2);
-      wallWash.position.set(0, 3.96, 1.1);
+      const wallWash = new THREE.SpotLight('#ffe3ca', 5.4, 7, Math.PI / 4.5, 1, 2);
+      wallWash.position.set(-1.35, 3.82, .5);
       wallWash.target.position.set(0, 1.96, -1.16);
-      const hostKey = new THREE.SpotLight('#fff1df', 12, 6, Math.PI / 6, .9, 2);
-      hostKey.position.set(.13, 3.53, 1.6);
+      const hostKey = new THREE.SpotLight('#fff1e3', 2.45, 6, Math.PI / 4, 1, 2);
+      hostKey.position.set(-.90, 3.87, 2.10);
       hostKey.target.position.set(.70, 1.27, -.40);
       group.add(wallWash, wallWash.target, hostKey, hostKey.target);
     }
@@ -272,6 +272,7 @@
       contacts.push([x, z]);
     }
 
+    if (boutique) contacts.push([-4.39, -.45, 2.55, 1.38], [4.39, -.45, 2.55, 1.38], [.70, -.40, .49, .54]);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 64;
     const context = canvas.getContext('2d');
@@ -289,7 +290,11 @@
     }), contacts.length);
     shadow.raycast = () => {};
     const matrix = new THREE.Matrix4();
-    contacts.forEach(([x, z], i) => shadow.setMatrixAt(i, matrix.makeTranslation(x, .012, z)));
+    contacts.forEach(([x, z, width = 1, depth = 1], i) => {
+      matrix.makeScale(width, 1, depth);
+      matrix.setPosition(x, .012, z);
+      shadow.setMatrixAt(i, matrix);
+    });
     shadow.name = 'Showroom fixture contact shadows';
     group.add(shadow);
     scene.object3D.add(group);

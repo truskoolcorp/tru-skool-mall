@@ -175,25 +175,91 @@ def ribbon(name, pairs, mat):
     obj.select_set(False)
     return obj
 
+def signed_power(value, exponent):
+    return math.copysign(abs(value)**exponent,value)
+
+def cushion_mesh(name, vertices, faces, mat):
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata(vertices,[],faces)
+    mesh.update()
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    mesh.materials.append(mat)
+    for polygon in mesh.polygons:
+        polygon.use_smooth=True
+    if bpy.context.view_layer.objects.active:
+        bpy.context.view_layer.objects.active.select_set(False)
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active=obj
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    obj.select_set(False)
+    return obj
+
+def padded_sweep(name, side, x0, x1, center_y, center_z, depth, height, mat, tilt=0):
+    # A softly rounded cross section follows the continuous sofa arc.
+    rings=36
+    sections=32
+    vertices=[]
+    for i in range(rings+1):
+        alpha=math.pi*(i+0.12)/(rings+.24)
+        u=(1-signed_power(math.cos(alpha),.64))/2
+        cap=max(.09,math.sin(alpha)**.38)
+        x=x0+(x1-x0)*u
+        bend=-.42*math.sin(math.pi*(x-3.13)/2.50)
+        for j in range(sections):
+            angle=math.tau*j/sections
+            cross=signed_power(math.cos(angle),.64)
+            vertical=signed_power(math.sin(angle),.69)
+            wrinkle=1+.016*math.sin(11*u+angle*4)+.011*math.cos(27*u-angle*2)
+            y=center_y+bend+(cross*depth*.5+vertical*tilt)*cap*wrinkle
+            z=center_z+vertical*height*.5*cap*wrinkle
+            vertices.append((side*x,y,z))
+    faces=[tuple(reversed(range(sections))),tuple(range(rings*sections,(rings+1)*sections))]
+    faces.extend((i*sections+j,i*sections+(j+1)%sections,(i+1)*sections+(j+1)%sections,(i+1)*sections+j)
+                 for i in range(rings) for j in range(sections))
+    cushion_mesh(name,vertices,faces,mat)
+
+def throw_pillow(side, x, y, z, yaw):
+    # A stitched pillow is fuller in its center and thins toward the four corners.
+    rings,sections=24,40
+    vertices=[]
+    for i in range(rings+1):
+        phi=math.pi*(i+.1)/(rings+.2)
+        for j in range(sections):
+            theta=math.tau*j/sections
+            u=signed_power(math.sin(phi),.54)*signed_power(math.cos(theta),.47)
+            v=signed_power(math.sin(phi),.54)*signed_power(math.sin(theta),.54)
+            w=signed_power(math.cos(phi),.85)
+            bulge=(1-.31*abs(u*v))*(1+.05*math.sin(10*u+7*v))
+            p=side*(x+.205*u)+.08*v
+            q=y+.114*w*bulge+.045*v
+            vertices.append((side*x+(p-side*x)*math.cos(yaw)-(q-y)*math.sin(yaw),
+                             y+(p-side*x)*math.sin(yaw)+(q-y)*math.cos(yaw),
+                             z+.207*v-.027*u))
+    faces=[tuple(reversed(range(sections))),tuple(range(rings*sections,(rings+1)*sections))]
+    faces.extend((i*sections+j,i*sections+(j+1)%sections,(i+1)*sections+(j+1)%sections,(i+1)*sections+j)
+                 for i in range(rings) for j in range(sections))
+    cushion_mesh('Champagne filled throw pillow',vertices,faces,gold)
+    seam=vertices[(rings//2)*sections:(rings//2+1)*sections]
+    tube('Throw pillow edge stitching',seam+[seam[0]],.0018,gold)
+
 for side in (-1,1):
-    for half in range(2):
-        for i in range(3):
-            t=(half*3+i)/5
-            x=side*(3.37+2.01*t)
-            y=6.68-.45*math.sin(math.pi*t)
-            yaw=side*.37*(t-.5)
-            for name,offset,z,w,d,h,mat in (
-                ('Sectional floating plinth',0,.19,.52,.70,.21,charcoal),
-                ('Plum sectional upholstered base',0,.37,.53,.78,.28,velvet),
-                ('Plum sectional seat',-.035,.545,.54,.67,.15,velvet),
-                ('Plum sectional back',.34,.72,.54,.23,.49,velvet),
-                ('Concealed sectional pink light',-.32,.145,.49,.038,.032,floor_glow),
-            ):
-                part=block(name,x,y+offset,z,w,d,h,mat,min(.10,h*.23))
-                part.rotation_euler.z=yaw
-            if i==1:
-                pillow=block('Champagne throw cushion',x,y+.19,.79,.34,.15,.37,gold,.068)
-                pillow.rotation_euler=(.3,side*.23,yaw)
+    padded_sweep('Curved recessed sofa plinth',side,3.15,5.62,6.70,.117,.75,.14,charcoal)
+    padded_sweep('Continuous upholstered curved sofa base',side,3.12,5.65,6.69,.303,.92,.35,velvet)
+    padded_sweep('Continuous curved lumbar backrest',side,3.13,5.64,7.00,.698,.35,.60,velvet,.062)
+    for i in range(3):
+        start=3.23+i*.76
+        padded_sweep('Loose rounded velvet seat cushion',side,start,start+.735,6.58,.535,.73,.147,velvet)
+    for x in (3.15,5.56):
+        padded_sweep('Rounded wraparound sofa arm',side,x,x+.16,6.65,.58,.84,.42,velvet)
+    for x,t in ((3.72,-.26),(5.07,.23)):
+        throw_pillow(side,x,6.90-.42*math.sin(math.pi*(x-3.13)/2.50),.788,side*t)
+    toe=[(side*x,6.31-.42*math.sin(math.pi*(x-3.13)/2.50),.087)
+         for x in [3.27+i*2.25/52 for i in range(53)]]
+    tube('Recessed lounge underglow',toe,.016,floor_glow)
     for x,y in ((7.22,7.42),(6.83,9.04)):
         cx=side*x
         shell=block('Illuminated merchandise case',cx,y,1.55,.77,.35,2.60,oxblood,.06)
@@ -238,4 +304,4 @@ for side in (-1,1):
                 y=center_y+(1.10-inset)*math.copysign(abs(math.sin(a))**.45,math.sin(a))
                 points.append((x,y,4.103-.035*math.cos(a)**2))
             tube('Curved ceiling coffer trim',points,.021 if inset else .026,charcoal)
-bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-flared-showroom.glb'), export_format='GLB')
+bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-upholstered-showroom.glb'), export_format='GLB')

@@ -212,6 +212,19 @@
   avatar.addEventListener('click', open);
   avatar.addEventListener('model-loaded', () => {
     const model = avatar.getObject3D('mesh');
+    if (host.id === 'ahnika') {
+      const shaded = new Map();
+      model.traverse(node => {
+        if (!node.isMesh || !node.material?.color) return;
+        const original = node.material;
+        if (!shaded.has(original)) {
+          const material = original.clone();
+          material.color.multiplyScalar(.72);
+          shaded.set(original, material);
+        }
+        node.material = shaded.get(original);
+      });
+    }
     avatar.components['showroom-host-idle']?.prepare(model);
     // Wait for the default idle pose before measuring the skinned vertices.
     requestAnimationFrame(() => requestAnimationFrame(() => {
