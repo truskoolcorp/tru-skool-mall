@@ -326,7 +326,7 @@
       link.textContent = label;
       const destination = new URL(path, site);
       destination.searchParams.set('returnTo3d', '1');
-      link.href = destination.href;
+      link.href = window.MallReferrals?.destination(destination.href, 'cafe_sativa_3d', roomSlug(room) || 'gallery_artwork') || destination.href;
       link.addEventListener('click', event => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !rooms.includes(room)) return;
         try {
@@ -654,7 +654,9 @@
       texture.colorSpace = THREE.SRGBColorSpace;
       const face = new THREE.Mesh(
         new THREE.PlaneGeometry(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y),
-        new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
+        new THREE.MeshStandardMaterial({
+          map: texture, emissiveMap: texture, emissive: '#ffffff', emissiveIntensity: .42, roughness: .8,
+        })
       );
       face.position.set(center.x, center.y, bounds.max.z + .006);
       scene.object3D.add(face);
@@ -1216,7 +1218,9 @@
         frame.rotation.set(pitch, yaw, 0);
         const face = new THREE.Mesh(
           new THREE.PlaneGeometry(width, height),
-          new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
+          new THREE.MeshStandardMaterial({
+          map: texture, emissiveMap: texture, emissive: '#ffffff', emissiveIntensity: .42, roughness: .8,
+        })
         );
         face.position.z = .019;
         frame.add(face);

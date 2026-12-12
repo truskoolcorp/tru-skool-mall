@@ -44,7 +44,7 @@
   document.documentElement.style.setProperty('--accent', brand.accent);
   document.getElementById('brand-name').textContent = brand.name;
   document.getElementById('brand-tagline').textContent = brand.tagline;
-  document.getElementById('shop-link').href = brand.url;
+  document.getElementById('shop-link').href = window.MallReferrals?.destination(brand.url, 'showroom_3d', brandId) || brand.url;
   document.getElementById('return-link').href = 'index.html#' + brandId + '-exit';
 
   const collectionTitle = dialog.querySelector('h2');
@@ -489,7 +489,7 @@
       const image = document.createElement('img');
       image.src = product.image; image.alt = product.name; image.width = 300; image.height = 300;
       const name = document.createElement('h3'); name.textContent = product.name;
-      const link = document.createElement('a'); link.href = product.url; link.textContent = product.linkLabel || 'View product in store';
+      const link = document.createElement('a'); link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || 'View product in store';
       link.dataset.productAction = '';
       card.append(image, name);
       if (product.id === 'ff-0') {
