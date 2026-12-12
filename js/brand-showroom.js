@@ -51,6 +51,7 @@
       { x: side * 6.83, z: -3.04, w: .83, d: .54 },
     ]),
     { x: 0, z: -1.85, w: 3.44, d: 1.28 },
+    { x: .70, z: -.40, w: .34, d: .34 },
   );
   let modeled = false;
   let leaving = false;
@@ -240,15 +241,24 @@
     // A restrained base fill preserves fabric and skin colors. The local
     // spots provide the stronger light that real retail fixtures would cast.
     const boutique = brandId === 'faithfully-faded' && modeledRoom;
-    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', boutique ? .44 : .68));
+    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', boutique ? .38 : .68));
     if (boutique) {
       for (const side of [-1, 1]) {
-        const cove = new THREE.PointLight('#ee75b1', 6.4, 5.3, 2);
+        const cove = new THREE.PointLight('#dc74a2', 4.1, 5.4, 2);
         cove.position.set(side * 5.3, 2.67, -2.12);
-        const fabricFill = new THREE.PointLight('#ffd6ae', 3.4, 4.3, 2);
+        const fabricFill = new THREE.PointLight('#ffe3c3', 4.1, 4.3, 2);
         fabricFill.position.set(side * 5.8, 2.52, -.80);
         group.add(cove, fabricFill);
       }
+    }
+    if (boutique) {
+      const wallWash = new THREE.SpotLight('#ffd6ae', 17, 7, Math.PI / 5.5, .82, 2);
+      wallWash.position.set(0, 3.96, 1.1);
+      wallWash.target.position.set(0, 1.96, -1.16);
+      const hostKey = new THREE.SpotLight('#fff1df', 12, 6, Math.PI / 6, .9, 2);
+      hostKey.position.set(.13, 3.53, 1.6);
+      hostKey.target.position.set(.70, 1.27, -.40);
+      group.add(wallWash, wallWash.target, hostKey, hostKey.target);
     }
     const fill = new THREE.DirectionalLight('#fff7ee', boutique ? .14 : .29);
     fill.position.set(1, 5, 6);
@@ -306,7 +316,7 @@
     'cr-varsity-skirt': 'skirt',
     'cr-2': 'set',
   };
-  const ffGarmentModels = { 'ff-1': 'hoodie', 'ff-2': 'tee-crewneck', 'ff-3': 'cap' };
+  const ffGarmentModels = { 'ff-0': 'jersey-dress-shoulders', 'ff-1': 'hoodie', 'ff-2': 'tee-crewneck', 'ff-3': 'cap' };
   const garmentSource = product => ffGarmentModels[product.id]
     ? '/assets/garments/faithfully-faded/' + ffGarmentModels[product.id] + '.glb'
     : garmentModels[product.id]
@@ -567,6 +577,11 @@
       'Display surface': ['stone', 1.4, .26],
       'Matte showroom limestone': ['stone', 2.2, .14],
       'Brushed fixture trim': ['metal', .6, .15],
+      'Smoked timber': ['wood', 1.5, .19],
+      'Oxblood lacquer': ['lacquer', 1.8, .075],
+      'Plum upholstery': ['velvet', .31, .035],
+      'Upholstery piping': ['velvet', .31, .035],
+      'Champagne cushion upholstery': ['velvet', .36, .053],
     };
     const textures = {};
     const loader = new THREE.TextureLoader();
@@ -582,6 +597,25 @@
     }
     const assets = 'assets/showrooms/materials/';
     const shared = 'assets/textures/';
+    let weave;
+    function textileGrain() {
+      if (weave) return weave;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 96;
+      const ctx = canvas.getContext('2d');
+      const pixels = ctx.createImageData(96, 96);
+      for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) {
+        const value = 125 + 19 * Math.cos(x * Math.PI / 3) * Math.sin(y * Math.PI / 3)
+          + 10 * Math.sin((x + y) * Math.PI / 8);
+        const offset = (y * 96 + x) * 4;
+        pixels.data.set([value, value, value, 255], offset);
+      }
+      ctx.putImageData(pixels, 0, 0);
+      weave = new THREE.CanvasTexture(canvas);
+      weave.wrapS = weave.wrapT = THREE.RepeatWrapping;
+      weave.anisotropy = 4;
+      return weave;
+    }
     root.updateMatrixWorld(true);
     const inverseRoot = root.matrixWorld.clone().invert();
     root.traverse(mesh => {
@@ -599,6 +633,13 @@
         material.roughnessMap = material.name === 'Matte showroom limestone'
           ? null : map(shared + 'Marble020_1K-PNG_Roughness.png');
         material.roughness = mesh.material.name === 'Matte showroom limestone' ? 1 : .89;
+      } else if (surface === 'velvet') {
+        material.bumpMap = textileGrain();
+        material.bumpScale = .009;
+        material.roughness = .95;
+      } else if (surface === 'lacquer') {
+        material.normalMap = map(assets + 'plaster-nor_gl.jpg');
+        material.roughness = .61;
       } else if (surface === 'metal') {
         material.bumpMap = map(shared + 'metal.jpg');
         material.bumpScale = .002;
@@ -606,7 +647,8 @@
         material.map = map(assets + surface + '-diff.jpg', true);
         material.normalMap = map(assets + surface + '-nor_gl.jpg');
         material.roughnessMap = map(assets + surface + '-rough.jpg');
-        material.roughness = .96;
+        material.roughness = surface === 'wood' ? .85 : .96;
+        if (brandId === 'faithfully-faded' && material.name === 'Wall plaster') material.color.multiplyScalar(.79);
       }
       material.normalScale.set(relief, relief);
       const geometry = mesh.geometry.clone();
