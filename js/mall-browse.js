@@ -127,15 +127,15 @@
       return response.json();
     })
     .then(({ products }) => {
-      const showroomIds = new Map(products.map(product => [product.id, product]));
+      const showroomIds = new Set(products.map(product => product.id));
       for (const item of productCards) {
         if (!item.showroom || !showroomIds.has(item.id)) continue;
         const actions = document.createElement('div');
         actions.className = 'card-actions';
         const destination = new URL(item.showroom, location.href);
         destination.searchParams.set('product', item.id);
-        const showroomLink = anchor(showroomIds.get(item.id).catalogOnly ? 'View in showroom' : 'See in 3D', destination);
-        showroomLink.setAttribute('aria-label', (showroomIds.get(item.id).catalogOnly ? 'View ' + item.name + ' in showroom' : 'See ' + item.name + ' in 3D'));
+        const showroomLink = anchor('Open showroom product card', destination);
+        showroomLink.setAttribute('aria-label', 'Open showroom product card for ' + item.name);
         const save = document.createElement('button');
         save.type = 'button';
         save.addEventListener('click', () => {
