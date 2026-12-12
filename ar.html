@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Preview the Café Sativa Tenerife concept and the Gallery’s Tidal Inversion sculpture in your space.">
   <title>View in your space | Café Sativa®</title>
-  <link rel="stylesheet" href="/css/mall-ar.css">
+  <link rel="stylesheet" href="/css/mall-ar.css?v=placement">
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
-  <script defer src="/js/mall-ar.js"></script>
+  <script defer src="/js/mall-ar.js?v=placement"></script>
 </head>
 <body>
   <header>
@@ -33,8 +33,10 @@
       <div class="preview">
         <model-viewer id="venue-preview" src="/assets/ar/cafe-sativa-tabletop.glb" ios-src="/assets/ar/cafe-sativa-tabletop.usdz"
           alt="Roof-off model of the Café Sativa venue concept" camera-controls touch-action="pan-y"
-          camera-orbit="26deg 28deg 105%" shadow-intensity="1" ar ar-modes="quick-look scene-viewer" ar-scale="fixed">
+          camera-orbit="26deg 28deg 105%" shadow-intensity="1" ar ar-modes="webxr quick-look scene-viewer" ar-placement="floor" xr-environment ar-scale="fixed">
           <button type="button" class="ar-button" slot="ar-button">Place tabletop model</button>
+          <p class="placement-prompt" role="status">Look at a clear tabletop and move slowly to find the surface.</p>
+          <p class="tracking-prompt" role="status">Tracking paused. Aim at a well-lit surface with visible detail.</p>
         </model-viewer>
         <p class="status" role="status">Loading 3D preview…</p>
       </div>
@@ -51,8 +53,10 @@
       <div class="preview">
         <model-viewer id="art-preview" src="/assets/ar/tidal-inversion.glb" ios-src="/assets/ar/tidal-inversion.usdz"
           alt="Tidal Inversion, a looping bronze-tone digital sculpture" camera-controls touch-action="pan-y"
-          camera-orbit="35deg 70deg 112%" shadow-intensity="1" ar ar-modes="quick-look scene-viewer" ar-scale="fixed">
+          camera-orbit="35deg 70deg 112%" shadow-intensity="1" ar ar-modes="webxr quick-look scene-viewer" ar-placement="floor" xr-environment ar-scale="fixed">
           <button type="button" class="ar-button" slot="ar-button">Place sculpture</button>
+          <p class="placement-prompt" role="status">Look at a clear area of the floor and move slowly to find the surface.</p>
+          <p class="tracking-prompt" role="status">Tracking paused. Aim at a well-lit surface with visible detail.</p>
         </model-viewer>
         <p class="status" role="status">Loading 3D preview…</p>
       </div>

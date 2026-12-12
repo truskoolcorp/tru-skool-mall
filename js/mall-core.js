@@ -56,6 +56,10 @@ const ZONES = [
 // ═══════════════════════════════════════════════════
 
 function enterMall(mode) {
+  if (mode === 'ar') {
+    window.location.assign('/ar.html');
+    return;
+  }
   MallState.mode = mode;
 
   // Hide mode selector
@@ -69,12 +73,6 @@ function enterMall(mode) {
     case 'virtual':
       // Standard first-person browser mode (default A-Frame)
       console.log('[Mall] Entering Virtual mode');
-      break;
-
-    case 'ar':
-      // 8th Wall AR mode
-      console.log('[Mall] Entering AR mode');
-      initARMode();
       break;
 
     case 'vr':
@@ -113,45 +111,6 @@ function enterMall(mode) {
 function showModeSelector() {
   document.getElementById('mode-selector').classList.remove('hidden');
   document.getElementById('hud').classList.add('hidden');
-}
-
-// ═══════════════════════════════════════════════════
-// AR MODE (8th Wall Integration)
-// ═══════════════════════════════════════════════════
-
-function initARMode() {
-  // Check if 8th Wall engine is loaded
-  if (typeof XR8 === 'undefined') {
-    console.warn('[Mall] 8th Wall engine not loaded. To enable AR:');
-    console.warn('  1. Download xr-standalone.zip from https://8th.io/xrjs');
-    console.warn('  2. Unzip into project /xr/ folder');
-    console.warn('  3. Uncomment the script tag in index.html');
-
-    addChatMessage('laviche',
-      'AR mode requires 8th Wall engine setup. For now, exploring in virtual mode — you can still see everything, darling. 💎'
-    );
-
-    // Fallback to virtual mode
-    MallState.mode = 'virtual';
-    return;
-  }
-
-  // Initialize 8th Wall
-  const onxrloaded = () => {
-    XR8.addCameraPipelineModules([
-      XR8.GlTextureRenderer.pipelineModule(),
-      XR8.Threejs.pipelineModule(),
-      XR8.XrController.pipelineModule(),
-      window.LandingPage && window.LandingPage.pipelineModule(),
-    ].filter(Boolean));
-
-    const canvas = document.querySelector('canvas');
-    if (canvas) {
-      XR8.run({ canvas, allowedDevices: XR8.XrConfig.device().ANY });
-    }
-  };
-
-  window.XR8 ? onxrloaded() : window.addEventListener('xrloaded', onxrloaded);
 }
 
 // ═══════════════════════════════════════════════════
