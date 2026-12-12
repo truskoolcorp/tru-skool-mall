@@ -259,7 +259,7 @@
     'cr-2': 'set',
   };
   const garmentSource = product => garmentModels[product.id]
-    ? '/assets/garments/concrete-rose/' + garmentModels[product.id] + '.glb' + (product.id === 'cr-2' ? '?v=set-proportions' : product.id === 'cr-varsity-skirt' ? '?v=front-waist' : garmentModels[product.id].startsWith('corset-') ? '?v=detail' : '') : '';
+    ? '/assets/garments/concrete-rose/' + garmentModels[product.id] + '.glb' + (product.id === 'cr-2' ? '?v=set-proportions' : product.id === 'cr-varsity-skirt' ? '?v=front-waist' : garmentModels[product.id].startsWith('corset-') ? '?v=detail' : garmentModels[product.id].endsWith('-white') ? '?v=clean-finish' : '') : '';
 
   function addGarmentViewer(card, product, source) {
     const trigger = document.createElement('button');
