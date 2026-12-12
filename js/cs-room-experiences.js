@@ -513,10 +513,10 @@
       activate);
     const tip = document.createElement('span');
     tip.id = 'tour-room-tip-' + index;
-    tip.setAttribute('role', 'tooltip');
-    tip.textContent = room.title + ' · ' + room.tag;
+    tip.textContent = room.title;
+    tip.className = 'tour-room-item-name';
     trigger.setAttribute('aria-describedby', tip.id);
-    marker.append(trigger, tip);
+    marker.append(tip, trigger);
     tags.append(marker);
     return marker;
   }
@@ -1288,9 +1288,7 @@
 
     function setHover(next) {
       if (hovered === next) return;
-      hovered?.marker?.classList.remove('is-artwork-hovered');
       hovered = next;
-      hovered?.marker?.classList.add('is-artwork-hovered');
       canvas.style.cursor = hovered ? 'pointer' : '';
     }
 
@@ -1498,7 +1496,8 @@
       const camera = scene.camera;
       const canvas = scene.canvas;
       if (!camera || !canvas) return;
-      const bounds = canvas.getBoundingClientRect();
+      let selected;
+      let bestScore = Infinity;
       this.eye.setFromMatrixPosition(camera.matrixWorld);
       for (const { marker, point, face, updateScreen, interactionDistance } of exhibits) {
         if (!marker) continue;
@@ -1525,11 +1524,18 @@
         if (marker.hidden !== markerHidden) marker.hidden = markerHidden;
         updateScreen?.(!hidden, this.eye);
         if (hidden) continue;
-        marker.classList.toggle('is-nearby', distance <= (interactionDistance ?? (updateScreen ? 10 : 4)));
-        const left = Math.round(bounds.left + (x + 1) * bounds.width / 2) + 'px';
-        const top = Math.round(bounds.top + (1 - y) * bounds.height / 2) + 'px';
-        if (marker.style.left !== left) marker.style.left = left;
-        if (marker.style.top !== top) marker.style.top = top;
+        if (markerHidden || distance > (interactionDistance ?? (updateScreen ? 10 : 4))) continue;
+        // Keep a focused action stable while the visitor operates it.
+        const score = marker.contains(document.activeElement) ? -1 : x * x + y * y;
+        if (score < bestScore) {
+          selected = marker;
+          bestScore = score;
+        }
+      }
+      if (this.selected !== selected) {
+        this.selected?.classList.remove('is-selected');
+        selected?.classList.add('is-selected');
+        this.selected = selected;
       }
     },
   });

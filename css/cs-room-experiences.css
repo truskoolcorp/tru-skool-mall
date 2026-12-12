@@ -1,40 +1,35 @@
-.tour-room-tag {
+#tour-room-tags {
   pointer-events: none;
   position: fixed;
+  inset: auto max(.65rem, env(safe-area-inset-right)) max(.65rem, env(safe-area-inset-bottom)) auto;
   z-index: 2;
-  transform: translate(-50%, -50%);
+  max-width: min(16rem, calc(100vw - 1.3rem));
+}
+.tour-room-tag:not(.is-selected), .tour-room-tag[hidden] { display: none; }
+.tour-room-tag {
+  pointer-events: auto;
+  padding: .35rem;
+  border: 1px solid #735b39;
+  border-radius: .4rem;
+  background: #171410f5;
+}
+.tour-room-item-name {
+  display: block;
+  padding: 0 .25rem .25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .78rem;
 }
 .tour-room-tag button {
-  opacity: 0;
-  pointer-events: none;
-  background: #251e16f5;
-  box-shadow: 0 2px 12px #0008;
+  width: 100%;
+  min-height: 44px;
   font-size: .85rem;
-  white-space: nowrap;
 }
-.tour-room-tag.is-nearby button,
-.tour-room-tag button:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
+@media (max-width: 600px) {
+  #tour-room-tags { bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+  body:has(.tour-controls details[open]) #tour-room-tags { bottom: calc(9.75rem + env(safe-area-inset-bottom)); }
 }
-.tour-room-tag [role="tooltip"] {
-  display: none;
-  pointer-events: none;
-  position: absolute;
-  bottom: calc(100% + .35rem);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: min(13rem, 55vw);
-  padding: .5rem;
-  border: 1px solid #735b39;
-  border-radius: .3rem;
-  background: #171410;
-  font-size: .82rem;
-}
-.tour-room-tag:hover [role="tooltip"],
-.tour-room-tag:focus-within [role="tooltip"],
-.tour-room-tag.is-artwork-hovered [role="tooltip"] { display: block; }
 #tour-experience-dialog, .tour-dialog {
   box-sizing: border-box;
   width: min(38rem, calc(100% - 2rem));
