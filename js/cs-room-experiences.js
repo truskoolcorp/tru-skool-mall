@@ -71,6 +71,7 @@
 
   const soundButton = document.getElementById('tour-room-sound');
   const soundMonitors = [];
+  const pauseMonitors = [];
   const soundPreferenceKey = 'cs-room-sound-muted';
   let soundEnabled = false;
   let mutedByGuest = false;
@@ -455,6 +456,7 @@
   function open(render) {
     dialog.showModal();
     window.__csModalOpen = true;
+    for (const pause of pauseMonitors) pause();
     render();
   }
 
@@ -972,6 +974,7 @@
     video.hidden = true;
     document.body.append(video);
     const texture = new THREE.VideoTexture(video);
+    pauseMonitors.push(() => video.pause());
     texture.colorSpace = THREE.SRGBColorSpace;
     let seen = false;
     try { seen = localStorage.getItem(key) === '1'; } catch { /* Session fallback. */ }
@@ -993,6 +996,9 @@
     }
 
     function startPlayback() {
+      // The modal owns playback while guests watch a guide or browse details.
+      // Also guard sound callbacks and late autoplay retries between frames.
+      if (dialog.open || document.hidden || !visible) return;
       video.play().catch(error => {
         if (error.name === 'AbortError') return;
         if (error.name === 'NotAllowedError' && !video.muted) {
@@ -1090,7 +1096,7 @@
         const inRoom = eye.x > bounds[0] && eye.x < bounds[1] &&
           eye.z > bounds[2] && eye.z < bounds[3];
         visible = inRoom && (Boolean(intro) || inView);
-        if (!visible || document.hidden) {
+        if (!visible || document.hidden || dialog.open) {
           if (!video.paused) video.pause();
           return;
         }
