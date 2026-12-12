@@ -48,7 +48,7 @@
   <script src="js/host-hand-pose.js" defer></script>
   <script src="js/visitor-footsteps.js?v=natural-footfalls" defer></script>
   <script src="js/cs-walkthrough.js?v=venue-contact-detail" defer></script>
-  <script src="js/cs-room-experiences.js?v=gallery-ar-return" defer></script>
+  <script src="js/cs-room-experiences.js?v=gallery-object-action" defer></script>
   <script src="js/coastal-materials.js?v=weathered-basalt" defer></script>
   <script src="js/cs-beach-view.js?v=depth-first-sky" defer></script>
   <script src="/api/config.js" defer></script>
@@ -71,10 +71,12 @@
     #tour-account, #tour-view-modes { position: relative; }
     #tour-view-modes summary { cursor: pointer; white-space: nowrap; padding: .5rem; color: #f4d4a9; }
     #tour-mode-options { position: absolute; z-index: 4; right: 0; top: 100%; display: grid; gap: .32rem; width: min(13rem, 75vw); padding: .6rem; background: #171410; color: #f5e6d3; border: 1px solid #876b49; border-radius: .5rem; }
-    @media (max-width: 700px) { #tour-mode-options { left: 0; right: auto; } }
+    #tour-mode-options { max-height: 65dvh; overflow-y: auto; overscroll-behavior: contain; }
+    #tour-mode-options > :is(button,a,details) { min-height: 44px; }
+    #tour-mode-status:empty { display: none; }
     #tour-mode-options button[hidden] { display: none; }
     #tour-account-summary { cursor: pointer; white-space: nowrap; padding: .5rem; color: #f4d4a9; }
-    #tour-account-content { position: absolute; z-index: 4; right: 0; top: 100%; width: min(17rem, 82vw); padding: .75rem; background: #171410; color: #f5e6d3; border: 1px solid #876b49; border-radius: .5rem; }
+    #tour-account-content { position: static; padding: .75rem; background: #171410; color: #f5e6d3; border: 1px solid #876b49; border-radius: .5rem; }
     #tour-account-content a { padding: .25rem; }
       #tour-sign-in { width: min(25rem, 90vw); padding: 1.25rem; border: 1px solid #876b49; border-radius: .6rem; color: #f5e6d3; background: #171410; }
     #tour-sign-in::backdrop { background: #000a; }
@@ -86,34 +88,30 @@
 #tour-ar-model { position: fixed; top: 0; left: -2px; width: 1px; height: 1px; }
 .tour-ar-instructions { display: none; position: absolute; inset: auto 1rem max(4.5rem, env(safe-area-inset-bottom)) 1rem; padding: .65rem; border-radius: .4rem; margin: 0; background: #251e19ed; color: #fff3e1; text-align: center; pointer-events: none; }
 #tour-ar-model:is([ar-status="session-started"],[ar-status="object-placed"]) > .tour-ar-instructions { display: block; }
-#tour-ar-status:empty { display: none; }
+.tour-experience-actions [hidden], .tour-experience-actions [role="status"]:empty { display: none !important; }
 </style>
-<script defer src="/js/room-ar.js"></script>
+<script defer src="/js/room-ar.js?v=gallery-action"></script>
 </head>
 <body data-tour-loading>
   <header class="tour-header">
     <div><h1>Café Sativa®</h1><p>SIP | SMOKE | VIBE</p></div>
     <nav aria-label="Walkthrough">
-      <button type="button" id="tour-experiences">Explore rooms</button>
+      <button type="button" id="tour-experiences">Rooms</button>
       <button type="button" id="tour-stand" hidden>Stand up</button>
-      <button type="button" id="tour-room-sound" aria-pressed="false" title="Enable room sound">Room sound</button>
       <button type="button" id="walkthrough-ask-laviche">Ask Laviche</button>
-      <a href="index.html#cafe-sativa-exit">Back to Mall</a>
       <details id="tour-view-modes">
-        <summary>View modes</summary>
+        <summary>Menu</summary>
         <div id="tour-mode-options">
-          <span>Standard walkthrough</span>
+          <a href="index.html#cafe-sativa-exit">Back to Mall</a>
+          <button type="button" id="tour-room-sound" aria-pressed="false" title="Enable room sound">Room sound</button>
           <button type="button" id="tour-fullscreen" hidden>Fullscreen</button>
           <button type="button" id="tour-mode-vr" disabled>Checking VR…</button>
-          <button type="button" id="tour-place-ar" disabled>Place in AR</button>
-          <a id="tour-ar-preview" href="/ar.html?from=walkthrough">Open AR / 3D preview page</a>
-          <span id="tour-ar-status" role="status"></span>
           <span id="tour-mode-status" role="status"></span>
+          <details id="tour-account">
+            <summary id="tour-account-summary">Account</summary>
+            <div id="tour-account-content" aria-live="polite"></div>
+          </details>
         </div>
-      </details>
-      <details id="tour-account">
-        <summary id="tour-account-summary">Account</summary>
-        <div id="tour-account-content" aria-live="polite"></div>
       </details>
     </nav>
   </header>
