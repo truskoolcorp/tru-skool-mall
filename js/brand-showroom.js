@@ -237,6 +237,58 @@
     scene.object3D.add(group);
   }
 
+  const garmentModels = {
+    'cr-1': 'jacket',
+    'cr-varsity-skirt': 'skirt',
+    'cr-2': 'set',
+  };
+  const garmentSource = product => garmentModels[product.id]
+    ? '/assets/garments/concrete-rose/' + garmentModels[product.id] + '.glb' : '';
+
+  function addGarmentViewer(card, product, source) {
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.textContent = 'Rotate in 3D';
+    const panel = document.createElement('div');
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      trigger.setAttribute('aria-expanded', String(!panel.hidden));
+      trigger.textContent = panel.hidden ? 'Rotate in 3D' : 'Hide 3D preview';
+      if (panel.hidden || panel.childElementCount) return;
+      const viewer = document.createElement('model-viewer');
+      viewer.setAttribute('alt', 'Interactive 3D preview of ' + product.name);
+      viewer.setAttribute('src', source);
+      viewer.setAttribute('camera-controls', '');
+      viewer.setAttribute('touch-action', 'pan-y');
+      viewer.setAttribute('ar', '');
+      viewer.setAttribute('ar-modes', 'webxr scene-viewer quick-look');
+      viewer.setAttribute('shadow-intensity', '.7');
+      viewer.style.cssText = 'display:block;width:100%;height:min(55vh,420px);background:#20191e';
+      const ar = document.createElement('button');
+      ar.type = 'button';
+      ar.slot = 'ar-button';
+      ar.textContent = 'View in your space';
+      ar.style.cssText = 'position:absolute;bottom:.5rem;left:50%;transform:translateX(-50%);white-space:nowrap';
+      viewer.append(ar);
+      const status = document.createElement('p');
+      status.setAttribute('role', 'status');
+      status.textContent = 'Loading 3D garment…';
+      viewer.addEventListener('load', () => {
+        status.textContent = 'Drag to rotate. Pinch or scroll to zoom. AR size is approximate.';
+      });
+      viewer.addEventListener('error', () => {
+        status.textContent = 'The 3D preview could not load. The product photo is still available.';
+      });
+      panel.append(viewer, status);
+      customElements.whenDefined('model-viewer').then(() => {
+        if (viewer.loaded) status.textContent = 'Drag to rotate. Pinch or scroll to zoom. AR size is approximate.';
+      });
+    });
+    card.append(trigger, panel);
+  }
+
   function buildProductFixture(product, x, height, z, yaw, scale) {
     const display = entity('a-entity', {
       position: `${x} ${height} ${z}`, rotation: `0 ${yaw} 0`, scale: `${scale} ${scale} ${scale}`,
@@ -246,6 +298,26 @@
         position: `${offset} ${y} ${depth}`,
         width, height: tall, depth: thick, material: finish,
       }, display);
+    }
+    const source = garmentSource(product);
+    if (source) {
+      fixturePart(-.475, 0, .87, .085, .54, 'color: #4a3037; roughness: .55');
+      const garment = entity('a-entity', {
+        position: '0 -.427 0', 'gltf-model': 'url(' + source + ')',
+        class: 'product-display', 'data-product': product.id,
+      }, display);
+      garment.addEventListener('click', () => openCollection(product.id));
+      const fallback = entity('a-image', {
+        src: product.image, position: '0 .02 0', width: .75, height: .75, visible: false,
+        class: 'product-display', 'data-product': product.id, material: 'shader:flat',
+      }, display);
+      fallback.addEventListener('click', () => openCollection(product.id));
+      garment.addEventListener('model-error', () => fallback.setAttribute('visible', true));
+      entity('a-text', {
+        value: product.name, position: '0 -.475 .28', width: 1.15, align: 'center',
+        color: '#fff0ed', wrapCount: 34,
+      }, display);
+      return;
     }
     const finish = 'color: #69564d; metalness: .48; roughness: .38; src: assets/textures/metal.jpg';
     const matte = 'color: #ebded2; roughness: .93; normalMap: assets/showrooms/materials/plaster-nor_gl.jpg; normalScale: .08 .08';
@@ -494,6 +566,8 @@
       const link = document.createElement('a'); link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || (product.availability === 'preview' ? 'View styling details' : 'View product in store');
       link.dataset.productAction = '';
       card.append(image, name);
+      const modelSource = garmentSource(product);
+      if (modelSource) addGarmentViewer(card, product, modelSource);
       if (product.id === 'ff-0') {
         const detail = document.createElement('p');
         detail.textContent = '$69 USD · Maroon · S–XL. Check current size availability in store.';
