@@ -18,7 +18,7 @@ def material(name, color, roughness=.6, metallic=0, glow=0):
     shader.inputs['Emission Strength'].default_value = glow
     return mat
 
-plaster = material('Wall plaster', (.31, .092, .15), .92)
+plaster = material('Wall plaster', (.19, .042, .093), .92)
 ceiling = material('Ceiling', (.04, .023, .034), .86)
 stone = material('Display surface', (.66, .52, .48), .76)
 oxblood = material('Oxblood lacquer', (.19, .035, .075), .48)
@@ -102,16 +102,45 @@ for side in (-1,1):
     for arm in (-1,1):
         block('Lounge arm',x+arm*.74,7.22,.58,.21,.76,.36,velvet,.08)
     tube('Lounge front piping',[(x-.64,6.86,.52),(x+.64,6.86,.52)],.009,stitch)
-    for y in (2.1,5.25):
-        x1=side*2.05
-        block('Rounded merchandising island',x1,y,.435,1.00,1.47,.84,charcoal,.12)
-        block('Merchandising island brass reveal',x1,y,.82,1.01,1.48,.034,brass,.014)
-        block('Rounded stone merchandising top',x1,y,.889,1.09,1.55,.105,stone,.042)
     for y in (1.0,2.5,4.0,5.5,7.0):
         bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=.077,depth=.068,location=(side*1.64,y,3.68))
         bpy.context.object.name='Recessed warm spotlight'
         bpy.context.object.data.materials.append(warm)
 block('Entry lintel',0,-.07,3.11,2.85,.25,.78,oxblood,.06)
+
+# A low circular hero display splits the entrance into two browsing paths.
+def round_fixture(name,x,y,z,radius,depth,mat):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96,radius=radius,depth=depth,location=(x,y,z))
+    obj=bpy.context.object
+    obj.name=name
+    obj.data.materials.append(mat)
+    modifier=obj.modifiers.new('Soft machined edge','BEVEL')
+    modifier.width=.025
+    modifier.segments=3
+    obj.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
+    return obj
+
+round_fixture('Central round fluted display',0,2.85,.44,.79,.88,charcoal)
+round_fixture('Round display brass collar',0,2.85,.84,.85,.065,brass)
+round_fixture('Round hero display top',0,2.85,.89,.88,.085,stone)
+for i in range(48):
+    angle=2*math.pi*i/48
+    x=.79*math.cos(angle)
+    y=2.85+.79*math.sin(angle)
+    tube('Round display reeding',[(x,y,.09),(x,y,.80)],.011,oxblood)
+for x,y in ((-2.73,1.94),(-2.65,4.77),(2.70,5.02)):
+    round_fixture('Wall-side retail pedestal',x,y,.44,.52,.88,charcoal)
+    round_fixture('Wall-side retail pedestal top',x,y,.89,.59,.085,stone)
+
+# A single sculptural canopy curves down across the room, carrying a continuous rose reveal.
+def canopy_height(x):
+    return 3.19+.40*math.exp(-(x/.94)**2)-.12*math.exp(-((abs(x)-2.20)/.66)**2)
+for front,depth in ((1.02,.52),(4.20,.27)):
+    points=[(-3.95+7.90*i/96,0) for i in range(97)]
+    underside=[(x,canopy_height(x)) for x,_ in points]
+    extrusion('Sculpted wave canopy',underside+[(3.95,3.71),(-3.95,3.71)],front,depth,oxblood)
+    tube('Wave canopy rose lighting',[(x,front-.012,h+.055) for x,h in underside],.025,pink)
+    tube('Canopy lower brass edge',[(x,front-.028,h+.014) for x,h in underside],.013,brass)
 
 def crown(half, spring, rise):
     return [(half*math.cos(math.pi*i/48),spring+rise*math.sin(math.pi*i/48)) for i in range(49)]
@@ -123,4 +152,4 @@ outline.extend((x,7.65,z) for x,z in reversed(crown(1.43,2.52,.69)))
 outline.append((1.43,7.65,.30))
 tube('Rose-lit butterfly wall perimeter',outline,.018,pink)
 
-bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-boutique.glb'), export_format='GLB')
+bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-boutique-layout.glb'), export_format='GLB')

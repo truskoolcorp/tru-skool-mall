@@ -29,14 +29,21 @@
     { x: 0, z: -4.8, w: 2, d: .7 },
   ];
   const modelPath = {
-    'faithfully-faded': 'assets/showrooms/faithfully-faded-boutique.glb',
+    'faithfully-faded': 'assets/showrooms/faithfully-faded-boutique-layout.glb',
     hoe: 'assets/showrooms/hoe-interior.glb',
   }[brandId];
   const modeledObstacles = [-1, 1].flatMap(side => [
     ...[2.1, 5.25].map(y => ({ x: side * 2.05, z: 6 - y, w: .99, d: 1.52 })),
     ...[1.7, 3.9, 6.1].map(y => ({ x: side * 3.49, z: 6 - y, w: .8, d: 1.77 })),
   ]).concat({ x: 0, z: -1.46, w: 4.4, d: .78 });
-  const boutiqueObstacles = modeledObstacles.slice(0, -1).concat(
+  const boutiqueDisplays = [
+    { x: -2.73, z: 4.06, yaw: 30, diameter: 1.18 },
+    { x: 0, z: 3.15, yaw: 0, diameter: 1.76 },
+    { x: -2.65, z: 1.23, yaw: 26, diameter: 1.18 },
+    { x: 2.70, z: .98, yaw: -26, diameter: 1.18 },
+  ];
+  const boutiqueObstacles = modeledObstacles.filter(o => Math.abs(o.x) > 3).concat(
+    boutiqueDisplays.map(({ x, z, diameter }) => ({ x, z, w: diameter, d: diameter })),
     { x: 0, z: -1.82, w: 3.3, d: .35 },
     ...[-2.65, 2.65].map(x => ({ x, z: -1.29, w: 1.72, d: 1.01 })),
   );
@@ -584,11 +591,16 @@
       }
       modeled = true;
       box(0, -.10, 7.3, 5.6, .2, 2.8, brand.floor || '#34252b');
-      lightRetailDisplays(displayProducts.map((_item, index) => [(index % 2 ? 1 : -1) * 2.05, index < 2 ? 3.9 : .75]), true);
+      const displayCoordinates = brandId === 'faithfully-faded'
+        ? boutiqueDisplays
+        : displayProducts.map((_item, index) => {
+            const side = index % 2 ? 1 : -1;
+            return { x: side * 2.05, z: index < 2 ? 3.9 : .75, yaw: -side * 42 };
+          });
+      lightRetailDisplays(displayCoordinates.map(({ x, z }) => [x, z]), true);
       displayProducts.forEach((product, i) => {
-        const side = i % 2 ? 1 : -1;
-        const z = i < 2 ? 3.9 : .75;
-        buildProductFixture(product, side * 2.05, 1.49, z, -side * 42, 1);
+        const display = displayCoordinates[i];
+        if (display) buildProductFixture(product, display.x, 1.49, display.z, display.yaw, 1);
       });
       document.body.dataset.showroomModel = 'true';
       finish();
