@@ -82,6 +82,13 @@
     #tour-sign-in input { font: inherit; padding: .5rem; }
   </style>
 <link rel="stylesheet" href="/css/movement-pad.css?v=compact-arrows">
+<style>
+#tour-ar-model { position: fixed; top: 0; left: -2px; width: 1px; height: 1px; }
+.tour-ar-instructions { display: none; position: absolute; inset: auto 1rem max(4.5rem, env(safe-area-inset-bottom)) 1rem; padding: .65rem; border-radius: .4rem; margin: 0; background: #251e19ed; color: #fff3e1; text-align: center; pointer-events: none; }
+#tour-ar-model:is([ar-status="session-started"],[ar-status="object-placed"]) > .tour-ar-instructions { display: block; }
+#tour-ar-status:empty { display: none; }
+</style>
+<script defer src="/js/room-ar.js"></script>
 </head>
 <body data-tour-loading>
   <header class="tour-header">
@@ -98,7 +105,9 @@
           <span>Standard walkthrough</span>
           <button type="button" id="tour-fullscreen" hidden>Fullscreen</button>
           <button type="button" id="tour-mode-vr" disabled>Checking VR…</button>
-          <a href="/ar.html?from=walkthrough">View in your space</a>
+          <button type="button" id="tour-place-ar" disabled>Place in AR</button>
+          <a id="tour-ar-preview" href="/ar.html?from=walkthrough">Open AR / 3D preview page</a>
+          <span id="tour-ar-status" role="status"></span>
           <span id="tour-mode-status" role="status"></span>
         </div>
       </details>
