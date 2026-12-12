@@ -29,7 +29,7 @@
     { x: 0, z: -4.8, w: 2, d: .7 },
   ];
   const modelPath = {
-    'faithfully-faded': 'assets/showrooms/faithfully-faded-boutique-layout.glb',
+    'faithfully-faded': 'assets/showrooms/faithfully-faded-open-boutique.glb',
     hoe: 'assets/showrooms/hoe-interior.glb',
   }[brandId];
   const modeledObstacles = [-1, 1].flatMap(side => [
@@ -37,15 +37,17 @@
     ...[1.7, 3.9, 6.1].map(y => ({ x: side * 3.49, z: 6 - y, w: .8, d: 1.77 })),
   ]).concat({ x: 0, z: -1.46, w: 4.4, d: .78 });
   const boutiqueDisplays = [
-    { x: -2.73, z: 4.06, yaw: 30, diameter: 1.18 },
-    { x: 0, z: 3.15, yaw: 0, diameter: 1.76 },
-    { x: -2.65, z: 1.23, yaw: 26, diameter: 1.18 },
-    { x: 2.70, z: .98, yaw: -26, diameter: 1.18 },
+    { x: -4.35, z: 3.50, yaw: 32, diameter: 1.18 },
+    { x: 4.30, z: 3.10, yaw: -32, diameter: 1.18 },
+    { x: -4.30, z: .30, yaw: 28, diameter: 1.18 },
+    { x: 4.25, z: -.05, yaw: -28, diameter: 1.18 },
   ];
-  const boutiqueObstacles = modeledObstacles.filter(o => Math.abs(o.x) > 3).concat(
-    boutiqueDisplays.map(({ x, z, diameter }) => ({ x, z, w: diameter, d: diameter })),
-    { x: 0, z: -1.82, w: 3.3, d: .35 },
-    ...[-2.65, 2.65].map(x => ({ x, z: -1.29, w: 1.72, d: 1.01 })),
+  const boutiqueObstacles = boutiqueDisplays.map(({ x, z, diameter }) => ({ x, z, w: diameter, d: diameter })).concat(
+    ...[-1, 1].map(side => [
+      { x: side * 5.63, z: 1.20, w: .66, d: 6.56 },
+      { x: side * 3.60, z: -2.84, w: 1.72, d: 1.05 },
+    ]),
+    { x: 0, z: -4.20, w: 3.3, d: .25 },
   );
   let modeled = false;
   let leaving = false;
@@ -141,7 +143,13 @@
   function canWalk(x, z) {
     const r = .28;
     if (modeled) {
-      const room = Math.abs(x) <= 3.96 - r && z >= -1.94 + r && z <= 6;
+      const boutique = brandId === 'faithfully-faded';
+      const cornerX = Math.max(0, Math.abs(x) - 3.73);
+      const cornerZ = Math.max(0, -z - 2.05);
+      const room = boutique
+        ? Math.abs(x) <= 6.10 - r && z >= -4.40 + r && z <= 6 &&
+            (!cornerX || !cornerZ || Math.hypot(cornerX, cornerZ) <= 2.34 - r)
+        : Math.abs(x) <= 3.96 - r && z >= -1.94 + r && z <= 6;
       const foyer = Math.abs(x) <= 1.8 - r && z >= 6 && z <= 8.5 - r;
       if (!room && !foyer) return false;
       if (Math.abs(z - 6) < .20 + r && Math.abs(x) > 1.26 - r) return false;
@@ -581,7 +589,7 @@
                 : new THREE.MeshStandardMaterial({ map: texture, transparent: true, alphaTest: .10, roughness: .88 })
             );
             sign.name = brand.name + ' feature-wall sign';
-            sign.position.set(0, isHoe ? 2.26 : 1.99, isHoe ? -7.74 : -7.62);
+            sign.position.set(0, isHoe ? 2.26 : 1.99, isHoe ? -7.74 : -10.06);
             interior.add(sign);
             if (lettering) lettering.visible = false;
             if (tagline) tagline.visible = false;

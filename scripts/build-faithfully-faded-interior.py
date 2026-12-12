@@ -75,35 +75,35 @@ def extrusion(name, profile, front, depth, mat):
     obj.select_set(False)
     obj.data.materials.append(mat)
 
-block('Continuous stone floor from the threshold',0,4,-.08,8.05,8,.16,stone,.01)
-block('Dark ceiling',0,4,3.8,8.12,8.15,.20,ceiling)
-block('Plaster rear shell',0,8.03,1.8,8.15,.16,3.6,plaster)
+block('Continuous stone floor from the threshold',0,5.3,-.08,12.45,10.6,.16,stone,.01)
+block('Dark ceiling',0,5.3,4.24,12.55,10.7,.20,ceiling)
+block('Plaster rear shell',0,10.53,2.1,12.45,.16,4.2,plaster)
 for side in (-1,1):
-    block('Plaster side shell',side*4.04,4,1.8,.17,8,3.6,plaster)
-    block('Entry wing',side*2.7,.0,1.8,2.77,.16,3.6,plaster)
+    block('Plaster side shell',side*6.19,5.25,2.1,.17,10.5,4.2,plaster)
+    block('Entry wing',side*3.79,.0,2.1,4.92,.16,4.2,plaster)
     block('Rounded doorway jamb',side*1.35,-.10,1.36,.16,.27,2.72,oxblood,.055)
-    block('Recessed skirting',side*3.94,4,.09,.07,7.88,.18,charcoal)
+    block('Recessed skirting',side*6.05,4.9,.09,.07,9.5,.18,charcoal)
     # Continuous side merchandising rather than six isolated empty frames.
-    block('Continuous side cabinet',side*3.61,4,.39,.59,6.52,.68,charcoal,.065)
-    block('Satin stone side cabinet top',side*3.61,4,.75,.66,6.56,.075,stone)
-    for y in (1.7,3.9,6.1):
-        block('Lacquered wall bay',side*3.89,y,1.7,.14,1.94,1.80,oxblood,.09)
-        tube('Brass display rail',[(side*3.65,y-.74,2.08),(side*3.65,y+.74,2.08)],.019,brass)
+    block('Continuous side cabinet',side*5.63,4.8,.39,.59,6.52,.68,charcoal,.065)
+    block('Satin stone side cabinet top',side*5.63,4.8,.75,.66,6.56,.075,stone)
+    for y in (2.2,4.6,7.0):
+        block('Lacquered wall bay',side*5.99,y,1.7,.14,1.94,1.80,oxblood,.09)
+        tube('Brass display rail',[(side*5.57,y-.74,2.08),(side*5.57,y+.74,2.08)],.019,brass)
         for offset in (-.70,.70):
-            tube('Rail return',[(side*3.65,y+offset,2.08),(side*3.86,y+offset,2.08)],.015,brass)
-    cove = [(side*(3.74-.14*math.sin(math.pi*i/48)), .38+i*7.12/48,3.43) for i in range(49)]
+            tube('Rail return',[(side*5.57,y+offset,2.08),(side*5.93,y+offset,2.08)],.015,brass)
+    cove = [(side*(5.94-.14*math.sin(math.pi*i/48)), .48+i*8.8/48,3.87) for i in range(49)]
     tube('Recessed curved ceiling surround',cove,.13,oxblood)
     tube('Continuous pink cove',[(x-side*.11,y,z-.062) for x,y,z in cove],.020,pink)
     # Lounge seating nests against the rear wall, clear of the display aisle.
-    x=side*2.65
-    block('Plum lounge upholstered base',x,7.29,.27,1.65,.84,.42,velvet,.13)
-    block('Plum lounge seat cushion',x,7.19,.51,1.48,.66,.23,velvet,.10)
-    block('Plum lounge back cushion',x,7.63,.69,1.62,.24,.64,velvet,.11)
+    x=side*3.6
+    block('Plum lounge upholstered base',x,8.82,.27,1.65,.84,.42,velvet,.13)
+    block('Plum lounge seat cushion',x,8.72,.51,1.48,.66,.23,velvet,.10)
+    block('Plum lounge back cushion',x,9.16,.69,1.62,.24,.64,velvet,.11)
     for arm in (-1,1):
-        block('Lounge arm',x+arm*.74,7.22,.58,.21,.76,.36,velvet,.08)
-    tube('Lounge front piping',[(x-.64,6.86,.52),(x+.64,6.86,.52)],.009,stitch)
+        block('Lounge arm',x+arm*.74,8.75,.58,.21,.76,.36,velvet,.08)
+    tube('Lounge front piping',[(x-.64,8.39,.52),(x+.64,8.39,.52)],.009,stitch)
     for y in (1.0,2.5,4.0,5.5,7.0):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=.077,depth=.068,location=(side*1.64,y,3.68))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=.077,depth=.068,location=(side*2.35,y,4.12))
         bpy.context.object.name='Recessed warm spotlight'
         bpy.context.object.data.materials.append(warm)
 block('Entry lintel',0,-.07,3.11,2.85,.25,.78,oxblood,.06)
@@ -120,36 +120,46 @@ def round_fixture(name,x,y,z,radius,depth,mat):
     obj.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
     return obj
 
-round_fixture('Central round fluted display',0,2.85,.44,.79,.88,charcoal)
-round_fixture('Round display brass collar',0,2.85,.84,.85,.065,brass)
-round_fixture('Round hero display top',0,2.85,.89,.88,.085,stone)
-for i in range(48):
-    angle=2*math.pi*i/48
-    x=.79*math.cos(angle)
-    y=2.85+.79*math.sin(angle)
-    tube('Round display reeding',[(x,y,.09),(x,y,.80)],.011,oxblood)
-for x,y in ((-2.73,1.94),(-2.65,4.77),(2.70,5.02)):
+for x,y in ((-4.35,2.5),(4.3,2.9),(-4.30,5.7),(4.25,6.05)):
     round_fixture('Wall-side retail pedestal',x,y,.44,.52,.88,charcoal)
     round_fixture('Wall-side retail pedestal top',x,y,.89,.59,.085,stone)
 
 # A single sculptural canopy curves down across the room, carrying a continuous rose reveal.
 def canopy_height(x):
-    return 3.19+.40*math.exp(-(x/.94)**2)-.12*math.exp(-((abs(x)-2.20)/.66)**2)
-for front,depth in ((1.02,.52),(4.20,.27)):
-    points=[(-3.95+7.90*i/96,0) for i in range(97)]
+    return 3.63+.40*math.exp(-(x/.94)**2)-.12*math.exp(-((abs(x)-2.20)/.66)**2)
+for front,depth in ((1.05,.55),(5.20,.32)):
+    points=[(-6.10+12.20*i/96,0) for i in range(97)]
     underside=[(x,canopy_height(x)) for x,_ in points]
-    extrusion('Sculpted wave canopy',underside+[(3.95,3.71),(-3.95,3.71)],front,depth,oxblood)
+    extrusion('Sculpted wave canopy',underside+[(6.1,4.17),(-6.1,4.17)],front,depth,oxblood)
     tube('Wave canopy rose lighting',[(x,front-.012,h+.055) for x,h in underside],.025,pink)
     tube('Canopy lower brass edge',[(x,front-.028,h+.014) for x,h in underside],.013,brass)
 
 def crown(half, spring, rise):
     return [(half*math.cos(math.pi*i/48),spring+rise*math.sin(math.pi*i/48)) for i in range(49)]
 
-extrusion('Sculpted butterfly feature wall', [(-1.65,.06),(1.65,.06),*crown(1.65,2.53,.91)],7.70,.23,oxblood)
-extrusion('Inset butterfly wall panel', [(-1.43,.30),(1.43,.30),*crown(1.43,2.52,.69)],7.68,.04,charcoal)
-outline=[(-1.43,7.65,.30),(-1.43,7.65,2.52)]
-outline.extend((x,7.65,z) for x,z in reversed(crown(1.43,2.52,.69)))
-outline.append((1.43,7.65,.30))
+extrusion('Sculpted butterfly feature wall', [(-1.65,.06),(1.65,.06),*crown(1.65,2.53,.91)],10.14,.23,oxblood)
+extrusion('Inset butterfly wall panel', [(-1.43,.30),(1.43,.30),*crown(1.43,2.52,.69)],10.12,.04,charcoal)
+outline=[(-1.43,10.09,.30),(-1.43,10.09,2.52)]
+outline.extend((x,10.09,z) for x,z in reversed(crown(1.43,2.52,.69)))
+outline.append((1.43,10.09,.30))
 tube('Rose-lit butterfly wall perimeter',outline,.018,pink)
 
-bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-boutique-layout.glb'), export_format='GLB')
+
+# Bend the back corners into the side walls with a continuous curved surface.
+for side in (-1, 1):
+    bend = [(side*(3.73+2.34*math.sin(i*math.pi/96)), 8.05+2.34*math.cos(i*math.pi/96)) for i in range(49)]
+    vertices = [(x,y,z) for x,y in bend for z in (0,4.14)]
+    faces = [(2*i,2*i+1,2*i+3,2*i+2) for i in range(48)]
+    if side == 1:
+        faces = [tuple(reversed(face)) for face in faces]
+    mesh = bpy.data.meshes.new('Curved plaster')
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update()
+    for face in mesh.polygons:
+        face.use_smooth = True
+    wall = bpy.data.objects.new('Continuous curved rear wall',mesh)
+    bpy.context.collection.objects.link(wall)
+    wall.data.materials.append(plaster)
+    tube('Continuous curved rear cove',[(x*.995,y-.035,3.91) for x,y in bend],.023,pink)
+
+bpy.ops.export_scene.gltf(filepath=str(Path(__file__).resolve().parents[1] / 'assets/showrooms/faithfully-faded-open-boutique.glb'), export_format='GLB')
