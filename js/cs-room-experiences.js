@@ -105,7 +105,7 @@
   }
 
   function roomSlug(room) {
-    return room.room.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+    return (room.room || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
   }
 
   const roomGuides = {
