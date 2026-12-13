@@ -318,6 +318,12 @@
       contacts.push([x, z]);
     }
 
+    if (brandId === 'wanderlust' && modeledRoom) {
+      const wallWash = new THREE.SpotLight('#ffe8ce', 5.2, 6, Math.PI / 5, .88, 2);
+      wallWash.position.set(1.05, 3.65, -3.1);
+      wallWash.target.position.set(1.28, 2.45, -5.65);
+      group.add(wallWash, wallWash.target);
+    }
     if (hoe) {
       const wash = new THREE.SpotLight('#ffe8cc', 9.5, 6, Math.PI / 4.6, .8, 2);
       wash.position.set(0,3.82,-1.4);
