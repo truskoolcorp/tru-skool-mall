@@ -274,7 +274,8 @@
     // A restrained base fill preserves fabric and skin colors. The local
     // spots provide the stronger light that real retail fixtures would cast.
     const boutique = brandId === 'faithfully-faded' && modeledRoom;
-    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', boutique ? .38 : .68));
+    const atelier = brandId === 'concrete-rose' && modeledRoom;
+    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', boutique ? .38 : atelier ? .43 : .68));
     if (boutique) {
       for (const side of [-1, 1]) {
         const cove = new THREE.PointLight('#dc74a2', 4.1, 5.4, 2);
@@ -293,7 +294,7 @@
       hostKey.target.position.set(.70, 1.27, -.40);
       group.add(wallWash, wallWash.target, hostKey, hostKey.target);
     }
-    const fill = new THREE.DirectionalLight('#fff7ee', boutique ? .14 : .29);
+    const fill = new THREE.DirectionalLight('#fff7ee', boutique ? .14 : atelier ? .15 : .29);
     fill.position.set(1, 5, 6);
     group.add(fill);
 
@@ -305,6 +306,19 @@
       contacts.push([x, z]);
     }
 
+    if (atelier) {
+      const niche = new THREE.SpotLight('#ffe3c3', 11, 5.4, Math.PI / 5.3, .65, 2);
+      niche.position.set(0, 3.78, -4.85);
+      niche.target.position.set(0, 1.78, -5.76);
+      group.add(niche, niche.target);
+      for (const side of [-1, 1]) {
+        const wash = new THREE.SpotLight('#ffd6ae', 7, 5.2, Math.PI / 4.7, .85, 2);
+        wash.position.set(side * 2.8, 3.73, -4.2);
+        wash.target.position.set(side * 2.8, 2.15, -6.68);
+        group.add(wash, wash.target);
+      }
+      contacts.push([0, -2.28, 1.85, 1.25]);
+    }
     if (boutique) contacts.push([-4.39, -.45, 2.55, 1.38], [4.39, -.45, 2.55, 1.38], [.70, -.40, .49, .54]);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 64;
@@ -665,6 +679,10 @@
       const [surface, metres, relief] = finish;
       const material = mesh.material.clone();
       mesh.material = material;
+      if (brandId === 'concrete-rose') {
+        if (material.name === 'Wall plaster') material.color.multiplyScalar(.69);
+        if (material.name === 'Smoked timber') material.color.multiplyScalar(.72);
+      }
       if (surface === 'stone') {
         material.map = map(shared + 'Marble020_1K-PNG_Color.png', true);
         material.normalMap = map(shared + 'Marble020_1K-PNG_NormalGL.png');
@@ -729,6 +747,23 @@
       const interior = model.getObject3D('mesh');
       if (interior) {
         textureInterior(interior);
+        if (brandId === 'concrete-rose') {
+          const seat = interior.getObjectByName('Burgundy_velvet_ottoman');
+          if (seat) {
+            const profile = [[0, .04], [.90, .04], [.98, .075], [1, .14],
+              [1, .37], [.98, .44], [.91, .49], [.75, .51], [.42, .52], [0, .52]];
+            const geometry = new THREE.LatheGeometry(
+              profile.map(([radius, height]) => new THREE.Vector2(radius, height)), 72
+            );
+            geometry.scale(.93, 1, .47);
+            const upholstery = new THREE.MeshStandardMaterial({ color: '#431925', roughness: .93 });
+            const ottoman = new THREE.Mesh(geometry, upholstery);
+            ottoman.name = 'Rounded atelier ottoman';
+            ottoman.position.set(0, .015, -8.28);
+            interior.add(ottoman);
+            seat.visible = false;
+          }
+        }
         if (brandId === 'wanderlust') {
           // The rear-left rack is unstocked. Keep the other merchandising bays.
           const rearRackParts = [
@@ -1038,3 +1073,4 @@
   // Read-only QA hooks for doorway, aisle, and collision checks.
   window.BrandShowroom = { canWalk, get obstacles() { return modeled ? modeledObstacles : obstacles; }, reset, get ready() { return ready; } };
 })();
+
