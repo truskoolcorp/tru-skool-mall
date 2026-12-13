@@ -40,7 +40,10 @@
       [-1.78, 7.795, .40, .52], [4.44, 7.795, .40, .52]
     );
   }
-  if (brandId === 'hoe') approvedFixtures.push([2.37, 8.68, 1.8, .64]);
+  if (brandId === 'hoe') {
+    const oldSeat = approvedFixtures.findIndex(([x, depth]) => x === -2.37 && depth === 8.68);
+    approvedFixtures.splice(oldSeat, 1, [0, 8.76, 2.36, .62]);
+  }
   const accessoryCases = [
     ['cr-rose-top-handle-bag', 3.45, 'top-handle'],
     ['cr-rose-petal-mini-clutch', 6.45, 'petal'],
@@ -283,7 +286,8 @@
     // spots provide the stronger light that real retail fixtures would cast.
     const boutique = brandId === 'faithfully-faded' && modeledRoom;
     const atelier = brandId === 'concrete-rose' && modeledRoom;
-    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', boutique ? .38 : atelier ? .43 : .68));
+    const hoe = brandId === 'hoe' && modeledRoom;
+    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', boutique ? .38 : atelier ? .43 : hoe ? .49 : .68));
     if (boutique) {
       for (const side of [-1, 1]) {
         const cove = new THREE.PointLight('#dc74a2', 4.1, 5.4, 2);
@@ -314,6 +318,13 @@
       contacts.push([x, z]);
     }
 
+    if (hoe) {
+      const wash = new THREE.SpotLight('#ffe8cc', 9.5, 6, Math.PI / 4.6, .8, 2);
+      wash.position.set(0,3.82,-1.4);
+      wash.target.position.set(0,1.9,-3.65);
+      group.add(wash,wash.target);
+      contacts.push([0,-2.76,2.1,.9]);
+    }
     if (atelier) {
       const niche = new THREE.SpotLight('#ffe3c3', 11, 5.4, Math.PI / 5.3, .65, 2);
       niche.position.set(0, 3.78, -4.85);
@@ -943,6 +954,111 @@
     }
   }
 
+  function furnishHoeFeatureWall(interior) {
+    for (const name of ['Oak_framed_community_bench', 'Bench_woven_cushion']) {
+      const original = interior.getObjectByName(name);
+      if (original) original.visible = false;
+    }
+    const group = new THREE.Group();
+    group.name = 'H.O.E. feature wall and seating';
+    scene.object3D.add(group);
+    const matte = (color, roughness = .85, metalness = 0) =>
+      new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const charcoal = matte('#272420', .84);
+    const oak = matte('#61432c', .68);
+    const steel = matte('#252421', .44, .32);
+    const seat = matte('#af9583', .94);
+    const piping = matte('#887064', .91);
+    function block(name, w, h, d, x, y, z, material) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
+      mesh.name = name;
+      mesh.position.set(x,y,z);
+      group.add(mesh);
+      return mesh;
+    }
+    block('Charcoal sign backing', 3.94, 3.86, .072, 0, 1.98, -3.752, charcoal);
+    for (const side of [-1,1]) {
+      for (let n = 0; n < 5; n++) {
+        block('Oak feature-wall slat', .041, 3.78, .046,
+          side * (1.56+n*.075), 1.96, -3.697, oak);
+      }
+    }
+    const logo = new THREE.TextureLoader().load('/assets/showrooms/hoe-approved-logo.webp');
+    logo.colorSpace = THREE.SRGBColorSpace;
+    const emblem = new THREE.Mesh(new THREE.PlaneGeometry(1.55,1.55),
+      new THREE.MeshBasicMaterial({ map: logo, transparent: true, alphaTest: .035, toneMapped: false }));
+    emblem.name = 'H.O.E. high-contrast logo';
+    emblem.position.set(0,2.69,-3.702);
+    group.add(emblem);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    ctx.font = '900 95px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff1dc';
+    ctx.fillText('PEACE ON',512,72);
+    ctx.fillText('PURPOSE',512,188);
+    const typeTexture = new THREE.CanvasTexture(canvas);
+    typeTexture.colorSpace = THREE.SRGBColorSpace;
+    const type = new THREE.Mesh(new THREE.PlaneGeometry(3.00,.75),
+      new THREE.MeshBasicMaterial({ map: typeTexture, transparent: true, alphaTest: .12, toneMapped: false }));
+    type.name = 'H.O.E. Peace on Purpose wall lettering';
+    type.position.set(0,1.58,-3.702);
+    group.add(type);
+
+    const fabric = document.createElement('canvas');
+    fabric.width = fabric.height = 128;
+    const thread = fabric.getContext('2d');
+    const weave = thread.createImageData(128,128);
+    for (let y=0; y<128; y++) {
+      for (let x=0; x<128; x++) {
+        const index = (y*128+x)*4;
+        const tone = 133 + 17*Math.sin(x*Math.PI/2)*Math.cos(y*Math.PI/3)
+          + 14*Math.cos((x+y)*Math.PI/3) + 5*Math.sin(x*15+y*22);
+        weave.data.set([tone,tone,tone,255],index);
+      }
+    }
+    thread.putImageData(weave,0,0);
+    const grain = new THREE.CanvasTexture(fabric);
+    grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+    grain.repeat.set(4,3);
+    seat.bumpMap = grain;
+    seat.bumpScale = .011;
+    const textile = matte('#8d7563', .99);
+    textile.bumpMap = grain;
+    textile.bumpScale = .022;
+    const rug = new THREE.Mesh(new THREE.CircleGeometry(1,64),textile);
+    rug.name = 'Woven seating rug';
+    rug.rotation.x = -Math.PI/2;
+    rug.scale.set(1.94,.87,1);
+    rug.position.set(0,.015,-2.71);
+    group.add(rug);
+
+    block('Oak seat deck',2.36,.085,.62,0,.386,-2.76,oak);
+    for (const x of [-.99,.99]) {
+      for (const z of [-2.99,-2.53]) block('Powder-coated bench leg',.052,.354,.052,x,.177,z,steel);
+      block('Powder-coated bench stretcher',.048,.063,.52,x,.145,-2.76,steel);
+    }
+    for (const x of [-.755,0,.755]) {
+      const shape = new THREE.Shape();
+      shape.moveTo(-.332,-.239);
+      shape.lineTo(.332,-.239);
+      shape.lineTo(.332,.239);
+      shape.lineTo(-.332,.239);
+      const cushion = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, {
+        depth:.055, bevelEnabled:true, bevelSize:.03, bevelThickness:.026, bevelSegments:4, steps:1,
+      }),seat);
+      cushion.name = 'Soft-edged woven bench cushion';
+      cushion.rotation.x = -Math.PI/2;
+      cushion.position.set(x,.456,-2.76);
+      group.add(cushion);
+      block('Recessed cushion seam',.697,.012,.018,x,.465,-2.49,piping);
+    }
+  }
+
   function textureInterior(root) {
     // Metre-based box projection keeps material detail consistent across the exported fixtures.
     const finishes = {
@@ -1031,7 +1147,15 @@
         material.roughness = surface === 'wood' ? .85 : .96;
         if (brandId === 'faithfully-faded' && material.name === 'Wall plaster') material.color.multiplyScalar(.79);
       }
-      material.normalScale.set(relief, relief);
+      if (brandId === 'hoe') {
+        if (material.name === 'Smoked timber') material.color.multiplyScalar(.76);
+        if (material.name === 'Ceiling') material.color.multiplyScalar(.73);
+        if (material.name === 'Brand accent') material.color.multiplyScalar(.81);
+        if (material.name === 'Matte showroom limestone') material.roughness = .75;
+      }
+      const bump = brandId === 'hoe' && ['Wall plaster','Ceiling','Matte showroom limestone'].includes(material.name)
+        ? relief * .44 : relief;
+      material.normalScale.set(bump, bump);
       const geometry = mesh.geometry.clone();
       mesh.geometry = geometry;
       const position = geometry.getAttribute('position');
@@ -1099,18 +1223,9 @@
             if (rearRackParts.includes(part.name)) part.visible = false;
           });
         }
-        if (brandId === 'hoe') {
-          for (const name of ['Oak_framed_community_bench', 'Bench_woven_cushion']) {
-            const original = interior.getObjectByName(name);
-            if (!original) continue;
-            const paired = original.clone();
-            paired.name = name + '_right';
-            paired.position.x = 2.37;
-            original.parent.add(paired);
-          }
-        }
-        if (brandId === 'hoe' || brandId === 'faithfully-faded') {
-          const isHoe = brandId === 'hoe';
+        if (brandId === 'hoe') furnishHoeFeatureWall(interior);
+        if (brandId === 'faithfully-faded') {
+          const isHoe = false;
           const lettering = interior.getObjectByName('HERO_brand_lettering');
           const tagline = interior.getObjectByName('HERO_secondary_lettering');
           const artwork = isHoe ? 'assets/showrooms/hoe-approved-logo.webp' : '/assets/brand/faithfully-faded-mural.webp';
@@ -1138,7 +1253,7 @@
           'concrete-rose': ['CONCRETE ROSE', 0, 3.70, -6.22, 6, '#e8baaa'],
           hoe: ['PEACE ON PURPOSE', 0, 1.52, -3.735, 5.2, '#f2e6d7'],
         }[brandId];
-        const wallLabel = text(...sign);
+        const wallLabel = brandId === 'hoe' ? null : text(...sign);
         if (brandId === 'concrete-rose' && interior) mountConcreteRoseMural(interior, wallLabel);
         if (brandId === 'wanderlust') {
           new THREE.TextureLoader().load('/assets/brand/wanderlust-mural.webp', texture => {
