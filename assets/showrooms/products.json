@@ -375,6 +375,136 @@
       "image": "assets/showrooms/varsity-white-preorder.webp",
       "catalogOnly": true,
       "availability": "set-preview"
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-tee-black",
+      "name": "H.O.E. Premium Unisex T-Shirt / Black",
+      "url": "https://www.hoeonline.us/product/hoe-tee-owned?color=Black",
+      "image": "https://www.hoeonline.us/images/hoe-premium-tee-black.jpg",
+      "availability": "in-stock",
+      "linkLabel": "Choose a size in Black",
+      "catalogOnly": true
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-printful-462100319",
+      "name": "H.O.E. Unisex heavyweight tee",
+      "url": "https://www.hoeonline.us/product/printful-462100319",
+      "image": "https://files.cdn.printful.com/files/4e6/4e6e5de4f44200b63b99fb8a228714a0_preview.png",
+      "source": "https://files.cdn.printful.com/files/4e6/4e6e5de4f44200b63b99fb8a228714a0_preview.png",
+      "category": "apparel",
+      "availability": "made-to-order",
+      "linkLabel": "View made-to-order options",
+      "catalogOnly": true
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-printful-462099909",
+      "name": "H.O.E. Unisex tank top",
+      "url": "https://www.hoeonline.us/product/printful-462099909",
+      "image": "https://files.cdn.printful.com/files/d93/d933bb062f240c43e45b85a80ada4b21_preview.png",
+      "source": "https://files.cdn.printful.com/files/d93/d933bb062f240c43e45b85a80ada4b21_preview.png",
+      "category": "apparel",
+      "availability": "made-to-order",
+      "linkLabel": "View made-to-order options",
+      "catalogOnly": true
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-printful-462098595",
+      "name": "H.O.E. ™ Unisex Hoodie / Black",
+      "url": "https://www.hoeonline.us/product/printful-462098595",
+      "image": "https://files.cdn.printful.com/files/1c3/1c342c4aba10186feda68c28d46bb4e7_preview.png",
+      "source": "https://files.cdn.printful.com/files/1c3/1c342c4aba10186feda68c28d46bb4e7_preview.png",
+      "category": "apparel",
+      "availability": "made-to-order",
+      "linkLabel": "View made-to-order options",
+      "catalogOnly": true
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-printful-462098593",
+      "name": "H.O.E. ™ Unisex Hoodie / Light",
+      "url": "https://www.hoeonline.us/product/printful-462098593",
+      "image": "https://files.cdn.printful.com/files/ee8/ee80409e492944df0fb1c477d0a8968d_preview.png",
+      "source": "https://files.cdn.printful.com/files/ee8/ee80409e492944df0fb1c477d0a8968d_preview.png",
+      "category": "apparel",
+      "availability": "made-to-order",
+      "linkLabel": "View made-to-order options",
+      "catalogOnly": true
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-printful-462098592",
+      "name": "H.O.E. ™ Crop Hoodie",
+      "url": "https://www.hoeonline.us/product/printful-462098592",
+      "image": "https://files.cdn.printful.com/files/b89/b894239eab277fc5e5db70250bcaf7b8_preview.png",
+      "source": "https://files.cdn.printful.com/files/b89/b894239eab277fc5e5db70250bcaf7b8_preview.png",
+      "category": "apparel",
+      "availability": "made-to-order",
+      "linkLabel": "View made-to-order options",
+      "catalogOnly": true
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-printful-462098588",
+      "name": "H.O.E. ™ Unisex fleece sweatpants",
+      "url": "https://www.hoeonline.us/product/printful-462098588",
+      "image": "https://files.cdn.printful.com/files/3ad/3ad4d0722402374e8ab7cfb77622e9e3_preview.png",
+      "source": "https://files.cdn.printful.com/files/3ad/3ad4d0722402374e8ab7cfb77622e9e3_preview.png",
+      "category": "apparel",
+      "availability": "made-to-order",
+      "linkLabel": "View made-to-order options",
+      "catalogOnly": true
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-printful-462098587",
+      "name": "H.O.E. ™ Dad hat",
+      "url": "https://www.hoeonline.us/product/printful-462098587",
+      "image": "https://files.cdn.printful.com/files/3e0/3e07261864195de9738076375b085c9d_preview.png",
+      "source": "https://files.cdn.printful.com/files/3e0/3e07261864195de9738076375b085c9d_preview.png",
+      "category": "accessories",
+      "availability": "made-to-order",
+      "linkLabel": "View made-to-order options",
+      "catalogOnly": true
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-printful-462099909-team-royal",
+      "name": "H.O.E. Unisex tank top / Team Royal",
+      "url": "https://www.hoeonline.us/product/printful-462099909?color=Team%20Royal",
+      "image": "https://files.cdn.printful.com/files/444/44432e0c985da6f783fbceaa65f7bfcf_preview.png",
+      "source": "https://files.cdn.printful.com/files/444/44432e0c985da6f783fbceaa65f7bfcf_preview.png",
+      "category": "apparel",
+      "availability": "made-to-order",
+      "linkLabel": "View made-to-order options",
+      "catalogOnly": true
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-printful-462098595-forest-green",
+      "name": "H.O.E. ™ Unisex Hoodie / Forest Green",
+      "url": "https://www.hoeonline.us/product/printful-462098595?color=Forest%20Green",
+      "image": "https://files.cdn.printful.com/files/b53/b53eb0f066ee5f8e930ce7411aaed09f_preview.png",
+      "source": "https://files.cdn.printful.com/files/b53/b53eb0f066ee5f8e930ce7411aaed09f_preview.png",
+      "category": "apparel",
+      "availability": "made-to-order",
+      "linkLabel": "View made-to-order options",
+      "catalogOnly": true
+    },
+    {
+      "brand": "hoe",
+      "id": "hoe-printful-462098587-cranberry",
+      "name": "H.O.E. ™ Dad hat / Cranberry",
+      "url": "https://www.hoeonline.us/product/printful-462098587?color=Cranberry",
+      "image": "https://files.cdn.printful.com/files/b14/b1478a7676c48a9e007b6d9b28051e9a_preview.png",
+      "source": "https://files.cdn.printful.com/files/b14/b1478a7676c48a9e007b6d9b28051e9a_preview.png",
+      "category": "accessories",
+      "availability": "made-to-order",
+      "linkLabel": "View made-to-order options",
+      "catalogOnly": true
     }
   ]
 }

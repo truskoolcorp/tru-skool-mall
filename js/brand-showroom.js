@@ -904,6 +904,45 @@
     }
   }
 
+  function hangHoeCatalog() {
+    const slots = {"printful-462100319":[8,8,240,238],"printful-462099909":[264,8,174,240],"printful-462098595":[520,8,190,240],"printful-462098593":[776,8,190,240],"printful-462098592":[8,264,240,173],"printful-462098588":[264,264,135,240],"printful-462098587":[520,264,218,240],"printful-462099909-team-royal":[776,264,174,240],"printful-462098595-forest-green":[8,520,190,240],"printful-462098587-cranberry":[264,520,218,240]};
+    const exhibits = [
+      [-1, 2.20, 'printful-462100319', .67], [-1, 3.48, 'printful-462099909', .67],
+      [-1, 4.77, 'printful-462099909-team-royal', .67], [-1, 6.05, 'printful-462098588', .94],
+      [1, 2.20, 'printful-462098595', .77], [1, 3.48, 'printful-462098593', .77],
+      [1, 4.77, 'printful-462098595-forest-green', .77], [1, 6.05, 'printful-462098592', .57],
+      [1, 2.42, 'printful-462098587', .32, 2.23], [1, 7.08, 'printful-462098587-cranberry', .32, 2.23],
+    ];
+    const texture = new THREE.TextureLoader().load('/assets/showrooms/hoe-hanging-product-art.webp');
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const ink = new THREE.MeshBasicMaterial({ map: texture, alphaTest: .45, toneMapped: false });
+    for (const [side, depth, sku, height, shelf] of exhibits) {
+      const id = 'hoe-' + sku;
+      if (!products.some(product => product.id === id)) continue;
+      const [x,y,w,h] = slots[sku];
+      const display = entity('a-entity', { class: 'product-display', 'data-product': id,
+        position: `${side*(shelf ? 7.07 : side < 0 ? 6.70 : 6.72)} ${shelf || 1.98} ${6-depth}`,
+        rotation: `0 ${-side*90} 0`,
+      });
+      const geo = new THREE.PlaneGeometry(height*w/h, height);
+      const uv = geo.getAttribute('uv');
+      for (let i=0; i<uv.count; i++) {
+        uv.setXY(i,(x+.5+(w-1)*uv.getX(i))/1024,1-(y+.5+(h-1)*(1-uv.getY(i)))/1024);
+      }
+      const item = new THREE.Mesh(geo, ink);
+      item.name = 'H.O.E. official product cutout';
+      item.position.set(0, shelf ? height/2 : -height/2-.09, .06);
+      display.setObject3D('mesh', item);
+      if (!shelf) {
+        const hanger = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+          [-.11,-.11,0],[0,-.065,0],[.11,-.11,0],[0,-.065,0],[0,-.022,0],[.017,.004,0],[0,.016,0]
+        ].map(point=>new THREE.Vector3(...point))), new THREE.LineBasicMaterial({ color:'#b48f66' }));
+        display.object3D.add(hanger);
+      }
+      display.addEventListener('click', () => openCollection(id));
+    }
+  }
+
   function textureInterior(root) {
     // Metre-based box projection keeps material detail consistent across the exported fixtures.
     const finishes = {
@@ -1125,7 +1164,10 @@
           hangConcreteRoseLookbook();
           buildConcreteRoseAccessoryCases();
         }
-        if (brandId === 'hoe') stockHoeShelves();
+        if (brandId === 'hoe') {
+          stockHoeShelves();
+          hangHoeCatalog();
+        }
         document.body.dataset.showroomModel = 'true';
         finish();
         return;
@@ -1151,7 +1193,7 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json?v=corset-catalog-sync').then(r => {
+  fetch('assets/showrooms/products.json?v=hoe-catalog').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {
