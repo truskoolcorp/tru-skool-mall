@@ -744,13 +744,32 @@
       texture.colorSpace = THREE.SRGBColorSpace;
       const display = entity('a-entity', {
         class: 'product-display', 'data-product': product.id,
-        position: '8.74 2.82 -.45', rotation: '0 -90 0',
+        position: '8.74 2.95 -.45', rotation: '0 -90 0',
       });
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.11, 1.48),
+      const mount = new THREE.Group();
+      mount.name = 'Varsity editorial gallery mount';
+      const bronze = new THREE.MeshStandardMaterial({ color: '#9b7559', metalness: .65, roughness: .39 });
+      const walnut = new THREE.MeshStandardMaterial({ color: '#281816', roughness: .72 });
+      function molding(width, height, depth, x, y, z, material) {
+        const part = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+        part.position.set(x, y, z);
+        mount.add(part);
+      }
+      molding(1.04, 1.41, .055, 0, 0, -.047, walnut);
+      molding(1.13, 1.50, .026, 0, 0, -.013, walnut);
+      for (const edge of [-1, 1]) {
+        molding(1.132, .009, .019, 0, edge * .746, .003, bronze);
+        molding(.009, 1.484, .019, edge * .562, 0, .003, bronze);
+      }
+      const print = new THREE.Mesh(new THREE.PlaneGeometry(1.11, 1.48),
         new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
-      display.setObject3D('mesh', plate);
+      print.position.z = .009;
+      print.name = 'Varsity full-bleed print';
+      mount.add(print);
+      molding(.55, .09, .018, 0, -.848, -.005, walnut);
+      display.setObject3D('mesh', mount);
       display.addEventListener('click', () => openCollection(product.id));
-      entity('a-text', { value: product.name, position: '0 -.82 .005', width: .91,
+      entity('a-text', { value: product.name, position: '0 -.848 .011', width: .51,
         align: 'center', color: '#edd5c4' }, display);
     });
   }
