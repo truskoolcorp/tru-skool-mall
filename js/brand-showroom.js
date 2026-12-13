@@ -323,6 +323,16 @@
       wash.position.set(0,3.82,-1.4);
       wash.target.position.set(0,1.9,-3.65);
       group.add(wash,wash.target);
+      for (const side of [-1,1]) {
+        const key = new THREE.SpotLight('#ffe5c4', 9.2, 6.3, Math.PI / 5.3, .75, 2);
+        key.position.set(side*3.4,3.68,2.22);
+        key.target.position.set(side*6.85,1.67,.8);
+        const fill = new THREE.SpotLight('#ffe8cb', 8.2, 6.3, Math.PI / 5.3, .75, 2);
+        fill.position.set(side*3.4,3.68,-1.44);
+        fill.target.position.set(side*6.85,1.59,-.8);
+        group.add(key,key.target,fill,fill.target);
+        contacts.push([side*6.7,1.65,.92,6.65]);
+      }
       contacts.push([0,-2.76,2.1,.9]);
     }
     if (atelier) {
@@ -954,6 +964,49 @@
     }
   }
 
+  function fitHoeRetailHardware() {
+    const group = new THREE.Group();
+    group.name = 'H.O.E. retail hardware';
+    scene.object3D.add(group);
+    const steel = new THREE.MeshStandardMaterial({ color:'#22211f', roughness:.48, metalness:.38 });
+    const warm = new THREE.MeshBasicMaterial({ color:'#ffdfad', toneMapped:false });
+    const internals = new THREE.MeshStandardMaterial({ color:'#34302b', roughness:.51, metalness:.48 });
+    const housing = new THREE.CylinderGeometry(.058,.065,.14,16);
+    const lens = new THREE.CircleGeometry(.051,16);
+    const upright = new THREE.BoxGeometry(.052,3.1,.047);
+    const led = new THREE.BoxGeometry(.017,.007,1.83);
+    function mount(name, geometry, finish, x,y,z, parent = group) {
+      const mesh = new THREE.Mesh(geometry,finish);
+      mesh.name = name;
+      mesh.position.set(x,y,z);
+      parent.add(mesh);
+      return mesh;
+    }
+    for (const x of [-3.4,0,3.4]) {
+      for (const z of [4.05,2.22,.39,-1.44,-2.98]) {
+        const head = new THREE.Group();
+        head.position.set(x,3.754,z);
+        head.rotation.z = x === 0 ? 0 : Math.sign(x)*.38;
+        group.add(head);
+        mount('Track spotlight housing',housing,steel,0,0,0,head);
+        mount('Recessed spotlight rim',lens,internals,0,-.069,0,head).rotation.x=-Math.PI/2;
+        const diffuser = mount('Track spotlight diffuser',lens,warm,0,-.071,0,head);
+        diffuser.scale.setScalar(.77);
+        diffuser.rotation.x=Math.PI/2;
+      }
+    }
+    for (const side of [-1,1]) {
+      for (const depth of [1.44,3.44,3.80,5.80,6.08,8.08]) {
+        mount('Powder-coated shelf upright',upright,steel,side*7.17,1.58,6-depth);
+      }
+      for (const depth of [2.42,4.8,7.08]) {
+        for (const height of [2.20,2.95]) {
+          mount('Recessed shelf diffuser',led,warm,side*6.98,height-.032,6-depth);
+        }
+      }
+    }
+  }
+
   function furnishHoeFeatureWall(interior) {
     for (const name of ['Oak_framed_community_bench', 'Bench_woven_cushion']) {
       const original = interior.getObjectByName(name);
@@ -1151,7 +1204,12 @@
         if (material.name === 'Smoked timber') material.color.multiplyScalar(.76);
         if (material.name === 'Ceiling') material.color.multiplyScalar(.73);
         if (material.name === 'Brand accent') material.color.multiplyScalar(.81);
-        if (material.name === 'Matte showroom limestone') material.roughness = .75;
+        if (material.name === 'Matte showroom limestone') {
+          material.roughness = .64;
+          material.color.set('#9c8b79');
+          material.map = null;
+          material.normalScale.setScalar(.06);
+        }
       }
       const bump = brandId === 'hoe' && ['Wall plaster','Ceiling','Matte showroom limestone'].includes(material.name)
         ? relief * .44 : relief;
@@ -1223,7 +1281,10 @@
             if (rearRackParts.includes(part.name)) part.visible = false;
           });
         }
-        if (brandId === 'hoe') furnishHoeFeatureWall(interior);
+        if (brandId === 'hoe') {
+          furnishHoeFeatureWall(interior);
+          fitHoeRetailHardware();
+        }
         if (brandId === 'faithfully-faded') {
           const isHoe = false;
           const lettering = interior.getObjectByName('HERO_brand_lettering');
