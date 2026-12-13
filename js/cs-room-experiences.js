@@ -1095,7 +1095,7 @@
       updateScreen(inView, eye) {
         const inRoom = eye.x > bounds[0] && eye.x < bounds[1] &&
           eye.z > bounds[2] && eye.z < bounds[3];
-        visible = inRoom && (Boolean(intro) || inView);
+        visible = inRoom && inView;
         if (!visible || document.hidden || dialog.open) {
           if (!video.paused) video.pause();
           return;
