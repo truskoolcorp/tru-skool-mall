@@ -32,12 +32,15 @@
   const approvedLayout = approvedLayouts[brandId];
   const approvedFixtures = approvedLayout ? approvedLayout.displays.map(([,x,depth]) => [x,depth,1.40,1.03]).concat(approvedLayout.furniture) : [];
   if (brandId === 'wanderlust') {
+    const rearRack = approvedFixtures.findIndex(([x, depth]) => x === -1.9 && depth === 9.13);
+    if (rearRack !== -1) approvedFixtures.splice(rearRack, 1);
     // Match the four stone feet in the showroom model.
     approvedFixtures.push(
       [-1.83, 3.795, .40, .52], [3.29, 3.795, .40, .52],
       [-1.78, 7.795, .40, .52], [4.44, 7.795, .40, .52]
     );
   }
+  if (brandId === 'hoe') approvedFixtures.push([2.37, 8.68, 1.8, .64]);
   const modelPath = {
     'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
     wanderlust: 'assets/showrooms/wanderlust-approved-interior.glb?v=supported-arches',
@@ -726,6 +729,26 @@
       const interior = model.getObject3D('mesh');
       if (interior) {
         textureInterior(interior);
+        if (brandId === 'wanderlust') {
+          // The rear-left rack is unstocked. Keep the other merchandising bays.
+          const rearRackParts = [
+            'Recessed_oak_cabinet', 'Stone_merchandising_shelf', 'Retail_brass_rail',
+            'Retail_rail_upright', 'Retail_rail_upright001',
+          ];
+          interior.traverse(part => {
+            if (rearRackParts.includes(part.name)) part.visible = false;
+          });
+        }
+        if (brandId === 'hoe') {
+          for (const name of ['Oak_framed_community_bench', 'Bench_woven_cushion']) {
+            const original = interior.getObjectByName(name);
+            if (!original) continue;
+            const paired = original.clone();
+            paired.name = name + '_right';
+            paired.position.x = 2.37;
+            original.parent.add(paired);
+          }
+        }
         if (brandId === 'hoe' || brandId === 'faithfully-faded') {
           const isHoe = brandId === 'hoe';
           const lettering = interior.getObjectByName('HERO_brand_lettering');
@@ -755,7 +778,20 @@
           'concrete-rose': ['CONCRETE ROSE', 0, 3.70, -6.22, 6, '#e8baaa'],
           hoe: ['PEACE ON PURPOSE', 0, 1.52, -3.735, 5.2, '#f2e6d7'],
         }[brandId];
-        text(...sign);
+        const wallLabel = text(...sign);
+        if (brandId === 'wanderlust') {
+          new THREE.TextureLoader().load('/assets/brand/wanderlust-mural.webp', texture => {
+            texture.colorSpace = THREE.SRGBColorSpace;
+            const emblem = new THREE.Mesh(
+              new THREE.PlaneGeometry(1.35, 2.025),
+              new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .07, toneMapped: false })
+            );
+            emblem.name = 'Wanderlust feature-wall emblem';
+            emblem.position.set(1.28, 2.47, -11.66);
+            interior.add(emblem);
+            wallLabel.setAttribute('visible', false);
+          });
+        }
         const fixtures = approvedLayout.displays.flatMap(([id,x,depth,yaw]) => {
           const product = products.find(item => item.id === id);
           return product ? [{product,x,z:6-depth,yaw}] : [];
