@@ -287,7 +287,8 @@
     const boutique = brandId === 'faithfully-faded' && modeledRoom;
     const atelier = brandId === 'concrete-rose' && modeledRoom;
     const hoe = brandId === 'hoe' && modeledRoom;
-    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', boutique ? .38 : atelier ? .43 : hoe ? .49 : .68));
+    const wanderlust = brandId === 'wanderlust' && modeledRoom;
+    group.add(new THREE.HemisphereLight('#f7efe7', '#655c59', boutique ? .38 : atelier ? .43 : hoe ? .49 : wanderlust ? .40 : .68));
     if (boutique) {
       for (const side of [-1, 1]) {
         const cove = new THREE.PointLight('#dc74a2', 4.1, 5.4, 2);
@@ -306,16 +307,30 @@
       hostKey.target.position.set(.70, 1.27, -.40);
       group.add(wallWash, wallWash.target, hostKey, hostKey.target);
     }
-    const fill = new THREE.DirectionalLight('#fff7ee', boutique ? .14 : atelier ? .15 : .29);
+    const fill = new THREE.DirectionalLight('#fff7ee', boutique ? .14 : atelier ? .15 : wanderlust ? .12 : .29);
     fill.position.set(1, 5, 6);
     group.add(fill);
 
     for (const [x, z] of displays) {
-      const spot = new THREE.SpotLight('#fff5ea', boutique ? 3.8 : approvedLayout ? 4.0 : 6.1, 5.6, Math.PI / 6, .88, 2);
+      const spot = new THREE.SpotLight('#fff5ea', boutique ? 3.8 : wanderlust ? 6.0 : approvedLayout ? 4.0 : 6.1, 5.6, Math.PI / 6, .88, 2);
       spot.position.set(x * .74, 3.63, z + .55);
       spot.target.position.set(x, 1.17, z);
       group.add(spot, spot.target);
       contacts.push([x, z]);
+    }
+
+    if (wanderlust) {
+      // Cooler storefront daylight contrasts with the warm lighting deeper in the shop.
+      const daylight = new THREE.SpotLight('#f0f3ff', 16, 11, Math.PI / 4.1, .88, 2);
+      daylight.position.set(3.2, 3.6, 6.45);
+      daylight.target.position.set(.35, .45, .55);
+      const feature = new THREE.SpotLight('#ffddba', 12, 6.2, Math.PI / 4.7, .83, 2);
+      feature.position.set(1.05, 3.66, -3.72);
+      feature.target.position.set(1.28, 2.15, -5.67);
+      group.add(daylight, daylight.target, feature, feature.target);
+      for (const [x, depth, width, length] of approvedLayout.furniture) {
+        contacts.push([x, 6 - depth, width * 1.15, length * 1.1]);
+      }
     }
 
     if (hoe) {
@@ -1252,8 +1267,14 @@
           material.normalMap = null;
         }
       }
+      if (brandId === 'wanderlust') {
+        if (material.name === 'Wall plaster') material.color.set('#d7c6b4');
+        if (material.name === 'Brand accent') material.color.set('#758068');
+        if (material.name === 'Smoked timber') material.color.set('#ad9379');
+        if (surface === 'stone') material.roughness = .81;
+      }
       const bump = brandId === 'hoe' && ['Wall plaster','Ceiling','Matte showroom limestone'].includes(material.name)
-        ? relief * .44 : relief;
+        ? relief * .44 : brandId === 'wanderlust' && surface === 'plaster' ? relief * .48 : relief;
       material.normalScale.set(bump, bump);
       const geometry = mesh.geometry.clone();
       mesh.geometry = geometry;
