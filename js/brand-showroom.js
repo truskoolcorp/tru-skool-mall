@@ -467,6 +467,102 @@
     card.append(trigger, panel);
   }
 
+  function buildWanderlustLayoverDisplay(product, x, z, yaw) {
+    const display = entity('a-entity', {
+      position: `${x} 0 ${z}`, rotation: `0 ${yaw} 0`,
+      class: 'product-display', 'data-product': product.id,
+    });
+    const displayMesh = new THREE.Group();
+    display.setObject3D('mesh', displayMesh);
+    display.addEventListener('click', () => openCollection(product.id));
+    const wool = new THREE.MeshStandardMaterial({ color: '#887361', roughness: .97, side: THREE.DoubleSide });
+    const form = new THREE.MeshStandardMaterial({ color: '#d9c8b5', roughness: .86 });
+    const brass = new THREE.MeshStandardMaterial({ color: '#855f3b', metalness: .62, roughness: .46 });
+    const stone = new THREE.MeshStandardMaterial({ color: '#bc9e80', roughness: .83 });
+    const shell = new THREE.MeshStandardMaterial({ color: '#c4b5a1', roughness: .53 });
+    const trim = new THREE.MeshStandardMaterial({ color: '#453a31', roughness: .82 });
+    function fit(geometry, material, x, y, z) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      displayMesh.add(mesh);
+      return mesh;
+    }
+    function drape(rings, folds) {
+      const points = [], indices = [];
+      const sides = 48;
+      for (const [row, [y, width, depth, offset, asymmetry, neckline]] of rings.entries()) {
+        for (let column = 0; column <= sides; column++) {
+          const angle = column * Math.PI * 2 / sides;
+          const ripple = 1 + folds * Math.cos(angle * 10 + y * 4);
+          const front = Math.max(0, Math.cos(angle));
+          points.push(offset + width * Math.sin(angle) * ripple,
+            y + Math.sin(angle) * asymmetry - neckline * Math.pow(front, 12),
+            depth * Math.cos(angle) * ripple);
+          if (row && column) {
+            const i = row * (sides + 1) + column;
+            indices.push(i - sides - 2, i - 1, i, i - sides - 2, i, i - sides - 1);
+          }
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      return geometry;
+    }
+    fit(new THREE.CylinderGeometry(.41, .43, .14, 48), stone, 0, .07, 0);
+    fit(new THREE.CylinderGeometry(.017, .017, 1.15, 16), brass, 0, .70, 0);
+    fit(new THREE.SphereGeometry(1, 24, 16), form, 0, 1.40, 0).scale.set(.174, .29, .115);
+    fit(new THREE.CylinderGeometry(.052, .061, .12, 24), form, 0, 1.70, 0);
+    fit(drape([
+      [.63, .29, .19, -.02, .13, 0], [.76, .27, .175, 0, .09, 0],
+      [.97, .233, .15, 0, 0, 0], [1.19, .215, .137, 0, 0, 0],
+      [1.42, .20, .138, 0, 0, 0], [1.56, .214, .116, 0, 0, .04],
+      [1.66, .113, .101, 0, 0, .23],
+    ], .046), wool, 0, 0, 0).name = 'Layover dress concept on mannequin';
+    for (const side of [-1, 1]) {
+      fit(drape([
+        [1.02, .058, .06, side * .277, 0, 0], [1.10, .086, .071, side * .278, 0, 0],
+        [1.30, .082, .079, side * .246, 0, 0], [1.50, .073, .074, side * .207, 0, 0],
+      ], .08), wool, 0, 0, -.011);
+    }
+    const hood = fit(new THREE.SphereGeometry(1, 24, 16), wool, 0, 1.56, -.112);
+    hood.scale.set(.138, .143, .083);
+    const caseX = .48, caseZ = .14;
+    const caseBody = new THREE.Shape();
+    const halfWidth = .16, halfHeight = .26, corner = .042;
+    caseBody.moveTo(-halfWidth + corner, -halfHeight);
+    caseBody.lineTo(halfWidth - corner, -halfHeight);
+    caseBody.quadraticCurveTo(halfWidth, -halfHeight, halfWidth, -halfHeight + corner);
+    caseBody.lineTo(halfWidth, halfHeight - corner);
+    caseBody.quadraticCurveTo(halfWidth, halfHeight, halfWidth - corner, halfHeight);
+    caseBody.lineTo(-halfWidth + corner, halfHeight);
+    caseBody.quadraticCurveTo(-halfWidth, halfHeight, -halfWidth, halfHeight - corner);
+    caseBody.lineTo(-halfWidth, -halfHeight + corner);
+    caseBody.quadraticCurveTo(-halfWidth, -halfHeight, -halfWidth + corner, -halfHeight);
+    fit(new THREE.ExtrudeGeometry(caseBody, {
+      depth: .156, bevelSize: .018, bevelThickness: .018, bevelSegments: 3,
+    }), shell, caseX, .326, caseZ - .078).name = 'Concept travel case styling prop';
+    for (const side of [-1, 1]) {
+      fit(new THREE.CylinderGeometry(.035, .035, .026, 14), trim,
+        caseX + side * .106, .041, caseZ).rotation.z = Math.PI / 2;
+      fit(new THREE.BoxGeometry(.012, .19, .014), brass, caseX + side * .075, .666, caseZ);
+    }
+    fit(new THREE.BoxGeometry(.18, .027, .032), trim, caseX, .763, caseZ);
+    entity('a-image', {
+      src: product.image, position: '-.40 .97 .16', rotation: '0 12 0', width: .30, height: .45,
+      material: 'shader:flat', class: 'product-display', 'data-product': product.id,
+    }, display).addEventListener('click', event => {
+      event.stopPropagation();
+      openCollection(product.id);
+    });
+    entity('a-text', {
+      value: product.name + '\nCONCEPT DISPLAY · PRE-ORDER DETAILS',
+      position: '-.40 .655 .16', rotation: '0 12 0', width: .94,
+      align: 'center', wrapCount: 34, color: '#fff3de',
+    }, display);
+  }
+
   function buildProductFixture(product, x, height, z, yaw, scale) {
     const display = entity('a-entity', {
       position: `${x} ${height} ${z}`, rotation: `0 ${yaw} 0`, scale: `${scale} ${scale} ${scale}`,
@@ -1467,7 +1563,13 @@
           return product ? [{product,x,z:6-depth,yaw}] : [];
         });
         lightRetailDisplays(fixtures.map(({x,z})=>[x,z]), true);
-        fixtures.forEach(({product,x,z,yaw}) => buildProductFixture(product,x,1.49,z,yaw,1));
+        fixtures.forEach(({product,x,z,yaw}) => {
+          if (brandId === 'wanderlust' && product.id === 'wl-capsule-0') {
+            buildWanderlustLayoverDisplay(product, x, z, yaw);
+          } else {
+            buildProductFixture(product, x, 1.49, z, yaw, 1);
+          }
+        });
         if (brandId === 'concrete-rose') {
           stockConcreteRoseRails();
           hangConcreteRoseLookbook();
