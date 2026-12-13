@@ -325,10 +325,13 @@
       const daylight = new THREE.SpotLight('#f0f3ff', 16, 11, Math.PI / 4.1, .88, 2);
       daylight.position.set(3.2, 3.6, 6.45);
       daylight.target.position.set(.35, .45, .55);
-      const feature = new THREE.SpotLight('#ffddba', 12, 6.2, Math.PI / 4.7, .83, 2);
+      const feature = new THREE.SpotLight('#ffd6aa', 22, 6.2, Math.PI / 4.2, .75, 2);
       feature.position.set(1.05, 3.66, -3.72);
       feature.target.position.set(1.28, 2.15, -5.67);
-      group.add(daylight, daylight.target, feature, feature.target);
+      const dressKey = new THREE.SpotLight('#fff0d9', 17, 5.2, Math.PI / 6, .82, 2);
+      dressKey.position.set(-2.2, 3.46, 4.8);
+      dressKey.target.position.set(-3.42, 1.10, 3.25);
+      group.add(daylight, daylight.target, feature, feature.target, dressKey, dressKey.target);
       for (const [x, depth, width, length] of approvedLayout.furniture) {
         contacts.push([x, 6 - depth, width * 1.15, length * 1.1]);
       }
@@ -1142,6 +1145,32 @@
         .87 + level * .038, z + .08);
       linen.rotation.y = .10 + level * .08;
     }
+    // A fitted, backlit joinery wall draws the eye through both arches.
+    const walnut = new THREE.MeshStandardMaterial({ color: '#503522', roughness: .71 });
+    const warmOak = new THREE.MeshStandardMaterial({ color: '#996a47', roughness: .72 });
+    const bronze = new THREE.MeshStandardMaterial({ color: '#8a623a', roughness: .42, metalness: .64 });
+    const warmLight = new THREE.MeshBasicMaterial({ color: '#ffcb8d', toneMapped: false });
+    const back = -5.56;
+    place(new THREE.BoxGeometry(4.5, 3.23, .115), walnut, 1.28, 1.625, back);
+    const slat = new THREE.BoxGeometry(.043, 3.05, .050);
+    for (let index = 0; index < 56; index++) {
+      place(slat, warmOak, -.817 + index * .076, 1.62, back + .08);
+    }
+    const panel = new THREE.BoxGeometry(2.64, 1.28, .10);
+    place(panel, bronze, 1.28, 2.35, back + .12);
+    const olive = new THREE.MeshStandardMaterial({ color: '#354539', roughness: .87 });
+    place(new THREE.BoxGeometry(2.56, 1.20, .04), olive, 1.28, 2.35, back + .19);
+    for (const y of [1.71, 2.99]) {
+      place(new THREE.BoxGeometry(2.64, .011, .012), warmLight, 1.28, y, back + .223);
+    }
+    entity('a-text', {
+      value: 'WANDERLUST', position: `1.28 2.48 ${back + .22}`,
+      color: '#f5e1c0', align: 'center', width: 4.50, wrapCount: 28,
+    });
+    entity('a-text', {
+      value: 'ROAM FREE. STAY ROOTED.', position: `1.28 2.13 ${back + .22}`,
+      color: '#d8b993', align: 'center', width: 2.42, wrapCount: 30,
+    });
     vessel(-5.40, .012, 4.90, 1.05);
     oliveBranches(-5.40, .65, 4.90, 1.20);
   }
@@ -1545,19 +1574,7 @@
         }[brandId];
         const wallLabel = brandId === 'hoe' ? null : text(...sign);
         if (brandId === 'concrete-rose' && interior) mountConcreteRoseMural(interior, wallLabel);
-        if (brandId === 'wanderlust') {
-          new THREE.TextureLoader().load('/assets/brand/wanderlust-mural.webp', texture => {
-            texture.colorSpace = THREE.SRGBColorSpace;
-            const emblem = new THREE.Mesh(
-              new THREE.PlaneGeometry(1.35, 2.025),
-              new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .07, toneMapped: false })
-            );
-            emblem.name = 'Wanderlust feature-wall emblem';
-            emblem.position.set(1.28, 2.47, -11.66);
-            interior.add(emblem);
-            wallLabel.setAttribute('visible', false);
-          });
-        }
+        if (brandId === 'wanderlust') wallLabel.setAttribute('visible', false);
         const fixtures = approvedLayout.displays.flatMap(([id,x,depth,yaw]) => {
           const product = products.find(item => item.id === id);
           return product ? [{product,x,z:6-depth,yaw}] : [];
