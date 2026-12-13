@@ -738,39 +738,81 @@
   }
 
   function hangConcreteRoseLookbook() {
-    const product = products.find(item => item.id === 'cr-3');
-    if (!product) return;
-    new THREE.TextureLoader().load('/assets/showrooms/concrete-rose-varsity-editorial.webp', texture => {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      const display = entity('a-entity', {
-        class: 'product-display', 'data-product': product.id,
-        position: '8.74 2.95 -.45', rotation: '0 -90 0',
+    const displayList = [
+      ['cr-3', 1, 6.45, '/assets/showrooms/concrete-rose-varsity-editorial.webp'],
+      ['cr-two-tone-trench-coat', -1, 4.2],
+      ['cr-cream-wool-belted-coat', -1, 7.7],
+      ['cr-petal-lace-hoodie-dress', 1, 4.2],
+      ['cr-cloud-nine-loungewear-set', 1, 8.65],
+    ];
+    const bronze = new THREE.MeshStandardMaterial({ color: '#b88a60', metalness: .51, roughness: .43 });
+    const walnut = new THREE.MeshStandardMaterial({ color: '#291916', roughness: .67 });
+    const loader = new THREE.TextureLoader();
+    for (const [id, side, depth, artwork] of displayList) {
+      const product = products.find(item => item.id === id);
+      if (!product) continue;
+      loader.load(artwork || product.image, source => {
+        let texture = source;
+        if (!artwork) {
+          const image = source.image;
+          const canvas = document.createElement('canvas');
+          canvas.width = 480;
+          canvas.height = 600;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0, 1, 1, 0, 0, 1, 1);
+          const pixel = ctx.getImageData(0, 0, 1, 1).data;
+          ctx.fillStyle = pixel[3] > 220 ? 'rgb(' + [...pixel.slice(0, 3)].join(',') + ')' : '#332522';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.min(canvas.width / image.width, canvas.height / image.height);
+          const w = image.width * scale, h = image.height * scale;
+          ctx.drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+          texture = new THREE.CanvasTexture(canvas);
+          source.dispose();
+        }
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const width = artwork ? 1.11 : .91;
+        const height = artwork ? 1.48 : 1.1375;
+        const display = entity('a-entity', {
+          class: 'product-display', 'data-product': id,
+          position: `${side * 8.73} ${artwork ? 3 : 2.88} ${6 - depth}`, rotation: `0 ${-side * 90} 0`,
+        });
+        const mount = new THREE.Group();
+        mount.name = 'Gallery frame — ' + product.name;
+        function molding(w, h, depth, x, y, z, material) {
+          const part = new THREE.Mesh(new THREE.BoxGeometry(w, h, depth), material);
+          part.position.set(x, y, z);
+          mount.add(part);
+        }
+        molding(width - .04, height - .05, .078, 0, 0, -.043, walnut);
+        molding(width + .102, height + .102, .044, 0, 0, -.008, walnut);
+        for (const edge of [-1, 1]) {
+          molding(width + .102, .041, .038, 0, edge * (height / 2 + .029), .022, bronze);
+          molding(.041, height + .02, .038, edge * (width / 2 + .029), 0, .022, bronze);
+        }
+        const print = new THREE.Mesh(new THREE.PlaneGeometry(width, height),
+          new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
+        print.position.z = .017;
+        print.name = 'Full-bleed gallery print';
+        mount.add(print);
+        const captionY = -height / 2 - .13;
+        molding(.63, .09, .028, 0, captionY, -.007, walnut);
+        display.setObject3D('mesh', mount);
+        display.addEventListener('click', () => openCollection(product.id));
+        entity('a-text', { value: product.name, position: `0 ${captionY} .011`, width: .57,
+          align: 'center', color: '#edd5c4', wrapCount: 27 }, display);
       });
-      const mount = new THREE.Group();
-      mount.name = 'Varsity editorial gallery mount';
-      const bronze = new THREE.MeshStandardMaterial({ color: '#9b7559', metalness: .65, roughness: .39 });
-      const walnut = new THREE.MeshStandardMaterial({ color: '#281816', roughness: .72 });
-      function molding(width, height, depth, x, y, z, material) {
-        const part = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
-        part.position.set(x, y, z);
-        mount.add(part);
-      }
-      molding(1.04, 1.41, .055, 0, 0, -.047, walnut);
-      molding(1.13, 1.50, .026, 0, 0, -.013, walnut);
-      for (const edge of [-1, 1]) {
-        molding(1.132, .009, .019, 0, edge * .746, .003, bronze);
-        molding(.009, 1.484, .019, edge * .562, 0, .003, bronze);
-      }
-      const print = new THREE.Mesh(new THREE.PlaneGeometry(1.11, 1.48),
-        new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
-      print.position.z = .009;
-      print.name = 'Varsity full-bleed print';
-      mount.add(print);
-      molding(.55, .09, .018, 0, -.848, -.005, walnut);
-      display.setObject3D('mesh', mount);
-      display.addEventListener('click', () => openCollection(product.id));
-      entity('a-text', { value: product.name, position: '0 -.848 .011', width: .51,
-        align: 'center', color: '#edd5c4' }, display);
+    }
+  }
+
+  function mountConcreteRoseMural(interior, fallback) {
+    new THREE.TextureLoader().load('/assets/brand/concrete-rose-mural.webp', texture => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const emblem = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15),
+        new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .1, toneMapped: false }));
+      emblem.name = 'Concrete Rose rose-gold mural';
+      emblem.position.set(0, 2.87, -12.68);
+      interior.add(emblem);
+      fallback.setAttribute('visible', false);
     });
   }
 
@@ -1011,6 +1053,7 @@
           hoe: ['PEACE ON PURPOSE', 0, 1.52, -3.735, 5.2, '#f2e6d7'],
         }[brandId];
         const wallLabel = text(...sign);
+        if (brandId === 'concrete-rose' && interior) mountConcreteRoseMural(interior, wallLabel);
         if (brandId === 'wanderlust') {
           new THREE.TextureLoader().load('/assets/brand/wanderlust-mural.webp', texture => {
             texture.colorSpace = THREE.SRGBColorSpace;
