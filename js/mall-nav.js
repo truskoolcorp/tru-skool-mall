@@ -100,6 +100,7 @@
       walkSpeed: { default: 3.0 },     // m/sec forward/back
       turnSpeed: { default: 1.8 },     // rad/sec yaw
       enabled:   { default: true },
+      maxFrameMs: { default: 100 },
     },
 
     init: function () {
@@ -157,8 +158,7 @@
 
     tick: function (time, delta) {
       if (!this.data.enabled || this._isPaused()) return;
-      var dt = delta / 1000;
-      if (dt > 0.1) dt = 0.1;   // cap timestep after tab-switch etc.
+      const dt = Math.min(delta, this.data.maxFrameMs) / 1000;
 
       var k = this.keys;
       var turn = 0;
