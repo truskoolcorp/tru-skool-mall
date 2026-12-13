@@ -857,6 +857,53 @@
     }
   }
 
+  function stockHoeShelves() {
+    const colors = { 'hoe-0': '#bf5700', 'hoe-1': '#222123', 'hoe-2': '#5a2430', 'hoe-3': '#4c202d' };
+    const logo = new THREE.TextureLoader().load('/assets/showrooms/hoe-approved-logo.webp');
+    logo.colorSpace = THREE.SRGBColorSpace;
+    const mark = new THREE.MeshStandardMaterial({
+      map: logo, transparent: true, alphaTest: .12, roughness: .93, depthWrite: false,
+    });
+    const stackGeometry = new THREE.BoxGeometry(.30, .038, .32, 6, 4, 6);
+    const vertices = stackGeometry.getAttribute('position');
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
+      const clamp = (v, edge) => Math.max(-edge, Math.min(edge, v));
+      const center = new THREE.Vector3(clamp(x,.133),clamp(y,.004),clamp(z,.143));
+      const edge = new THREE.Vector3(x,y,z).sub(center).normalize().multiplyScalar(.016);
+      center.add(edge);
+      center.y += .0025 * Math.cos(x * 30 + z * 17);
+      vertices.setXYZ(i,center.x,center.y,center.z);
+    }
+    stackGeometry.computeVertexNormals();
+    for (const [side, ids] of [[-1, ['hoe-0','hoe-2']], [1, ['hoe-1','hoe-3']]]) {
+      for (const [bay, depth] of [2.42,4.80,7.08].entries()) {
+        for (const [index, offset] of [-.5,.50].entries()) {
+          const id = ids[(bay+index)%ids.length];
+          if (!products.some(product => product.id === id)) continue;
+          const garment = new THREE.MeshStandardMaterial({ color: colors[id], roughness: .96 });
+          const display = entity('a-entity', { class: 'product-display', 'data-product': id,
+            position: `${side*7.08} 2.23 ${6-depth+offset}`, rotation: `0 ${-side*90} 0` });
+          const stack = new THREE.Group();
+          stack.name = 'H.O.E. folded apparel stack';
+          const count = index === 0 ? 4 : 3;
+          for (let layer = 0; layer < count; layer++) {
+            const piece = new THREE.Mesh(stackGeometry, garment);
+            piece.position.set(Math.sin(layer*2)*.008, .018+layer*.036, Math.cos(layer*3)*.007);
+            piece.rotation.y = Math.sin(layer*1.7)*.04;
+            stack.add(piece);
+          }
+          const patch = new THREE.Mesh(new THREE.PlaneGeometry(.102,.102), mark);
+          patch.rotation.x = -Math.PI/2;
+          patch.position.set(0, count*.036+.008, .055);
+          stack.add(patch);
+          display.setObject3D('mesh',stack);
+          display.addEventListener('click',()=>openCollection(id));
+        }
+      }
+    }
+  }
+
   function textureInterior(root) {
     // Metre-based box projection keeps material detail consistent across the exported fixtures.
     const finishes = {
@@ -1078,6 +1125,7 @@
           hangConcreteRoseLookbook();
           buildConcreteRoseAccessoryCases();
         }
+        if (brandId === 'hoe') stockHoeShelves();
         document.body.dataset.showroomModel = 'true';
         finish();
         return;
