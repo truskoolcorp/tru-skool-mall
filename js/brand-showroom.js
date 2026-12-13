@@ -740,31 +740,17 @@
   function hangConcreteRoseLookbook() {
     const product = products.find(item => item.id === 'cr-3');
     if (!product) return;
-    new THREE.TextureLoader().load(product.image, source => {
-      const image = source.image;
-      const canvas = document.createElement('canvas');
-      canvas.width = 384;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      // The source asset is square with white side margins around the portrait.
-      const cropWidth = Math.round(image.width * .40);
-      const width = cropWidth * canvas.height / image.height;
-      ctx.fillStyle = '#080605';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(image, (image.width-cropWidth)/2, 0, cropWidth, image.height,
-        (canvas.width-width)/2, 0, width, canvas.height);
-      source.dispose();
-      const texture = new THREE.CanvasTexture(canvas);
+    new THREE.TextureLoader().load('/assets/showrooms/concrete-rose-varsity-editorial.webp', texture => {
       texture.colorSpace = THREE.SRGBColorSpace;
       const display = entity('a-entity', {
         class: 'product-display', 'data-product': product.id,
-        position: '8.74 2.68 -.45', rotation: '0 -90 0',
+        position: '8.74 2.82 -.45', rotation: '0 -90 0',
       });
-      const plate = new THREE.Mesh(new THREE.PlaneGeometry(.84, 1.12),
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.11, 1.48),
         new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
       display.setObject3D('mesh', plate);
       display.addEventListener('click', () => openCollection(product.id));
-      entity('a-text', { value: product.name, position: '0 -.64 .005', width: .91,
+      entity('a-text', { value: product.name, position: '0 -.82 .005', width: .91,
         align: 'center', color: '#edd5c4' }, display);
     });
   }
