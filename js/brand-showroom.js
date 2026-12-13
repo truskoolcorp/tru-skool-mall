@@ -1616,10 +1616,11 @@
       },
       tick(time, delta) {
         if (!ready || dialog.open) { this.keys.clear(); return; }
-        const k = this.keys, dt = Math.min(delta / 1000, .05);
+        const k = this.keys;
         let turn = Number(k.has('KeyA') || k.has('ArrowLeft')) - Number(k.has('KeyD') || k.has('ArrowRight')) - touchX;
         let step = Number(k.has('KeyW') || k.has('ArrowUp')) - Number(k.has('KeyS') || k.has('ArrowDown')) - touchY;
         const session=scene.renderer?.xr?.getSession();
+        const dt = Math.min(delta, session ? 50 : 200) / 1000;
         for(const source of session?.inputSources||[]){
           const axes=source.gamepad?.axes;
           if(!axes||axes.length<2)continue;
