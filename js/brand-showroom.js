@@ -28,7 +28,7 @@
     { x: -3.8, z: -4.4, w: 1.6, d: 1.3 }, { x: 3.8, z: -4.4, w: 1.6, d: 1.3 },
     { x: 0, z: -4.8, w: 2, d: .7 },
   ];
-  const approvedLayouts = {"wanderlust":{"shell":[[-6.3,0],[5.9,0],[5.9,2.7],[7.7,2.7],[7.7,12],[-3.6,12],[-3.6,9.7],[-6.3,9.7]],"displays":[["wl-capsule-0",-3.42,2.75,28],["wl-capsule-1",-4.68,5.8,35],["wl-capsule-2",4.85,4.55,-32],["wl-capsule-3",2.5,10.24,-18]],"furniture":[[-1.9,9.13,1.8,0.9],[-4.84,7.46,1.36,0.65],[6.97,7.15,0.69,4.76],[-5.87,3.38,0.65,4.47]]},"concrete-rose":{"shell":[[-5.8,0],[5.8,0],[5.8,2.5],[7,3.5],[7,9.6],[5.1,9.6],[5.1,13],[-5.1,13],[-5.1,9.6],[-7,9.6],[-7,3.5],[-5.8,2.5]],"displays":[["cr-1",-4.27,3.75,35],["cr-varsity-skirt",-5.01,5.64,42],["cr-2",-4.2,7.88,26],["cr-0",0,11.32,0]],"furniture":[[3.91,4.9,1.14,2.3],[4.76,8,1,1.67],[-5.92,6.43,0.65,4.3],[0,8.28,2.07,0.82]]},"hoe":{"shell":[[-7.5,0],[7.5,0],[7.5,8.7],[4.5,8.7],[4.5,11],[-5.3,11],[-5.3,9.1],[-7.5,9.1]],"displays":[["hoe-0",-4.76,2.49,34],["hoe-1",4.54,2.81,-35],["hoe-2",-4.43,5.21,33],["hoe-3",4.71,5.73,-31]],"furniture":[[-6.7,4.35,0.76,6.18],[6.72,4.43,0.76,6.42],[-2.37,8.68,1.8,0.64],[0,10.03,4,0.52]]}};
+  const approvedLayouts = {"wanderlust":{"shell":[[-6.3,0],[5.9,0],[5.9,2.7],[7.7,2.7],[7.7,12],[-3.6,12],[-3.6,9.7],[-6.3,9.7]],"displays":[["wl-capsule-0",-3.42,2.75,28],["wl-capsule-1",-4.68,5.8,35],["wl-capsule-2",4.85,4.55,-32],["wl-capsule-3",2.5,10.24,-18]],"furniture":[[-1.9,9.13,1.8,0.9],[-4.84,7.46,1.36,0.65],[6.97,7.15,0.69,4.76],[-5.87,3.38,0.65,4.47]]},"concrete-rose":{"shell":[[-7.6,0],[7.6,0],[7.6,1.9],[8.9,3.1],[8.9,10.4],[6.65,10.4],[6.65,13],[-6.65,13],[-6.65,10.4],[-8.9,10.4],[-8.9,3.1],[-7.6,1.9]],"displays":[["cr-1",-4.72,3.65,34],["cr-varsity-skirt",4.72,4.25,-34],["cr-2",-4.72,8.68,33],["cr-0",0,11.32,0],["cr-steel-bloom-corset-dress",-5.3,12.05,10],["cr-garden-district-corset-dress",-3.9,12.05,8],["cr-corset-blue",-2.48,12.05,6],["cr-corset-maroon",2.48,12.05,-6],["cr-corset-copper",3.9,12.05,-8],["cr-4-white-varsity",5.3,12.05,-10]],"furniture":[[-7.85,6.45,0.82,5.75],[7.85,6.45,0.82,5.75],[0,8.28,2.07,0.96]]},"hoe":{"shell":[[-7.5,0],[7.5,0],[7.5,8.7],[4.5,8.7],[4.5,11],[-5.3,11],[-5.3,9.1],[-7.5,9.1]],"displays":[["hoe-0",-4.76,2.49,34],["hoe-1",4.54,2.81,-35],["hoe-2",-4.43,5.21,33],["hoe-3",4.71,5.73,-31]],"furniture":[[-6.7,4.35,0.76,6.18],[6.72,4.43,0.76,6.42],[-2.37,8.68,1.8,0.64],[0,10.03,4,0.52]]}};
   const approvedLayout = approvedLayouts[brandId];
   const approvedFixtures = approvedLayout ? approvedLayout.displays.map(([,x,depth]) => [x,depth,1.40,1.03]).concat(approvedLayout.furniture) : [];
   if (brandId === 'wanderlust') {
@@ -44,7 +44,7 @@
   const modelPath = {
     'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
     wanderlust: 'assets/showrooms/wanderlust-approved-interior.glb?v=supported-arches',
-    'concrete-rose': 'assets/showrooms/concrete-rose-approved-interior.glb',
+    'concrete-rose': 'assets/showrooms/concrete-rose-open-atelier.glb',
     hoe: 'assets/showrooms/hoe-approved-interior.glb',
   }[brandId];
   const modeledObstacles = [-1, 1].flatMap(side => [
@@ -315,7 +315,10 @@
         const wash = new THREE.SpotLight('#ffd6ae', 7, 5.2, Math.PI / 4.7, .85, 2);
         wash.position.set(side * 2.8, 3.73, -4.2);
         wash.target.position.set(side * 2.8, 2.15, -6.68);
-        group.add(wash, wash.target);
+        const railLight = new THREE.SpotLight('#ffe8d5', 9, 6, Math.PI / 3.8, .8, 2);
+        railLight.position.set(side * 6.6, 3.83, -.45);
+        railLight.target.position.set(side * 7.85, 1.55, -.45);
+        group.add(wash, wash.target, railLight, railLight.target);
       }
       contacts.push([0, -2.28, 1.85, 1.25]);
     }
@@ -618,6 +621,95 @@
     }
   }
 
+  function hangConcreteRoseLookbook() {
+    const edits = [
+      ['cr-two-tone-trench-coat', 'cr-cream-wool-belted-coat', 'cr-petal-lace-hoodie-dress', 'cr-cloud-nine-loungewear-set'],
+      ['cr-convertible-belt-clutch', 'cr-rose-top-handle-bag', 'cr-rose-petal-mini-clutch', 'cr-3'],
+    ];
+    edits.forEach((ids, wing) => {
+      const side = wing === 0 ? -1 : 1;
+      ids.forEach((id, index) => {
+        const product = products.find(item => item.id === id);
+        if (!product) return;
+        const frame = entity('a-entity', {
+          position: `${side * 8.74} 2.70 ${2.15 - index * 1.84}`, rotation: `0 ${-side * 90} 0`,
+        });
+        entity('a-box', { width: 1.2, height: 1.15, depth: .07,
+          material: 'color: #2b171c; roughness: .74' }, frame);
+        const image = entity('a-image', {
+          src: product.image, position: '0 .075 .041', width: 1.05, height: .82,
+          class: 'product-display', 'data-product': id, material: 'shader: flat',
+        }, frame);
+        image.addEventListener('click', () => openCollection(id));
+        entity('a-text', {
+          value: product.name, position: '0 -.438 .045', width: 1.07,
+          align: 'center', color: '#edd5c4', wrapCount: 35,
+        }, frame);
+        const fitImage = () => {
+          const texture = image.getObject3D('mesh')?.material.map?.image;
+          const width = texture?.naturalWidth || texture?.width;
+          const height = texture?.naturalHeight || texture?.height;
+          if (!width || !height) return;
+          const fit = Math.min(1.05 / width, .82 / height);
+          image.setAttribute('width', fit * width);
+          image.setAttribute('height', fit * height);
+        };
+        image.addEventListener('materialtextureloaded', fitImage);
+      });
+    });
+  }
+
+  function stockConcreteRoseRails() {
+    const bays = [
+      ['cr-1', -1, [4.45, 6.45, 8.45]],
+      ['cr-varsity-jacket-white', -1, [5.45, 7.45]],
+      ['cr-varsity-skirt', 1, [4.45, 6.45, 8.45]],
+      ['cr-varsity-skirt-white', 1, [5.45, 7.45]],
+    ];
+    for (const [id, side, depths] of bays) {
+      const product = products.find(item => item.id === id);
+      const source = product && garmentSource(product);
+      if (!source) continue;
+      const template = entity('a-entity', { visible: false });
+      template.addEventListener('model-error', () => template.remove(), { once: true });
+      template.addEventListener('model-loaded', () => {
+        const garment = template.getObject3D('mesh');
+        if (garment) {
+          const bounds = new THREE.Box3().setFromObject(garment);
+          const center = bounds.getCenter(new THREE.Vector3());
+          const size = bounds.getSize(new THREE.Vector3());
+          const height = side === -1 ? .78 : .55;
+          const scale = height / size.y;
+          for (const depth of depths) {
+            const display = entity('a-entity', {
+              class: 'product-display', 'data-product': id,
+              position: `${side * 7.85} 1.98 ${6 - depth}`, rotation: `0 ${-side * 90} 0`,
+            });
+            const piece = garment.clone();
+            piece.scale.multiplyScalar(scale);
+            piece.position.multiplyScalar(scale).add(new THREE.Vector3(
+              -center.x * scale, -.14 - bounds.max.y * scale, -center.z * scale
+            ));
+            display.setObject3D('mesh', piece);
+            const halfWidth = Math.min(size.x * scale * .28, .19);
+            const hanger = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+              new THREE.Vector3(-halfWidth, -.15, 0),
+              new THREE.Vector3(0, -.075, 0),
+              new THREE.Vector3(0, -.026, 0),
+              new THREE.Vector3(.026, 0, 0),
+              new THREE.Vector3(.004, .02, 0),
+              new THREE.Vector3(-.023, .007, 0),
+            ]), new THREE.LineBasicMaterial({ color: '#c79270' }));
+            display.object3D.add(hanger);
+            display.addEventListener('click', () => openCollection(id));
+          }
+        }
+        template.remove();
+      }, { once: true });
+      template.setAttribute('gltf-model', 'url(' + source + ')');
+    }
+  }
+
   function textureInterior(root) {
     // Metre-based box projection keeps material detail consistent across the exported fixtures.
     const finishes = {
@@ -833,6 +925,10 @@
         });
         lightRetailDisplays(fixtures.map(({x,z})=>[x,z]), true);
         fixtures.forEach(({product,x,z,yaw}) => buildProductFixture(product,x,1.49,z,yaw,1));
+        if (brandId === 'concrete-rose') {
+          stockConcreteRoseRails();
+          hangConcreteRoseLookbook();
+        }
         document.body.dataset.showroomModel = 'true';
         finish();
         return;

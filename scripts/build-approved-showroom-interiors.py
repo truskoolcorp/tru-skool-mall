@@ -78,9 +78,12 @@ layout={
  'wanderlust':dict(shell=[(-6.3,0),(5.9,0),(5.9,2.7),(7.7,2.7),(7.7,12),(-3.6,12),(-3.6,9.7),(-6.3,9.7)],
  displays=[('wl-capsule-0',-3.42,2.75,28),('wl-capsule-1',-4.68,5.8,35),('wl-capsule-2',4.85,4.55,-32),('wl-capsule-3',2.5,10.24,-18)],
  furniture=[(-1.9,9.13,1.8,.90),(-4.84,7.46,1.36,.65),(6.97,7.15,.69,4.76),(-5.87,3.38,.65,4.47)]),
- 'concrete-rose':dict(shell=[(-5.8,0),(5.8,0),(5.8,2.5),(7,3.5),(7,9.6),(5.1,9.6),(5.1,13),(-5.1,13),(-5.1,9.6),(-7,9.6),(-7,3.5),(-5.8,2.5)],
- displays=[('cr-1',-4.27,3.75,35),('cr-varsity-skirt',-5.01,5.64,42),('cr-2',-4.20,7.88,26),('cr-0',0,11.32,0)],
- furniture=[(3.91,4.9,1.14,2.3),(4.76,8.0,1.0,1.67),(-5.92,6.43,.65,4.30),(0,8.28,2.07,.82)]),
+ 'concrete-rose':dict(shell=[(-7.6,0),(7.6,0),(7.6,1.9),(8.9,3.1),(8.9,10.4),(6.65,10.4),(6.65,13),(-6.65,13),(-6.65,10.4),(-8.9,10.4),(-8.9,3.1),(-7.6,1.9)],
+ displays=[('cr-1',-4.72,3.65,34),('cr-varsity-skirt',4.72,4.25,-34),('cr-2',-4.72,8.68,33),('cr-0',0,11.32,0),
+ ('cr-steel-bloom-corset-dress',-5.3,12.05,10),('cr-garden-district-corset-dress',-3.9,12.05,8),
+ ('cr-corset-blue',-2.48,12.05,6),('cr-corset-maroon',2.48,12.05,-6),
+ ('cr-corset-copper',3.9,12.05,-8),('cr-4-white-varsity',5.3,12.05,-10)],
+ furniture=[(-7.85,6.45,.82,5.75),(7.85,6.45,.82,5.75),(0,8.28,2.07,.96)]),
  'hoe':dict(shell=[(-7.5,0),(7.5,0),(7.5,8.7),(4.5,8.7),(4.5,11),(-5.3,11),(-5.3,9.1),(-7.5,9.1)],
  displays=[('hoe-0',-4.76,2.49,34),('hoe-1',4.54,2.81,-35),('hoe-2',-4.43,5.21,33),('hoe-3',4.71,5.73,-31)],
  furniture=[(-6.7,4.35,.76,6.18),(6.72,4.43,.76,6.42),(-2.37,8.68,1.8,.64),(0,10.03,4.0,.52)]),
@@ -178,13 +181,14 @@ for brand,plan in layout.items():
             for polygon in mesh.polygons:
                 polygon.use_smooth = True
     elif brand=='concrete-rose':
-        for x,y,w,d in plan['furniture'][:3]:display_rail(x,y,w,d)
+        for x,y,w,d in plan['furniture'][:2]:display_rail(x,y,w,d)
         block('Burgundy velvet ottoman',0,8.28,.32,2.07,.82,.54,linen,.23)
         for side in (-1,1):
-            for y in (3.15,8.7):
-                block('Tall ribbed salon pilaster',side*2.73,y,1.99,.33,.43,3.98,oak,.065)
-                for j in range(5):
-                    block('Machined oak flute',side*2.73-.12+j*.058,y-.233,1.99,.023,.062,3.91,oak,.010)
+            # Keep the open circulation path free of freestanding columns.
+            x, y = side * 6.04, 12.67
+            block('Tall ribbed salon pilaster',x,y,1.99,.33,.43,3.98,oak,.065)
+            for j in range(5):
+                block('Machined oak flute',x-.12+j*.058,y-.233,1.99,.023,.062,3.91,oak,.010)
             for x in (1.75,2.20,2.65,3.10,3.55,4):
                 block('Dark oak rear wall rib',side*x,12.67,2.0,.114,.17,4.0,oak,.040)
         arch('Stone corset display niche',0,12.3,1.58,2.45,1.06,accent,.51)
