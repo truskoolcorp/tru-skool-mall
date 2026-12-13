@@ -41,6 +41,14 @@
     );
   }
   if (brandId === 'hoe') approvedFixtures.push([2.37, 8.68, 1.8, .64]);
+  const accessoryCases = [
+    ['cr-rose-top-handle-bag', 3.45, 'top-handle'],
+    ['cr-rose-petal-mini-clutch', 6.45, 'petal'],
+    ['cr-convertible-belt-clutch', 9.25, 'belt'],
+  ];
+  if (brandId === 'concrete-rose') {
+    approvedFixtures.push(...accessoryCases.map(([, depth]) => [6.63, depth, .76, 1.03]));
+  }
   const modelPath = {
     'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
     wanderlust: 'assets/showrooms/wanderlust-approved-interior.glb?v=supported-arches',
@@ -621,6 +629,114 @@
     }
   }
 
+  function buildConcreteRoseAccessoryCases() {
+    const metal = new THREE.MeshStandardMaterial({ color: '#ba8365', metalness: .64, roughness: .34 });
+    const glass = new THREE.MeshPhysicalMaterial({
+      color: '#e3fbf9', transparent: true, opacity: .095,
+      roughness: .17, side: THREE.DoubleSide, depthWrite: false,
+    });
+    const leather = new THREE.MeshStandardMaterial({ color: '#b7836d', roughness: .64 });
+    const flapLeather = new THREE.MeshStandardMaterial({ color: '#c3917c', roughness: .60 });
+    const dark = new THREE.MeshStandardMaterial({ color: '#3c1720', roughness: .65 });
+    const cream = new THREE.MeshStandardMaterial({ color: '#e9d9bb', roughness: .64 });
+    const timber = new THREE.MeshStandardMaterial({ color: '#3b2622', roughness: .78 });
+    const stone = new THREE.MeshStandardMaterial({ color: '#c7ac96', roughness: .49 });
+    const petalGeometry = new THREE.SphereGeometry(1, 12, 8);
+    const pane = new THREE.PlaneGeometry(1, 1);
+    function addMesh(parent, geometry, material, x, y, z) {
+      const piece = new THREE.Mesh(geometry, material);
+      piece.position.set(x, y, z);
+      parent.add(piece);
+      return piece;
+    }
+    function cuboid(parent, w, h, d, x, y, z, material) {
+      return addMesh(parent, new THREE.BoxGeometry(w, h, d), material, x, y, z);
+    }
+    function panel(parent, outline, thickness, material, x, y, z) {
+      const shape = new THREE.Shape(outline.map(([a,b]) => new THREE.Vector2(a,b)));
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: thickness, bevelThickness: .009, bevelSize: .009, bevelSegments: 3, steps: 1, curveSegments: 12,
+      });
+      return addMesh(parent, geo, material, x, y, z);
+    }
+    function rose(parent, x, y, z, finish) {
+      for (const [ring, count] of [[.016, 7], [.009, 5], [.002, 3]]) {
+        for (let n = 0; n < count; n++) {
+          const angle = n / count * Math.PI * 2 + ring * 41;
+          const petal = addMesh(parent, petalGeometry, finish, x + ring * Math.cos(angle),
+            y + ring * Math.sin(angle), z + (.016 - ring) * .4);
+          petal.scale.set(.010, .0055, .0038);
+          petal.rotation.z = angle + Math.PI / 2;
+        }
+      }
+    }
+    for (const [id, depth, style] of accessoryCases) {
+      const product = products.find(item => item.id === id);
+      if (!product) continue;
+      const display = entity('a-entity', { class: 'product-display', 'data-product': id,
+        position: `6.63 0 ${6-depth}`, rotation: '0 -90 0' });
+      const caseModel = new THREE.Group();
+      caseModel.name = product.name + ' glass case';
+      const base = style === 'top-handle' ? 1.03 : .94;
+      const enclosure = style === 'top-handle' ? .60 : .51;
+      cuboid(caseModel, .97, .085, .69, 0, .043, 0, timber);
+      cuboid(caseModel, .94, base-.106, .66, 0, (base+.058)/2, 0, timber);
+      cuboid(caseModel, 1.02, .046, .72, 0, base-.023, 0, stone);
+      const glassY = base + enclosure/2;
+      for (const side of [-1,1]) {
+        for (const end of [-1,1]) cuboid(caseModel, .014, enclosure, .014, side*.478, glassY, end*.33, metal);
+        const sidePane = addMesh(caseModel, pane, glass, side*.478, glassY, 0);
+        sidePane.rotation.y = Math.PI/2;
+        sidePane.scale.set(.65,enclosure,1);
+        addMesh(caseModel, pane, glass, 0, glassY, side*.33).scale.set(.95,enclosure,1);
+        for (const y of [base+.014, base+enclosure]) {
+          cuboid(caseModel, .97, .014, .014, 0, y, side*.33, metal);
+          cuboid(caseModel, .014, .014, .66, side*.478, y, 0, metal);
+        }
+      }
+      const lid = addMesh(caseModel, pane, glass, 0, base+enclosure, 0);
+      lid.rotation.x = -Math.PI/2;
+      lid.scale.set(.95,.65,1);
+      const bag = new THREE.Group();
+      bag.name = product.name + ' showroom model';
+      bag.position.y = base + .018;
+      caseModel.add(bag);
+      if (style === 'top-handle') {
+        panel(bag, [[-.16,0],[.16,0],[.136,.237],[-.136,.237]], .105, leather, 0, 0, -.058);
+        panel(bag, [[-.134,.226],[.134,.226],[.142,.123],[0,.078],[-.142,.123]],
+          .005, flapLeather, 0, 0, .055);
+        const handle = addMesh(bag, new THREE.TorusGeometry(.083,.007,10,36,Math.PI), metal, 0,.24,-.003);
+        handle.scale.y = .92;
+        rose(bag, 0,.148,.070, flapLeather);
+      } else if (style === 'petal') {
+        panel(bag, [[-.113,.006],[.113,.006],[.142,.038],[.147,.076],[.13,.213],[-.13,.213],[-.147,.076],[-.142,.038]],
+          .066, leather, 0, 0, -.036);
+        panel(bag, [[-.127,.211],[.127,.211],[.125,.159],[0,.089],[-.125,.159]], .004, flapLeather, 0,0,.039);
+        rose(bag, 0,.103,.054, metal);
+      } else {
+        panel(bag, [[-.155,.006],[.155,.006],[.155,.184],[-.155,.184]], .064, cream, 0,0,-.037);
+        panel(bag, [[-.152,.009],[-.034,.009],[-.034,.18],[-.152,.18]], .008, dark,0,0,.027);
+        panel(bag, [[-.152,.178],[.153,.178],[.153,.12],[.079,.089],[-.152,.12]], .004, cream,0,0,.040);
+        panel(bag, [[-.151,.176],[-.036,.176],[-.036,.106],[-.151,.121]], .006, dark,0,0,.045);
+        cuboid(bag,.116,.035,.009,.006,.102,.056,metal);
+        rose(bag,-.118,.105,.056,metal);
+        const link = new THREE.TorusGeometry(.008,.00155,6,12);
+        for (const side of [-1,1]) {
+          for (let n=0; n<12; n++) {
+            const chainLink = addMesh(bag, link, metal, side*(.121-.058*n/11), .184+.010*n, -.007);
+            chainLink.rotation.y = n%2 * Math.PI/2;
+          }
+        }
+        cuboid(bag,.14,.008,.009,0,.303,-.012,metal);
+        cuboid(bag,.011,.299,.011,0,.152,-.065,metal);
+      }
+      display.setObject3D('mesh', caseModel);
+      display.addEventListener('click', () => openCollection(id));
+      entity('a-text', { value: product.name, position: `0 ${base-.11} .385`, width: .84,
+        align: 'center', color: '#eed5c7', wrapCount: 29 }, display);
+    }
+  }
+
   function hangConcreteRoseLookbook() {
     const edits = [
       ['cr-two-tone-trench-coat', 'cr-cream-wool-belted-coat', 'cr-petal-lace-hoodie-dress', 'cr-cloud-nine-loungewear-set'],
@@ -928,6 +1044,7 @@
         if (brandId === 'concrete-rose') {
           stockConcreteRoseRails();
           hangConcreteRoseLookbook();
+          buildConcreteRoseAccessoryCases();
         }
         document.body.dataset.showroomModel = 'true';
         finish();
