@@ -8,6 +8,7 @@
 
   <!-- A-Frame (1.6.0) -->
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="js/adaptive-scene-resolution.js?v=1"></script>
   <!-- A-Frame Extras (movement controls, navmesh) -->
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.5.0/dist/aframe-extras.min.js"></script>
   <!-- GLTFLoader extension registration (Meshopt decoder for optimized GLBs).
@@ -337,7 +338,7 @@ AFRAME.registerComponent('fix-avatar', {
 });
 </script>
 
-<a-scene
+<a-scene cs-adaptive-resolution
   id="mall-scene"
   xr-mode-ui="enabled: false"
   renderer="antialias: true; colorManagement: true; anisotropy: 16"
@@ -758,7 +759,7 @@ AFRAME.registerComponent('fix-avatar', {
 <script src="js/voice-input.js?v=spoken-replies-default"></script>
 <script src="js/mall-core.js?v=explicit-ar-entry"></script>
 <script src="js/brand-showroom-entrances.js?v=record-store"></script>
-<script src="js/guide-system.js?v=concrete-rose-1"></script>
+<script src="js/guide-system.js?v=first-contact-1"></script>
 <script src="js/chat-engine.js?v=concrete-rose-1"></script>
 <script src="js/voice-narration.js?v=mic-1"></script>
 <script src="js/product-catalog.js?v=venue-catalog"></script>
