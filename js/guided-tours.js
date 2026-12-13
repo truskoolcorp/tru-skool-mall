@@ -30,8 +30,12 @@
     });
   }
 
+  function updateStatus(text) {
+    if (status.textContent !== text) status.textContent = text;
+  }
+
   function say(text) {
-    status.textContent = text;
+    updateStatus(text);
     window.VoiceNarration?.speak(text, 'laviche');
   }
 
@@ -58,6 +62,17 @@
     actions.appendChild(element);
   }
 
+  function offerDirectEntry(destination, id) {
+    if (destination.page) {
+      link(id === 'cafe-sativa' ? 'Enter venue walkthrough' : 'Enter showroom', destination.page);
+      return;
+    }
+    button('Go directly to store', () => {
+      stop();
+      window.teleportToStore(id);
+    });
+  }
+
   function arrive() {
     const { destination, id } = tour;
     actions.replaceChildren();
@@ -77,29 +92,31 @@
     } else {
       say(`We’ve arrived at ${destination.name}.`);
     }
-    if (destination.page) link(id === 'cafe-sativa' ? 'Enter venue walkthrough' : 'Enter showroom', destination.page);
+    offerDirectEntry(destination, id);
     button('End tour', stop);
   }
 
   function start(id) {
     const destination = destinations[id];
     if (!destination) return;
-    if (!avatar.getObject3D('mesh')) {
-      status.textContent = 'Laviche is still loading. Try the tour again in a moment.';
-      panel.hidden = false;
-      actions.replaceChildren();
-      button('Dismiss', stop);
-      return;
-    }
     stop();
     setDirectoryOpen(false);
     if (MallState.chatOpen) toggleChat();
+    if (!avatar.getObject3D('mesh')) {
+      status.textContent = 'Laviche is still loading. You can enter now or try the guided tour again.';
+      panel.hidden = false;
+      actions.replaceChildren();
+      offerDirectEntry(destination, id);
+      button('Dismiss', stop);
+      return;
+    }
     const position = avatar.object3D.position;
     const lane = 2.7;
     // The east aisle clears the central benches and planter at x=4.
     tour = { id, destination, points: [[lane, position.z], [lane, destination.z], [destination.x, destination.z]], index: 0 };
     panel.hidden = false;
     say(`Follow me to ${destination.name}. I’ll wait if you fall behind.`);
+    offerDirectEntry(destination, id);
     button('End tour', stop);
   }
 
@@ -111,12 +128,12 @@
       const distance = Math.hypot(position.x - guest.x, position.z - guest.z);
       if (tour.index >= tour.points.length) {
         if (distance <= 2.3) arrive();
-        else status.textContent = 'Come a little closer to finish the tour.';
+        else updateStatus('Come a little closer to finish the tour.');
         return;
       }
       if (distance > 4) {
         setWalking(false);
-        status.textContent = 'I’ll wait here. Walk closer to continue.';
+        updateStatus('I’ll wait here. Walk closer to continue.');
         return;
       }
       const [x, z] = tour.points[tour.index];
@@ -130,7 +147,7 @@
       }
       const step = Math.min(length, 1.15 * Math.min(delta, 60) / 1000);
       setWalking(true);
-      status.textContent = `Follow Laviche to ${tour.destination.name}.`;
+      updateStatus(`Follow Laviche to ${tour.destination.name}.`);
       avatar.object3D.rotation.y = Math.atan2(dx, dz);
       position.x += step * dx / length;
       position.z += step * dz / length;
