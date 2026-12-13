@@ -33,7 +33,8 @@
   const approvedFixtures = approvedLayout ? approvedLayout.displays.map(([,x,depth]) => [x,depth,1.40,1.03]).concat(approvedLayout.furniture) : [];
   if (brandId === 'wanderlust') {
     const rearRack = approvedFixtures.findIndex(([x, depth]) => x === -1.9 && depth === 9.13);
-    if (rearRack !== -1) approvedFixtures.splice(rearRack, 1);
+    if (rearRack !== -1) approvedFixtures.splice(rearRack, 1, [-1.9, 9.13, 1.42, 1.12]);
+    approvedFixtures.push([-5.40, 1.10, .64, .64]);
     // Match the four stone feet in the showroom model.
     approvedFixtures.push(
       [-1.83, 3.795, .40, .52], [3.29, 3.795, .40, .52],
@@ -979,6 +980,76 @@
     }
   }
 
+  function furnishWanderlust() {
+    const group = new THREE.Group();
+    group.name = 'Wanderlust boutique furniture and styling';
+    scene.object3D.add(group);
+
+    const oak = new THREE.MeshStandardMaterial({ color: '#8c603c', roughness: .64 });
+    const stone = new THREE.MeshStandardMaterial({ color: '#c4aa8e', roughness: .77 });
+    const clay = new THREE.MeshStandardMaterial({ color: '#a16b4c', roughness: .93 });
+    const woven = new THREE.MeshStandardMaterial({ color: '#8c6e4b', roughness: 1 });
+    const branch = new THREE.MeshStandardMaterial({ color: '#66543a', roughness: .89 });
+    const leaves = ['#647454', '#788564', '#4b634e'].map(color =>
+      new THREE.MeshStandardMaterial({ color, roughness: .91 })
+    );
+    function place(geometry, material, x, y, z) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      group.add(mesh);
+      return mesh;
+    }
+    function vessel(x, y, z, scale) {
+      const profile = [[0, 0], [.18, 0], [.26, .12], [.29, .33],
+        [.26, .47], [.15, .55], [.12, .65], [.15, .68], [.11, .68], [.09, .62]];
+      return place(new THREE.LatheGeometry(
+        profile.map(([r, h]) => new THREE.Vector2(r * scale, h * scale)), 32
+      ), clay, x, y, z);
+    }
+    function oliveBranches(x, y, z, scale) {
+      const leaf = new THREE.SphereGeometry(1, 8, 5);
+      const stem = new THREE.CylinderGeometry(.007, .011, .8, 7);
+      for (let spray = 0; spray < 6; spray++) {
+        const angle = spray * 2.4;
+        const outward = new THREE.Vector3(Math.cos(angle) * .46, .78, Math.sin(angle) * .46);
+        const twig = place(stem, branch, x + outward.x * scale * .48,
+          y + outward.y * scale * .48, z + outward.z * scale * .48);
+        twig.scale.setScalar(scale);
+        twig.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), outward.clone().normalize());
+        for (let n = 2; n < 8; n++) {
+          const t = n / 8;
+          const side = n % 2 ? 1 : -1;
+          const blade = place(leaf, leaves[(spray + n) % leaves.length],
+            x + (outward.x * t + side * .06 * Math.sin(angle)) * scale,
+            y + outward.y * t * scale,
+            z + (outward.z * t - side * .06 * Math.cos(angle)) * scale);
+          blade.scale.set(.026 * scale, .076 * scale, .009 * scale);
+          blade.rotation.set(.44, angle, side * .71);
+        }
+      }
+    }
+
+    const x = -1.9, z = -3.13;
+    place(new THREE.CylinderGeometry(.79, .79, .016, 48), woven, x, .012, z).scale.z = .77;
+    place(new THREE.CylinderGeometry(.30, .33, .77, 32), oak, x, .395, z);
+    const rib = new THREE.CylinderGeometry(.019, .019, .73, 8);
+    for (let n = 0; n < 28; n++) {
+      const angle = n * Math.PI / 14;
+      place(rib, oak, x + Math.cos(angle) * .318, .394, z + Math.sin(angle) * .318);
+    }
+    place(new THREE.CylinderGeometry(.70, .69, .075, 48), stone, x, .808, z).scale.z = .76;
+    vessel(x - .18, .848, z - .04, .52);
+    oliveBranches(x - .18, 1.16, z - .04, .55);
+    for (const [level, shade] of ['#bda17d', '#ded0b8', '#777357'].entries()) {
+      const folded = new THREE.MeshStandardMaterial({ color: shade, roughness: .98 });
+      const linen = place(new THREE.BoxGeometry(.30, .037, .215), folded, x + .24,
+        .87 + level * .038, z + .08);
+      linen.rotation.y = .10 + level * .08;
+    }
+    vessel(-5.40, .012, 4.90, 1.05);
+    oliveBranches(-5.40, .65, 4.90, 1.20);
+  }
+
   function fitHoeRetailHardware() {
     const group = new THREE.Group();
     group.name = 'H.O.E. retail hardware';
@@ -1402,6 +1473,7 @@
           hangConcreteRoseLookbook();
           buildConcreteRoseAccessoryCases();
         }
+        if (brandId === 'wanderlust') furnishWanderlust();
         if (brandId === 'hoe') {
           stockHoeShelves();
           hangHoeCatalog();
