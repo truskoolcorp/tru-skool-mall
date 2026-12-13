@@ -1193,7 +1193,7 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json?v=hoe-catalog').then(r => {
+  fetch('assets/showrooms/products.json?v=hoe-colors').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {
@@ -1209,6 +1209,26 @@
       if (product.url) link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || (product.availability === 'preview' ? 'View styling details' : 'View product in store');
       link.dataset.productAction = '';
       card.append(image, name);
+      if (product.styleId && product.color) {
+        const label = document.createElement('label');
+        label.textContent = 'Color ';
+        const select = document.createElement('select');
+        for (const version of products.filter(candidate => candidate.styleId === product.styleId)) {
+          const option = document.createElement('option');
+          option.value = version.id;
+          option.textContent = version.color;
+          select.append(option);
+        }
+        select.value = product.id;
+        select.addEventListener('change', () => {
+          const selectedId = select.value;
+          select.value = product.id;
+          openCollection(selectedId);
+          document.getElementById('product-' + selectedId)?.querySelector('select')?.focus();
+        });
+        label.append(select);
+        card.append(label);
+      }
       const versionGroup = brandId === 'concrete-rose' && garmentVersions.find(({ options }) => options.some(([id]) => id === product.id));
       if (versionGroup) {
         const versions = document.createElement('div');
