@@ -891,6 +891,44 @@
     });
   }
 
+  function instanceRepeatedFurniture(venue) {
+    // Limit this to static furniture details. Exhibit meshes, clickable seats,
+    // doors and the wall meshes used for collisions retain their own objects.
+    const furnitureDetail = /^(?:(?:Main_Lounge|Courtyard)_chair_(?:front_leg|rear_upright|seat_apron|shaped_back|inset_back_cushion)|Antique_brass_upholstery_tack|Tapered_furniture_foot)\\d*$/i;
+    const groups = new Map();
+    const worldPosition = new THREE.Vector3();
+    venue.updateWorldMatrix(true, true);
+    venue.traverse(mesh => {
+      if (!mesh.isMesh || mesh.isInstancedMesh || mesh.isSkinnedMesh || !mesh.visible ||
+          mesh.children.length || Array.isArray(mesh.material) || mesh.material.transparent ||
+          !furnitureDetail.test(mesh.name) || mesh.matrixWorld.determinant() <= 0) return;
+      worldPosition.setFromMatrixPosition(mesh.matrixWorld);
+      // Keep individual batches small enough to cull by area.
+      const cell = `${Math.floor(worldPosition.x / 5)}:${Math.floor(worldPosition.z / 5)}`;
+      const key = `${mesh.geometry.uuid}:${mesh.material.uuid}:${mesh.layers.mask}:${mesh.renderOrder}:${mesh.castShadow}:${mesh.receiveShadow}:${cell}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(mesh);
+    });
+    const fromWorld = venue.matrixWorld.clone().invert();
+    const transform = new THREE.Matrix4();
+    for (const meshes of groups.values()) {
+      if (meshes.length < 4) continue;
+      const first = meshes[0];
+      const batch = new THREE.InstancedMesh(first.geometry, first.material, meshes.length);
+      batch.name = first.name + ' instances';
+      batch.castShadow = first.castShadow;
+      batch.receiveShadow = first.receiveShadow;
+      batch.layers.mask = first.layers.mask;
+      batch.renderOrder = first.renderOrder;
+      meshes.forEach((mesh, index) => {
+        batch.setMatrixAt(index, transform.multiplyMatrices(fromWorld, mesh.matrixWorld));
+        mesh.visible = false;
+      });
+      batch.computeBoundingSphere();
+      venue.add(batch);
+    }
+  }
+
   function startTour() {
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
@@ -946,6 +984,7 @@
     }
     lightGallery(venue);
     lightReceptionAndBar(venue);
+    instanceRepeatedFurniture(venue);
     restoreVisitPosition();
     // Paint the completed reception scene before exposing the canvas.
     requestAnimationFrame(() => requestAnimationFrame(() => {
