@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE Verse Alkemist™ Record Store | Tru Skool Mall</title>
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="js/adaptive-scene-resolution.js?v=1"></script>
 <style>
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:#171318;color:#fff4e8;font:16px system-ui}
@@ -42,10 +43,12 @@ footer{position:fixed;z-index:2;bottom:.6rem;left:.6rem;background:#1a1415ee;pad
 </head>
 <body>
 <header><h1>THE Verse Alkemist™ Record Store</h1><a href="index.html#verse-alkemist-exit" id="mall-exit">Back to Mall</a><button id="listen">Listening station</button><button id="now-listening" hidden>Now playing</button><button id="stand-up" hidden>Stand up</button><button id="console">DJ booth</button><button id="watch">Music videos</button><a href="https://www.versealkemist.net/shop?utm_source=tru_skool_mall&amp;utm_medium=referral&amp;utm_campaign=record_store_3d&amp;utm_content=merch">Shop merch</a><button id="manage-featured" hidden>Manage displays</button></header>
-<div id="room"><a-scene embedded renderer="colorManagement:true; antialias:true" background="color:#191417" webxr="optionalFeatures: local-floor, bounded-floor">
+<div id="room"><a-scene cs-adaptive-resolution embedded renderer="colorManagement:true; antialias:true" background="color:#191417" webxr="optionalFeatures: local-floor, bounded-floor">
 <a-entity id="shop"></a-entity>
 <a-entity id="rig" position="0 0 5"><a-camera id="view" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .record-fixture; far: 14" wasd-controls="enabled:false" look-controls="magicWindowTrackingEnabled:false"></a-camera></a-entity>
-<a-entity light="type:ambient; intensity:.44; color:#f6d5bd"></a-entity>
+<a-entity light="type:ambient; intensity:.38; color:#f6d5bd"></a-entity>
+<a-entity id="record-wall-focus" position="0 2 -6.3"></a-entity>
+<a-entity position="0 3.9 -2.4" light="type:spot; intensity:9; decay:2; distance:7; angle:43; penumbra:.88; color:#ffe4c5; target:#record-wall-focus"></a-entity>
 <a-entity position="-2 2.8 -1" light="type:point; intensity:6; decay:2; distance:9; color:#ffe0c0"></a-entity>
 <a-entity position="2 2.8 2" light="type:point; intensity:5; decay:2; distance:9; color:#ffe5cb"></a-entity>
 </a-scene></div>
@@ -1306,11 +1309,11 @@ if(window.AFRAME){
   AFRAME.registerComponent('record-store-movement',{
     tick(_time,delta){
       if(videoRoom.open||rackDialog.open||trackDialog.open)return;
-      const dt=Math.min(delta/1000,.05);
       const held=(...names)=>Number(names.some(name=>keys.has(name)));
       let forward=held('w','ArrowUp')-held('s','ArrowDown')-stickY;
       let turning=held('a','ArrowLeft')-held('d','ArrowRight')-stickX;
       const session=this.el.sceneEl.renderer?.xr?.getSession();
+      const dt=Math.min(delta,session ? 50 : 200)/1000;
       for(const source of session?.inputSources||[]){
         const axes=source.gamepad?.axes;
         if(!axes||axes.length<4||Math.hypot(axes[2],axes[3])<=.16)continue;
@@ -1319,7 +1322,11 @@ if(window.AFRAME){
         break;
       }
       if(turning)turn(Math.max(-1,Math.min(1,turning))*dt*1.65);
-      if(forward)walk(Math.max(-1,Math.min(1,forward))*dt*2.15);
+      if(forward){
+        const distance=Math.max(-1,Math.min(1,forward))*dt*2.15;
+        const steps=Math.max(1,Math.ceil(Math.abs(distance)/.06));
+        for(let i=0;i<steps;i++)walk(distance/steps);
+      }
     }
   });
   rig.setAttribute('record-store-movement','');

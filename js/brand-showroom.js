@@ -318,6 +318,12 @@
       contacts.push([x, z]);
     }
 
+    if (brandId === 'wanderlust' && modeledRoom) {
+      const wallWash = new THREE.SpotLight('#ffe8ce', 5.2, 6, Math.PI / 5, .88, 2);
+      wallWash.position.set(1.05, 3.65, -3.1);
+      wallWash.target.position.set(1.28, 2.45, -5.65);
+      group.add(wallWash, wallWash.target);
+    }
     if (hoe) {
       const wash = new THREE.SpotLight('#ffe8cc', 9.5, 6, Math.PI / 4.6, .8, 2);
       wash.position.set(0,3.82,-1.4);
@@ -1616,10 +1622,11 @@
       },
       tick(time, delta) {
         if (!ready || dialog.open) { this.keys.clear(); return; }
-        const k = this.keys, dt = Math.min(delta / 1000, .05);
+        const k = this.keys;
         let turn = Number(k.has('KeyA') || k.has('ArrowLeft')) - Number(k.has('KeyD') || k.has('ArrowRight')) - touchX;
         let step = Number(k.has('KeyW') || k.has('ArrowUp')) - Number(k.has('KeyS') || k.has('ArrowDown')) - touchY;
         const session=scene.renderer?.xr?.getSession();
+        const dt = Math.min(delta, session ? 50 : 200) / 1000;
         for(const source of session?.inputSources||[]){
           const axes=source.gamepad?.axes;
           if(!axes||axes.length<2)continue;

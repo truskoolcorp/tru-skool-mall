@@ -9,6 +9,7 @@
   let ready = false;
   let timeout;
   let forward;
+  const maxMovementFrameMs = 200;
   const stick = document.getElementById('tour-stick');
   const knob = stick.firstElementChild;
   let pointer = null;
@@ -147,7 +148,7 @@
       x = -Number(button.dataset.turn || 0);
       y = -Number(button.dataset.walk || 0);
     }
-    const dt = Math.min(delta, 50) / 1000;
+    const dt = Math.min(delta, session ? 50 : maxMovementFrameMs) / 1000;
     if (session?.environmentBlendMode === 'opaque') {
       if (!snapTurnHeld && Math.abs(x) > .65) {
         rig.object3D.rotation.y -= Math.sign(x) * Math.PI / 6;
@@ -368,6 +369,56 @@
     return;
   }
   forward = new THREE.Vector3();
+  // Match keyboard timing to the joystick. Existing collision substeps still
+  // check every 8 cm of movement, including during a slow frame.
+  rig.setAttribute('tank-controls', 'maxFrameMs', maxMovementFrameMs);
+
+  AFRAME.registerComponent('cs-adaptive-resolution', {
+    init() {
+      this.samples = [];
+      this.fastWindows = 0;
+      this.nextWindow = 0;
+    },
+    tick(time, delta) {
+      const renderer = this.el.renderer;
+      if (!ready || !renderer || !delta || document.hidden || renderer.xr.isPresenting) {
+        this.samples.length = 0;
+        this.fastWindows = 0;
+        this.nextWindow = time + 900;
+        return;
+      }
+      if (!this.levels) {
+        const native = renderer.getPixelRatio();
+        const ceiling = Math.min(native, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
+        this.levels = [...new Set([ceiling, 1.5, 1.25, 1].filter(ratio => ratio <= ceiling))];
+        this.level = 0;
+        if (native !== ceiling) renderer.setPixelRatio(ceiling);
+      }
+
+      this.samples.push(delta);
+      if (time < this.nextWindow || this.samples.length < 6) return;
+      this.samples.sort((a, b) => a - b);
+      const median = this.samples[Math.floor(this.samples.length / 2)];
+      this.samples.length = 0;
+      this.nextWindow = time + 900;
+
+      if (median > 38 && this.level < this.levels.length - 1) {
+        this.level++;
+        this.fastWindows = 0;
+        renderer.setPixelRatio(this.levels[this.level]);
+      } else if (median < 21 && this.level > 0) {
+        if (++this.fastWindows >= 5) {
+          this.level--;
+          this.fastWindows = 0;
+          renderer.setPixelRatio(this.levels[this.level]);
+        }
+      } else {
+        this.fastWindows = 0;
+      }
+    },
+  });
+  tourScene.setAttribute('cs-adaptive-resolution', '');
+
   AFRAME.registerComponent('cs-room-bounds', {
     tick(_time, delta) {
       if (!ready || leaving) return;
@@ -840,6 +891,44 @@
     });
   }
 
+  function instanceRepeatedFurniture(venue) {
+    // Limit this to static furniture details. Exhibit meshes, clickable seats,
+    // doors and the wall meshes used for collisions retain their own objects.
+    const furnitureDetail = /^(?:(?:Main_Lounge|Courtyard)_chair_(?:front_leg|rear_upright|seat_apron|shaped_back|inset_back_cushion)|Antique_brass_upholstery_tack|Tapered_furniture_foot)\\d*$/i;
+    const groups = new Map();
+    const worldPosition = new THREE.Vector3();
+    venue.updateWorldMatrix(true, true);
+    venue.traverse(mesh => {
+      if (!mesh.isMesh || mesh.isInstancedMesh || mesh.isSkinnedMesh || !mesh.visible ||
+          mesh.children.length || Array.isArray(mesh.material) || mesh.material.transparent ||
+          !furnitureDetail.test(mesh.name) || mesh.matrixWorld.determinant() <= 0) return;
+      worldPosition.setFromMatrixPosition(mesh.matrixWorld);
+      // Keep individual batches small enough to cull by area.
+      const cell = `${Math.floor(worldPosition.x / 5)}:${Math.floor(worldPosition.z / 5)}`;
+      const key = `${mesh.geometry.uuid}:${mesh.material.uuid}:${mesh.layers.mask}:${mesh.renderOrder}:${mesh.castShadow}:${mesh.receiveShadow}:${cell}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(mesh);
+    });
+    const fromWorld = venue.matrixWorld.clone().invert();
+    const transform = new THREE.Matrix4();
+    for (const meshes of groups.values()) {
+      if (meshes.length < 4) continue;
+      const first = meshes[0];
+      const batch = new THREE.InstancedMesh(first.geometry, first.material, meshes.length);
+      batch.name = first.name + ' instances';
+      batch.castShadow = first.castShadow;
+      batch.receiveShadow = first.receiveShadow;
+      batch.layers.mask = first.layers.mask;
+      batch.renderOrder = first.renderOrder;
+      meshes.forEach((mesh, index) => {
+        batch.setMatrixAt(index, transform.multiplyMatrices(fromWorld, mesh.matrixWorld));
+        mesh.visible = false;
+      });
+      batch.computeBoundingSphere();
+      venue.add(batch);
+    }
+  }
+
   function startTour() {
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
@@ -895,6 +984,7 @@
     }
     lightGallery(venue);
     lightReceptionAndBar(venue);
+    instanceRepeatedFurniture(venue);
     restoreVisitPosition();
     // Paint the completed reception scene before exposing the canvas.
     requestAnimationFrame(() => requestAnimationFrame(() => {
