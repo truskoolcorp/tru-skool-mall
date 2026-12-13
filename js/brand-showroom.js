@@ -769,107 +769,11 @@
     });
   }
 
-  function concreteRoseRackGarment(style) {
-    const garment = new THREE.Group();
-    const cloth = color => new THREE.MeshStandardMaterial({ color, roughness: .91, side: THREE.DoubleSide });
-    const burgundy = cloth('#561e2c');
-    const cream = cloth('#e3d2a7');
-    const blush = cloth('#d5acac');
-    const rose = cloth('#ad777d');
-    const lining = cloth('#e6c7c1');
-    const main = style === 'trench' ? burgundy : style === 'wool' ? cream : blush;
-    const add = (geometry, material) => {
-      const mesh = new THREE.Mesh(geometry, material);
-      garment.add(mesh);
-      return mesh;
-    };
-    function tailoredSurface(rows, material, splitMaterial) {
-      const positions = [], indices = [], contrast = [];
-      const segments = 48;
-      rows.forEach(([y, cx, rx, rz], row) => {
-        for (let n = 0; n <= segments; n++) {
-          const a = n / segments * Math.PI * 2;
-          const drape = 1 + .035 * Math.cos(a * 7 + y * 5) * (1-row/(rows.length*1.2));
-          positions.push(cx + rx*Math.cos(a)*drape, y, rz*Math.sin(a)*drape);
-        }
-      });
-      const mesh = new THREE.BufferGeometry();
-      for (let row = 0; row < rows.length-1; row++) {
-        for (let n = 0; n < segments; n++) {
-          const a = row*(segments+1)+n, b = a+segments+1;
-          const faces = splitMaterial && (n < 12 || n >= 36) ? contrast : indices;
-          faces.push(a,b,a+1,a+1,b,b+1);
-        }
-      }
-      mesh.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
-      if (splitMaterial) {
-        mesh.addGroup(0,indices.length,0);
-        mesh.addGroup(indices.length,contrast.length,1);
-      }
-      mesh.setIndex(indices.concat(contrast));
-      mesh.computeVertexNormals();
-      return add(mesh, splitMaterial ? [material,splitMaterial] : material);
-    }
-    function lapel(points, material) {
-      const mesh = new THREE.BufferGeometry();
-      mesh.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(),3));
-      mesh.setIndex([0,1,2,0,2,3]);
-      mesh.computeVertexNormals();
-      add(mesh, material);
-    }
-    function trim(points, radius, material) {
-      const controls = points.map(p=>new THREE.Vector3(...p));
-      return add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(controls),20,radius,8,false),material);
-    }
-    const coat = style === 'trench' || style === 'wool';
-    const hem = coat ? 0 : style === 'hood' ? .18 : .51;
-    tailoredSurface([[hem,0,.235,.083],[hem+.05,0,.222,.087],[.59,0,.161,.093],
-      [.714,0,.156,.094],[.83,0,.194,.081],[.921,0,.203,.066],[.965,0,.112,.058]],
-      main, style==='trench' ? cream : null);
-    for (const side of [-1,1]) {
-      tailoredSurface([[.46,side*.284,.043,.048],[.53,side*.267,.049,.054],
-        [.669,side*.24,.055,.062],[.80,side*.212,.064,.067],[.901,side*.18,.061,.064],[.93,side*.161,.049,.052]], main);
-      tailoredSurface([[.464,side*.284,.044,.05],[.501,side*.275,.046,.053]], style==='trench' ? burgundy : main);
-      if (coat) {
-        lapel([[side*.08,.963,.052],[side*.151,.879,.063],[side*.081,.854,.094],[side*.005,.688,.104]],
-          style==='trench' ? (side===1 ? burgundy : cream) : cloth('#f1dfb6'));
-        trim([[side*.112,.579,.071],[side*.147,.604,.053],[side*.163,.62,.043]],.0032,main);
-      }
-    }
-    if (style === 'hood') {
-      const hood = add(new THREE.SphereGeometry(1,28,18,0,Math.PI*2,0,Math.PI*.72), blush);
-      hood.position.set(0,.895,-.045);
-      hood.scale.set(.134,.128,.097);
-      trim([[-.095,.86,.027],[-.098,.956,.039],[0,1.014,.038],[.098,.956,.039],[.095,.86,.027]],.009,lining);
-      trim([[-.045,.92,.091],[-.048,.84,.103],[-.047,.802,.110]],.0036,lining);
-      trim([[.045,.92,.091],[.044,.854,.103],[.049,.815,.110]],.0036,lining);
-    }
-    if (style === 'lounge') {
-      for (const side of [-1,1]) {
-        tailoredSurface([[.005,side*.096,.073,.061],[.075,side*.096,.076,.064],
-          [.24,side*.092,.076,.065],[.41,side*.084,.09,.076],[.485,side*.08,.09,.08]], blush);
-        trim([[side*.087,.935,.061],[side*.09,.797,.088],[side*.10,.62,.094],[side*.123,.52,.081]],.008,lining);
-      }
-      tailoredSurface([[.46,0,.17,.082],[.50,0,.165,.085]],rose);
-    } else {
-      tailoredSurface([[.612,0,.164,.097],[.64,0,.165,.098]], style==='hood' ? rose : cream);
-      const knot = add(new THREE.SphereGeometry(.028,14,10), style==='hood' ? rose : cream);
-      knot.position.set(.044,.625,.108);
-      knot.scale.set(1.16,.55,.45);
-      trim([[.04,.625,.108],[.059,.562,.117],[.053,.509,.107]],.008,style==='hood' ? rose : cream);
-    }
-    return garment;
-  }
-
   function stockConcreteRoseRails() {
     const bays = [
-      ['cr-two-tone-trench-coat',-1,4.45,.98,'trench'],
       ['cr-1',-1,5.65,.78],
-      ['cr-cream-wool-belted-coat',-1,6.86,1.0,'wool'],
       ['cr-varsity-jacket-white',-1,8.13,.78],
       ['cr-varsity-skirt',1,4.45,.55],
-      ['cr-petal-lace-hoodie-dress',1,5.65,.84,'hood'],
-      ['cr-cloud-nine-loungewear-set',1,6.86,.97,'lounge'],
       ['cr-varsity-skirt-white',1,8.13,.55],
     ];
     function hang(id, side, depth, height, piece) {
@@ -891,23 +795,18 @@
       display.object3D.add(hanger);
       display.addEventListener('click',()=>openCollection(id));
     }
-    for (const [id, side, depth, height, style] of bays) {
-      const product = products.find(item=>item.id===id);
-      if (!product) continue;
-      if (style) {
-        hang(id, side, depth, height, concreteRoseRackGarment(style));
-      } else {
-        const source = garmentSource(product);
-        if (!source) continue;
-        const template = entity('a-entity',{visible:false});
-        template.addEventListener('model-error',()=>template.remove(),{once:true});
-        template.addEventListener('model-loaded',()=>{
-          const piece = template.getObject3D('mesh');
-          if (piece) hang(id, side, depth, height, piece.clone());
-          template.remove();
-        },{once:true});
-        template.setAttribute('gltf-model','url('+source+')');
-      }
+    for (const [id, side, depth, height] of bays) {
+      const product = products.find(item => item.id === id);
+      const source = product && garmentSource(product);
+      if (!source) continue;
+      const template = entity('a-entity', { visible: false });
+      template.addEventListener('model-error', () => template.remove(), { once: true });
+      template.addEventListener('model-loaded', () => {
+        const piece = template.getObject3D('mesh');
+        if (piece) hang(id, side, depth, height, piece.clone());
+        template.remove();
+      }, { once: true });
+      template.setAttribute('gltf-model', 'url(' + source + ')');
     }
   }
 
