@@ -1161,25 +1161,8 @@
     if (!model || mounted) return;
     mounted = true;
     model.updateWorldMatrix(true, true);
-    // The hearth occupies the gap between the sofas formerly used by this lamp and table.
-    const hearthFixtures = new Set([
-      'Cigar_Room_walnut_side_table_top',
-      'Cigar_Room_bronze_side_table_stem',
-      'Cigar_Room_bronze_footplate',
-      'Amber_lamp_brass_base',
-      'Amber_lamp_slim_stem',
-      'Woven_conical_desk_lampshade',
-    ]);
-    const fixtureCenter = new THREE.Vector3();
     model.traverse(object => {
       if (!object.isMesh || !object.geometry) return;
-      if (hearthFixtures.has(object.name)) {
-        new THREE.Box3().setFromObject(object).getCenter(fixtureCenter);
-        if (Math.abs(fixtureCenter.x - 33.35) < .1 && Math.abs(fixtureCenter.z + 4.58) < .1) {
-          object.visible = false;
-          return;
-        }
-      }
       if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
       const bounds = object.geometry.boundingBox.clone().applyMatrix4(object.matrixWorld);
       const entry = { object, bounds };
