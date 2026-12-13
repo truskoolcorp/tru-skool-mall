@@ -1177,7 +1177,10 @@
     const bar = { slug: 'main-lounge-bar', feed: 'bar', name: 'The Horseshoe Bar', width: 2.05, bounds: [12, 25, -10, 0] };
     const lounge = { slug: 'cigar-lounge', feed: 'cigarLounge', name: 'VIP Cigar Lounge', width: 1.76, bounds: [25, 34, -10, 0] };
     mountWallMonitor({ ...bar, position: [12.17, 1.675, -3.375], yaw: Math.PI / 2, isWelcomeScreen: true });
-    mountWallMonitor({ ...bar, position: [24.905, 1.675, -2.95], yaw: -Math.PI / 2, isWelcomeScreen: false });
+    // The monitors on either face of the shared wall follow the hearth centerline.
+    const sharedHearth = scene.querySelector('[cs-vip-fireplace]');
+    const hearthCenterZ = sharedHearth?.object3D.position.z ?? -3.4;
+    mountWallMonitor({ ...bar, position: [24.905, 1.675, hearthCenterZ], yaw: -Math.PI / 2, isWelcomeScreen: false });
     // The center sconce sits between the two artworks on the seating wall.
     const fixturePosition = new THREE.Vector3();
     model.traverse(object => {
@@ -1185,7 +1188,7 @@
       object.getWorldPosition(fixturePosition);
       if (fixturePosition.x > 33.5 && Math.abs(fixturePosition.z + 4.6) < .05) object.visible = false;
     });
-    mountWallMonitor({ ...lounge, position: [25.16, 1.99, -3.4], yaw: Math.PI / 2, isWelcomeScreen: false, hostFeature: 'Aurelio Vante' });
+    mountWallMonitor({ ...lounge, position: [25.16, 1.99, hearthCenterZ], yaw: Math.PI / 2, isWelcomeScreen: false, hostFeature: 'Aurelio Vante' });
     mountWallMonitor({ ...lounge, position: [33.83, 2.16, -4.6], yaw: -Math.PI / 2, isWelcomeScreen: true });
 
     const coldStoned = { slug: 'cold-stoned', feed: 'coldStoned', name: 'Cold Stoned', width: 1.45, bounds: [7.5, 13, -21, -12.4] };
