@@ -4,6 +4,9 @@ from pathlib import Path
 root=Path(__file__).parent
 logo=Image.open(root/'wordmark.webp').convert('RGBA')
 logo=logo.crop(logo.getbbox())
+cap_mark=logo.copy()
+cap_mark.thumbnail((256,256),Image.Resampling.LANCZOS)
+cap_mark.save(root/'cap-mark.png',optimize=True)
 logo.thumbnail((172,172),Image.Resampling.LANCZOS)
 logo=logo.resize((logo.width, round(logo.height*1.45)),Image.Resampling.LANCZOS)
 rng=np.random.default_rng(1213)
