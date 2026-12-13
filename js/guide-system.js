@@ -77,6 +77,17 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
   _currentGuide: 'laviche',
   _visitedZones: new Set(),
 
+  _lavicheIntroduced() {
+    try { return sessionStorage.getItem('mall-laviche-introduced') === '1'; }
+    catch { return this._visitedZones.has('avatar:laviche'); }
+  },
+
+  _rememberLavicheIntro() {
+    this._visitedZones.add('avatar:laviche');
+    try { sessionStorage.setItem('mall-laviche-introduced', '1'); }
+    catch { /* The in-memory marker still covers this page. */ }
+  },
+
   // ─── Methods ───
 
   greet(zoneId) {
@@ -86,6 +97,8 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
     // Find the right guide for this zone
     const guide = Object.keys(zoneGreetings)[0];
     const message = zoneGreetings[guide];
+    const lavicheIntro = zoneId === 'entrance' && guide === 'laviche';
+    if (lavicheIntro && (this._lavicheIntroduced() || /-exit$/.test(location.hash))) return;
 
     // Only greet once per zone visit (reset on teleport)
     const key = `${zoneId}-${guide}`;
@@ -101,8 +114,9 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
         this._visitedZones.delete(key);
         return;
       }
+      if (lavicheIntro && this._lavicheIntroduced()) return;
+      if (lavicheIntro) this._rememberLavicheIntro();
       addChatMessage(guide, message);
-      if (zoneId === 'entrance') this._visitedZones.add('avatar:' + guide);
 
       // Trigger voice narration
       if (window.MallState.voiceEnabled && typeof VoiceNarration !== 'undefined') {
@@ -118,8 +132,9 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
       ginger: 'Hey, explorer! I’m Ginger Pelirroja. Ask me about Wanderlust or where to start exploring.',
     };
     const key = 'avatar:' + guide;
-    if (this._visitedZones.has(key)) return;
+    if (this._visitedZones.has(key) || (guide === 'laviche' && this._lavicheIntroduced())) return;
     this._visitedZones.add(key);
+    if (guide === 'laviche') this._rememberLavicheIntro();
     addChatMessage(guide, welcome[guide]);
     if (window.MallState?.voiceEnabled) window.VoiceNarration?.speak(welcome[guide], guide);
   },
