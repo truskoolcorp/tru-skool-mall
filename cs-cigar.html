@@ -35,6 +35,7 @@
       text-transform: uppercase; transition: opacity 0.6s ease; }
     #loading-veil.hidden { opacity: 0; pointer-events: none; }
   </style>
+  <script src="js/cs-vip-fireplace.js?v=basalt-hearth-1"></script>
 </head>
 <body>
 
@@ -53,6 +54,7 @@
     cursor="rayOrigin: mouse"
     loading-screen="enabled: false"
     vr-mode-ui="enabled: false">
+    <a-entity cs-vip-fireplace position="-3.25 0 3.94" rotation="0 180 0"></a-entity>
   </a-scene>
 
   <script>
@@ -219,10 +221,8 @@
         { type: 'marbleTable', x:  4.0, z:  2.0, radius: 0.32, height: 0.52 },
 
         // ─── INTIMATE CLUSTER (SW corner, existing GLBs) ─────────
-        // Two oxblood armchairs angled toward each other across a
-        // walnut side table. Center of cluster around (0, 0, 2.3) —
-        // south central area in front of the banquettes' middle,
-        // visible from the entry but offset enough to feel private.
+        // Two oxblood armchairs and the walnut side table form a small
+        // seating area beside the south-wall hearth, clear of the exit.
         //
         // Scale 0.55 — Meshy GLBs come in roughly 2x the prompted
         // dimensions. At scale 1.0 the chairs were ~2m tall and
@@ -231,23 +231,23 @@
         {
           type: 'heroGLB',
           src: 'assets/models/props/cigar-armchair-oxblood.glb',
-          pos: '-1.2 0 2.3',
-          rot: '0 30 0',
+          pos: '-4.01 0 2.7',
+          rot: '0 38 0',
           scale: '0.55 0.55 0.55',
           id: 'armchair-a',
         },
         {
           type: 'heroGLB',
           src: 'assets/models/props/cigar-armchair-oxblood.glb',
-          pos: '1.2 0 2.3',
-          rot: '0 -30 0',
+          pos: '-2.44 0 2.7',
+          rot: '0 -38 0',
           scale: '0.55 0.55 0.55',
           id: 'armchair-b',
         },
         {
           type: 'heroGLB',
           src: 'assets/models/props/cigar-side-table-walnut.glb',
-          pos: '0 0 2.5',
+          pos: '-3.25 0 2.65',
           rot: '0 0 0',
           scale: '0.55 0.55 0.55',
           id: 'cluster-table',
