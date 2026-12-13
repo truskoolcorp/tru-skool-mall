@@ -1112,6 +1112,45 @@
     }
   }
 
+  function makeHoeConcreteFinish() {
+    const size = 256;
+    function noise(x, y, scale) {
+      const u = x * scale / size;
+      const v = y * scale / size;
+      const i = Math.floor(u), j = Math.floor(v);
+      const tx = u - i, ty = v - j;
+      const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+      function seed(a, b) {
+        const value = Math.sin((a % scale + 7) * 41.7 + (b % scale + 16) * 83.1) * 43120.7;
+        return value - Math.floor(value);
+      }
+      const a = THREE.MathUtils.lerp(seed(i, j), seed(i + 1, j), sx);
+      const b = THREE.MathUtils.lerp(seed(i, j + 1), seed(i + 1, j + 1), sx);
+      return THREE.MathUtils.lerp(a, b, sy) - .5;
+    }
+    function texture(roughness) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const pixels = ctx.createImageData(size, size);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const cloud = noise(x, y, 4) * 22 + noise(x, y, 11) * 13 + noise(x, y, 38) * 9;
+          const aggregate = noise(x, y, 197) * 15;
+          const lightness = roughness ? 173 + cloud * 1.5 + aggregate : 193 + cloud + aggregate;
+          pixels.data.set([lightness, lightness, lightness, 255], (y * size + x) * 4);
+        }
+      }
+      ctx.putImageData(pixels, 0, 0);
+      const result = new THREE.CanvasTexture(canvas);
+      result.wrapS = result.wrapT = THREE.RepeatWrapping;
+      result.anisotropy = 4;
+      if (!roughness) result.colorSpace = THREE.SRGBColorSpace;
+      return result;
+    }
+    return { map: texture(false), roughnessMap: texture(true) };
+  }
+
   function textureInterior(root) {
     // Metre-based box projection keeps material detail consistent across the exported fixtures.
     const finishes = {
@@ -1143,6 +1182,7 @@
     }
     const assets = 'assets/showrooms/materials/';
     const shared = 'assets/textures/';
+    const hoeConcrete = brandId === 'hoe' ? makeHoeConcreteFinish() : null;
     let weave;
     function textileGrain() {
       if (weave) return weave;
@@ -1205,10 +1245,11 @@
         if (material.name === 'Ceiling') material.color.multiplyScalar(.73);
         if (material.name === 'Brand accent') material.color.multiplyScalar(.81);
         if (material.name === 'Matte showroom limestone') {
-          material.roughness = .64;
-          material.color.set('#9c8b79');
-          material.map = null;
-          material.normalScale.setScalar(.06);
+          material.roughness = .71;
+          material.color.set('#cbbba9');
+          material.map = hoeConcrete.map;
+          material.roughnessMap = hoeConcrete.roughnessMap;
+          material.normalMap = null;
         }
       }
       const bump = brandId === 'hoe' && ['Wall plaster','Ceiling','Matte showroom limestone'].includes(material.name)
