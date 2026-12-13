@@ -4,6 +4,8 @@
 
   const THREE = AFRAME.THREE;
   AFRAME.registerComponent('cs-vip-fireplace', {
+    schema: { shared: { default: false } },
+
     init() {
       const hearth = new THREE.Group();
       hearth.name = 'VIP basalt fireplace';
@@ -48,7 +50,25 @@
       box(1.88, .024, .54, 0, .137, .27, edge);
       box(1.76, .17, .39, 0, .975, .195, stone);
       box(1.8, .03, .42, 0, 1.075, .21, edge);
-      box(1.62, .77, .05, 0, .535, .032, black);
+      if (!this.data.shared) box(1.62, .77, .05, 0, .535, .032, black);
+      if (this.data.shared) {
+        const glass = new THREE.MeshPhysicalMaterial({
+          color: 0xa9b2b1, transparent: true, opacity: .14,
+          roughness: .12, metalness: .45, depthWrite: false,
+        });
+        box(1.23, .70, .008, 0, .53, .392, glass);
+        box(1.23, .70, .008, 0, .53, .008, glass);
+        box(1.26, .035, .045, 0, .89, .019, iron);
+        box(1.26, .026, .035, 0, .164, .019, iron);
+        box(1.86, .13, .15, 0, .065, -.061, stone);
+        box(1.88, .024, .17, 0, .137, -.064, edge);
+        const venue = document.querySelector('#venue');
+        this.venue = venue;
+        this.openingMaterials = [];
+        this.mountOpening = () => this.openSharedWall(venue.getObject3D('mesh'));
+        venue.addEventListener('model-loaded', this.mountOpening);
+        this.mountOpening();
+      }
       for (const side of [-1, 1]) {
         box(.23, .76, .39, side * .76, .52, .195, stone);
         box(.03, .76, .024, side * .63, .52, .394, iron);
@@ -137,10 +157,53 @@
       this.light = new THREE.PointLight(0xff8240, 1.0, 2.5, 2);
       this.light.position.set(0, .43, .64);
       hearth.add(this.light);
+      if (this.data.shared) {
+        this.backLight = this.light.clone();
+        this.backLight.position.z = -.25;
+        hearth.add(this.backLight);
+      }
       this.ember = ember;
       this.world = new THREE.Vector3();
       this.eye = new THREE.Vector3();
       this.lastCheck = -Infinity;
+    },
+
+    openSharedWall(model) {
+      if (!model || this.openingMaterials.length) return;
+      model.updateWorldMatrix(true, true);
+      // Carve only the visible wall finish. Existing navigation keeps the
+      // partition solid, including the glazed opening.
+      const opening = new THREE.Box3(
+        new THREE.Vector3(24.77, .152, -4.034),
+        new THREE.Vector3(25.28, .897, -2.766),
+      );
+      const bounds = new THREE.Box3();
+      model.traverse(object => {
+        if (!object.isMesh || !/wall|partition|panel|trim|rail|plinth|baseboard/i.test(object.name)) return;
+        if (!bounds.setFromObject(object).intersectsBox(opening)) return;
+        const original = object.material;
+        const cut = material => {
+          const clone = material.clone();
+          const compile = material.onBeforeCompile;
+          clone.onBeforeCompile = function (shader, renderer) {
+            compile.call(this, shader, renderer);
+            shader.vertexShader = 'varying vec3 hearthWorld;\n' + shader.vertexShader.replace(
+              '#include <project_vertex>',
+              '#include <project_vertex>\nhearthWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+            );
+            shader.fragmentShader = 'varying vec3 hearthWorld;\n' + shader.fragmentShader.replace(
+              '#include <clipping_planes_fragment>',
+              `#include <clipping_planes_fragment>
+               if (all(greaterThan(hearthWorld, vec3(24.77,.152,-4.034))) &&
+                   all(lessThan(hearthWorld, vec3(25.28,.897,-2.766)))) discard;`,
+            );
+          };
+          clone.customProgramCacheKey = () => material.customProgramCacheKey() + ':vip-hearth-opening';
+          return clone;
+        };
+        object.material = Array.isArray(original) ? original.map(cut) : cut(original);
+        this.openingMaterials.push({ object, original, cutMaterials: [].concat(object.material) });
+      });
     },
 
     tick(time) {
@@ -151,16 +214,26 @@
         this.el.object3D.getWorldPosition(this.world);
         camera.getWorldPosition(this.eye);
         this.light.visible = this.world.distanceToSquared(this.eye) < 64;
+        if (this.backLight) this.backLight.visible = this.light.visible;
       }
       if (!this.light.visible) return;
       const seconds = time / 1000;
       this.flames.uniforms.seconds.value = seconds;
       const flicker = Math.sin(seconds * 6.1) * .12 + Math.sin(seconds * 11.7) * .065;
       this.light.intensity = .96 + flicker;
+      if (this.backLight) this.backLight.intensity = this.light.intensity;
       this.ember.emissiveIntensity = .39 + flicker * .45;
     },
 
     remove() {
+      if (this.venue) {
+        this.venue.removeEventListener('model-loaded', this.mountOpening);
+        for (const { object, original, cutMaterials } of this.openingMaterials) {
+          if (cutMaterials.includes(object.material) || Array.isArray(object.material)
+            && object.material.every(material => cutMaterials.includes(material))) object.material = original;
+          cutMaterials.forEach(material => material.dispose());
+        }
+      }
       const hearth = this.el.getObject3D('mesh');
       const resources = new Set([this.stoneTexture]);
       hearth.traverse(object => {
