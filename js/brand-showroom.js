@@ -1145,31 +1145,44 @@
         .87 + level * .038, z + .08);
       linen.rotation.y = .10 + level * .08;
     }
-    // A fitted, backlit joinery wall draws the eye through both arches.
-    const walnut = new THREE.MeshStandardMaterial({ color: '#503522', roughness: .71 });
-    const warmOak = new THREE.MeshStandardMaterial({ color: '#996a47', roughness: .72 });
-    const bronze = new THREE.MeshStandardMaterial({ color: '#8a623a', roughness: .42, metalness: .64 });
-    const warmLight = new THREE.MeshBasicMaterial({ color: '#ffcb8d', toneMapped: false });
-    const back = -5.56;
-    place(new THREE.BoxGeometry(4.5, 3.23, .115), walnut, 1.28, 1.625, back);
-    const slat = new THREE.BoxGeometry(.043, 3.05, .050);
-    for (let index = 0; index < 56; index++) {
-      place(slat, warmOak, -.817 + index * .076, 1.62, back + .08);
-    }
-    const panel = new THREE.BoxGeometry(2.64, 1.28, .10);
-    place(panel, bronze, 1.28, 2.35, back + .12);
-    const olive = new THREE.MeshStandardMaterial({ color: '#354539', roughness: .87 });
-    place(new THREE.BoxGeometry(2.56, 1.20, .04), olive, 1.28, 2.35, back + .19);
-    for (const y of [1.71, 2.99]) {
-      place(new THREE.BoxGeometry(2.64, .011, .012), warmLight, 1.28, y, back + .223);
-    }
-    entity('a-text', {
-      value: 'WANDERLUST', position: `1.28 2.48 ${back + .22}`,
-      color: '#f5e1c0', align: 'center', width: 4.50, wrapCount: 28,
+    // The reference uses terracotta behind the second arch and oak at the entrance.
+    const terracotta = new THREE.MeshStandardMaterial({ color: '#92583f', roughness: .88 });
+    place(new THREE.BoxGeometry(5.40, 3.28, .10), terracotta, 1.28, 1.65, -5.57);
+    const linen = new THREE.MeshStandardMaterial({
+      color: '#cab49b', roughness: .98, side: THREE.DoubleSide,
     });
+    const curtainGeometry = new THREE.PlaneGeometry(.67, 3.04, 52, 4);
+    const fabric = curtainGeometry.getAttribute('position');
+    for (let i = 0; i < fabric.count; i++) {
+      const x = fabric.getX(i);
+      fabric.setZ(i, .059 * Math.sin(x * 66) + .016 * Math.sin(x * 133));
+    }
+    curtainGeometry.computeVertexNormals();
+    for (const x of [-1.12, 3.68]) {
+      place(curtainGeometry, linen, x, 1.55, -5.42);
+    }
+
+    const darkBronze = new THREE.MeshStandardMaterial({ color: '#392b21', metalness: .49, roughness: .52 });
+    const lampFace = new THREE.MeshBasicMaterial({ color: '#ffdfa8', toneMapped: false });
+    const can = new THREE.CylinderGeometry(.055, .061, .12, 14);
+    const lens = new THREE.CircleGeometry(.046, 14);
+    for (const x of [-2.65, 2.65]) {
+      place(new THREE.BoxGeometry(.046, .032, 6.6), darkBronze, x, 3.46, 1.15);
+      for (const z of [3.85, 2.22, .58, -1.08]) {
+        place(can, darkBronze, x, 3.375, z);
+        place(lens, lampFace, x, 3.311, z).rotation.x = Math.PI / 2;
+      }
+    }
+
+    const entranceOak = new THREE.MeshStandardMaterial({
+      color: '#b8926e', roughness: .78,
+      map: new THREE.TextureLoader().load('assets/showrooms/materials/wood-diff.jpg',
+        texture => { texture.colorSpace = THREE.SRGBColorSpace; }),
+    });
+    place(new THREE.BoxGeometry(.79, 2.79, .068), entranceOak, -4.98, 1.40, 5.57);
     entity('a-text', {
-      value: 'ROAM FREE. STAY ROOTED.', position: `1.28 2.13 ${back + .22}`,
-      color: '#d8b993', align: 'center', width: 2.42, wrapCount: 30,
+      value: 'WANDERLUST', position: '-4.98 1.91 5.607', color: '#332316',
+      align: 'center', width: 1.32, wrapCount: 20,
     });
     vessel(-5.40, .012, 4.90, 1.05);
     oliveBranches(-5.40, .65, 4.90, 1.20);
