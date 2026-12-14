@@ -1310,12 +1310,44 @@
     const title = dialog.querySelector('h2');
     const host = dialog.querySelector('.travel-player');
     const link = dialog.querySelector('a');
+    const defaultEpisode = {
+      title: 'Tenerife with Ginger',
+      source: '/assets/showrooms/wanderlust-tenerife.webm',
+      link: film,
+    };
+    let episodes = [defaultEpisode];
+    let selectedEpisode = defaultEpisode;
+    let activeEpisode = defaultEpisode;
+    let interacted = false;
+    const episodeLabel = document.createElement('label');
+    episodeLabel.textContent = 'Episode ';
+    const episodeSelect = document.createElement('select');
+    episodeLabel.append(episodeSelect);
+    function showEpisodes() {
+      episodeSelect.replaceChildren(...episodes.map((episode, index) =>
+        new Option(episode.title + (index === 0 && episodes.length > 1 ? ' (Latest)' : ''), index)));
+      episodeSelect.value = String(episodes.indexOf(selectedEpisode));
+    }
+    showEpisodes();
+    fetch('/assets/showrooms/wanderlust-episodes.json')
+      .then(response => response.ok ? response.json() : [])
+      .then(items => {
+        if (interacted || !Array.isArray(items)) return;
+        const published = items.filter(item => item.title && item.source && item.link &&
+          Number.isFinite(Date.parse(item.publishedAt)) && Date.parse(item.publishedAt) <= Date.now());
+        if (!published.length) return;
+        episodes = published.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+        selectedEpisode = episodes[0];
+        showEpisodes();
+      })
+      .catch(() => {});
     let trigger;
     const video = document.createElement('video');
     video.controls = true;
     video.playsInline = true;
     video.preload = 'metadata';
-    video.src = '/assets/showrooms/wanderlust-tenerife.webm';
+    video.crossOrigin = 'anonymous';
+    video.src = defaultEpisode.source;
     video.style.cssText = 'display:block;width:100%;border:0;background:#171311;aspect-ratio:16/9';
     // Keep the wall player mounted independently of the dialog.
     const wallPlayer = document.createElement('div');
@@ -1331,11 +1363,18 @@
     const actions = document.createElement('div');
     const wallButton = document.createElement('button');
     wallButton.type = 'button';
+    const separateButton = document.createElement('button');
+    separateButton.type = 'button';
+    separateButton.textContent = 'Watch separately';
+    separateButton.addEventListener('click', () => {
+      stopWall();
+      openMedia('video', trigger);
+    });
     const switchMedia = document.createElement('button');
     switchMedia.type = 'button';
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
-    actions.append(wallButton, switchMedia, status);
+    actions.append(episodeLabel, wallButton, separateButton, switchMedia, status);
     host.after(actions);
     function stopWall() {
       if (!playingOnWall) return;
@@ -1344,29 +1383,43 @@
       filmPanel.material.map = filmPanel.userData.poster;
       wallButton.textContent = 'Play on wall monitor';
     }
-    wallButton.addEventListener('click', async () => {
-      if (playingOnWall) {
-        stopWall();
-        host.replaceChildren(video);
-        return;
-      }
+    function loadSelectedEpisode() {
+      if (activeEpisode.source === selectedEpisode.source) return;
+      activeEpisode = selectedEpisode;
+      video.src = activeEpisode.source;
+    }
+    async function playOnWall() {
       if (!filmPanel) return;
+      loadSelectedEpisode();
       status.textContent = '';
       if (typeof wallPlayer.moveBefore === 'function') wallPlayer.moveBefore(video, null);
       else wallPlayer.append(video);
+      playingOnWall = true;
+      filmPanel.material.map = videoTexture;
       try {
         await video.play();
-        if (!dialog.open || !wallPlayer.contains(video)) {
-          video.pause();
-          return;
-        }
-        playingOnWall = true;
-        filmPanel.material.map = videoTexture;
-        dialog.close();
+        if (playingOnWall && dialog.open) dialog.close();
       } catch {
-        if (dialog.open) host.replaceChildren(video);
-        status.textContent = 'Playback could not start. Try opening the video directly.';
+        stopWall();
+        openMedia('video', trigger);
+        status.textContent = 'Playback could not start. Press Play again or open the video directly.';
       }
+    }
+    wallButton.addEventListener('click', () => {
+      if (playingOnWall) {
+        stopWall();
+        openMedia('video', trigger);
+      } else {
+        playOnWall();
+      }
+    });
+    episodeSelect.addEventListener('change', () => {
+      const wasPlayingOnWall = playingOnWall;
+      stopWall();
+      selectedEpisode = episodes[Number(episodeSelect.value)];
+      loadSelectedEpisode();
+      openMedia('video', trigger);
+      if (wasPlayingOnWall) playOnWall();
     });
     video.addEventListener('ended', stopWall);
     video.addEventListener('error', () => {
@@ -1383,9 +1436,13 @@
       trigger?.focus();
     });
     function openMedia(kind, opener) {
+      interacted = true;
       trigger = opener;
       const isPodcast = kind === 'podcast';
-      title.textContent = isPodcast ? 'Off the Map' : 'Tenerife with Ginger';
+      title.textContent = isPodcast ? 'Off the Map' : selectedEpisode.title;
+      episodeLabel.hidden = isPodcast;
+      separateButton.hidden = isPodcast || !playingOnWall;
+      if (!isPodcast) loadSelectedEpisode();
       status.textContent = '';
       wallButton.hidden = isPodcast || !filmPanel;
       wallButton.textContent = playingOnWall ? 'Stop wall monitor' : 'Play on wall monitor';
@@ -1410,7 +1467,7 @@
           host.replaceChildren(video);
         }
       }
-      link.href = isPodcast ? podcast : film;
+      link.href = isPodcast ? podcast : selectedEpisode.link;
       link.textContent = isPodcast ? 'Open the podcast website' : 'Open the video directly';
       if (!dialog.open) dialog.showModal();
     }
@@ -1482,7 +1539,15 @@
       }
       monitor.add(panel);
       screen.setObject3D('mesh',monitor);
-      screen.addEventListener('click',()=>openMedia(kind,nav));
+      screen.addEventListener('click', () => {
+        if (kind === 'podcast' || playingOnWall) {
+          openMedia(kind, nav);
+        } else {
+          interacted = true;
+          trigger = nav;
+          playOnWall();
+        }
+      });
 
       const fixtures=new THREE.Group();
       fixtures.name='Wanderlust '+kind+' lounge furniture';
