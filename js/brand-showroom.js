@@ -52,6 +52,9 @@
   if (brandId === 'concrete-rose') {
     approvedFixtures.push(...accessoryCases.map(([, depth]) => [6.63, depth, .76, 1.03]));
   }
+  const showroomVariant = new URLSearchParams(location.search).get('room');
+  const originalWorldGen = brandId === 'hoe' && (!showroomVariant || showroomVariant === 'worldgen-original');
+  let worldGen = brandId === 'hoe' && (showroomVariant === 'worldgen' || originalWorldGen);
   const modelPath = {
     'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
     wanderlust: 'assets/showrooms/wanderlust-approved-interior.glb?v=supported-arches',
@@ -145,20 +148,21 @@
   saveStatus.hidden = true;
   savedButton.after(saveStatus);
 
-  function openCollection(id, savedOnly = false) {
+  function openCollection(id, savedOnly = false, category) {
     showingSaved = savedOnly;
     selectedProductId = id;
     savedButton.setAttribute('aria-pressed', String(savedOnly));
     const selected = products.find(product => product.id === id);
+    const matchingIds = category && new Set(products.filter(product => category.pattern.test(product.name)).map(product => 'product-' + product.id));
     if (!dialog.open) priorFocus = document.activeElement;
-    collectionTitle.textContent = selected?.name || (savedOnly ? 'Saved products' : originalTitle);
+    collectionTitle.textContent = selected?.name || (savedOnly ? 'Saved products' : category?.label || originalTitle);
     collectionNote.hidden = Boolean(selected || savedOnly);
     saveStatus.hidden = !savedOnly || products.some(product => saved.has(product.id));
     if (!saveStatus.hidden) saveStatus.textContent = 'No saved products in this showroom yet.';
-    seeAll.hidden = !selected && !savedOnly;
-    seeAll.style.display = selected || savedOnly ? '' : 'none';
+    seeAll.hidden = !selected && !savedOnly && !category;
+    seeAll.style.display = seeAll.hidden ? 'none' : '';
     for (const card of list.children) {
-      card.hidden = savedOnly ? !saved.has(card.id.slice('product-'.length)) : Boolean(selected && card.id !== 'product-' + selected.id);
+      card.hidden = savedOnly ? !saved.has(card.id.slice('product-'.length)) : (matchingIds ? !matchingIds.has(card.id) : Boolean(selected && card.id !== 'product-' + selected.id));
     }
     if (!dialog.open) dialog.showModal();
     list.scrollTop = 0;
@@ -167,6 +171,15 @@
     else document.getElementById('close-collection').focus({ preventScroll: true });
   }
   document.getElementById('browse-collection').addEventListener('click', () => openCollection());
+  const hoeCategoryPatterns = {
+    sweatpants: /sweatpants/i, tanks: /tank top/i, hoodies: /hoodie/i,
+    tees: /t-shirt|\btee\b/i, hats: /\bhat\b|\bcap\b/i,
+  };
+  document.querySelectorAll('[data-hoe-category]').forEach(button => {
+    button.addEventListener('click', () => openCollection(undefined, false, {
+      label: button.textContent, pattern: hoeCategoryPatterns[button.dataset.hoeCategory],
+    }));
+  });
   document.getElementById('close-collection').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => priorFocus?.focus());
 
@@ -221,6 +234,12 @@
       }
       return true;
     }
+    if (worldGen) {
+      const wall = z >= 5.85 ? 1.02 : originalWorldGen ? 1.82 : 1.18;
+      if (Math.abs(x) > wall || z < -1.87 || z > 8.22) return false;
+      return !originalWorldGen || !worldGenMannequins.some(({x: mx, z: mz}) =>
+        Math.abs(x - mx) < .55 && Math.abs(z - mz) < .52);
+    }
     if (modeled && approvedLayout) {
       const depth = 6 - z;
       const margin = .28;
@@ -270,7 +289,8 @@
     if (brandId === 'faithfully-faded' && (startingZ <= 6 || p.z <= 6)) status.hidden = true;
   }
   function reset() {
-    rig.object3D.position.set(0, 0, 7.5);
+    rig.object3D.position.set(0, 0, worldGen && originalWorldGen ? 6.42 : 7.5);
+    camera.object3D.position.y = worldGen && originalWorldGen ? 1.26 : 1.65;
     rig.object3D.rotation.set(0, 0, 0);
     const look = camera.components['look-controls'];
     if (look?.yawObject) look.yawObject.rotation.y = 0;
@@ -1135,8 +1155,8 @@
     }
   }
 
-  function makeHoeConcreteFinish() {
-    const size = 256;
+  function makeHoeConcreteFinish(honed = false) {
+    const size = honed ? 512 : 256;
     function noise(x, y, scale) {
       const u = x * scale / size;
       const v = y * scale / size;
@@ -1160,7 +1180,11 @@
         for (let x = 0; x < size; x++) {
           const cloud = noise(x, y, 4) * 22 + noise(x, y, 11) * 13 + noise(x, y, 38) * 9;
           const aggregate = noise(x, y, 197) * 15;
-          const lightness = roughness ? 173 + cloud * 1.5 + aggregate : 193 + cloud + aggregate;
+          const pores = noise(x, y, 233);
+          const seam = honed && Math.min(x, size - x, y, size - y) < 1;
+          const lightness = honed
+            ? (roughness ? 172 + cloud * .77 + pores * 23 : 202 + cloud * .66 + aggregate * 1.3 + pores * 10) - (seam ? 27 : 0)
+            : (roughness ? 173 + cloud * 1.5 + aggregate : 193 + cloud + aggregate);
           pixels.data.set([lightness, lightness, lightness, 255], (y * size + x) * 4);
         }
       }
@@ -1174,9 +1198,13 @@
     return { map: texture(false), roughnessMap: texture(true) };
   }
 
-  function textureInterior(root) {
+  function textureInterior(root, worldGenFinishes = false) {
     // Metre-based box projection keeps material detail consistent across the exported fixtures.
-    const finishes = {
+    const finishes = worldGenFinishes ? {
+      'Limewashed warm putty': ['plaster', 3.1, .24],
+      'Ivory ceiling plaster': ['plaster', 3.6, .11],
+      'Honed limestone concrete': ['honed', 2.15, .005],
+    } : {
       'Wall plaster': ['plaster', 2.6, .28],
       'Brand accent': ['plaster', 1.8, .16],
       'Ceiling': ['plaster', 3, .15],
@@ -1205,7 +1233,7 @@
     }
     const assets = 'assets/showrooms/materials/';
     const shared = 'assets/textures/';
-    const hoeConcrete = brandId === 'hoe' ? makeHoeConcreteFinish() : null;
+    const hoeConcrete = brandId === 'hoe' ? makeHoeConcreteFinish(worldGenFinishes) : null;
     let weave;
     function textileGrain() {
       if (weave) return weave;
@@ -1231,7 +1259,7 @@
       // Blender's exported punctual lights are much brighter in the Mall renderer.
       if (mesh.isLight) mesh.intensity = 0;
       if (!mesh.isMesh || Array.isArray(mesh.material)) return;
-      const finish = finishes[mesh.material.name];
+      const finish = finishes[mesh.material.name.replace(/\.\d+$/, '')];
       if (!finish) return;
       const [surface, metres, relief] = finish;
       const material = mesh.material.clone();
@@ -1240,7 +1268,12 @@
         if (material.name === 'Wall plaster') material.color.multiplyScalar(.69);
         if (material.name === 'Smoked timber') material.color.multiplyScalar(.72);
       }
-      if (surface === 'stone') {
+      if (surface === 'honed') {
+        material.map = hoeConcrete.map;
+        material.roughnessMap = hoeConcrete.roughnessMap;
+        material.bumpMap = hoeConcrete.roughnessMap;
+        material.bumpScale = relief;
+      } else if (surface === 'stone') {
         material.map = map(shared + 'Marble020_1K-PNG_Color.png', true);
         material.normalMap = map(shared + 'Marble020_1K-PNG_NormalGL.png');
         material.roughnessMap = material.name === 'Matte showroom limestone'
@@ -1275,6 +1308,12 @@
           material.normalMap = null;
         }
       }
+      if (worldGenFinishes) {
+        const ceiling = material.name.startsWith('Ivory ceiling plaster');
+        material.color.set(ceiling ? '#d9d4c9' : surface === 'honed' ? '#bdb4a8' : '#c2b9ac');
+        material.roughness = surface === 'honed' ? .82 : .98;
+        material.metalness = 0;
+      }
       const bump = brandId === 'hoe' && ['Wall plaster','Ceiling','Matte showroom limestone'].includes(material.name)
         ? relief * .44 : relief;
       material.normalScale.set(bump, bump);
@@ -1297,6 +1336,269 @@
       geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
       material.needsUpdate = true;
     });
+  }
+
+  const worldGenWidening = .78;
+  const worldGenMannequins = [
+    { id: 'hoe-tee-black', x: -1.42, z: 2.00, yaw: .45, color: [35, 33, 35] },
+    { id: 'hoe-2', x: 1.42, z: .40, yaw: -.45, color: [79, 29, 42] },
+  ];
+
+  function widenWorldGenRoom(interior) {
+    interior.updateMatrixWorld(true);
+    const pivot = -.02;
+    interior.traverse(part => {
+      if (!part.isMesh) return;
+      const bounds = new THREE.Box3().setFromObject(part);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const width = bounds.max.x - bounds.min.x;
+      if (width > 3.1) {
+        const stretch = 1 + (worldGenWidening * 2) / 4.35;
+        const transform = new THREE.Matrix4().makeScale(stretch, 1, 1);
+        transform.elements[12] = pivot * (1 - stretch);
+        part.geometry = part.geometry.clone();
+        part.geometry.applyMatrix4(part.matrixWorld.clone().invert().multiply(transform).multiply(part.matrixWorld));
+      } else if (Math.abs(center.x - pivot) > .85) {
+        const offset = Math.sign(center.x - pivot) * worldGenWidening;
+        const origin = part.getWorldPosition(new THREE.Vector3());
+        origin.x += offset;
+        part.position.copy(part.parent.worldToLocal(origin));
+      }
+    });
+    interior.updateMatrixWorld(true);
+  }
+
+  function addWorldGenFeaturedLooks(interior) {
+    let source;
+    let floor;
+    interior.traverse(part => {
+      if (!part.isMesh) return;
+      if (/^0006__Mesh/.test(part.name)) source = part;
+      if (/^Polished.continuous.floor/.test(part.name)) floor = part;
+    });
+
+    const floorY = floor ? new THREE.Box3().setFromObject(floor, true).max.y : 0;
+
+    function groundMannequin(figure) {
+      const bounds = new THREE.Box3().setFromObject(figure, true);
+      const origin = figure.getWorldPosition(new THREE.Vector3());
+      origin.y += floorY - bounds.min.y;
+      figure.position.copy(figure.parent.worldToLocal(origin));
+      figure.updateWorldMatrix(true, false);
+    }
+
+    function hotspot(productId, bounds) {
+      const p = bounds.getCenter(new THREE.Vector3());
+      const d = bounds.getSize(new THREE.Vector3());
+      const target = entity('a-box', {
+        class: 'product-display', 'data-product': productId,
+        position: `${p.x} ${p.y} ${p.z}`,
+        width: Math.max(.15, d.x), height: d.y, depth: Math.max(.14, d.z),
+        material: 'transparent: true; opacity: 0; depthWrite: false',
+      }, scene);
+      target.addEventListener('click', () => openCollection(productId));
+    }
+
+    interior.traverse(part => {
+      if (part.isMesh && part.name.replace(/[^a-z]/gi, '').toLowerCase() === 'canvascapcrown') {
+        const bounds = new THREE.Box3().setFromObject(part);
+        if (!bounds.isEmpty()) hotspot('hoe-printful-462098587', bounds);
+      }
+    });
+
+    function mannequinTargets(figure, garmentId) {
+      const geometry = figure.geometry;
+      geometry.computeBoundingBox();
+      const position = geometry.getAttribute('position');
+      const sourceIndex = geometry.getIndex();
+      const minY = geometry.boundingBox.min.y;
+      const height = geometry.boundingBox.max.y - minY;
+      if (!(height > 0)) return;
+
+      for (const [id, min, max] of [
+        ['hoe-printful-462098587', .91, 1.01],
+        [garmentId, .22, .83],
+      ]) {
+        const triangles = [];
+        const count = sourceIndex ? sourceIndex.count : position.count;
+        for (let i = 0; i + 2 < count; i += 3) {
+          const a = sourceIndex ? sourceIndex.getX(i) : i;
+          const b = sourceIndex ? sourceIndex.getX(i + 1) : i + 1;
+          const c = sourceIndex ? sourceIndex.getX(i + 2) : i + 2;
+          const y = ((position.getY(a) + position.getY(b) + position.getY(c)) / 3 - minY) / height;
+          if (y >= min && y < max) triangles.push(a, b, c);
+        }
+        if (!triangles.length) continue;
+        const surface = new THREE.BufferGeometry();
+        surface.setAttribute('position', position);
+        surface.setIndex(triangles);
+        const mesh = new THREE.Mesh(surface, new THREE.MeshBasicMaterial({
+          side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false, colorWrite: false,
+        }));
+        const target = entity('a-entity', { class: 'product-display', 'data-product': id,
+          'data-mannequin-part': id === garmentId ? 'garment' : 'hat',
+        }, scene);
+        figure.updateWorldMatrix(true, false);
+        target.object3D.updateWorldMatrix(true, false);
+        mesh.matrix.copy(target.object3D.matrixWorld).invert().multiply(figure.matrixWorld);
+        mesh.matrixAutoUpdate = false;
+        target.setObject3D('mesh', mesh);
+        target.addEventListener('click', () => openCollection(id));
+      }
+    }
+
+    if (source) {
+      groundMannequin(source);
+      mannequinTargets(source, 'hoe-0');
+      const image = source.material.map?.image;
+      if (image?.width && image?.height) {
+        for (const { id, x, z, yaw, color } of worldGenMannequins) {
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width; canvas.height = image.height;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(image, 0, 0);
+          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          for (let i = 0; i < pixels.data.length; i += 4) {
+            const [r, g, b] = [pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]];
+            const amount = THREE.MathUtils.clamp((r - g - 16) / 34, 0, 1)
+              * THREE.MathUtils.clamp((r - b - 20) / 48, 0, 1);
+            if (!amount) continue;
+            const fold = THREE.MathUtils.clamp(r / 161, .48, 1.48);
+            for (let c = 0; c < 3; c++) pixels.data[i + c] = THREE.MathUtils.lerp(pixels.data[i + c], color[c] * fold, amount);
+          }
+          ctx.putImageData(pixels, 0, 0);
+          const map = new THREE.CanvasTexture(canvas);
+          map.colorSpace = THREE.SRGBColorSpace;
+          map.flipY = false;
+          map.anisotropy = 4;
+          const figure = source.clone(false);
+          figure.material = source.material.clone();
+          figure.material.map = map;
+          figure.scale.copy(source.getWorldScale(new THREE.Vector3()));
+          figure.rotation.set(0, yaw, 0);
+          scene.object3D.add(figure);
+          figure.position.set(x, 0, z);
+          groundMannequin(figure);
+          mannequinTargets(figure, id);
+        }
+      }
+    }
+
+    ['hoe-0', 'hoe-1', 'hoe-2', 'hoe-3'].forEach((id, i) => {
+      const product = products.find(item => item.id === id);
+      if (!product) return;
+      const panel = entity('a-entity', {
+        position: `-2.87 1.78 ${4.37 - i * 1.06}`, rotation: '0 90 0',
+      }, scene);
+      entity('a-box', { width: .68, height: .68, depth: .042,
+        material: 'color: #24211f; roughness: .8' }, panel);
+      entity('a-plane', { position: '0 0 .022', width: .62, height: .62,
+        material: 'color: #d3c4b1; roughness: .92' }, panel);
+      const photo = entity('a-image', { src: product.image, position: '0 0 .026', width: .56, height: .56,
+        class: 'product-display', 'data-product': id, material: 'shader: flat' }, panel);
+      photo.addEventListener('click', () => openCollection(id));
+    });
+  }
+
+  function buildWorldGen() {
+    const model = entity('a-entity', { position: '-.46 .89 2.29' });
+    const timer = setTimeout(fallback, 18000);
+    function fallback() {
+      clearTimeout(timer);
+      model.remove();
+      worldGen = false;
+      build();
+    }
+    model.addEventListener('model-error', fallback, { once: true });
+    model.addEventListener('model-loaded', () => {
+      clearTimeout(timer);
+      model.removeEventListener('model-error', fallback);
+      const interior = model.getObject3D('mesh');
+      if (!interior) { fallback(); return; }
+      model.object3D.updateMatrixWorld(true);
+      if (originalWorldGen) widenWorldGenRoom(interior);
+      const hits = [];
+      interior.traverse(part => {
+        const id = part.userData.product_id;
+        const product = id && products.find(item => item.id === id);
+        if (!product) return;
+        const bounds = new THREE.Box3().setFromObject(part);
+        if (!bounds.isEmpty()) hits.push({ product, bounds });
+      });
+      if (!hits.length && !originalWorldGen) { fallback(); return; }
+      for (const { product, bounds } of hits) {
+        const center = bounds.getCenter(new THREE.Vector3());
+        const size = bounds.getSize(new THREE.Vector3());
+        const target = entity('a-box', {
+          class: 'product-display',
+          'data-product': product.id,
+          position: `${center.x} ${center.y} ${center.z}`,
+          width: Math.max(.08, size.x),
+          height: Math.max(.10, size.y),
+          depth: Math.max(.10, size.z),
+          material: 'transparent: true; opacity: 0; depthWrite: false',
+        }, scene);
+        target.addEventListener('click', () => openCollection(product.id));
+      }
+      const lights = new THREE.Group();
+      if (originalWorldGen) {
+        textureInterior(interior, true);
+        addWorldGenFeaturedLooks(interior);
+        for (const z of [-1.6, .9, 3.4]) {
+          for (const side of [-1, 1]) {
+            const wash = new THREE.SpotLight('#fff0dc', 7.5, 5.2, Math.PI / 5.1, .72, 2);
+            wash.position.set(side * 1.05, 2.12, z);
+            wash.target.position.set(side * 2.75, .9, z - .25);
+            lights.add(wash, wash.target);
+          }
+        }
+        entity('a-entity', { light: 'type: ambient; color: #eee2d5; intensity: .32' }, scene);
+        lights.add(new THREE.HemisphereLight('#faf1e8', '#77716b', .36));
+        const wallSign = new THREE.Group();
+        wallSign.name = 'H.O.E. right-wall plaque';
+        wallSign.position.set(2.105 + worldGenWidening, 1.36, 1.23);
+        wallSign.rotation.y = -Math.PI / 2;
+
+        const backing = new THREE.Mesh(
+          new THREE.BoxGeometry(1.62, .83, .036),
+          new THREE.MeshStandardMaterial({ color: '#22201e', roughness: .86 })
+        );
+        wallSign.add(backing);
+        const trim = new THREE.Mesh(
+          new THREE.BoxGeometry(1.648, .858, .014),
+          new THREE.MeshStandardMaterial({ color: '#76634d', roughness: .58, metalness: .27 })
+        );
+        trim.position.z = -.014;
+        wallSign.add(trim);
+
+        const logoMap = new THREE.TextureLoader().load('assets/showrooms/hoe-approved-logo.webp');
+        logoMap.colorSpace = THREE.SRGBColorSpace;
+        logoMap.anisotropy = 4;
+        logoMap.repeat.set(.90, .78);
+        logoMap.offset.set(.05, .11);
+        const logo = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.01, .73),
+          new THREE.MeshBasicMaterial({ map: logoMap, color: '#f3e8d8', transparent: true, alphaTest: .10, toneMapped: false })
+        );
+        logo.name = 'Official H.O.E. centered logo';
+        logo.position.z = .019;
+        wallSign.add(logo);
+        lights.add(wallSign);
+      } else {
+        lights.add(new THREE.HemisphereLight('#fff0df', '#74675b', 1.05));
+      }
+      const key = new THREE.DirectionalLight('#fff3e7', originalWorldGen ? .53 : 1.3);
+      key.position.set(1, 3, 5);
+      lights.add(key);
+      scene.object3D.add(lights);
+      modeled = true;
+      document.body.dataset.showroomModel = originalWorldGen ? 'worldgen-original' : 'worldgen';
+      finish();
+      if (originalWorldGen) status.textContent = 'Tap a cap to see hat colors. Browse products for all styles and variants.';
+    }, { once: true });
+    model.setAttribute('gltf-model', originalWorldGen
+      ? 'assets/showrooms/hoe-worldgen-logos.glb'
+      : 'assets/showrooms/hoe-worldgen-preview.glb');
   }
 
   function furnishWanderlustMediaLounge(interior, backdrop) {
@@ -2070,6 +2372,7 @@
   }
 
   function build() {
+    if (worldGen) { buildWorldGen(); return; }
     if (brandId !== 'wanderlust') return buildApproved();
     const room = entity('a-entity', { position: worldGenOffset });
     const model = entity('a-entity', {
@@ -2565,6 +2868,11 @@
         card.append(share, shareStatus);
       }
       const fittingOptions = {
+        'hoe-0': [['hoe-0', 'Try it on']],
+        'hoe-1': [['hoe-1', 'Try it on']],
+        'hoe-2': [['hoe-2', 'Try it on']],
+        'hoe-3': [['hoe-3', 'Try it on']],
+        'hoe-tee-black': [['hoe-tee-black', 'Try it on']],
         'ff-0': [['faithfully-faded-jersey', 'Try it on']],
         'cr-0': [['concrete-rose-cream', 'Try it on']],
         'cr-2': [['concrete-rose-varsity', 'Try it on']],
