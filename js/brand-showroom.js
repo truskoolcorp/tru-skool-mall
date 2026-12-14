@@ -1132,8 +1132,8 @@
     }
   }
 
-  function makeHoeConcreteFinish() {
-    const size = 256;
+  function makeHoeConcreteFinish(honed = false) {
+    const size = honed ? 512 : 256;
     function noise(x, y, scale) {
       const u = x * scale / size;
       const v = y * scale / size;
@@ -1157,7 +1157,11 @@
         for (let x = 0; x < size; x++) {
           const cloud = noise(x, y, 4) * 22 + noise(x, y, 11) * 13 + noise(x, y, 38) * 9;
           const aggregate = noise(x, y, 197) * 15;
-          const lightness = roughness ? 173 + cloud * 1.5 + aggregate : 193 + cloud + aggregate;
+          const pores = noise(x, y, 233);
+          const seam = honed && Math.min(x, size - x, y, size - y) < 1;
+          const lightness = honed
+            ? (roughness ? 172 + cloud * .77 + pores * 23 : 202 + cloud * .66 + aggregate * 1.3 + pores * 10) - (seam ? 27 : 0)
+            : (roughness ? 173 + cloud * 1.5 + aggregate : 193 + cloud + aggregate);
           pixels.data.set([lightness, lightness, lightness, 255], (y * size + x) * 4);
         }
       }
@@ -1174,8 +1178,9 @@
   function textureInterior(root, worldGenFinishes = false) {
     // Metre-based box projection keeps material detail consistent across the exported fixtures.
     const finishes = worldGenFinishes ? {
-      'Limewashed warm putty': ['plaster', 2.45, .16],
-      'Honed limestone concrete': ['stone', 2.35, .21],
+      'Limewashed warm putty': ['plaster', 3.1, .24],
+      'Ivory ceiling plaster': ['plaster', 3.6, .11],
+      'Honed limestone concrete': ['honed', 2.15, .005],
     } : {
       'Wall plaster': ['plaster', 2.6, .28],
       'Brand accent': ['plaster', 1.8, .16],
@@ -1205,7 +1210,7 @@
     }
     const assets = 'assets/showrooms/materials/';
     const shared = 'assets/textures/';
-    const hoeConcrete = brandId === 'hoe' ? makeHoeConcreteFinish() : null;
+    const hoeConcrete = brandId === 'hoe' ? makeHoeConcreteFinish(worldGenFinishes) : null;
     let weave;
     function textileGrain() {
       if (weave) return weave;
@@ -1240,7 +1245,12 @@
         if (material.name === 'Wall plaster') material.color.multiplyScalar(.69);
         if (material.name === 'Smoked timber') material.color.multiplyScalar(.72);
       }
-      if (surface === 'stone') {
+      if (surface === 'honed') {
+        material.map = hoeConcrete.map;
+        material.roughnessMap = hoeConcrete.roughnessMap;
+        material.bumpMap = hoeConcrete.roughnessMap;
+        material.bumpScale = relief;
+      } else if (surface === 'stone') {
         material.map = map(shared + 'Marble020_1K-PNG_Color.png', true);
         material.normalMap = map(shared + 'Marble020_1K-PNG_NormalGL.png');
         material.roughnessMap = material.name === 'Matte showroom limestone'
@@ -1276,9 +1286,9 @@
         }
       }
       if (worldGenFinishes) {
-        material.color.set(surface === 'stone' ? '#bcb1a3' : '#c1b6a8');
-        material.roughness = surface === 'stone' ? .96 : .98;
-        if (surface === 'stone') material.roughnessMap = null;
+        const ceiling = material.name.startsWith('Ivory ceiling plaster');
+        material.color.set(ceiling ? '#d9d4c9' : surface === 'honed' ? '#bdb4a8' : '#c2b9ac');
+        material.roughness = surface === 'honed' ? .82 : .98;
         material.metalness = 0;
       }
       const bump = brandId === 'hoe' && ['Wall plaster','Ceiling','Matte showroom limestone'].includes(material.name)
@@ -1595,6 +1605,14 @@
       if (originalWorldGen) {
         textureInterior(interior, true);
         addWorldGenFeaturedLooks(interior);
+        for (const z of [-1.6, .9, 3.4]) {
+          for (const side of [-1, 1]) {
+            const wash = new THREE.SpotLight('#fff0dc', 7.5, 5.2, Math.PI / 5.1, .72, 2);
+            wash.position.set(side * 1.05, 2.12, z);
+            wash.target.position.set(side * 2.75, .9, z - .25);
+            lights.add(wash, wash.target);
+          }
+        }
         entity('a-entity', { light: 'type: ambient; color: #eee2d5; intensity: .32' }, scene);
         lights.add(new THREE.HemisphereLight('#faf1e8', '#77716b', .36));
         const wallSign = new THREE.Group();
