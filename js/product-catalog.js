@@ -435,6 +435,198 @@ const ProductCatalog = {
       "url": "https://wanderlustfashionstore.com/collections/night-and-day",
       "desc": "Explore this collection in the official store.",
       "featured": false
+    },
+    {
+      "id": "wl-cashmere-travel-wrap",
+      "name": "Cashmere Travel Wrap",
+      "category": "Airport Chic",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/wrap.webp",
+      "url": "https://wanderlustfashionstore.com/shop/cashmere-travel-wrap",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-convertible-travel-dress",
+      "name": "Convertible Travel Dress",
+      "category": "Airport Chic",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/travel-dress.webp",
+      "url": "https://wanderlustfashionstore.com/shop/convertible-travel-dress",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-elevated-lounge-set",
+      "name": "Elevated Lounge Set",
+      "category": "Airport Chic",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/hoodie.webp",
+      "url": "https://wanderlustfashionstore.com/shop/elevated-lounge-set",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-silk-button-down",
+      "name": "Silk Button-Down",
+      "category": "Airport Chic",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/shirt.webp",
+      "url": "https://wanderlustfashionstore.com/shop/silk-button-down",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-stretch-ponte-pants",
+      "name": "Stretch Ponte Pants",
+      "category": "Airport Chic",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/ponte.webp",
+      "url": "https://wanderlustfashionstore.com/shop/stretch-ponte-pants",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-structured-tote-bag",
+      "name": "Structured Tote Bag",
+      "category": "Airport Chic",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/tote.webp",
+      "url": "https://wanderlustfashionstore.com/shop/structured-tote-bag",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-breezy-wide-leg-pants",
+      "name": "Breezy Wide-Leg Pants",
+      "category": "Resort Ready",
+      "img": "https://wanderlustfashionstore.com/catalog/resort-ready-2.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/breezy-wide-leg-pants",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-crochet-cover-up",
+      "name": "Crochet Cover-Up",
+      "category": "Resort Ready",
+      "img": "https://wanderlustfashionstore.com/catalog/resort-ready-3.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/crochet-cover-up",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-linen-maxi-dress",
+      "name": "Linen Maxi Dress",
+      "category": "Resort Ready",
+      "img": "https://wanderlustfashionstore.com/catalog/resort-ready-0.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/linen-maxi-dress",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-raffia-beach-tote",
+      "name": "Raffia Beach Tote",
+      "category": "Resort Ready",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/raffia.webp",
+      "url": "https://wanderlustfashionstore.com/shop/raffia-beach-tote",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-sunset-wrap-dress",
+      "name": "Sunset Wrap Dress",
+      "category": "Resort Ready",
+      "img": "https://wanderlustfashionstore.com/catalog/resort-ready-4.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/sunset-wrap-dress",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-tropical-print-sarong",
+      "name": "Tropical Print Sarong",
+      "category": "Resort Ready",
+      "img": "https://wanderlustfashionstore.com/catalog/resort-ready-1.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/tropical-print-sarong",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-high-waist-trousers",
+      "name": "High-Waist Trousers",
+      "category": "City Explorer",
+      "img": "https://wanderlustfashionstore.com/catalog/city-explorer-1.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/high-waist-trousers",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-leather-crossbody",
+      "name": "Leather Crossbody",
+      "category": "City Explorer",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/crossbody.webp",
+      "url": "https://wanderlustfashionstore.com/shop/leather-crossbody",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-merino-turtleneck",
+      "name": "Merino Turtleneck",
+      "category": "City Explorer",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/merino.webp",
+      "url": "https://wanderlustfashionstore.com/shop/merino-turtleneck",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-structured-midi-dress",
+      "name": "Structured Midi Dress",
+      "category": "City Explorer",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/midi.webp",
+      "url": "https://wanderlustfashionstore.com/shop/structured-midi-dress",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-tailored-blazer",
+      "name": "Tailored Blazer",
+      "category": "City Explorer",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/blazer.webp",
+      "url": "https://wanderlustfashionstore.com/shop/tailored-blazer",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-wool-coat",
+      "name": "Wool Coat",
+      "category": "City Explorer",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/coat.webp",
+      "url": "https://wanderlustfashionstore.com/shop/wool-coat",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-convertible-cardigan",
+      "name": "Convertible Cardigan",
+      "category": "Night & Day",
+      "img": "https://wanderlustfashionstore.com/catalog/night-and-day-2.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/convertible-cardigan",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-day-to-night-jumpsuit",
+      "name": "Day-to-Night Jumpsuit",
+      "category": "Night & Day",
+      "img": "https://wanderlustfashionstore.com/catalog/night-and-day-1.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/day-to-night-jumpsuit",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-evening-clutch",
+      "name": "Evening Clutch",
+      "category": "Night & Day",
+      "img": "https://wanderlustfashionstore.com/catalog/finished/clutch.webp",
+      "url": "https://wanderlustfashionstore.com/shop/evening-clutch",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-reversible-slip-dress",
+      "name": "Reversible Slip Dress",
+      "category": "Night & Day",
+      "img": "https://wanderlustfashionstore.com/catalog/night-and-day-0.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/reversible-slip-dress",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-statement-earrings",
+      "name": "Statement Earrings",
+      "category": "Night & Day",
+      "img": "https://wanderlustfashionstore.com/catalog/night-and-day-4.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/statement-earrings",
+      "availability": "preview"
+    },
+    {
+      "id": "wl-versatile-palazzo-pants",
+      "name": "Versatile Palazzo Pants",
+      "category": "Night & Day",
+      "img": "https://wanderlustfashionstore.com/catalog/night-and-day-3.jpg",
+      "url": "https://wanderlustfashionstore.com/shop/versatile-palazzo-pants",
+      "availability": "preview"
     }
   ]
 },

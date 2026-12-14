@@ -1745,17 +1745,24 @@
     const pile = new THREE.CanvasTexture(weave);
     pile.wrapS = pile.wrapT = THREE.RepeatWrapping;
     pile.anisotropy = 4;
-    const galleryCenter = new THREE.Vector2(.46, -7.3);
-    const loungeCenter = new THREE.Vector2(2.655, -23.15);
-    const aisle = loungeCenter.clone().sub(galleryCenter);
-    const yaw = Math.atan2(-aisle.x, -aisle.y);
-    for (const [name, z, width, length, photo, edge] of [
+    for (const [name, center, z, width, length, photo, edge] of [
       // The Met Open Access collection objects 447540, 456977 and 453277.
-      ['Konya gallery runner', -7.3, 2.08, 5.55, 'wanderlust-konya-carpet.webp', '#614338'],
-      ['Central Anatolian passage runner', -15.23, 2.23, 3.48, 'wanderlust-central-anatolian-runner.webp', '#57442f'],
-      ['Anatolian lounge carpet', -23.15, 2.95, 5.72, 'wanderlust-anatolian-carpet.webp', '#4c3931'],
+      ['Konya gallery runner', .46, -7.3, 2.08, 5.55, 'wanderlust-konya-carpet.webp', '#614338'],
+      ['Central Anatolian passage runner', 1.55, -15.23, 2.23, 3.48, 'wanderlust-central-anatolian-runner.webp', '#57442f'],
+      ['Anatolian lounge carpet', 2.655, -23.15, 2.95, 5.72, 'wanderlust-anatolian-carpet.webp', '#4c3931'],
     ]) {
-      const center = galleryCenter.x + aisle.x * ((z - galleryCenter.y) / aisle.y);
+      // Derive the long edge from the local walls, independently of the rugs in other rooms.
+      const wallNormals = [-1, 1].flatMap(side => {
+        ray.set(new THREE.Vector3(center, 1.75, z), new THREE.Vector3(side, 0, 0));
+        for (const hit of ray.intersectObject(interior, true)) {
+          if (!hit.face || !/limewash|limestone plaster/i.test(hit.object.material?.name || '')) continue;
+          const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+          if (normal.x * side < -.97) return [normal.multiplyScalar(-side)];
+        }
+        return [];
+      });
+      const across = wallNormals.reduce((vector, normal) => vector.add(normal), new THREE.Vector3());
+      const yaw = across.lengthSq() > .001 ? Math.atan2(-across.z, across.x) : 0;
       ray.set(new THREE.Vector3(center, .25, z), new THREE.Vector3(0, -1, 0));
       const floor = ray.intersectObject(interior, true).find(hit => hit.point.y < .12);
       if (!floor) continue;
@@ -2366,7 +2373,7 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json?v=hoe-colors').then(r => {
+  fetch('assets/showrooms/products.json?v=wanderlust-catalog').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {

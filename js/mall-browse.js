@@ -173,7 +173,7 @@
   document.getElementById('browse-tools').hidden = false;
   showSaved();
 
-  fetch('/assets/showrooms/products.json?v=white-varsity-detail')
+  fetch('/assets/showrooms/products.json?v=wanderlust-catalog')
     .then(response => {
       if (!response.ok) throw new Error('Showroom catalog unavailable');
       return response.json();
