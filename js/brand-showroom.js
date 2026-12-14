@@ -1332,7 +1332,7 @@
       if (originalWorldGen) status.textContent = 'Walk through the showroom or use Browse products to shop the collection.';
     }, { once: true });
     model.setAttribute('gltf-model', originalWorldGen
-      ? 'assets/showrooms/hoe-worldgen-original.glb'
+      ? 'assets/showrooms/hoe-worldgen-logos.glb'
       : 'assets/showrooms/hoe-worldgen-preview.glb');
   }
 
