@@ -2088,7 +2088,7 @@
       const interior = model.getObject3D('mesh');
       worldGenRoom = room;
       const backdrop = entity('a-entity', { position: worldGenOffset });
-      backdrop.innerHTML = "    <a-entity light=\"type: hemisphere; color: #fff6e8; groundColor: #a29886; intensity: 0.80\"></a-entity>\n    <a-entity id=\"sun-target\" position=\"0 0 -7\"></a-entity>\n    <a-entity light=\"type: directional; color: #fff4e6; intensity: 1.05; target: #sun-target;\n      castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048;\n      shadowCameraLeft: -22; shadowCameraRight: 22;\n      shadowCameraTop: 21; shadowCameraBottom: -21;\n      shadowCameraNear: 0.5; shadowCameraFar: 48; shadowNormalBias: 0.055; shadowBias: -0.00015\"\n      position=\"19 9 2\"></a-entity>\n    <a-entity position=\"-3.68 1.28 7.24\" rotation=\"0 86.7 0\">\n      <a-box width=\"1.12\" height=\"0.04\" depth=\"0.055\" material=\"color: #30231a; metalness: 0.6; roughness: 0.38\"></a-box>\n      <a-box position=\"0 -0.023 0\" width=\"1.05\" height=\"0.008\" depth=\"0.035\"\n        material=\"shader: flat; color: #ffe2af\"></a-box>\n    </a-entity>\n    <a-entity id=\"poster-light-target\" position=\"-3.91 0.31 7.26\"></a-entity>\n    <a-entity position=\"-3.57 1.28 7.24\"\n      light=\"type: spot; color: #ffdda9; intensity: 1.8; distance: 2.5; decay: 2; angle: 52; penumbra: 0.85; target: #poster-light-target\"></a-entity>\n    <a-entity id=\"left-display\" position=\"-3.62 -0.05 4.16\"></a-entity>\n    <a-entity id=\"right-display\" position=\"2.54 -0.05 2.36\"></a-entity>\n    <a-entity light=\"type: spot; color: #fff0dc; intensity: 5.5; distance: 5; decay: 2;\n      angle: 34; penumbra: 0.75; target: #left-display\" position=\"-2.7 2.64 4.9\"></a-entity>\n    <a-entity light=\"type: spot; color: #fff0dc; intensity: 5.5; distance: 5; decay: 2;\n      angle: 34; penumbra: 0.75; target: #right-display\" position=\"1.75 2.64 3.2\"></a-entity>\n    <a-plane rotation=\"-90 0 0\" position=\"0 -1.23 -9\" width=\"75\" height=\"75\"\n      color=\"#77706a\" shadow=\"receive: true\"></a-plane>\n    <a-box class=\"display-riser\" position=\"-3.62 -1.065 4.16\" width=\"1.35\" height=\"0.11\" depth=\"1.55\" rotation=\"0 38 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"-2.55 -1.065 -1.53\" width=\"1.06\" height=\"0.11\" depth=\"1.22\" rotation=\"0 21 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"2.49 -1.065 -3.05\" width=\"1.18\" height=\"0.11\" depth=\"1.27\" rotation=\"0 -34 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"2.54 -1.065 2.36\" width=\"1.1\" height=\"0.11\" depth=\"1.24\" rotation=\"0 -51 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n";
+      backdrop.innerHTML = "    <a-entity light=\"type: hemisphere; color: #fff6e8; groundColor: #a29886; intensity: 0.80\"></a-entity>\n    <a-entity id=\"sun-target\" position=\"0 0 -7\"></a-entity>\n    <a-entity light=\"type: directional; color: #fff4e6; intensity: 1.05; target: #sun-target;\n      castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048;\n      shadowCameraLeft: -22; shadowCameraRight: 22;\n      shadowCameraTop: 21; shadowCameraBottom: -21;\n      shadowCameraNear: 0.5; shadowCameraFar: 48; shadowNormalBias: 0.055; shadowBias: -0.00015\"\n      position=\"19 9 2\"></a-entity>\n    <a-entity position=\"-3.68 1.28 7.24\" rotation=\"0 86.7 0\">\n      <a-box width=\"1.12\" height=\"0.04\" depth=\"0.055\" material=\"color: #30231a; metalness: 0.6; roughness: 0.38\"></a-box>\n      <a-box position=\"0 -0.023 0\" width=\"1.05\" height=\"0.008\" depth=\"0.035\"\n        material=\"shader: flat; color: #ffe2af\"></a-box>\n    </a-entity>\n    <a-entity id=\"poster-light-target\" position=\"-3.91 0.31 7.26\"></a-entity>\n    <a-entity position=\"-3.57 1.28 7.24\"\n      light=\"type: spot; color: #ffdda9; intensity: 1.8; distance: 2.5; decay: 2; angle: 52; penumbra: 0.85; target: #poster-light-target\"></a-entity>\n    <a-entity id=\"left-display\" position=\"-3.62 -0.05 4.16\"></a-entity>\n    <a-entity id=\"right-display\" position=\"2.54 -0.05 2.36\"></a-entity>\n    <a-entity light=\"type: spot; color: #fff0dc; intensity: 5.5; distance: 5; decay: 2;\n      angle: 34; penumbra: 0.75; target: #left-display\" position=\"-2.7 2.64 4.9\"></a-entity>\n    <a-entity light=\"type: spot; color: #fff0dc; intensity: 5.5; distance: 5; decay: 2;\n      angle: 34; penumbra: 0.75; target: #right-display\" position=\"1.75 2.64 3.2\"></a-entity>\n    <a-plane rotation=\"-90 0 0\" position=\"0 -1.23 -9\" width=\"75\" height=\"75\"\n      material=\"color: #77706a; roughness: 1; metalness: 0\" shadow=\"receive: true\"></a-plane>\n    <a-box class=\"display-riser\" position=\"-3.62 -1.065 4.16\" width=\"1.35\" height=\"0.11\" depth=\"1.55\" rotation=\"0 38 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"-2.55 -1.065 -1.53\" width=\"1.06\" height=\"0.11\" depth=\"1.22\" rotation=\"0 21 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"2.49 -1.065 -3.05\" width=\"1.18\" height=\"0.11\" depth=\"1.27\" rotation=\"0 -34 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"2.54 -1.065 2.36\" width=\"1.1\" height=\"0.11\" depth=\"1.24\" rotation=\"0 -51 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n";
     const loader = new THREE.TextureLoader();
     function loadSurface(name, colorSpace = THREE.NoColorSpace) {
       const texture = loader.load('assets/showrooms/materials/' + name + '.jpg', (loaded) => {
@@ -2153,15 +2153,43 @@
       // https://commons.wikimedia.org/wiki/File:Los_Gigantes_Coastline,_Tenerife.jpg
       const coastline = new THREE.TextureLoader().load('/assets/showrooms/wanderlust-los-gigantes.webp');
       coastline.colorSpace = THREE.SRGBColorSpace;
-      coastline.repeat.x = -1;
-      coastline.offset.x = 1;
-      const panorama = new THREE.Mesh(new THREE.CylinderGeometry(33, 33, 28, 48, 1, true,
-        Math.PI * .41, Math.PI * .79), new THREE.MeshBasicMaterial({
+      coastline.wrapS = THREE.MirroredRepeatWrapping;
+      coastline.repeat.x = 2;
+      coastline.offset.x = .18;
+      const panorama = new THREE.Mesh(new THREE.CylinderGeometry(33, 33, 60, 80, 1, true,
+        -Math.PI / 2, Math.PI * 2), new THREE.MeshBasicMaterial({
         map: coastline, side: THREE.DoubleSide, toneMapped: false,
       }));
       panorama.name = 'Los Gigantes Tenerife window view';
-      panorama.position.set(1, 4, -10);
+      panorama.position.set(1, 8, -10);
       scene.object3D.add(panorama);
+
+      const terrace = new THREE.Group();
+      terrace.name = 'Tenerife basalt terrace and garden wall';
+      const terraceLoader = new THREE.TextureLoader();
+      const pavers = terraceLoader.load('/assets/textures/concrete.jpg');
+      pavers.colorSpace = THREE.SRGBColorSpace;
+      pavers.wrapS = pavers.wrapT = THREE.RepeatWrapping;
+      pavers.repeat.set(3, 10);
+      pavers.anisotropy = 4;
+      const paving = new THREE.MeshStandardMaterial({ color: '#b5a68d', map: pavers, roughness: .96 });
+      const basalt = new THREE.MeshStandardMaterial({
+        color: '#62594e', map: pavers, bumpMap: pavers, bumpScale: .024, roughness: .98,
+      });
+      function terraceBlock(name, dimensions, position, material) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...dimensions), material);
+        mesh.name = name;
+        mesh.position.set(...position);
+        mesh.receiveShadow = true;
+        terrace.add(mesh);
+      }
+      terraceBlock('Side terrace paving', [6.45,.09,33.2], [10.38,-.07,-12.1], paving);
+      terraceBlock('Rear terrace paving', [14.2,.09,5.3], [2.4,-.07,-30.45], paving);
+      terraceBlock('Low side retaining wall', [.36,.48,33.2], [13.57,.21,-12.1], basalt);
+      terraceBlock('Low rear retaining wall', [16,.48,.36], [3.7,.21,-33.16], basalt);
+      terraceBlock('Side coping', [.43,.055,33.2], [13.57,.46,-12.1], paving);
+      terraceBlock('Rear coping', [16,.055,.43], [3.7,.46,-33.16], paving);
+      scene.object3D.add(terrace);
       const originalTree = interior.getObjectByName('object_0005_Mesh');
       const plantings = [
         [2.04, -21.35, 2.85, 24],

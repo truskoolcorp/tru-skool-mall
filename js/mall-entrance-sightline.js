@@ -17,7 +17,7 @@
     }
 
     const paving = surface('/assets/textures/Marble020_1K-PNG_Color.png', 2, 2, '#8e8179', .61);
-    const plaster = surface('/environment/wall-color.jpg', 3, 1, '#ac9b8e', .86);
+    const plaster = surface('/assets/showrooms/materials/plaster-diff.jpg', 3, 1, '#ac9b8e', .86);
     const bronze = new THREE.MeshStandardMaterial({ color: '#987267', roughness: .48, metalness: .32 });
     const dark = new THREE.MeshStandardMaterial({ color: '#333036', roughness: .94 });
     const trimLight = new THREE.MeshBasicMaterial({ color: '#ead4b5' });
