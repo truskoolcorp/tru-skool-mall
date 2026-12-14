@@ -1374,17 +1374,22 @@
       root.add(mesh);
       return mesh;
     }
-    for (const [kind, z, heading, subtitle] of [
-      ['podcast',-19.85,'OFF THE MAP','LISTEN TO THE PODCAST'],
-      ['video',-25.10,'TENERIFE WITH GINGER','WATCH THE TRAVEL FILM'],
+    for (const [kind, side, heading, subtitle] of [
+      ['podcast',-1,'OFF THE MAP','LISTEN TO THE PODCAST'],
+      ['video',1,'TENERIFE WITH GINGER','WATCH THE TRAVEL FILM'],
     ]) {
-      ray.set(new THREE.Vector3(.2,1.75,z),new THREE.Vector3(1,0,0));
-      const hit = ray.intersectObject(interior,true).find(result =>
-        /limewash|limestone plaster/i.test(result.object.material?.name || ''));
-      const wallMounted = hit && hit.distance <= 7;
-      const x = wallMounted ? hit.point.x - .10 : 3.35;
+      const z = -23.55;
+      const direction = new THREE.Vector3(side,0,0);
+      ray.set(new THREE.Vector3(.2,1.75,z),direction);
+      const hit = ray.intersectObject(interior,true).find(result => {
+        if (!result.face || result.distance > 7 || result.distance < 2) return false;
+        const normal = result.face.normal.clone().transformDirection(result.object.matrixWorld);
+        return Math.abs(normal.dot(direction)) > .88;
+      });
+      const wallMounted = Boolean(hit);
+      const x = hit ? hit.point.x - side*.13 : side*3.35;
       const local = new THREE.Vector3(x,0,z).sub(new THREE.Vector3(...worldGenOffset.split(' ').map(Number)));
-      const bay = entity('a-entity',{class:'travel-fixture',position:local.toArray().join(' '),rotation:'0 -90 0'},backdrop);
+      const bay = entity('a-entity',{class:'travel-fixture',position:local.toArray().join(' '),rotation: `0 ${-side*90} 0`},backdrop);
       const canvas=document.createElement('canvas');
       canvas.width=1024;canvas.height=576;
       const ctx=canvas.getContext('2d');
@@ -1455,7 +1460,7 @@
       return piece(parent,name,new THREE.BoxGeometry(w,h,d),material,x,y,z);
     }
     const ray = new THREE.Raycaster();
-    for (const [index,z] of [-.9,-12.1,-23.6].entries()) {
+    for (const [index,z] of [-.9,-12.1,-20.4].entries()) {
       ray.set(new THREE.Vector3(.1,1.76,z),new THREE.Vector3(-1,0,0));
       const hit = ray.intersectObject(interior,true).find(result =>
         /limewash|limestone plaster/i.test(result.object.material?.name || ''));
@@ -1475,7 +1480,7 @@
       for (let i=0;i<uv.count;i++) uv.setX(i,(index+.008+.984*uv.getX(i))/3);
       piece(frame,'Full-bleed travel print',print,art,0,0,.024);
     }
-    const rearDepth = -25.3;
+    const rearDepth = -26.7;
     ray.set(new THREE.Vector3(.1,1.3,rearDepth),new THREE.Vector3(-1,0,0));
     const wall = ray.intersectObject(interior,true).find(result =>
       /limewash|limestone plaster/i.test(result.object.material?.name || ''));
