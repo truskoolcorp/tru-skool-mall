@@ -52,6 +52,7 @@
   if (brandId === 'concrete-rose') {
     approvedFixtures.push(...accessoryCases.map(([, depth]) => [6.63, depth, .76, 1.03]));
   }
+  let worldGen = brandId === 'hoe' && new URLSearchParams(location.search).get('room') === 'worldgen';
   const modelPath = {
     'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
     wanderlust: 'assets/showrooms/wanderlust-approved-interior.glb?v=supported-arches',
@@ -198,6 +199,7 @@
   }
 
   function canWalk(x, z) {
+    if (worldGen) return Math.abs(x) <= (z >= 5.85 ? 1.02 : 1.18) && z >= -1.87 && z <= 8.22;
     if (modeled && approvedLayout) {
       const depth = 6 - z;
       const margin = .28;
@@ -1276,7 +1278,63 @@
     });
   }
 
+  function buildWorldGen() {
+    const model = entity('a-entity', { position: '-.46 .89 2.29' });
+    const timer = setTimeout(fallback, 18000);
+    function fallback() {
+      clearTimeout(timer);
+      model.remove();
+      worldGen = false;
+      build();
+    }
+    model.addEventListener('model-error', fallback, { once: true });
+    model.addEventListener('model-loaded', () => {
+      clearTimeout(timer);
+      model.removeEventListener('model-error', fallback);
+      const interior = model.getObject3D('mesh');
+      if (!interior) { fallback(); return; }
+      model.object3D.updateMatrixWorld(true);
+      const hits = [];
+      interior.traverse(part => {
+        const id = part.userData.product_id;
+        const product = id && products.find(item => item.id === id);
+        if (!product) return;
+        const bounds = new THREE.Box3().setFromObject(part);
+        if (!bounds.isEmpty()) hits.push({ product, bounds });
+      });
+      if (!hits.length) { fallback(); return; }
+      for (const { product, bounds } of hits) {
+        const center = bounds.getCenter(new THREE.Vector3());
+        const size = bounds.getSize(new THREE.Vector3());
+        const target = entity('a-box', {
+          class: 'product-display',
+          'data-product': product.id,
+          position: `${center.x} ${center.y} ${center.z}`,
+          width: Math.max(.08, size.x),
+          height: Math.max(.10, size.y),
+          depth: Math.max(.10, size.z),
+          material: 'transparent: true; opacity: 0; depthWrite: false',
+        }, scene);
+        target.addEventListener('click', () => openCollection(product.id));
+      }
+      const lights = new THREE.Group();
+      lights.add(new THREE.HemisphereLight('#fff0df', '#74675b', 1.05));
+      const key = new THREE.DirectionalLight('#fff3e7', 1.3);
+      key.position.set(1, 3, 5);
+      lights.add(key);
+      scene.object3D.add(lights);
+      modeled = true;
+      document.body.dataset.showroomModel = 'worldgen';
+      finish();
+    }, { once: true });
+    model.setAttribute('gltf-model', 'assets/showrooms/hoe-worldgen-preview.glb');
+  }
+
   function build() {
+    if (worldGen) {
+      buildWorldGen();
+      return;
+    }
     if (!modelPath) {
       buildLegacy();
       return;
