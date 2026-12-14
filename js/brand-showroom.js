@@ -1729,65 +1729,60 @@
   }
 
   function furnishWanderlustRugs(interior) {
-    const floorRay = new THREE.Raycaster();
-    for (const [name, x, z, width, length, colors] of [
-      ['Merchandise gallery kilim', 1.65, -6.1, 1.65, 2.45, ['#903c35','#314954','#c4a572','#d2b58a']],
-      ['Travel lounge kilim', 6.35, -23.55, 1.62, 2.55, ['#af6949','#443342','#bda276','#dfc19a']],
+    const ray = new THREE.Raycaster();
+    const loader = new THREE.TextureLoader();
+    const weave = document.createElement('canvas');
+    weave.width = weave.height = 96;
+    const context = weave.getContext('2d');
+    const pixels = context.createImageData(96, 96);
+    for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) {
+      const row = Math.floor(y / 6);
+      const knot = Math.cos((x + row % 2 * 3) * Math.PI / 3) * Math.sin(y * Math.PI / 6) ** 2;
+      const value = 128 + knot * 38 + 9 * Math.sin((x + y) * Math.PI / 8);
+      pixels.data.set([value, value, value, 255], (y * 96 + x) * 4);
+    }
+    context.putImageData(pixels, 0, 0);
+    const pile = new THREE.CanvasTexture(weave);
+    pile.wrapS = pile.wrapT = THREE.RepeatWrapping;
+    pile.anisotropy = 4;
+    for (const [name, z, width, length, photo, edge] of [
+      // The Met Open Access collection objects 447540 (Konya) and 453277 (Turkey).
+      ['Konya gallery runner', -7.3, 2.08, 5.55, 'wanderlust-konya-carpet.webp', '#614338'],
+      ['Anatolian lounge carpet', -23.15, 2.95, 5.72, 'wanderlust-anatolian-carpet.webp', '#4c3931'],
     ]) {
-      floorRay.set(new THREE.Vector3(x, .25, z), new THREE.Vector3(0, -1, 0));
-      const floor = floorRay.intersectObject(interior, true).find(hit => hit.point.y < .12);
+      const walls = [-1, 1].map(side => {
+        ray.set(new THREE.Vector3(.2, 1.75, z), new THREE.Vector3(side, 0, 0));
+        return ray.intersectObject(interior, true).find(hit => hit.face &&
+          /limewash|limestone plaster/i.test(hit.object.material?.name || '') &&
+          hit.face.normal.clone().transformDirection(hit.object.matrixWorld).x * side < -.88);
+      });
+      const center = walls.every(Boolean)
+        ? (walls[0].point.x + walls[1].point.x) / 2 : z < -17 ? 2.7 : .2;
+      ray.set(new THREE.Vector3(center, .25, z), new THREE.Vector3(0, -1, 0));
+      const floor = ray.intersectObject(interior, true).find(hit => hit.point.y < .12);
       if (!floor) continue;
-      const canvas = document.createElement('canvas');
-      canvas.width = 384;
-      canvas.height = 576;
-      const ctx = canvas.getContext('2d');
-      const [ground, border, accent, yarn] = colors;
-      function diamond(cx, cy, rx, ry, color) {
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - ry);
-        ctx.lineTo(cx + rx, cy);
-        ctx.lineTo(cx, cy + ry);
-        ctx.lineTo(cx - rx, cy);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.fillStyle = yarn;
-      ctx.fillRect(0, 0, 384, 576);
-      ctx.fillStyle = border;
-      ctx.fillRect(0, 9, 384, 558);
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(12, 21, 360, 534);
-      ctx.fillStyle = ground;
-      ctx.fillRect(43, 52, 298, 472);
-      for (let y = 81; y < 520; y += 46) {
-        for (const x of [25, 359]) diamond(x, y, 9, 15, accent);
-      }
-      for (const y of [34, 542]) {
-        for (let x = 25; x < 365; x += 30) diamond(x, y, 8, 6, accent);
-      }
-      for (const y of [132, 288, 444]) {
-        diamond(192, y, 103, 69, yarn);
-        diamond(192, y, 88, 57, border);
-        diamond(192, y, 61, 43, accent);
-        diamond(192, y, 38, 29, ground);
-        diamond(192, y, 14, 14, yarn);
-        for (const x of [67, 317]) diamond(x, y, 12, 18, border);
-      }
-      ctx.fillStyle = '#2c1f1a22';
-      for (let y = 1; y < 576; y += 3) ctx.fillRect(0, y, 384, 1);
-      ctx.fillStyle = '#eadab522';
-      for (let x = 2; x < 384; x += 5) ctx.fillRect(x, 0, 1, 576);
-      const texture = new THREE.CanvasTexture(canvas);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = 4;
-      const rug = new THREE.Mesh(new THREE.PlaneGeometry(width, length),
-        new THREE.MeshStandardMaterial({ map: texture, roughness: .97 }));
+      const textile = loader.load('/assets/showrooms/' + photo);
+      textile.colorSpace = THREE.SRGBColorSpace;
+      textile.anisotropy = 8;
+      const bump = pile.clone();
+      bump.repeat.set(width * 19, length * 19);
+      bump.needsUpdate = true;
+
+      const rug = new THREE.Group();
       rug.name = name;
-      rug.rotation.x = -Math.PI / 2;
-      rug.position.set(x, floor.point.y + .012, z);
-      rug.receiveShadow = true;
+      rug.position.set(center, floor.point.y, z);
+      const binding = new THREE.Mesh(new THREE.BoxGeometry(width, .008, length),
+        new THREE.MeshStandardMaterial({ color: edge, roughness: 1 }));
+      binding.position.y = .004;
+      binding.receiveShadow = true;
+      binding.castShadow = true;
+      rug.add(binding);
+      const surface = new THREE.Mesh(new THREE.PlaneGeometry(width, length),
+        new THREE.MeshStandardMaterial({ map: textile, bumpMap: bump, bumpScale: .0018, roughness: .97 }));
+      surface.position.y = .0085;
+      surface.rotation.x = -Math.PI / 2;
+      surface.receiveShadow = true;
+      rug.add(surface);
       scene.object3D.add(rug);
     }
   }
