@@ -201,7 +201,12 @@
   }
 
   function canWalk(x, z) {
-    if (worldGen) return Math.abs(x) <= (z >= 5.85 ? 1.02 : 1.18) && z >= -1.87 && z <= 8.22;
+    if (worldGen) {
+      const wall = z >= 5.85 ? 1.02 : originalWorldGen ? 1.82 : 1.18;
+      if (Math.abs(x) > wall || z < -1.87 || z > 8.22) return false;
+      return !originalWorldGen || !worldGenMannequins.some(({x: mx, z: mz}) =>
+        Math.abs(x - mx) < .55 && Math.abs(z - mz) < .52);
+    }
     if (modeled && approvedLayout) {
       const depth = 6 - z;
       const margin = .28;
@@ -1290,6 +1295,109 @@
     });
   }
 
+  const worldGenWidening = .78;
+  const worldGenMannequins = [
+    { id: 'hoe-tee-black', x: -1.42, z: 2.00, yaw: .45, color: [35, 33, 35] },
+    { id: 'hoe-2', x: 1.42, z: .40, yaw: -.45, color: [79, 29, 42] },
+  ];
+
+  function widenWorldGenRoom(interior) {
+    interior.updateMatrixWorld(true);
+    const pivot = -.02;
+    interior.traverse(part => {
+      if (!part.isMesh) return;
+      const bounds = new THREE.Box3().setFromObject(part);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const width = bounds.max.x - bounds.min.x;
+      if (width > 3.1) {
+        const stretch = 1 + (worldGenWidening * 2) / 4.35;
+        const transform = new THREE.Matrix4().makeScale(stretch, 1, 1);
+        transform.elements[12] = pivot * (1 - stretch);
+        part.geometry = part.geometry.clone();
+        part.geometry.applyMatrix4(part.matrixWorld.clone().invert().multiply(transform).multiply(part.matrixWorld));
+      } else if (Math.abs(center.x - pivot) > .85) {
+        const offset = Math.sign(center.x - pivot) * worldGenWidening;
+        const origin = part.getWorldPosition(new THREE.Vector3());
+        origin.x += offset;
+        part.position.copy(part.parent.worldToLocal(origin));
+      }
+    });
+    interior.updateMatrixWorld(true);
+  }
+
+  function addWorldGenFeaturedLooks(interior) {
+    let source;
+    interior.traverse(part => {
+      if (part.isMesh && /^0006__Mesh/.test(part.name)) source = part;
+    });
+
+    function hotspot(productId, bounds) {
+      const p = bounds.getCenter(new THREE.Vector3());
+      const d = bounds.getSize(new THREE.Vector3());
+      const target = entity('a-box', {
+        class: 'product-display', 'data-product': productId,
+        position: `${p.x} ${p.y} ${p.z}`,
+        width: Math.max(.15, d.x), height: d.y, depth: Math.max(.14, d.z),
+        material: 'transparent: true; opacity: 0; depthWrite: false',
+      }, scene);
+      target.addEventListener('click', () => openCollection(productId));
+    }
+
+    if (source) {
+      hotspot('hoe-0', new THREE.Box3().setFromObject(source));
+      const image = source.material.map?.image;
+      if (image?.width && image?.height) {
+        for (const { id, x, z, yaw, color } of worldGenMannequins) {
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width; canvas.height = image.height;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(image, 0, 0);
+          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          for (let i = 0; i < pixels.data.length; i += 4) {
+            const [r, g, b] = [pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]];
+            const amount = THREE.MathUtils.clamp((r - g - 16) / 34, 0, 1)
+              * THREE.MathUtils.clamp((r - b - 20) / 48, 0, 1);
+            if (!amount) continue;
+            const fold = THREE.MathUtils.clamp(r / 161, .48, 1.48);
+            for (let c = 0; c < 3; c++) pixels.data[i + c] = THREE.MathUtils.lerp(pixels.data[i + c], color[c] * fold, amount);
+          }
+          ctx.putImageData(pixels, 0, 0);
+          const map = new THREE.CanvasTexture(canvas);
+          map.colorSpace = THREE.SRGBColorSpace;
+          map.flipY = false;
+          map.anisotropy = 4;
+          const figure = source.clone(false);
+          figure.material = source.material.clone();
+          figure.material.map = map;
+          figure.scale.copy(source.getWorldScale(new THREE.Vector3()));
+          figure.rotation.set(0, yaw, 0);
+          scene.object3D.add(figure);
+          figure.position.set(x, 0, z);
+          figure.updateMatrixWorld(true);
+          const bounds = new THREE.Box3().setFromObject(figure);
+          figure.position.y -= bounds.min.y;
+          figure.updateMatrixWorld(true);
+          hotspot(id, new THREE.Box3().setFromObject(figure));
+        }
+      }
+    }
+
+    ['hoe-0', 'hoe-1', 'hoe-2', 'hoe-3'].forEach((id, i) => {
+      const product = products.find(item => item.id === id);
+      if (!product) return;
+      const panel = entity('a-entity', {
+        position: `-2.87 1.78 ${4.37 - i * 1.06}`, rotation: '0 90 0',
+      }, scene);
+      entity('a-box', { width: .68, height: .68, depth: .042,
+        material: 'color: #24211f; roughness: .8' }, panel);
+      entity('a-plane', { position: '0 0 .022', width: .62, height: .62,
+        material: 'color: #d3c4b1; roughness: .92' }, panel);
+      const photo = entity('a-image', { src: product.image, position: '0 0 .026', width: .56, height: .56,
+        class: 'product-display', 'data-product': id, material: 'shader: flat' }, panel);
+      photo.addEventListener('click', () => openCollection(id));
+    });
+  }
+
   function buildWorldGen() {
     const model = entity('a-entity', { position: '-.46 .89 2.29' });
     const timer = setTimeout(fallback, 18000);
@@ -1306,6 +1414,7 @@
       const interior = model.getObject3D('mesh');
       if (!interior) { fallback(); return; }
       model.object3D.updateMatrixWorld(true);
+      if (originalWorldGen) widenWorldGenRoom(interior);
       const hits = [];
       interior.traverse(part => {
         const id = part.userData.product_id;
@@ -1332,11 +1441,12 @@
       const lights = new THREE.Group();
       if (originalWorldGen) {
         textureInterior(interior, true);
+        addWorldGenFeaturedLooks(interior);
         entity('a-entity', { light: 'type: ambient; color: #eee2d5; intensity: .32' }, scene);
         lights.add(new THREE.HemisphereLight('#faf1e8', '#77716b', .36));
         const wallSign = new THREE.Group();
         wallSign.name = 'H.O.E. right-wall plaque';
-        wallSign.position.set(2.105, 1.36, 1.23);
+        wallSign.position.set(2.105 + worldGenWidening, 1.36, 1.23);
         wallSign.rotation.y = -Math.PI / 2;
 
         const backing = new THREE.Mesh(
