@@ -614,7 +614,7 @@
     finish();
   }
   function finish() {
-    text('EXIT TO MALL', 0, 2.45, 8.18, 3.2, '#fff1e9', 180);
+    if (!worldGenRoom) text('EXIT TO MALL', 0, 2.45, 8.18, 3.2, '#fff1e9', 180);
     reset();
     if (returnVisit && ['x', 'z', 'yaw', 'lookYaw', 'pitch'].every(key => Number.isFinite(returnVisit[key]))
       && canWalk(returnVisit.x, returnVisit.z)) {
@@ -1745,19 +1745,17 @@
     const pile = new THREE.CanvasTexture(weave);
     pile.wrapS = pile.wrapT = THREE.RepeatWrapping;
     pile.anisotropy = 4;
+    const galleryCenter = new THREE.Vector2(.46, -7.3);
+    const loungeCenter = new THREE.Vector2(2.655, -23.15);
+    const aisle = loungeCenter.clone().sub(galleryCenter);
+    const yaw = Math.atan2(-aisle.x, -aisle.y);
     for (const [name, z, width, length, photo, edge] of [
-      // The Met Open Access collection objects 447540 (Konya) and 453277 (Turkey).
+      // The Met Open Access collection objects 447540, 456977 and 453277.
       ['Konya gallery runner', -7.3, 2.08, 5.55, 'wanderlust-konya-carpet.webp', '#614338'],
+      ['Central Anatolian passage runner', -15.23, 2.23, 3.48, 'wanderlust-central-anatolian-runner.webp', '#57442f'],
       ['Anatolian lounge carpet', -23.15, 2.95, 5.72, 'wanderlust-anatolian-carpet.webp', '#4c3931'],
     ]) {
-      const walls = [-1, 1].map(side => {
-        ray.set(new THREE.Vector3(.2, 1.75, z), new THREE.Vector3(side, 0, 0));
-        return ray.intersectObject(interior, true).find(hit => hit.face &&
-          /limewash|limestone plaster/i.test(hit.object.material?.name || '') &&
-          hit.face.normal.clone().transformDirection(hit.object.matrixWorld).x * side < -.88);
-      });
-      const center = walls.every(Boolean)
-        ? (walls[0].point.x + walls[1].point.x) / 2 : z < -17 ? 2.7 : .46;
+      const center = galleryCenter.x + aisle.x * ((z - galleryCenter.y) / aisle.y);
       ray.set(new THREE.Vector3(center, .25, z), new THREE.Vector3(0, -1, 0));
       const floor = ray.intersectObject(interior, true).find(hit => hit.point.y < .12);
       if (!floor) continue;
@@ -1771,6 +1769,7 @@
       const rug = new THREE.Group();
       rug.name = name;
       rug.position.set(center, floor.point.y, z);
+      rug.rotation.y = yaw;
       const binding = new THREE.Mesh(new THREE.BoxGeometry(width, .008, length),
         new THREE.MeshStandardMaterial({ color: edge, roughness: 1 }));
       binding.position.y = .004;
@@ -1925,6 +1924,103 @@
       fixture.setObject3D('mesh', collision);
       collision.add(shelf);
     }
+    function wallDisplay(name, depth, height) {
+      ray.set(new THREE.Vector3(.2, height, depth), new THREE.Vector3(-1, 0, 0));
+      const hit = ray.intersectObject(interior, true).find(result => result.face &&
+        /limewash|limestone plaster/i.test(result.object.material?.name || '') &&
+        result.face.normal.clone().transformDirection(result.object.matrixWorld).x > .88);
+      if (!hit) return null;
+      const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      normal.y = 0;
+      normal.normalize();
+      const display = new THREE.Group();
+      display.name = name;
+      display.position.copy(hit.point).addScaledVector(normal, .03);
+      display.rotation.y = Math.atan2(normal.x, normal.z);
+      group.add(display);
+      return display;
+    }
+
+    // Public-domain Natural Earth land shapes; destination markers are positioned by latitude and longitude.
+    const map = new THREE.TextureLoader().load('/assets/showrooms/wanderlust-pinned-world.webp');
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    const mapDisplay = wallDisplay('Pinned world travel map', -5.15, 2.12);
+    if (mapDisplay) {
+      box(mapDisplay, 'Oiled oak map frame', 2.68, 1.45, .058, 0, 0, 0, oak);
+      const chart = piece(mapDisplay, 'World map and ten destination pins', new THREE.PlaneGeometry(2.57, 1.37),
+        new THREE.MeshStandardMaterial({ map, roughness: .88 }), 0, 0, .031);
+      chart.receiveShadow = true;
+      const ledge = box(mapDisplay, 'Map wall souvenir shelf', 1.58, .055, .23, 0, -.99, .107, shelfWood);
+      ledge.castShadow = true;
+      ledge.receiveShadow = true;
+      displayObject(mapDisplay, 'Glazed blue travel cup',
+        [[0,0],[.045,0],[.049,.029],[.067,.12],[.062,.123],[.055,.112],[.042,.016],[0,.016]],
+        indigo, -.42, -.962, .12);
+      displayObject(mapDisplay, 'Clay keepsake pot',
+        [[0,0],[.042,0],[.063,.045],[.064,.091],[.045,.13],[.052,.141],[.044,.147],[.037,.137],[.034,.112]],
+        clay, .28, -.962, .12);
+      const compass = piece(mapDisplay, 'Brass pocket compass', new THREE.CylinderGeometry(.065,.065,.016,32),
+        brass, -.05, -.952, .145);
+      compass.castShadow = true;
+    }
+
+    const clock = wallDisplay('Tenerife globe clock', -10.85, 2.24);
+    if (clock) {
+      const ring = piece(clock, 'Brushed brass clock body', new THREE.CylinderGeometry(.48,.48,.073,64), brass, 0, 0, 0);
+      ring.rotation.x = Math.PI / 2;
+      const dial = document.createElement('canvas');
+      dial.width = dial.height = 512;
+      const ctx = dial.getContext('2d');
+      const clockTexture = new THREE.CanvasTexture(dial);
+      clockTexture.colorSpace = THREE.SRGBColorSpace;
+      const circle = piece(clock, 'Tenerife clock face', new THREE.CircleGeometry(.448,64),
+        new THREE.MeshStandardMaterial({ map: clockTexture, roughness: .72 }), 0, 0, .038);
+      circle.receiveShadow = true;
+      const localTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Atlantic/Canary', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      function updateClock() {
+        const [h, m] = localTime.format(new Date()).split(':').map(Number);
+        ctx.fillStyle = '#283b3c';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(256, 256, 149, 0, 2*Math.PI);
+        ctx.clip();
+        if (map.image?.naturalWidth) {
+          ctx.globalAlpha = .38;
+          ctx.drawImage(map.image, 55, 75, 1100, 567, 103, 105, 306, 302);
+          ctx.globalAlpha = 1;
+        }
+        ctx.strokeStyle = '#9b9f82';
+        for (const width of [53, 105, 149]) {
+          ctx.beginPath(); ctx.ellipse(256, 256, width, 149, 0, 0, 2*Math.PI); ctx.stroke();
+        }
+        for (const height of [53, 105]) {
+          ctx.beginPath(); ctx.ellipse(256, 256, 149, height, 0, 0, 2*Math.PI); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.fillStyle = '#f4dfae';
+        ctx.textAlign = 'center';
+        ctx.font = '22px Georgia';
+        ctx.fillText('TENERIFE', 256, 424);
+        function hand(angle, inner, outer, thickness) {
+          ctx.beginPath();
+          ctx.lineWidth = thickness;
+          ctx.strokeStyle = '#f4dfae';
+          ctx.moveTo(256 + Math.sin(angle)*inner, 256 - Math.cos(angle)*inner);
+          ctx.lineTo(256 + Math.sin(angle)*outer, 256 - Math.cos(angle)*outer);
+          ctx.stroke();
+        }
+        for (let hour = 0; hour < 12; hour++) hand(hour*Math.PI/6, 207, 225, hour % 3 ? 3 : 7);
+        hand((h + m/60)*Math.PI/6, -20, 98, 9);
+        hand(m*Math.PI/30, -23, 156, 5);
+        ctx.beginPath(); ctx.arc(256, 256, 8, 0, 2*Math.PI); ctx.fill();
+        clockTexture.needsUpdate = true;
+      }
+      updateClock();
+      const timer = setInterval(updateClock, 15000);
+      window.addEventListener('pagehide', event => { if (!event.persisted) clearInterval(timer); });
+    }
     const rearDepth = -26.7;
     ray.set(new THREE.Vector3(.1,1.3,rearDepth),new THREE.Vector3(-1,0,0));
     const wall = ray.intersectObject(interior,true).find(result =>
@@ -1985,7 +2081,7 @@
       const interior = model.getObject3D('mesh');
       worldGenRoom = room;
       const backdrop = entity('a-entity', { position: worldGenOffset });
-      backdrop.innerHTML = "    <a-entity light=\"type: hemisphere; color: #fff6e8; groundColor: #a29886; intensity: 0.80\"></a-entity>\n    <a-entity id=\"sun-target\" position=\"0 0 -7\"></a-entity>\n    <a-entity light=\"type: directional; color: #fff4e6; intensity: 1.05; target: #sun-target;\n      castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048;\n      shadowCameraLeft: -22; shadowCameraRight: 22;\n      shadowCameraTop: 21; shadowCameraBottom: -21;\n      shadowCameraNear: 0.5; shadowCameraFar: 48; shadowNormalBias: 0.055; shadowBias: -0.00015\"\n      position=\"19 9 2\"></a-entity>\n    <a-entity position=\"-3.68 1.28 7.24\" rotation=\"0 86.7 0\">\n      <a-box width=\"1.12\" height=\"0.04\" depth=\"0.055\" material=\"color: #30231a; metalness: 0.6; roughness: 0.38\"></a-box>\n      <a-box position=\"0 -0.023 0\" width=\"1.05\" height=\"0.008\" depth=\"0.035\"\n        material=\"shader: flat; color: #ffe2af\"></a-box>\n    </a-entity>\n    <a-entity id=\"poster-light-target\" position=\"-3.91 0.31 7.26\"></a-entity>\n    <a-entity position=\"-3.57 1.28 7.24\"\n      light=\"type: spot; color: #ffdda9; intensity: 1.8; distance: 2.5; decay: 2; angle: 52; penumbra: 0.85; target: #poster-light-target\"></a-entity>\n    <a-entity id=\"left-display\" position=\"-3.62 -0.05 4.16\"></a-entity>\n    <a-entity id=\"right-display\" position=\"2.54 -0.05 2.36\"></a-entity>\n    <a-entity light=\"type: spot; color: #fff0dc; intensity: 5.5; distance: 5; decay: 2;\n      angle: 34; penumbra: 0.75; target: #left-display\" position=\"-2.7 2.64 4.9\"></a-entity>\n    <a-entity light=\"type: spot; color: #fff0dc; intensity: 5.5; distance: 5; decay: 2;\n      angle: 34; penumbra: 0.75; target: #right-display\" position=\"1.75 2.64 3.2\"></a-entity>\n    <a-plane rotation=\"-90 0 0\" position=\"0 -1.23 -9\" width=\"75\" height=\"75\"\n      color=\"#7a8160\" shadow=\"receive: true\"></a-plane>\n    <a-box class=\"display-riser\" position=\"-3.62 -1.065 4.16\" width=\"1.35\" height=\"0.11\" depth=\"1.55\" rotation=\"0 38 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"-2.55 -1.065 -1.53\" width=\"1.06\" height=\"0.11\" depth=\"1.22\" rotation=\"0 21 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"2.49 -1.065 -3.05\" width=\"1.18\" height=\"0.11\" depth=\"1.27\" rotation=\"0 -34 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"2.54 -1.065 2.36\" width=\"1.1\" height=\"0.11\" depth=\"1.24\" rotation=\"0 -51 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n";
+      backdrop.innerHTML = "    <a-entity light=\"type: hemisphere; color: #fff6e8; groundColor: #a29886; intensity: 0.80\"></a-entity>\n    <a-entity id=\"sun-target\" position=\"0 0 -7\"></a-entity>\n    <a-entity light=\"type: directional; color: #fff4e6; intensity: 1.05; target: #sun-target;\n      castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048;\n      shadowCameraLeft: -22; shadowCameraRight: 22;\n      shadowCameraTop: 21; shadowCameraBottom: -21;\n      shadowCameraNear: 0.5; shadowCameraFar: 48; shadowNormalBias: 0.055; shadowBias: -0.00015\"\n      position=\"19 9 2\"></a-entity>\n    <a-entity position=\"-3.68 1.28 7.24\" rotation=\"0 86.7 0\">\n      <a-box width=\"1.12\" height=\"0.04\" depth=\"0.055\" material=\"color: #30231a; metalness: 0.6; roughness: 0.38\"></a-box>\n      <a-box position=\"0 -0.023 0\" width=\"1.05\" height=\"0.008\" depth=\"0.035\"\n        material=\"shader: flat; color: #ffe2af\"></a-box>\n    </a-entity>\n    <a-entity id=\"poster-light-target\" position=\"-3.91 0.31 7.26\"></a-entity>\n    <a-entity position=\"-3.57 1.28 7.24\"\n      light=\"type: spot; color: #ffdda9; intensity: 1.8; distance: 2.5; decay: 2; angle: 52; penumbra: 0.85; target: #poster-light-target\"></a-entity>\n    <a-entity id=\"left-display\" position=\"-3.62 -0.05 4.16\"></a-entity>\n    <a-entity id=\"right-display\" position=\"2.54 -0.05 2.36\"></a-entity>\n    <a-entity light=\"type: spot; color: #fff0dc; intensity: 5.5; distance: 5; decay: 2;\n      angle: 34; penumbra: 0.75; target: #left-display\" position=\"-2.7 2.64 4.9\"></a-entity>\n    <a-entity light=\"type: spot; color: #fff0dc; intensity: 5.5; distance: 5; decay: 2;\n      angle: 34; penumbra: 0.75; target: #right-display\" position=\"1.75 2.64 3.2\"></a-entity>\n    <a-plane rotation=\"-90 0 0\" position=\"0 -1.23 -9\" width=\"75\" height=\"75\"\n      color=\"#77706a\" shadow=\"receive: true\"></a-plane>\n    <a-box class=\"display-riser\" position=\"-3.62 -1.065 4.16\" width=\"1.35\" height=\"0.11\" depth=\"1.55\" rotation=\"0 38 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"-2.55 -1.065 -1.53\" width=\"1.06\" height=\"0.11\" depth=\"1.22\" rotation=\"0 21 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"2.49 -1.065 -3.05\" width=\"1.18\" height=\"0.11\" depth=\"1.27\" rotation=\"0 -34 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"2.54 -1.065 2.36\" width=\"1.1\" height=\"0.11\" depth=\"1.24\" rotation=\"0 -51 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n";
     const loader = new THREE.TextureLoader();
     function loadSurface(name, colorSpace = THREE.NoColorSpace) {
       const texture = loader.load('assets/showrooms/materials/' + name + '.jpg', (loaded) => {
@@ -2036,6 +2132,29 @@
     }
 
       backdrop.insertAdjacentHTML("beforeend", "    <a-entity id=\"wanderlust-entry\" position=\"-1.16 -1.12 11.55\">\n      <a-box class=\"entry-collider\" position=\"-2.6 1.65 0\" width=\"2.8\" height=\"3.3\" depth=\"0.24\"\n        material=\"src: url(assets/showrooms/materials/plaster-diff.jpg); color: #bfaa8c; roughness: 0.88\" shadow=\"cast: true; receive: true\"></a-box>\n      <a-box class=\"entry-collider\" position=\"2.6 1.65 0\" width=\"2.8\" height=\"3.3\" depth=\"0.24\"\n        material=\"src: url(assets/showrooms/materials/plaster-diff.jpg); color: #bfaa8c; roughness: 0.88\" shadow=\"cast: true; receive: true\"></a-box>\n      <a-box position=\"0 2.91 0\" width=\"2.42\" height=\"0.78\" depth=\"0.24\"\n        material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #795b41; roughness: 0.64\" shadow=\"cast: true; receive: true\"></a-box>\n      <a-text value=\"WANDERLUST\" align=\"center\" color=\"#fff4dd\" width=\"3.5\" position=\"0 3.03 0.13\"></a-text>\n      <a-text value=\"ROAM FREE. STAY ROOTED.\" align=\"center\" color=\"#ead7b8\" width=\"2.15\" position=\"0 2.77 0.13\"></a-text>\n      <a-box position=\"0 -0.035 1.2\" width=\"8\" height=\"0.07\" depth=\"3.4\"\n        material=\"color: #c8b59b; roughness: 0.69\" shadow=\"receive: true\"></a-box>\n      <a-box position=\"0 0.008 0\" width=\"2.4\" height=\"0.015\" depth=\"0.36\"\n        material=\"color: #8e6d49; metalness: 0.5; roughness: 0.4\" shadow=\"receive: true\"></a-box>\n    </a-entity>\n");
+      window.MallEntranceSightline.build(scene, { x: 0, z: 5.02, yaw: Math.PI / 2 });
+      const entrance = backdrop.querySelector('#wanderlust-entry');
+      entity('a-box', {
+        position: '0 3.62 0', width: 8.03, height: .66, depth: .24,
+        material: 'src: url(assets/showrooms/materials/plaster-diff.jpg); color: #bfaa8c; roughness: .88',
+      }, entrance);
+      entity('a-text', {
+        value: 'BACK TO MALL', align: 'center', color: '#fff4dd',
+        width: 3.15, position: '0 2.87 -.135', rotation: '0 180 0',
+      }, entrance);
+      // Los Gigantes Coastline, Tenerife, by JaneDubrov (CC BY 4.0), resized.
+      // https://commons.wikimedia.org/wiki/File:Los_Gigantes_Coastline,_Tenerife.jpg
+      const coastline = new THREE.TextureLoader().load('/assets/showrooms/wanderlust-los-gigantes.webp');
+      coastline.colorSpace = THREE.SRGBColorSpace;
+      coastline.repeat.x = -1;
+      coastline.offset.x = 1;
+      const panorama = new THREE.Mesh(new THREE.CylinderGeometry(33, 33, 28, 48, 1, true,
+        Math.PI * .41, Math.PI * .79), new THREE.MeshBasicMaterial({
+        map: coastline, side: THREE.DoubleSide, toneMapped: false,
+      }));
+      panorama.name = 'Los Gigantes Tenerife window view';
+      panorama.position.set(1, 4, -10);
+      scene.object3D.add(panorama);
       const originalTree = interior.getObjectByName('object_0005_Mesh');
       const plantings = [
         [2.04, -21.35, 2.85, 24],

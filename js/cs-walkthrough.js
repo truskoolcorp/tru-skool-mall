@@ -193,10 +193,12 @@
   const walls = [];
   const previous = { ...spawn };
 
+  const walkRadius = .18;
+  const shoulderOffsets = [[-walkRadius, 0], [walkRadius, 0], [0, -walkRadius], [0, walkRadius]];
   function canWalk(x, z) {
-    const radius = 0.18;
+    const radius = walkRadius;
     // A player's shoulders can span two floor meshes at an open doorway.
-    return [[-radius, 0], [radius, 0], [0, -radius], [0, radius]].every(([dx, dz]) =>
+    return shoulderOffsets.every(([dx, dz]) =>
       floors.some(box => x + dx >= box.min.x - .01 && x + dx <= box.max.x + .01 &&
         z + dz >= box.min.z - .01 && z + dz <= box.max.z + .01)
     ) && !walls.some(box =>
@@ -210,8 +212,9 @@
     const position = rig.object3D.position;
     const dx = position.x - previous.x;
     const dz = position.z - previous.z;
+    if (dx === 0 && dz === 0) return;
     const steps = Math.ceil(Math.hypot(dx, dz) / .08);
-    if (steps && !standButton.hidden) standUp();
+    if (!standButton.hidden) standUp();
     for (let step = 0; step < steps; step++) {
       const x = previous.x + dx / steps;
       const z = previous.z + dz / steps;
@@ -599,61 +602,6 @@
     },
   });
 
-  function buildMallSightline() {
-    // A short vestibule frames the mall concourse until the exit takes over.
-    const passage = new THREE.Group();
-    passage.name = 'Mall entrance sightline';
-    passage.position.set(-4.02, 0, -11.565);
-    const loader = new THREE.TextureLoader();
-
-    function surface(url, x, y, tint, roughness) {
-      const map = loader.load(url);
-      map.colorSpace = THREE.SRGBColorSpace;
-      map.wrapS = map.wrapT = THREE.RepeatWrapping;
-      map.repeat.set(x, y);
-      map.anisotropy = 4;
-      return new THREE.MeshStandardMaterial({ color: tint, map, roughness });
-    }
-
-    const paving = surface('/assets/textures/Marble020_1K-PNG_Color.png', 2, 2, '#8e8179', .61);
-    const plaster = surface('/environment/wall-color.jpg', 3, 1, '#ac9b8e', .86);
-    const bronze = new THREE.MeshStandardMaterial({ color: '#987267', roughness: .48, metalness: .32 });
-    const dark = new THREE.MeshStandardMaterial({ color: '#333036', roughness: .94 });
-    const trimLight = new THREE.MeshBasicMaterial({ color: '#ead4b5' });
-
-    function block(material, x, y, z, width, height, depth) {
-      const part = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
-      part.position.set(x, y, z);
-      passage.add(part);
-    }
-
-    // The door opens through a two-metre alcove onto the crosswise concourse.
-    block(paving, -1.02, -.045, 0, 2.08, .08, 2.6);
-    block(dark, -1.02, 2.66, 0, 2.08, .10, 2.6);
-    block(plaster, -1.02, 1.28, -1.22, 2.08, 2.62, .18);
-    block(plaster, -1.02, 1.28, 1.22, 2.08, 2.62, .18);
-
-    block(paving, -3.08, -.045, 0, 2.15, .08, 8);
-    block(dark, -3.08, 2.66, 0, 2.15, .10, 8);
-    block(plaster, -4.13, 1.28, 0, .14, 2.68, 8);
-    for (const z of [-3.92, 3.92]) block(plaster, -3.08, 1.28, z, 2.15, 2.62, .18);
-    for (const z of [-.79, .79]) {
-      block(bronze, -1.02, .006, z, 2.07, .014, .023);
-      block(trimLight, -1.02, 2.58, z, 2.07, .024, .053);
-    }
-    block(bronze, -3.18, .005, 0, .022, .014, 7.72);
-    block(trimLight, -3.18, 2.58, 0, .055, .024, 7.72);
-    const entranceLight = new THREE.PointLight('#f0d7b5', 3.5, 6, 2);
-    entranceLight.position.set(-2.8, 2.36, 0);
-    passage.add(entranceLight);
-    model.sceneEl.object3D.add(passage);
-    const label = document.createElement('a-entity');
-    label.setAttribute('position', { x: -8.05, y: 1.96, z: -11.565 });
-    label.setAttribute('rotation', { x: 0, y: 90, z: 0 });
-    label.setAttribute('text', { value: 'TRU SKOOL MALL', align: 'center', color: '#e8d0ae', width: 3.2 });
-    model.sceneEl.appendChild(label);
-  }
-
   function lightReceptionAndBar(venue) {
     const desk = venue.getObjectByName(nodeName('Host desk'));
     const counter = venue.getObjectByName(nodeName('Honed basalt continuous countertop'));
@@ -875,7 +823,7 @@
       return;
     }
     refineVenueSurfaces(venue);
-    buildMallSightline();
+    window.MallEntranceSightline.build(model.sceneEl, { x: -4.02, z: -11.565 });
     placeConcierge(venue);
     const logoPlaque = venue.getObjectByName(nodeName('Canonical logo and tagline sign'));
     if (logoPlaque) {

@@ -47,3 +47,12 @@ header a { display: inline-flex; align-items: center; min-height: 44px; }
   header .brand { letter-spacing: .08em; }
   header .button { padding-inline: .5rem; }
 }
+
+#browse-tools { display: grid; gap: .35rem; max-width: 34rem; margin-bottom: .85rem; }
+#browse-search { width: 100%; min-height: 46px; border: 1px solid var(--line); border-radius: .35rem; padding: .6rem .8rem; color: var(--text); background: var(--panel); font: inherit; }
+#browse-search:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+#browse-results { margin: 0; color: var(--subtle); }
+.room-cards { margin-bottom: 1.15rem; }
+.room-card h3 { margin: .7rem .8rem .1rem; font-size: 1rem; }
+.room-card p { margin: 0 .8rem .7rem; color: var(--subtle); }
+.room-card .card-actions a { display: inline-flex; align-items: center; }
