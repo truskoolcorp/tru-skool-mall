@@ -1336,7 +1336,7 @@
         lights.add(new THREE.HemisphereLight('#faf1e8', '#77716b', .36));
         const wallSign = new THREE.Group();
         wallSign.name = 'H.O.E. right-wall plaque';
-        wallSign.position.set(2.105, 1.84, 2.45);
+        wallSign.position.set(2.105, 1.36, 1.23);
         wallSign.rotation.y = -Math.PI / 2;
 
         const backing = new THREE.Mesh(
