@@ -1347,8 +1347,7 @@
     const wall = ray.intersectObject(interior,true).find(result =>
       /limewash|limestone plaster/i.test(result.object.material?.name || ''));
     const placement = new THREE.Vector3(wall ? wall.point.x + .82 : -1.65,0,rearDepth);
-    backdrop.object3D.updateWorldMatrix(true,false);
-    backdrop.object3D.worldToLocal(placement);
+    placement.sub(new THREE.Vector3(...worldGenOffset.split(' ').map(Number)));
     const luggage = entity('a-entity',{class:'travel-fixture',
       position: `${placement.x} ${placement.y} ${placement.z}`},backdrop);
     function caseShell(parent,w,h,d,material) {
