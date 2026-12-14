@@ -1368,6 +1368,62 @@
     wallPlayer.append(video);
     const videoTexture = new THREE.VideoTexture(video);
     videoTexture.colorSpace = THREE.SRGBColorSpace;
+    let playlistPanel;
+    let wallEmbed;
+    let wallEmbedFrame;
+    function projectWallPlayer(player, panel) {
+      if (wallEmbed !== player) return;
+      wallEmbedFrame = requestAnimationFrame(() => projectWallPlayer(player, panel));
+      const camera = scene.camera;
+      const canvas = scene.canvas;
+      if (!camera || !canvas) return;
+      const viewport = canvas.getBoundingClientRect();
+      const { width, height } = panel.geometry.parameters;
+      const corners = [
+        [-width / 2, height / 2], [width / 2, height / 2],
+        [width / 2, -height / 2], [-width / 2, -height / 2],
+      ].map(([x, y]) => panel.localToWorld(new THREE.Vector3(x, y, 0)).project(camera));
+      const [a, b, c, d] = corners.map(point => ({
+        x: viewport.left + (point.x + 1) * viewport.width / 2,
+        y: viewport.top + (1 - point.y) * viewport.height / 2,
+      }));
+      const facing = (b.x-a.x)*(d.y-a.y) - (b.y-a.y)*(d.x-a.x);
+      const visible = facing > 1 && corners.every(point => point.z > -1 && point.z < 1)
+        && Math.max(a.x,b.x,c.x,d.x) > viewport.left && Math.min(a.x,b.x,c.x,d.x) < viewport.right
+        && Math.max(a.y,b.y,c.y,d.y) > viewport.top && Math.min(a.y,b.y,c.y,d.y) < viewport.bottom
+        && !scene.is('vr-mode');
+      player.style.visibility = visible ? 'visible' : 'hidden';
+      if (!visible) return;
+      const dx1 = b.x-c.x, dx2 = d.x-c.x, dx3 = a.x-b.x+c.x-d.x;
+      const dy1 = b.y-c.y, dy2 = d.y-c.y, dy3 = a.y-b.y+c.y-d.y;
+      const determinant = dx1*dy2-dx2*dy1;
+      if (Math.abs(determinant) < .001) return;
+      const g = (dx3*dy2-dx2*dy3)/determinant;
+      const h = (dx1*dy3-dx3*dy1)/determinant;
+      player.style.clipPath = '';
+      player.parentElement.style.clipPath = `inset(${viewport.top}px ${window.innerWidth-viewport.right}px ${window.innerHeight-viewport.bottom}px ${viewport.left}px)`;
+      player.style.transform = `matrix3d(${(b.x-a.x+g*b.x)/640},${(b.y-a.y+g*b.y)/640},0,${g/640},${(d.x-a.x+h*d.x)/360},${(d.y-a.y+h*d.y)/360},0,${h/360},0,0,1,0,${a.x},${a.y},0,1)`;
+    }
+    const wallOverlay = document.createElement('div');
+    wallOverlay.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1';
+    document.body.append(wallOverlay);
+    function playYouTubeOnWall(id, label, panel, list = '') {
+      if (!panel) return;
+      stopWall();
+      window.VoiceNarration?.stop();
+      host.replaceChildren();
+      const player = document.createElement('iframe');
+      player.title = label;
+      player.allow = 'autoplay; encrypted-media';
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.tabIndex = -1;
+      player.style.cssText = 'position:absolute;top:0;left:0;width:640px;height:360px;transform-origin:0 0;border:0;pointer-events:none;visibility:hidden';
+      player.src = `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1${list ? '&list='+list : ''}`;
+      wallEmbed = player;
+      wallOverlay.append(player);
+      projectWallPlayer(player, panel);
+      if (dialog.open) dialog.close();
+    }
     let filmPanel;
     let playingOnWall = false;
     let wallPlaybackRequest = 0;
@@ -1397,12 +1453,28 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = label;
-      button.addEventListener('click', () => openMedia(kind, trigger));
-      return button;
+      button.addEventListener('click', () => {
+        if (filmPanel && !scene.is('vr-mode')) playYouTubeOnWall(...travelVideos[kind], filmPanel);
+        else openMedia(kind, trigger);
+      });
+      const separate = document.createElement('button');
+      separate.type = 'button';
+      separate.textContent = 'Open separately: ' + label;
+      separate.addEventListener('click', () => openMedia(kind, trigger));
+      return [button, separate];
+    }).flat();
+    const playlistWall = document.createElement('button');
+    playlistWall.type = 'button';
+    playlistWall.textContent = 'Play selected episode on wall';
+    playlistWall.addEventListener('click', () => {
+      playYouTubeOnWall(playlistSelect.value, playlistSelect.selectedOptions[0].textContent, playlistPanel, playlistId);
     });
-    actions.append(playlistLabel, episodeLabel, wallButton, separateButton, switchMedia, wallFilm, ...travelButtons, status);
+    actions.append(playlistLabel, playlistWall, episodeLabel, wallButton, separateButton, switchMedia, wallFilm, ...travelButtons, status);
     function stopWall() {
       wallPlaybackRequest++;
+      cancelAnimationFrame(wallEmbedFrame);
+      wallEmbed?.remove();
+      wallEmbed = null;
       if (!playingOnWall) return;
       playingOnWall = false;
       video.pause();
@@ -1416,6 +1488,7 @@
     }
     async function playOnWall() {
       if (!filmPanel) return;
+      stopWall();
       const request = ++wallPlaybackRequest;
       window.VoiceNarration?.stop();
       host.querySelector('iframe')?.remove();
@@ -1494,6 +1567,7 @@
       if (isWallFilm) loadSelectedEpisode();
       status.textContent = '';
       wallButton.hidden = !isWallFilm || !filmPanel;
+      playlistWall.hidden = !isPlaylist || !playlistPanel || scene.is('vr-mode');
       wallButton.textContent = playingOnWall ? 'Stop wall monitor' : 'Play on wall monitor';
       switchMedia.textContent = isPodcast ? 'Watch video episodes' : isPlaylist ? 'Listen to the audio podcast' : 'Watch video episodes';
       switchMedia.onclick = () => openMedia(isPlaylist ? 'podcast' : 'playlist', opener);
@@ -1596,10 +1670,12 @@
         filmPanel = panel;
         filmPanel.userData.poster = texture;
       }
+      if (kind === 'playlist') playlistPanel = panel;
       monitor.add(panel);
       screen.setObject3D('mesh',monitor);
       screen.addEventListener('click', () => {
-        if (kind === 'playlist' || playingOnWall) {
+        if (kind === 'playlist' || playingOnWall || wallEmbed) {
+          if (wallEmbed) stopWall();
           openMedia(kind, nav);
         } else {
           interacted = true;
