@@ -179,7 +179,7 @@
       );
       const bounds = new THREE.Box3();
       model.traverse(object => {
-        if (!object.isMesh || !/wall|partition|panel|trim|rail|plinth|baseboard/i.test(object.name)) return;
+        if (!object.isMesh || !/wall|partition|divider|panel|trim|rail|plinth|baseboard/i.test(object.name)) return;
         if (!bounds.setFromObject(object).intersectsBox(opening)) return;
         const original = object.material;
         const cut = material => {
