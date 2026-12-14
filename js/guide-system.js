@@ -79,7 +79,20 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
 
   // ─── Methods ───
 
+  hasMallIntroduction() {
+    if (this._visitedZones.has('avatar:laviche')) return true;
+    try { return localStorage.getItem('truskool:laviche-mall-intro') === '1'; }
+    catch { return false; }
+  },
+
+  rememberMallIntroduction() {
+    this._visitedZones.add('avatar:laviche');
+    try { localStorage.setItem('truskool:laviche-mall-intro', '1'); }
+    catch { /* Storage may be disabled. */ }
+  },
+
   greet(zoneId) {
+    if (zoneId === 'entrance' && this.hasMallIntroduction()) return;
     const zoneGreetings = this.greetings[zoneId];
     if (!zoneGreetings || window.MallState?.selectedGuide) return;
 
@@ -101,8 +114,11 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
         this._visitedZones.delete(key);
         return;
       }
+      if (zoneId === 'entrance') {
+        if (this.hasMallIntroduction()) return;
+        this.rememberMallIntroduction();
+      }
       addChatMessage(guide, message);
-      if (zoneId === 'entrance') this._visitedZones.add('avatar:' + guide);
 
       // Trigger voice narration
       if (window.MallState.voiceEnabled && typeof VoiceNarration !== 'undefined') {
@@ -118,8 +134,9 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
       ginger: 'Hey, explorer! I’m Ginger Pelirroja. Ask me about Wanderlust or where to start exploring.',
     };
     const key = 'avatar:' + guide;
-    if (this._visitedZones.has(key)) return;
+    if (this._visitedZones.has(key) || (guide === 'laviche' && this.hasMallIntroduction())) return;
     this._visitedZones.add(key);
+    if (guide === 'laviche') this.rememberMallIntroduction();
     addChatMessage(guide, welcome[guide]);
     if (window.MallState?.voiceEnabled) window.VoiceNarration?.speak(welcome[guide], guide);
   },

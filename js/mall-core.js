@@ -55,7 +55,7 @@ const ZONES = [
 // MODE MANAGEMENT
 // ═══════════════════════════════════════════════════
 
-function enterMall(mode) {
+function enterMall(mode, { returning = false } = {}) {
   if (mode === 'ar') {
     window.location.assign('/ar.html');
     return;
@@ -96,7 +96,7 @@ function enterMall(mode) {
   }
 
   // Trigger entrance greeting
-  if (typeof GuideSystem !== 'undefined') {
+  if (!returning && typeof GuideSystem !== 'undefined') {
     GuideSystem.greet('entrance');
   }
 
@@ -550,7 +550,7 @@ window.teleportToStore = teleportToStore;
       ? history.state?.mallVisit : null;
     if (scene && rig && visit && ['x', 'y', 'z', 'yaw', 'lookYaw', 'pitch'].every(key => Number.isFinite(visit[key]))) {
       const restoreVisit = () => {
-        window.enterMall('virtual');
+        window.enterMall('virtual', { returning: true });
         rig.setAttribute('position', { x: visit.x, y: visit.y, z: visit.z });
         rig.object3D.rotation.y = visit.yaw;
         const look = cameraLook();
@@ -577,7 +577,7 @@ window.teleportToStore = teleportToStore;
     // sub-scene, not visiting fresh, so they shouldn't have to
     // re-pick their mode. Default to 'virtual' (browser).
     if (typeof window.enterMall === 'function') {
-      window.enterMall('virtual');
+      window.enterMall('virtual', { returning: true });
     } else {
       // Fallback: just hide the overlay manually
       var sel = document.getElementById('mode-selector');

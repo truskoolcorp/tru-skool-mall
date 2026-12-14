@@ -1311,46 +1311,99 @@
     const host = dialog.querySelector('.travel-player');
     const link = dialog.querySelector('a');
     let trigger;
-    let clipUrl;
-    let clipRequest;
+    const video = document.createElement('video');
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.src = '/assets/showrooms/wanderlust-tenerife.webm';
+    video.style.cssText = 'display:block;width:100%;border:0;background:#171311;aspect-ratio:16/9';
+    let filmPanel;
+    let playingOnWall = false;
+    const actions = document.createElement('div');
+    const wallButton = document.createElement('button');
+    wallButton.type = 'button';
+    const switchMedia = document.createElement('button');
+    switchMedia.type = 'button';
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    actions.append(wallButton, switchMedia, status);
+    host.after(actions);
+    function stopWall() {
+      if (!playingOnWall) return;
+      playingOnWall = false;
+      video.pause();
+      filmPanel.material.map = filmPanel.userData.poster;
+      wallButton.textContent = 'Play on wall monitor';
+    }
+    function drawFrame() {
+      if (!playingOnWall) return;
+      if (video.readyState >= 2) {
+        const { canvas, texture } = filmPanel.userData;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        texture.needsUpdate = true;
+        filmPanel.material.map = texture;
+      }
+      window.requestAnimationFrame(drawFrame);
+    }
+    wallButton.addEventListener('click', async () => {
+      if (playingOnWall) {
+        stopWall();
+        host.replaceChildren(video);
+        return;
+      }
+      status.textContent = '';
+      try {
+        await video.play();
+        if (!dialog.open || !host.contains(video)) {
+          video.pause();
+          return;
+        }
+        playingOnWall = true;
+        drawFrame();
+        dialog.close();
+      } catch {
+        status.textContent = 'Playback could not start. Try opening the video directly.';
+      }
+    });
+    video.addEventListener('ended', stopWall);
+    video.addEventListener('error', () => {
+      stopWall();
+      status.textContent = 'The showroom video is unavailable. Open the video directly to watch.';
+    });
     dialog.querySelector('button').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
-      clipRequest?.abort();
+      if (!playingOnWall) video.pause();
       host.replaceChildren();
-      if (clipUrl) URL.revokeObjectURL(clipUrl);
-      clipUrl = undefined;
       trigger?.focus();
     });
     function openMedia(kind, opener) {
       trigger = opener;
       const isPodcast = kind === 'podcast';
       title.textContent = isPodcast ? 'Off the Map' : 'Tenerife with Ginger';
-      const player = document.createElement(isPodcast ? 'iframe' : 'video');
-      player.style.cssText = 'display:block;width:100%;border:0;background:#171311;aspect-ratio:16/9';
+      status.textContent = '';
+      wallButton.hidden = isPodcast;
+      wallButton.textContent = playingOnWall ? 'Stop wall monitor' : 'Play on wall monitor';
+      switchMedia.textContent = isPodcast ? 'Watch the travel film' : 'Open the podcast';
+      switchMedia.onclick = () => openMedia(isPodcast ? 'video' : 'podcast', opener);
       if (isPodcast) {
+        stopWall();
+        video.pause();
+        const player = document.createElement('iframe');
+        player.style.cssText = video.style.cssText;
         player.title = 'Off the Map podcast player';
         player.src = podcast + 'embed?theme=slate';
+        host.replaceChildren(player);
       } else {
-        clipRequest = new AbortController();
-        const signal = clipRequest.signal;
-        fetch('/assets/showrooms/wanderlust-tenerife.webm', { signal })
-          .then(response => {
-            if (!response.ok) throw Error('Travel film unavailable');
-            return response.blob();
-          })
-          .then(blob => {
-            if (signal.aborted || !player.isConnected) return;
-            clipUrl = URL.createObjectURL(blob);
-            player.src = clipUrl;
-          })
-          .catch(() => {
-            if (!signal.aborted && player.isConnected) player.src = film;
-          });
-        player.controls = true;
-        player.playsInline = true;
-        player.preload = 'metadata';
+        if (video.error) status.textContent = 'The showroom video is unavailable. Open the video directly to watch.';
+        if (playingOnWall) {
+          const note = document.createElement('p');
+          note.textContent = 'Playing on the wall monitor.';
+          host.replaceChildren(note);
+          wallButton.textContent = 'Stop wall monitor';
+        } else {
+          host.replaceChildren(video);
+        }
       }
-      host.replaceChildren(player);
       link.href = isPodcast ? podcast : film;
       link.textContent = isPodcast ? 'Open the podcast website' : 'Open the video directly';
       if (!dialog.open) dialog.showModal();
@@ -1411,6 +1464,15 @@
       const panel=new THREE.Mesh(new THREE.PlaneGeometry(2.23,1.255),
         new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
       panel.position.z=.044;
+      if (kind === 'video') {
+        filmPanel = panel;
+        const frame = document.createElement('canvas');
+        frame.width = 540;
+        frame.height = 304;
+        const frameTexture = new THREE.CanvasTexture(frame);
+        frameTexture.colorSpace = THREE.SRGBColorSpace;
+        filmPanel.userData = { poster: texture, canvas: frame, texture: frameTexture };
+      }
       monitor.add(panel);
       screen.setObject3D('mesh',monitor);
       screen.addEventListener('click',()=>openMedia(kind,nav));
