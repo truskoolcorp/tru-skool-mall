@@ -52,7 +52,9 @@
   if (brandId === 'concrete-rose') {
     approvedFixtures.push(...accessoryCases.map(([, depth]) => [6.63, depth, .76, 1.03]));
   }
-  let worldGen = brandId === 'hoe' && new URLSearchParams(location.search).get('room') === 'worldgen';
+  const showroomVariant = new URLSearchParams(location.search).get('room');
+  const originalWorldGen = brandId === 'hoe' && showroomVariant === 'worldgen-original';
+  let worldGen = brandId === 'hoe' && (showroomVariant === 'worldgen' || originalWorldGen);
   const modelPath = {
     'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
     wanderlust: 'assets/showrooms/wanderlust-approved-interior.glb?v=supported-arches',
@@ -1302,7 +1304,7 @@
         const bounds = new THREE.Box3().setFromObject(part);
         if (!bounds.isEmpty()) hits.push({ product, bounds });
       });
-      if (!hits.length) { fallback(); return; }
+      if (!hits.length && !originalWorldGen) { fallback(); return; }
       for (const { product, bounds } of hits) {
         const center = bounds.getCenter(new THREE.Vector3());
         const size = bounds.getSize(new THREE.Vector3());
@@ -1324,10 +1326,13 @@
       lights.add(key);
       scene.object3D.add(lights);
       modeled = true;
-      document.body.dataset.showroomModel = 'worldgen';
+      document.body.dataset.showroomModel = originalWorldGen ? 'worldgen-original' : 'worldgen';
       finish();
+      if (originalWorldGen) status.textContent = 'Walk through the showroom or use Browse products to shop the collection.';
     }, { once: true });
-    model.setAttribute('gltf-model', 'assets/showrooms/hoe-worldgen-preview.glb');
+    model.setAttribute('gltf-model', originalWorldGen
+      ? 'assets/showrooms/hoe-worldgen-original.glb'
+      : 'assets/showrooms/hoe-worldgen-preview.glb');
   }
 
   function build() {
