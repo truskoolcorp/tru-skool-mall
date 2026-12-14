@@ -1388,7 +1388,13 @@
     wallFilm.type = 'button';
     wallFilm.textContent = 'Tenerife wall monitor';
     wallFilm.addEventListener('click', () => openMedia('video', trigger));
-    actions.append(playlistLabel, episodeLabel, wallButton, separateButton, switchMedia, wallFilm, status);
+    const destinationVideo = 'mOa6NxC1N1M';
+    const destinationTitle = 'What’s your dream destination?';
+    const destinationButton = document.createElement('button');
+    destinationButton.type = 'button';
+    destinationButton.textContent = destinationTitle;
+    destinationButton.addEventListener('click', () => openMedia('destination', trigger));
+    actions.append(playlistLabel, episodeLabel, wallButton, separateButton, switchMedia, wallFilm, destinationButton, status);
     host.after(actions);
     function stopWall() {
       if (!playingOnWall) return;
@@ -1456,7 +1462,9 @@
       const isPodcast = kind === 'podcast';
       const isPlaylist = kind === 'playlist';
       const isWallFilm = kind === 'video';
-      title.textContent = isPodcast ? 'Off the Map · Audio' : isPlaylist ? 'Dallasite on Tour · Video episodes' : selectedEpisode.title;
+      const isDestination = kind === 'destination';
+      destinationButton.hidden = !isWallFilm;
+      title.textContent = isPodcast ? 'Off the Map · Audio' : isPlaylist ? 'Dallasite on Tour · Video episodes' : isDestination ? destinationTitle : selectedEpisode.title;
       playlistLabel.hidden = !isPlaylist;
       episodeLabel.hidden = !isWallFilm;
       const playlistVideo = playlistSelect.value;
@@ -1475,13 +1483,14 @@
         wallPlayer.append(video);
         const player = document.createElement('iframe');
         player.style.cssText = video.style.cssText;
-        player.title = isPodcast ? 'Off the Map podcast player' : 'Dallasite on Tour video playlist';
-        if (isPlaylist) {
+        player.title = isPodcast ? 'Off the Map podcast player' : isDestination ? destinationTitle : 'Dallasite on Tour video playlist';
+        if (!isPodcast) {
           player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
           player.allowFullscreen = true;
           player.referrerPolicy = 'strict-origin-when-cross-origin';
         }
         player.src = isPodcast ? podcast + 'embed?theme=slate'
+          : isDestination ? `https://www.youtube.com/embed/${destinationVideo}?autoplay=1&playsinline=1`
           : `https://www.youtube.com/embed/${playlistVideo}?list=${playlistId}&autoplay=1&playsinline=1`;
         host.replaceChildren(player);
       } else {
@@ -1495,8 +1504,8 @@
           host.replaceChildren(video);
         }
       }
-      link.href = isPodcast ? podcast : isPlaylist ? playlistLink : selectedEpisode.link;
-      link.textContent = isPodcast ? 'Open the podcast website' : isPlaylist ? 'Open playlist on YouTube' : 'Open the video directly';
+      link.href = isPodcast ? podcast : isPlaylist ? playlistLink : isDestination ? `https://www.youtube.com/watch?v=${destinationVideo}` : selectedEpisode.link;
+      link.textContent = isPodcast ? 'Open the podcast website' : isPlaylist ? 'Open playlist on YouTube' : isDestination ? 'Open video on YouTube' : 'Open the video directly';
       if (!dialog.open) dialog.showModal();
     }
     const nav = document.getElementById('wanderlust-travel-room-link');
