@@ -1336,16 +1336,16 @@
         lights.add(new THREE.HemisphereLight('#faf1e8', '#77716b', .36));
         const wallSign = new THREE.Group();
         wallSign.name = 'H.O.E. right-wall plaque';
-        wallSign.position.set(2.105, 1.69, 1.70);
+        wallSign.position.set(2.105, 1.84, 2.45);
         wallSign.rotation.y = -Math.PI / 2;
 
         const backing = new THREE.Mesh(
-          new THREE.BoxGeometry(1.62, 1.02, .036),
+          new THREE.BoxGeometry(1.62, .83, .036),
           new THREE.MeshStandardMaterial({ color: '#22201e', roughness: .86 })
         );
         wallSign.add(backing);
         const trim = new THREE.Mesh(
-          new THREE.BoxGeometry(1.648, 1.048, .014),
+          new THREE.BoxGeometry(1.648, .858, .014),
           new THREE.MeshStandardMaterial({ color: '#76634d', roughness: .58, metalness: .27 })
         );
         trim.position.z = -.014;
@@ -1357,7 +1357,7 @@
         logoMap.repeat.set(.90, .78);
         logoMap.offset.set(.05, .11);
         const logo = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.07, .81),
+          new THREE.PlaneGeometry(1.01, .73),
           new THREE.MeshBasicMaterial({ map: logoMap, color: '#f3e8d8', transparent: true, alphaTest: .10, toneMapped: false })
         );
         logo.name = 'Official H.O.E. centered logo';
