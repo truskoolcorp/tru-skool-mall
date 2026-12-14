@@ -1387,8 +1387,10 @@
         x: viewport.left + (point.x + 1) * viewport.width / 2,
         y: viewport.top + (1 - point.y) * viewport.height / 2,
       }));
+      const cameraPosition = camera.getWorldPosition(new THREE.Vector3());
+      const insideLounge = cameraPosition.z < -16 && cameraPosition.z > -29 && cameraPosition.x > -2.9 && cameraPosition.x < 8.3;
       const facing = (b.x-a.x)*(d.y-a.y) - (b.y-a.y)*(d.x-a.x);
-      const visible = facing > 1 && corners.every(point => point.z > -1 && point.z < 1)
+      const visible = insideLounge && facing > 1 && corners.every(point => point.z > -1 && point.z < 1)
         && Math.max(a.x,b.x,c.x,d.x) > viewport.left && Math.min(a.x,b.x,c.x,d.x) < viewport.right
         && Math.max(a.y,b.y,c.y,d.y) > viewport.top && Math.min(a.y,b.y,c.y,d.y) < viewport.bottom
         && !scene.is('vr-mode');
@@ -1443,7 +1445,7 @@
     status.setAttribute('role', 'status');
     const wallFilm = document.createElement('button');
     wallFilm.type = 'button';
-    wallFilm.textContent = 'Tenerife wall monitor';
+    wallFilm.textContent = 'Back to Tenerife monitor';
     wallFilm.addEventListener('click', () => openMedia('video', trigger));
     const travelVideos = {
       destination: ['mOa6NxC1N1M', 'What’s your dream destination?'],
@@ -1569,9 +1571,10 @@
       wallButton.hidden = !isWallFilm || !filmPanel;
       playlistWall.hidden = !isPlaylist || !playlistPanel || scene.is('vr-mode');
       wallButton.textContent = playingOnWall ? 'Stop wall monitor' : 'Play on wall monitor';
+      switchMedia.hidden = isWallFilm || Boolean(travelVideo);
       switchMedia.textContent = isPodcast ? 'Watch video episodes' : isPlaylist ? 'Listen to the audio podcast' : 'Watch video episodes';
       switchMedia.onclick = () => openMedia(isPlaylist ? 'podcast' : 'playlist', opener);
-      wallFilm.hidden = isWallFilm;
+      wallFilm.hidden = !travelVideo;
       if (!isWallFilm) {
         host.querySelector('iframe')?.remove();
         stopWall();
