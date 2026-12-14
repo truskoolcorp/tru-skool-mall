@@ -1299,6 +1299,83 @@
     });
   }
 
+  function furnishWanderlustTravel(interior, backdrop) {
+    const group = new THREE.Group();
+    group.name = 'Wanderlust travel gallery';
+    scene.object3D.add(group);
+    const atlas = new THREE.TextureLoader().load('/assets/showrooms/wanderlust-travel-gallery.webp');
+    atlas.colorSpace = THREE.SRGBColorSpace;
+    const art = new THREE.MeshBasicMaterial({ map: atlas, toneMapped: false });
+    const finish = (color, roughness, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const oak = finish('#624c35', .62);
+    const brass = finish('#9c7d52', .39, .58);
+    const leather = finish('#50392c', .76);
+    const rubber = finish('#25221f', .95);
+    function piece(parent,name,geometry,material,x,y,z) {
+      const result = new THREE.Mesh(geometry,material);
+      result.name = name;
+      result.position.set(x,y,z);
+      parent.add(result);
+      return result;
+    }
+    function box(parent,name,w,h,d,x,y,z,material) {
+      return piece(parent,name,new THREE.BoxGeometry(w,h,d),material,x,y,z);
+    }
+    const ray = new THREE.Raycaster();
+    for (const [index,z] of [-.9,-12.1,-23.6].entries()) {
+      ray.set(new THREE.Vector3(.1,1.76,z),new THREE.Vector3(-1,0,0));
+      const hit = ray.intersectObject(interior,true).find(result =>
+        /limewash|limestone plaster/i.test(result.object.material?.name || ''));
+      if (!hit || hit.distance > 6) continue;
+      const frame = new THREE.Group();
+      frame.name = 'Framed Wanderlust travel print ' + (index + 1);
+      const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      normal.y = 0;
+      normal.normalize();
+      if (normal.dot(ray.ray.direction) > 0) normal.negate();
+      frame.position.copy(hit.point).addScaledVector(normal,.025);
+      frame.rotation.y = Math.atan2(normal.x,normal.z);
+      group.add(frame);
+      box(frame,'Oiled oak frame',.66,1.34,.044,0,0,0,oak);
+      const print = new THREE.PlaneGeometry(.61,1.29);
+      const uv = print.getAttribute('uv');
+      for (let i=0;i<uv.count;i++) uv.setX(i,(index+.008+.984*uv.getX(i))/3);
+      piece(frame,'Full-bleed travel print',print,art,0,0,.024);
+    }
+    const luggage = entity('a-entity',{class:'travel-fixture',position:'-4.11 -1.12 -18.7'},backdrop);
+    function caseShell(parent,w,h,d,material) {
+      const profile = new THREE.Shape();
+      profile.moveTo(-w/2,-h/2);profile.lineTo(w/2,-h/2);
+      profile.lineTo(w/2,h/2);profile.lineTo(-w/2,h/2);profile.closePath();
+      const mesh = piece(parent,'Rounded luggage shell',new THREE.ExtrudeGeometry(profile,{
+        depth:d,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:4,steps:1,
+      }),material,0,h/2+.065,-d/2);
+      return mesh;
+    }
+    const champagne=finish('#b29a77',.44,.2);
+    for(const [x,w,h,d,yaw,material] of [[-.35,.42,.67,.24,.17,champagne],[.24,.32,.49,.20,-.26,leather]]) {
+      const stand = new THREE.Group();
+      stand.name='Travel carry-on case';
+      stand.position.x=x;
+      stand.rotation.y=yaw;
+      luggage.object3D.add(stand);
+      caseShell(stand,w,h,d,material);
+      for(const side of [-1,1]) {
+        for(const z of [-.074,.074]) {
+          const wheel=piece(stand,'Spinner wheel',new THREE.CylinderGeometry(.036,.036,.023,16),rubber,side*w*.36,.039,z);
+          wheel.rotation.z=Math.PI/2;
+        }
+        box(stand,'Leather luggage handle mount',.025,.052,.026,side*.075,h+.094,0,leather);
+        box(stand,'Brass corner fastener',.032,.04,.018,side*w*.41,h+.037,d/2+.026,brass);
+      }
+      box(stand,'Luggage handle grip',.17,.022,.03,0,h+.121,0,leather);
+      if(material===champagne) for(let n=-3;n<=3;n++) {
+        const rib=piece(stand,'Pressed shell rib',new THREE.CylinderGeometry(.006,.006,h-.105,8),champagne,n*.045,h/2+.064,d/2+.028);
+        rib.rotation.y=0;
+      }
+    }
+  }
+
   function build() {
     if (brandId !== 'wanderlust') return buildApproved();
     const room = entity('a-entity', { position: worldGenOffset });
@@ -1435,7 +1512,8 @@
         }, tag);
       }
       // Include only solid entrance and platform meshes in the room collision checks.
-      worldGenFixtures = [...backdrop.querySelectorAll('.entry-collider, .display-riser')];
+      furnishWanderlustTravel(interior, backdrop);
+      worldGenFixtures = [...backdrop.querySelectorAll('.entry-collider, .display-riser, .travel-fixture')];
       document.body.dataset.showroomModel = 'true';
       finish();
       status.classList.add('wanderlust-entry-status');
