@@ -1329,10 +1329,7 @@
     let selectedEpisode = defaultEpisode;
     let activeEpisode = defaultEpisode;
     let interacted = false;
-    const episodeLabel = document.createElement('label');
-    episodeLabel.textContent = 'Episode ';
     const episodeSelect = document.createElement('select');
-    episodeLabel.append(episodeSelect);
     function showEpisodes() {
       episodeSelect.replaceChildren(...episodes.map((episode, index) =>
         new Option(episode.title + (index === 0 && episodes.length > 1 ? ' (Latest)' : ''), index)));
@@ -1422,6 +1419,7 @@
       player.style.cssText = 'position:absolute;top:0;left:0;width:640px;height:360px;transform-origin:0 0;border:0;pointer-events:none;visibility:hidden';
       player.src = `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1${list ? '&list='+list : ''}`;
       wallEmbed = player;
+      wallEmbedPanel = panel;
       wallOverlay.append(player);
       projectWallPlayer(player, panel);
       if (dialog.open) dialog.close();
@@ -1437,7 +1435,7 @@
     separateButton.textContent = 'Watch separately';
     separateButton.addEventListener('click', () => {
       stopWall();
-      openMedia('video', trigger);
+      openMedia(selectedTravelKind || 'video', trigger);
     });
     const switchMedia = document.createElement('button');
     switchMedia.type = 'button';
@@ -1451,32 +1449,53 @@
       destination: ['mOa6NxC1N1M', 'What’s your dream destination?'],
       turkey: ['hMbjo6y93cg', 'November 30, 2023'],
     };
-    const travelButtons = Object.entries(travelVideos).map(([kind, [, label]]) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.addEventListener('click', () => {
-        if (filmPanel && !scene.is('vr-mode')) playYouTubeOnWall(...travelVideos[kind], filmPanel);
-        else openMedia(kind, trigger);
-      });
-      const separate = document.createElement('button');
-      separate.type = 'button';
-      separate.textContent = 'Open separately: ' + label;
-      separate.addEventListener('click', () => openMedia(kind, trigger));
-      return [button, separate];
-    }).flat();
+    let selectedTravelKind;
+    let wallEmbedPanel;
+    const nativeChoices = episodeSelect;
+    const travelChoiceLabel = document.createElement('label');
+    travelChoiceLabel.textContent = 'Video ';
+    const travelChoice = document.createElement('select');
+    travelChoiceLabel.append(travelChoice);
+    function showTravelChoices() {
+      travelChoice.replaceChildren(
+        ...[...nativeChoices.options].map(option => new Option(option.textContent, option.value)),
+        ...Object.entries(travelVideos).map(([kind, [, label]]) => new Option(label, kind)),
+      );
+      travelChoice.value = selectedTravelKind || nativeChoices.value;
+    }
+    const playTravelChoice = () => {
+      if (!selectedTravelKind) {
+        playOnWall();
+      } else if (filmPanel && !scene.is('vr-mode')) {
+        playYouTubeOnWall(...travelVideos[selectedTravelKind], filmPanel);
+      } else {
+        openMedia(selectedTravelKind, trigger);
+      }
+    };
+    travelChoice.addEventListener('change', () => {
+      const wasPlaying = playingOnWall || wallEmbedPanel === filmPanel;
+      stopWall();
+      selectedTravelKind = travelVideos[travelChoice.value] ? travelChoice.value : undefined;
+      if (!selectedTravelKind) {
+        nativeChoices.value = travelChoice.value;
+        selectedEpisode = episodes[Number(travelChoice.value)];
+      }
+      openMedia('video', trigger);
+      if (wasPlaying) playTravelChoice();
+    });
     const playlistWall = document.createElement('button');
     playlistWall.type = 'button';
     playlistWall.textContent = 'Play selected episode on wall';
     playlistWall.addEventListener('click', () => {
       playYouTubeOnWall(playlistSelect.value, playlistSelect.selectedOptions[0].textContent, playlistPanel, playlistId);
     });
-    actions.append(playlistLabel, playlistWall, episodeLabel, wallButton, separateButton, switchMedia, wallFilm, ...travelButtons, status);
+    actions.append(playlistLabel, playlistWall, travelChoiceLabel, wallButton, separateButton, switchMedia, wallFilm, status);
     function stopWall() {
       wallPlaybackRequest++;
       cancelAnimationFrame(wallEmbedFrame);
       wallEmbed?.remove();
       wallEmbed = null;
+      wallEmbedPanel = null;
       if (!playingOnWall) return;
       playingOnWall = false;
       video.pause();
@@ -1511,22 +1530,15 @@
       }
     }
     wallButton.addEventListener('click', () => {
-      if (playingOnWall) {
+      if (playingOnWall || wallEmbedPanel === filmPanel) {
         stopWall();
         openMedia('video', trigger);
       } else {
-        playOnWall();
+        playTravelChoice();
       }
     });
-    episodeSelect.addEventListener('change', () => {
-      const wasPlayingOnWall = playingOnWall;
-      stopWall();
-      selectedEpisode = episodes[Number(episodeSelect.value)];
-      loadSelectedEpisode();
-      openMedia('video', trigger);
-      if (wasPlayingOnWall) playOnWall();
-    });
     video.addEventListener('play', () => {
+      if (wallEmbed) stopWall();
       host.querySelector('iframe')?.remove();
       window.VoiceNarration?.stop();
     });
@@ -1559,18 +1571,20 @@
       const isPlaylist = kind === 'playlist';
       const isWallFilm = kind === 'video';
       const travelVideo = travelVideos[kind];
-      travelButtons.forEach(button => { button.hidden = !isWallFilm; });
+      travelChoiceLabel.hidden = !isWallFilm;
+      if (isWallFilm) showTravelChoices();
       title.textContent = isPodcast ? 'Off the Map · Audio' : isPlaylist ? 'Dallasite on Tour · Video episodes' : travelVideo ? travelVideo[1] : selectedEpisode.title;
       playlistLabel.hidden = !isPlaylist;
-      episodeLabel.hidden = !isWallFilm;
+
       const playlistVideo = playlistSelect.value;
       const playlistLink = `https://www.youtube.com/watch?v=${playlistVideo}&list=${playlistId}`;
-      separateButton.hidden = !isWallFilm || !playingOnWall;
-      if (isWallFilm) loadSelectedEpisode();
+      const rightWallPlaying = playingOnWall || Boolean(wallEmbedPanel && wallEmbedPanel === filmPanel);
+      separateButton.hidden = !isWallFilm || (!rightWallPlaying && !selectedTravelKind);
+      if (isWallFilm && !selectedTravelKind) loadSelectedEpisode();
       status.textContent = '';
       wallButton.hidden = !isWallFilm || !filmPanel;
       playlistWall.hidden = !isPlaylist || !playlistPanel || scene.is('vr-mode');
-      wallButton.textContent = playingOnWall ? 'Stop wall monitor' : 'Play on wall monitor';
+      wallButton.textContent = rightWallPlaying ? 'Stop wall monitor' : 'Play on wall monitor';
       switchMedia.hidden = isWallFilm || Boolean(travelVideo);
       switchMedia.textContent = isPodcast ? 'Watch video episodes' : isPlaylist ? 'Listen to the audio podcast' : 'Watch video episodes';
       switchMedia.onclick = () => openMedia(isPlaylist ? 'podcast' : 'playlist', opener);
@@ -1594,17 +1608,21 @@
         host.replaceChildren(player);
       } else {
         if (video.error) status.textContent = 'The showroom video is unavailable. Open the video directly to watch.';
-        if (playingOnWall) {
+        if (rightWallPlaying) {
           const note = document.createElement('p');
           note.textContent = 'Playing on the wall monitor.';
           host.replaceChildren(note);
           wallButton.textContent = 'Stop wall monitor';
+        } else if (selectedTravelKind) {
+          host.replaceChildren();
         } else {
           host.replaceChildren(video);
         }
       }
-      link.href = isPodcast ? podcast : isPlaylist ? playlistLink : travelVideo ? `https://www.youtube.com/watch?v=${travelVideo[0]}` : selectedEpisode.link;
-      link.textContent = isPodcast ? 'Open the podcast website' : isPlaylist ? 'Open playlist on YouTube' : travelVideo ? 'Open video on YouTube' : 'Open the video directly';
+      const selectedTravel = travelVideos[selectedTravelKind];
+      const linkVideo = travelVideo || (isWallFilm && selectedTravel);
+      link.href = isPodcast ? podcast : isPlaylist ? playlistLink : linkVideo ? `https://www.youtube.com/watch?v=${linkVideo[0]}` : selectedEpisode.link;
+      link.textContent = isPodcast ? 'Open the podcast website' : isPlaylist ? 'Open playlist on YouTube' : linkVideo ? 'Open video on YouTube' : 'Open the video directly';
       if (!dialog.open) dialog.showModal();
     }
     const nav = document.getElementById('wanderlust-travel-room-link');
@@ -1677,14 +1695,8 @@
       monitor.add(panel);
       screen.setObject3D('mesh',monitor);
       screen.addEventListener('click', () => {
-        if (kind === 'playlist' || playingOnWall || wallEmbed) {
-          if (wallEmbed) stopWall();
-          openMedia(kind, nav);
-        } else {
-          interacted = true;
-          trigger = nav;
-          playOnWall();
-        }
+        if (kind === 'playlist' && wallEmbed) stopWall();
+        openMedia(kind, nav);
       });
 
       const fixtures=new THREE.Group();
