@@ -1434,15 +1434,21 @@
       const z = -23.55;
       const direction = new THREE.Vector3(side,0,0);
       ray.set(new THREE.Vector3(.2,1.75,z),direction);
-      const hit = ray.intersectObject(interior,true).find(result => {
-        if (!result.face || result.distance > 7 || result.distance < 2) return false;
+      const hit = ray.intersectObject(interior, true).find(result => {
+        if (!result.face || !/limewash|limestone plaster/i.test(result.object.material?.name || '')) return false;
         const normal = result.face.normal.clone().transformDirection(result.object.matrixWorld);
-        return Math.abs(normal.dot(direction)) > .88;
+        return normal.dot(direction) < -.88;
       });
-      const wallMounted = Boolean(hit);
-      const x = hit ? hit.point.x - side*.13 : side*3.35;
-      const local = new THREE.Vector3(x,0,z).sub(new THREE.Vector3(...worldGenOffset.split(' ').map(Number)));
-      const bay = entity('a-entity',{class:'travel-fixture',position:local.toArray().join(' '),rotation: `0 ${-side*90} 0`},backdrop);
+      if (!hit) continue;
+      const inward = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      inward.y = 0;
+      inward.normalize();
+      const mount = hit.point.clone().setY(0);
+      const local = mount.sub(new THREE.Vector3(...worldGenOffset.split(' ').map(Number)));
+      const yaw = THREE.MathUtils.radToDeg(Math.atan2(inward.x, inward.z));
+      const bay = entity('a-entity', {
+        class: 'travel-fixture', position: local.toArray().join(' '), rotation: `0 ${yaw} 0`,
+      }, backdrop);
       const canvas=document.createElement('canvas');
       canvas.width=1024;canvas.height=576;
       const ctx=canvas.getContext('2d');
@@ -1457,7 +1463,7 @@
       ctx.font='26px sans-serif';ctx.fillText(subtitle,512,396);
       const texture=new THREE.CanvasTexture(canvas);
       texture.colorSpace=THREE.SRGBColorSpace;
-      const screen=entity('a-entity',{class:'product-display',position:'0 1.77 .10'},bay);
+      const screen=entity('a-entity',{class:'product-display',position:'0 1.75 .055'},bay);
       const monitor=new THREE.Group();
       monitor.name='Wanderlust '+kind+' monitor';
       box(monitor,'Powder-coated monitor chassis',[2.33,1.34,.080],[0,0,0],slate);
@@ -1479,14 +1485,11 @@
 
       const fixtures=new THREE.Group();
       fixtures.name='Wanderlust '+kind+' lounge furniture';
-      if (!wallMounted) for (const support of [-.67,.67]) {
-        box(fixtures,'Steel monitor upright',[.061,.61,.09],[support,.90,.09],slate);
-      }
-      box(fixtures,'Walnut media cabinet',[2.55,.51,.49],[0,.35,.22],consoleFace);
-      box(fixtures,'Walnut cabinet top',[2.64,.045,.53],[0,.625,.22],walnut);
-      for(const x of [-.97,.97]) box(fixtures,'Recessed base leg',[.12,.15,.28],[x,.086,.22],slate);
+      box(fixtures,'Walnut media cabinet',[2.55,.51,.49],[0,.35,.27],consoleFace);
+      box(fixtures,'Walnut cabinet top',[2.64,.045,.53],[0,.625,.28],walnut);
+      for(const x of [-.97,.97]) box(fixtures,'Recessed base leg',[.12,.15,.28],[x,.086,.27],slate);
       for(const x of [-.82,0,.82]) {
-        box(fixtures,'Cabinet door seam',[.009,.42,.015],[x,.35,.473],slate);
+        box(fixtures,'Cabinet door seam',[.009,.42,.015],[x,.35,.522],slate);
       }
       if(kind==='podcast') {
         box(fixtures,'Upholstered travel bench cushion',[1.49,.14,.52],[0,.44,1.35],linen);
