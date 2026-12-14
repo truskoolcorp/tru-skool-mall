@@ -1351,8 +1351,49 @@
       }
     });
 
+    function mannequinTargets(figure, garmentId) {
+      const geometry = figure.geometry;
+      geometry.computeBoundingBox();
+      const position = geometry.getAttribute('position');
+      const sourceIndex = geometry.getIndex();
+      const minY = geometry.boundingBox.min.y;
+      const height = geometry.boundingBox.max.y - minY;
+      if (!(height > 0)) return;
+
+      for (const [id, min, max] of [
+        ['hoe-printful-462098587', .91, 1.01],
+        [garmentId, .22, .83],
+      ]) {
+        const triangles = [];
+        const count = sourceIndex ? sourceIndex.count : position.count;
+        for (let i = 0; i + 2 < count; i += 3) {
+          const a = sourceIndex ? sourceIndex.getX(i) : i;
+          const b = sourceIndex ? sourceIndex.getX(i + 1) : i + 1;
+          const c = sourceIndex ? sourceIndex.getX(i + 2) : i + 2;
+          const y = ((position.getY(a) + position.getY(b) + position.getY(c)) / 3 - minY) / height;
+          if (y >= min && y < max) triangles.push(a, b, c);
+        }
+        if (!triangles.length) continue;
+        const surface = new THREE.BufferGeometry();
+        surface.setAttribute('position', position);
+        surface.setIndex(triangles);
+        const mesh = new THREE.Mesh(surface, new THREE.MeshBasicMaterial({
+          side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false, colorWrite: false,
+        }));
+        const target = entity('a-entity', { class: 'product-display', 'data-product': id,
+          'data-mannequin-part': id === garmentId ? 'garment' : 'hat',
+        }, scene);
+        figure.updateWorldMatrix(true, false);
+        target.object3D.updateWorldMatrix(true, false);
+        mesh.matrix.copy(target.object3D.matrixWorld).invert().multiply(figure.matrixWorld);
+        mesh.matrixAutoUpdate = false;
+        target.setObject3D('mesh', mesh);
+        target.addEventListener('click', () => openCollection(id));
+      }
+    }
+
     if (source) {
-      hotspot('hoe-0', new THREE.Box3().setFromObject(source));
+      mannequinTargets(source, 'hoe-0');
       const image = source.material.map?.image;
       if (image?.width && image?.height) {
         for (const { id, x, z, yaw, color } of worldGenMannequins) {
@@ -1385,7 +1426,7 @@
           const bounds = new THREE.Box3().setFromObject(figure);
           figure.position.y -= bounds.min.y;
           figure.updateMatrixWorld(true);
-          hotspot(id, new THREE.Box3().setFromObject(figure));
+          mannequinTargets(figure, id);
         }
       }
     }
