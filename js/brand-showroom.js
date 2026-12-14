@@ -1299,6 +1299,118 @@
     });
   }
 
+  function furnishWanderlustMediaLounge(interior, backdrop) {
+    const podcast = 'https://off-the-map-6z5z0w.jellypod.com/';
+    const destination = 'https://dallasiteontour.org/';
+    const film = 'https://ugdaqdhthleyhvsubxis.supabase.co/storage/v1/object/public/ginger-clips/ginger/widget/tenerife.mp4';
+    const dialog = document.createElement('dialog');
+    dialog.id = 'wanderlust-travel-lounge';
+    dialog.setAttribute('aria-labelledby', 'travel-lounge-title');
+    dialog.innerHTML = '<div class="dialog-heading"><h2 id="travel-lounge-title"></h2><button type="button">Close</button></div><div class="travel-player"></div><p><a target="_blank" rel="noopener noreferrer"></a></p>';
+    document.body.append(dialog);
+    const title = dialog.querySelector('h2');
+    const host = dialog.querySelector('.travel-player');
+    const link = dialog.querySelector('a');
+    let trigger;
+    dialog.querySelector('button').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      host.replaceChildren();
+      trigger?.focus();
+    });
+    function openMedia(kind, opener) {
+      trigger = opener;
+      const isPodcast = kind === 'podcast';
+      title.textContent = isPodcast ? 'Off the Map' : 'Tenerife with Ginger';
+      const player = document.createElement(isPodcast ? 'iframe' : 'video');
+      player.style.cssText = 'display:block;width:100%;border:0;background:#171311;aspect-ratio:16/9';
+      if (isPodcast) {
+        player.title = 'Off the Map podcast player';
+        player.src = podcast + 'embed?theme=slate';
+      } else {
+        player.src = film;
+        player.controls = true;
+        player.playsInline = true;
+        player.preload = 'metadata';
+      }
+      host.replaceChildren(player);
+      link.href = isPodcast ? podcast : destination;
+      link.textContent = isPodcast ? 'Open the podcast website' : 'Visit Dallasite on Tour';
+      if (!dialog.open) dialog.showModal();
+    }
+    const nav = document.getElementById('wanderlust-travel-room-link');
+    nav?.addEventListener('click', () => openMedia('podcast', nav));
+
+    const walnut = new THREE.MeshStandardMaterial({color:'#66482e',roughness:.71});
+    const slate = new THREE.MeshStandardMaterial({color:'#252321',roughness:.47,metalness:.36});
+    const linen = new THREE.MeshStandardMaterial({color:'#9b856c',roughness:.94});
+    const consoleFace = new THREE.MeshStandardMaterial({
+      map: new THREE.TextureLoader().load('/assets/showrooms/materials/wood-diff.jpg'),
+      color:'#9e7653',roughness:.66,
+    });
+    consoleFace.map.colorSpace = THREE.SRGBColorSpace;
+    const ray = new THREE.Raycaster();
+    function box(root, name, size, position, material) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+      mesh.name = name;
+      mesh.position.set(...position);
+      root.add(mesh);
+      return mesh;
+    }
+    for (const [kind, z, heading, subtitle] of [
+      ['podcast',-19.85,'OFF THE MAP','LISTEN TO THE PODCAST'],
+      ['video',-25.10,'TENERIFE WITH GINGER','WATCH THE TRAVEL FILM'],
+    ]) {
+      ray.set(new THREE.Vector3(.2,1.75,z),new THREE.Vector3(1,0,0));
+      const hit = ray.intersectObject(interior,true).find(result =>
+        /limewash|limestone plaster/i.test(result.object.material?.name || ''));
+      if (!hit || hit.distance > 7) continue;
+      const x = hit.point.x - .10;
+      const local = new THREE.Vector3(x,0,z).sub(new THREE.Vector3(...worldGenOffset.split(' ').map(Number)));
+      const bay = entity('a-entity',{class:'travel-fixture',position:local.toArray().join(' '),rotation:'0 -90 0'},backdrop);
+      const canvas=document.createElement('canvas');
+      canvas.width=1024;canvas.height=576;
+      const ctx=canvas.getContext('2d');
+      const fade=ctx.createLinearGradient(0,0,1024,576);
+      fade.addColorStop(0,kind==='podcast'?'#282d23':'#674938');
+      fade.addColorStop(1,'#141a18');
+      ctx.fillStyle=fade;ctx.fillRect(0,0,1024,576);
+      ctx.strokeStyle='#c1a577';ctx.lineWidth=2;ctx.strokeRect(26,26,972,524);
+      ctx.fillStyle='#efe6d5'; ctx.textAlign='center';
+      ctx.font='25px sans-serif';ctx.fillText('DALLASITE ON TOUR',512,151);
+      ctx.font='bold 64px Georgia';ctx.fillText(heading,512,292,880);
+      ctx.font='26px sans-serif';ctx.fillText(subtitle,512,396);
+      const texture=new THREE.CanvasTexture(canvas);
+      texture.colorSpace=THREE.SRGBColorSpace;
+      const screen=entity('a-entity',{class:'product-display',position:'0 1.77 .10'},bay);
+      const monitor=new THREE.Group();
+      monitor.name='Wanderlust '+kind+' monitor';
+      box(monitor,'Powder-coated monitor chassis',[2.33,1.34,.080],[0,0,0],slate);
+      const panel=new THREE.Mesh(new THREE.PlaneGeometry(2.23,1.255),
+        new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
+      panel.position.z=.044;
+      monitor.add(panel);
+      screen.setObject3D('mesh',monitor);
+      screen.addEventListener('click',()=>openMedia(kind,nav));
+
+      const fixtures=new THREE.Group();
+      fixtures.name='Wanderlust '+kind+' lounge furniture';
+      box(fixtures,'Walnut media cabinet',[2.55,.51,.49],[0,.35,.22],consoleFace);
+      box(fixtures,'Walnut cabinet top',[2.64,.045,.53],[0,.625,.22],walnut);
+      for(const x of [-.97,.97]) box(fixtures,'Recessed base leg',[.12,.15,.28],[x,.086,.22],slate);
+      for(const x of [-.82,0,.82]) {
+        box(fixtures,'Cabinet door seam',[.009,.42,.015],[x,.35,.473],slate);
+      }
+      if(kind==='podcast') {
+        box(fixtures,'Upholstered travel bench cushion',[1.49,.14,.52],[0,.44,1.35],linen);
+        box(fixtures,'Upholstered travel bench back',[1.49,.38,.09],[0,.67,1.62],linen);
+        for(const x of [-.57,.57]) {
+          box(fixtures,'Walnut bench base support',[.061,.37,.45],[x,.19,1.35],walnut);
+        }
+      }
+      bay.setObject3D('mesh',fixtures);
+    }
+  }
+
   function furnishWanderlustTravel(interior, backdrop) {
     const group = new THREE.Group();
     group.name = 'Wanderlust travel gallery';
@@ -1520,6 +1632,7 @@
       }
       // Include only solid entrance and platform meshes in the room collision checks.
       furnishWanderlustTravel(interior, backdrop);
+      furnishWanderlustMediaLounge(interior, backdrop);
       worldGenFixtures = [...backdrop.querySelectorAll('.entry-collider, .display-riser, .travel-fixture')];
       document.body.dataset.showroomModel = 'true';
       finish();
