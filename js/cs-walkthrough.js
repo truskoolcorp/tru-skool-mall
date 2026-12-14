@@ -371,6 +371,43 @@
     return;
   }
   forward = new THREE.Vector3();
+  // Adjust only the drawing buffer when interaction frames run consistently slow.
+  // Leave the device's XR framebuffer and all room materials alone.
+  AFRAME.registerComponent('cs-adaptive-resolution', {
+    init() {
+      this.elapsed = 0;
+      this.frames = 0;
+      this.fastWindows = 0;
+    },
+    tick(_time, delta) {
+      const renderer = this.el.renderer;
+      if (!renderer || !ready || document.hidden || renderer.xr?.getSession()) {
+        this.elapsed = this.frames = this.fastWindows = 0;
+        return;
+      }
+      if (!delta || delta > 1000) return;
+      const ratio = renderer.getPixelRatio();
+      this.baseline ??= ratio;
+      this.elapsed += Math.min(delta, 250);
+      this.frames++;
+      if (this.elapsed < 1800) return;
+      const average = this.elapsed / this.frames;
+      this.elapsed = this.frames = 0;
+      const floor = this.baseline * .7;
+      if (average > 28 && ratio > floor + .01) {
+        renderer.setPixelRatio(Math.max(floor, ratio * .86));
+        this.fastWindows = 0;
+      } else if (average < 19 && ratio < this.baseline - .01) {
+        if (++this.fastWindows >= 3) {
+          renderer.setPixelRatio(Math.min(this.baseline, ratio / .86));
+          this.fastWindows = 0;
+        }
+      } else {
+        this.fastWindows = 0;
+      }
+    },
+  });
+  document.getElementById('tour-scene').setAttribute('cs-adaptive-resolution', '');
   AFRAME.registerComponent('cs-room-bounds', {
     tick(_time, delta) {
       if (!ready || leaving) return;
