@@ -1301,7 +1301,6 @@
 
   function furnishWanderlustMediaLounge(interior, backdrop) {
     const podcast = 'https://off-the-map-6z5z0w.jellypod.com/';
-    const destination = 'https://dallasiteontour.org/';
     const film = 'https://ugdaqdhthleyhvsubxis.supabase.co/storage/v1/object/public/ginger-clips/ginger/widget/tenerife.mp4';
     const dialog = document.createElement('dialog');
     dialog.id = 'wanderlust-travel-lounge';
@@ -1327,14 +1326,19 @@
         player.title = 'Off the Map podcast player';
         player.src = podcast + 'embed?theme=slate';
       } else {
-        player.src = film;
+        for (const [url, type] of [['/assets/showrooms/wanderlust-tenerife.webm','video/webm'],[film,'video/mp4']]) {
+          const source = document.createElement('source');
+          source.src = url;
+          source.type = type;
+          player.append(source);
+        }
         player.controls = true;
         player.playsInline = true;
         player.preload = 'metadata';
       }
       host.replaceChildren(player);
-      link.href = isPodcast ? podcast : destination;
-      link.textContent = isPodcast ? 'Open the podcast website' : 'Visit Dallasite on Tour';
+      link.href = isPodcast ? podcast : film;
+      link.textContent = isPodcast ? 'Open the podcast website' : 'Open the video directly';
       if (!dialog.open) dialog.showModal();
     }
     const nav = document.getElementById('wanderlust-travel-room-link');
