@@ -1490,6 +1490,12 @@
       playYouTubeOnWall(playlistSelect.value, playlistSelect.selectedOptions[0].textContent, playlistPanel, playlistId);
     });
     actions.append(playlistLabel, playlistWall, travelChoiceLabel, wallButton, separateButton, switchMedia, wallFilm, status);
+    actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.75rem 0';
+    for (const select of [playlistSelect, travelChoice]) {
+      select.style.cssText = 'max-width:min(100%,36ch);font:inherit;color:inherit;background:#262023;padding:.45rem';
+    }
+    host.before(actions);
+
     function stopWall() {
       wallPlaybackRequest++;
       cancelAnimationFrame(wallEmbedFrame);
