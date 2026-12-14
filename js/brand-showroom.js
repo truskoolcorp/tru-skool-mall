@@ -1301,8 +1301,15 @@
 
   function furnishWanderlustMediaLounge(interior, backdrop) {
     const playlistId = 'PL40t7vW7dTLMqFzUR1Dcp2E5i-bpPXjwm';
-    const playlistVideo = 'zH7RDXTBXgY';
-    const playlistLink = `https://www.youtube.com/watch?v=${playlistVideo}&list=${playlistId}`;
+    const playlistEpisodes = [
+      ['zH7RDXTBXgY', 'Matera Revealed: Italy’s Most Unique Destination'],
+      ['4270-cWd_x4', 'The Islands That Govern Themselves — Nele Iguaibilo on San Blas'],
+    ];
+    const playlistLabel = document.createElement('label');
+    playlistLabel.textContent = 'Video episode ';
+    const playlistSelect = document.createElement('select');
+    playlistSelect.replaceChildren(...playlistEpisodes.map(([id, title]) => new Option(title, id)));
+    playlistLabel.append(playlistSelect);
     const podcast = 'https://off-the-map-6z5z0w.jellypod.com/';
     const film = 'https://ugdaqdhthleyhvsubxis.supabase.co/storage/v1/object/public/ginger-clips/ginger/widget/tenerife.mp4';
     const dialog = document.createElement('dialog');
@@ -1381,7 +1388,7 @@
     wallFilm.type = 'button';
     wallFilm.textContent = 'Tenerife wall monitor';
     wallFilm.addEventListener('click', () => openMedia('video', trigger));
-    actions.append(episodeLabel, wallButton, separateButton, switchMedia, wallFilm, status);
+    actions.append(playlistLabel, episodeLabel, wallButton, separateButton, switchMedia, wallFilm, status);
     host.after(actions);
     function stopWall() {
       if (!playingOnWall) return;
@@ -1442,6 +1449,7 @@
       host.replaceChildren();
       trigger?.focus();
     });
+    playlistSelect.addEventListener('change', () => openMedia('playlist', trigger));
     function openMedia(kind, opener) {
       interacted = true;
       trigger = opener;
@@ -1449,7 +1457,10 @@
       const isPlaylist = kind === 'playlist';
       const isWallFilm = kind === 'video';
       title.textContent = isPodcast ? 'Off the Map · Audio' : isPlaylist ? 'Dallasite on Tour · Video episodes' : selectedEpisode.title;
+      playlistLabel.hidden = !isPlaylist;
       episodeLabel.hidden = !isWallFilm;
+      const playlistVideo = playlistSelect.value;
+      const playlistLink = `https://www.youtube.com/watch?v=${playlistVideo}&list=${playlistId}`;
       separateButton.hidden = !isWallFilm || !playingOnWall;
       if (isWallFilm) loadSelectedEpisode();
       status.textContent = '';
