@@ -1300,6 +1300,9 @@
   }
 
   function furnishWanderlustMediaLounge(interior, backdrop) {
+    const playlistId = 'PL40t7vW7dTLMqFzUR1Dcp2E5i-bpPXjwm';
+    const playlistVideo = 'zH7RDXTBXgY';
+    const playlistLink = `https://www.youtube.com/watch?v=${playlistVideo}&list=${playlistId}`;
     const podcast = 'https://off-the-map-6z5z0w.jellypod.com/';
     const film = 'https://ugdaqdhthleyhvsubxis.supabase.co/storage/v1/object/public/ginger-clips/ginger/widget/tenerife.mp4';
     const dialog = document.createElement('dialog');
@@ -1374,7 +1377,11 @@
     switchMedia.type = 'button';
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
-    actions.append(episodeLabel, wallButton, separateButton, switchMedia, status);
+    const wallFilm = document.createElement('button');
+    wallFilm.type = 'button';
+    wallFilm.textContent = 'Tenerife wall monitor';
+    wallFilm.addEventListener('click', () => openMedia('video', trigger));
+    actions.append(episodeLabel, wallButton, separateButton, switchMedia, wallFilm, status);
     host.after(actions);
     function stopWall() {
       if (!playingOnWall) return;
@@ -1439,22 +1446,32 @@
       interacted = true;
       trigger = opener;
       const isPodcast = kind === 'podcast';
-      title.textContent = isPodcast ? 'Off the Map' : selectedEpisode.title;
-      episodeLabel.hidden = isPodcast;
-      separateButton.hidden = isPodcast || !playingOnWall;
-      if (!isPodcast) loadSelectedEpisode();
+      const isPlaylist = kind === 'playlist';
+      const isWallFilm = kind === 'video';
+      title.textContent = isPodcast ? 'Off the Map · Audio' : isPlaylist ? 'Dallasite on Tour · Video episodes' : selectedEpisode.title;
+      episodeLabel.hidden = !isWallFilm;
+      separateButton.hidden = !isWallFilm || !playingOnWall;
+      if (isWallFilm) loadSelectedEpisode();
       status.textContent = '';
-      wallButton.hidden = isPodcast || !filmPanel;
+      wallButton.hidden = !isWallFilm || !filmPanel;
       wallButton.textContent = playingOnWall ? 'Stop wall monitor' : 'Play on wall monitor';
-      switchMedia.textContent = isPodcast ? 'Watch the travel film' : 'Open the podcast';
-      switchMedia.onclick = () => openMedia(isPodcast ? 'video' : 'podcast', opener);
-      if (isPodcast) {
+      switchMedia.textContent = isPodcast ? 'Watch video episodes' : isPlaylist ? 'Listen to the audio podcast' : 'Watch video episodes';
+      switchMedia.onclick = () => openMedia(isPlaylist ? 'podcast' : 'playlist', opener);
+      wallFilm.hidden = isWallFilm;
+      if (!isWallFilm) {
         stopWall();
         video.pause();
+        wallPlayer.append(video);
         const player = document.createElement('iframe');
         player.style.cssText = video.style.cssText;
-        player.title = 'Off the Map podcast player';
-        player.src = podcast + 'embed?theme=slate';
+        player.title = isPodcast ? 'Off the Map podcast player' : 'Dallasite on Tour video playlist';
+        if (isPlaylist) {
+          player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+          player.allowFullscreen = true;
+          player.referrerPolicy = 'strict-origin-when-cross-origin';
+        }
+        player.src = isPodcast ? podcast + 'embed?theme=slate'
+          : `https://www.youtube.com/embed/${playlistVideo}?list=${playlistId}&autoplay=1&playsinline=1`;
         host.replaceChildren(player);
       } else {
         if (video.error) status.textContent = 'The showroom video is unavailable. Open the video directly to watch.';
@@ -1467,12 +1484,12 @@
           host.replaceChildren(video);
         }
       }
-      link.href = isPodcast ? podcast : selectedEpisode.link;
-      link.textContent = isPodcast ? 'Open the podcast website' : 'Open the video directly';
+      link.href = isPodcast ? podcast : isPlaylist ? playlistLink : selectedEpisode.link;
+      link.textContent = isPodcast ? 'Open the podcast website' : isPlaylist ? 'Open playlist on YouTube' : 'Open the video directly';
       if (!dialog.open) dialog.showModal();
     }
     const nav = document.getElementById('wanderlust-travel-room-link');
-    nav?.addEventListener('click', () => openMedia('podcast', nav));
+    nav?.addEventListener('click', () => openMedia('playlist', nav));
 
     const walnut = new THREE.MeshStandardMaterial({color:'#66482e',roughness:.71});
     const slate = new THREE.MeshStandardMaterial({color:'#252321',roughness:.47,metalness:.36});
@@ -1491,7 +1508,7 @@
       return mesh;
     }
     for (const [kind, side, heading, subtitle] of [
-      ['podcast',-1,'OFF THE MAP','LISTEN TO THE PODCAST'],
+      ['playlist',-1,'DALLASITE ON TOUR','WATCH VIDEO EPISODES'],
       ['video',1,'TENERIFE WITH GINGER','WATCH THE TRAVEL FILM'],
     ]) {
       const z = -23.55;
@@ -1516,7 +1533,7 @@
       canvas.width=1024;canvas.height=576;
       const ctx=canvas.getContext('2d');
       const fade=ctx.createLinearGradient(0,0,1024,576);
-      fade.addColorStop(0,kind==='podcast'?'#282d23':'#674938');
+      fade.addColorStop(0,kind==='playlist'?'#282d23':'#674938');
       fade.addColorStop(1,'#141a18');
       ctx.fillStyle=fade;ctx.fillRect(0,0,1024,576);
       ctx.strokeStyle='#c1a577';ctx.lineWidth=2;ctx.strokeRect(26,26,972,524);
@@ -1540,7 +1557,7 @@
       monitor.add(panel);
       screen.setObject3D('mesh',monitor);
       screen.addEventListener('click', () => {
-        if (kind === 'podcast' || playingOnWall) {
+        if (kind === 'playlist' || playingOnWall) {
           openMedia(kind, nav);
         } else {
           interacted = true;
@@ -1557,7 +1574,7 @@
       for(const x of [-.82,0,.82]) {
         box(fixtures,'Cabinet door seam',[.009,.42,.015],[x,.35,.522],slate);
       }
-      if(kind==='podcast') {
+      if(kind==='playlist') {
         box(fixtures,'Upholstered travel bench cushion',[1.49,.14,.52],[0,.44,1.35],linen);
         box(fixtures,'Upholstered travel bench back',[1.49,.38,.09],[0,.67,1.62],linen);
         for(const x of [-.57,.57]) {
