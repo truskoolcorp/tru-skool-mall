@@ -79,6 +79,40 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
 
   // ─── Methods ───
 
+  _lavicheIntroduced: false,
+
+  hasLavicheIntroduction() {
+    try {
+      return this._lavicheIntroduced || localStorage.getItem('mall:laviche-introduced') === '1';
+    } catch {
+      return this._lavicheIntroduced;
+    }
+  },
+
+  introduceLaviche() {
+    if (this.hasLavicheIntroduction()) return false;
+    this._lavicheIntroduced = true;
+    try {
+      localStorage.setItem('mall:laviche-introduced', '1');
+    } catch {
+      // The in-memory flag still guards repeat contact within this page.
+    }
+
+    const avatar = document.getElementById('glb-laviche');
+    const mesh = avatar?.getObject3D('mesh');
+    if (!mesh?.animations?.some(clip => clip.name === 'Greeting') || window.MallTours?.walking) return true;
+    const finish = event => {
+      if (event.detail?.action?.getClip()?.name !== 'Greeting') return;
+      avatar.removeEventListener('animation-finished', finish);
+      if (avatar.getAttribute('animation-mixer')?.clip === 'Greeting' && !window.MallTours?.walking) {
+        avatar.setAttribute('animation-mixer', {clip: 'Idle_4', loop: 'repeat', crossFadeDuration: 0.2});
+      }
+    };
+    avatar.addEventListener('animation-finished', finish);
+    avatar.setAttribute('animation-mixer', {clip: 'Greeting', loop: 'once', crossFadeDuration: 0.2});
+    return true;
+  },
+
   greet(zoneId) {
     const zoneGreetings = this.greetings[zoneId];
     if (!zoneGreetings || window.MallState?.selectedGuide) return;
@@ -86,6 +120,8 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
     // Find the right guide for this zone
     const guide = Object.keys(zoneGreetings)[0];
     const message = zoneGreetings[guide];
+    const introduction = zoneId === 'entrance' && guide === 'laviche';
+    if (introduction && this.hasLavicheIntroduction()) return;
 
     // Only greet once per zone visit (reset on teleport)
     const key = `${zoneId}-${guide}`;
@@ -101,6 +137,7 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
         this._visitedZones.delete(key);
         return;
       }
+      if (introduction && !this.introduceLaviche()) return;
       addChatMessage(guide, message);
       if (zoneId === 'entrance') this._visitedZones.add('avatar:' + guide);
 
@@ -119,6 +156,7 @@ Keep responses concise (2-3 sentences max for in-mall chat). Guide visitors, rec
     };
     const key = 'avatar:' + guide;
     if (this._visitedZones.has(key)) return;
+    if (guide === 'laviche' && !this.introduceLaviche()) return;
     this._visitedZones.add(key);
     addChatMessage(guide, welcome[guide]);
     if (window.MallState?.voiceEnabled) window.VoiceNarration?.speak(welcome[guide], guide);
