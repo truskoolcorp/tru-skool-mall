@@ -170,6 +170,7 @@
     else document.getElementById('close-collection').focus({ preventScroll: true });
   }
   document.getElementById('browse-collection').addEventListener('click', () => openCollection());
+  document.getElementById('browse-hoe-hats')?.addEventListener('click', () => openCollection('hoe-printful-462098587'));
   document.getElementById('close-collection').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => priorFocus?.focus());
 
@@ -1343,6 +1344,13 @@
       target.addEventListener('click', () => openCollection(productId));
     }
 
+    interior.traverse(part => {
+      if (part.isMesh && /^Canvas cap crown(?:[._]|$)/i.test(part.name)) {
+        const bounds = new THREE.Box3().setFromObject(part);
+        if (!bounds.isEmpty()) hotspot('hoe-printful-462098587', bounds);
+      }
+    });
+
     if (source) {
       hotspot('hoe-0', new THREE.Box3().setFromObject(source));
       const image = source.material.map?.image;
@@ -1484,7 +1492,7 @@
       modeled = true;
       document.body.dataset.showroomModel = originalWorldGen ? 'worldgen-original' : 'worldgen';
       finish();
-      if (originalWorldGen) status.textContent = 'Walk through the showroom or use Browse products to shop the collection.';
+      if (originalWorldGen) status.textContent = 'Tap a cap to see hat colors. Browse products for all styles and variants.';
     }, { once: true });
     model.setAttribute('gltf-model', originalWorldGen
       ? 'assets/showrooms/hoe-worldgen-logos.glb'
