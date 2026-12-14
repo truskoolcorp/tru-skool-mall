@@ -1568,6 +1568,7 @@
       if (brandId === 'wanderlust') {
         image.loading = 'lazy';
         image.decoding = 'async';
+        if (/^wl-capsule-[0-3]$/.test(product.id)) image.src = 'assets/showrooms/' + product.id + '-card.webp';
         image.removeAttribute('height');
       }
       card.append(image, name);
