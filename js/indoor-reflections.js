@@ -142,7 +142,8 @@
             if (!metallic && !polished) continue;
             applied.add(material);
             material.envMap = target.texture;
-            material.envMapIntensity = material.userData.indoorGlass ? .28 : metallic ? .32 : .17;
+            material.envMapIntensity = material.userData.indoorReflectionIntensity ??
+              (material.userData.indoorGlass ? .28 : metallic ? .32 : .17);
             material.needsUpdate = true;
           }
         });

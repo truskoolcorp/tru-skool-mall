@@ -2227,7 +2227,10 @@
         if (/limewash|arch soffits|limestone plaster/i.test(part.material.name)) finishPlaster(part);
         part.castShadow = !/ceiling/i.test(part.material.name);
         part.receiveShadow = true;
-        if (/travertine/i.test(part.material.name)) part.material.roughness = .32;
+        if (/travertine/i.test(part.material.name)) {
+          part.material.roughness = .29;
+          part.material.userData.indoorReflectionIntensity = .31;
+        }
         if (/^object_000[1-4]_Mesh$/.test(part.name)) {
           const cloth = part.material.clone();
           cloth.metalness = 0;
