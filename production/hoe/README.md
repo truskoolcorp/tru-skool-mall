@@ -7,3 +7,9 @@ To reproduce the three physical color references, download the official logo int
 The black dad hat is also included as a draft with a six-panel crown, topstitching, curved bill and the official embroidered mark. After running the color script, reproduce it with `blender -b -P build-cap.py`. The three-quarter view is included for review.
 
 Pending: full-size mannequin and fitting, rack apparel besides the tee, bay close-up and floor reflection validation. Review production camera views with normal controls at mobile and desktop widths before attaching these assets to showroom displays.
+
+## Entrance and tee bay preview
+
+The branch-only showroom includes a 1.80 m graphite mannequin in the burnt-orange tee and embroidered black dad hat, plus a rack with a three-dimensional version of each stocked tee color and wood-and-metal hangers. The mannequin uses neutral display trousers and shoes. It occupies the left of the entrance, outside the central path. The tee and cap retain separate product actions. The remaining garment categories require product-specific 3D meshes and further material and reflection work.
+
+Rebuild the display with `blender -b -P build-mannequin.py` from this folder, keeping the draft cap and tee GLBs next to the script. See `mannequin-preview.jpg` for a standalone three-quarter rendering. The finished showroom milestone is pending and this staging branch is separate from public production.

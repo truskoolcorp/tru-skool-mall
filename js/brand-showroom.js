@@ -925,6 +925,109 @@
     }
   }
 
+  function stageHoeEntranceMannequin() {
+    const x = -2.95, depth = 1.9;
+    const hero = entity('a-entity', {
+      class: 'product-display', 'data-product': 'hoe-0',
+      position: `${x} 0 ${6-depth}`, rotation: '0 19 0',
+    });
+    hero.addEventListener('model-loaded', () => {
+      hero.getObject3D('mesh').name = 'H.O.E. entrance mannequin';
+      approvedFixtures.push([x, depth, .79, .62]);
+      const key = new THREE.SpotLight('#ffe5ca', 6, 5.2, Math.PI/7, .85, 2);
+      key.name = 'Entrance mannequin soft key';
+      key.position.set(-2.25,3.55,5.4);
+      key.target.position.set(x,1.1,6-depth);
+      scene.object3D.add(key,key.target);
+    }, { once: true });
+    hero.addEventListener('model-error', () => hero.remove(), { once: true });
+    hero.addEventListener('click', event => {
+      let object = event.detail?.intersection?.object;
+      while (object && object !== hero.object3D) {
+        if (/^Black[ _]embroidered[ _]H.*dad[ _]hat$/.test(object.name)) {
+          openCollection('hoe-printful-462098587');
+          return;
+        }
+        object = object.parent;
+      }
+      openCollection('hoe-0');
+    });
+    hero.setAttribute('gltf-model', 'url(/production/hoe/draft-hoe-entrance-mannequin.glb)');
+  }
+
+  function stageHoeTeeBay() {
+    const template = entity('a-entity', { visible: false });
+    template.addEventListener('model-error', () => template.remove(), { once: true });
+    template.addEventListener('model-loaded', () => {
+      const mesh = template.getObject3D('mesh');
+      if (!mesh) {
+        template.remove();
+        return;
+      }
+      const bounds = new THREE.Box3().setFromObject(mesh);
+      const extent = bounds.getSize(new THREE.Vector3());
+      const center = bounds.getCenter(new THREE.Vector3());
+      const scale = .62 / extent.y;
+      const loader = new THREE.TextureLoader();
+      const metal = new THREE.MeshStandardMaterial({ color: '#302a24', metalness: .68, roughness: .5 });
+      const wood = new THREE.MeshStandardMaterial({ color: '#927049', roughness: .52 });
+      const pairs = [
+        ['hoe-0', 2.20, 'hoe-printful-462100319'],
+        ['hoe-2', 3.48, 'hoe-printful-462099909', 'burgundy', '#471c27'],
+        ['hoe-tee-black', 4.77, 'hoe-printful-462099909-team-royal', 'black', '#171618'],
+      ];
+      for (const [id, depth, formerId, variant, trim] of pairs) {
+        if (!products.some(p => p.id === id)) continue;
+        const apparel = mesh.clone(true);
+        if (variant) {
+          const cloth = loader.load('/production/hoe/' + variant + '.jpg', undefined, undefined, () => {
+            // Remove this version if a color map failed, leaving the original rack display.
+            const failed = scene.querySelector('[data-model-tee="' + id + '"]');
+            failed?.remove();
+            const original = scene.querySelector('[data-product="' + formerId + '"]');
+            original?.setAttribute('visible', true);
+          });
+          cloth.colorSpace = THREE.SRGBColorSpace;
+          cloth.flipY = false;
+          apparel.traverse(piece => {
+            if (!piece.isMesh) return;
+            const finish = piece.material.clone();
+            if (finish.map) finish.map = cloth;
+            else finish.color.set(trim);
+            piece.material = finish;
+          });
+        }
+        const hanger = entity('a-entity', {
+          class: 'product-display', 'data-product': id, 'data-model-tee': id,
+          position: `-6.70 1.98 ${6-depth}`, rotation: '0 90 0',
+        });
+        const display = new THREE.Group();
+        display.name = 'Modeled H.O.E. tee and hanger';
+        apparel.scale.multiplyScalar(scale);
+        apparel.position.set(-center.x*scale,-bounds.max.y*scale-.13,-center.z*scale);
+        display.add(apparel);
+        const hookPath = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0,-.129,0),new THREE.Vector3(0,-.044,0),
+          new THREE.Vector3(.023,-.013,0),new THREE.Vector3(.009,.024,0),
+          new THREE.Vector3(-.023,.010,0)
+        ]);
+        display.add(new THREE.Mesh(new THREE.TubeGeometry(hookPath,16,.005,6,false),metal));
+        const shoulderPath = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-.17,-.183,0),new THREE.Vector3(-.09,-.122,0),
+          new THREE.Vector3(0,-.103,0),new THREE.Vector3(.09,-.122,0),
+          new THREE.Vector3(.17,-.183,0),
+        ]);
+        display.add(new THREE.Mesh(new THREE.TubeGeometry(shoulderPath,16,.010,8,false),wood));
+        hanger.setObject3D('mesh',display);
+        hanger.addEventListener('click',()=>openCollection(id));
+        const former = scene.querySelector('[data-product="' + formerId + '"]');
+        former?.setAttribute('visible', false);
+      }
+      template.remove();
+    }, { once: true });
+    template.setAttribute('gltf-model', 'url(/production/hoe/draft-hoe-tee-burnt-orange.glb)');
+  }
+
   function hangHoeCatalog() {
     const slots = {"printful-462100319":[8,8,240,238],"printful-462099909":[264,8,174,240],"printful-462098595":[520,8,190,240],"printful-462098593":[776,8,190,240],"printful-462098592":[8,264,240,173],"printful-462098588":[264,264,135,240],"printful-462098587":[520,264,218,240],"printful-462099909-team-royal":[776,264,174,240],"printful-462098595-forest-green":[8,520,190,240],"printful-462098587-cranberry":[264,520,218,240]};
     const exhibits = [
@@ -1384,6 +1487,8 @@
         if (brandId === 'hoe') {
           stockHoeShelves();
           hangHoeCatalog();
+          stageHoeEntranceMannequin();
+          stageHoeTeeBay();
         }
         document.body.dataset.showroomModel = 'true';
         finish();
