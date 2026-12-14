@@ -1757,7 +1757,7 @@
           hit.face.normal.clone().transformDirection(hit.object.matrixWorld).x * side < -.88);
       });
       const center = walls.every(Boolean)
-        ? (walls[0].point.x + walls[1].point.x) / 2 : z < -17 ? 2.7 : .2;
+        ? (walls[0].point.x + walls[1].point.x) / 2 : z < -17 ? 2.7 : .46;
       ray.set(new THREE.Vector3(center, .25, z), new THREE.Vector3(0, -1, 0));
       const floor = ray.intersectObject(interior, true).find(hit => hit.point.y < .12);
       if (!floor) continue;
