@@ -7,7 +7,7 @@
     hoe: { name: 'H.O.E.™', x: 4.25, z: -22, page: 'hoe-showroom.html' },
     wanderlust: { name: 'Wanderlust', x: -3.1, z: -36, page: 'wanderlust-showroom.html', host: 'ginger', hostName: 'Ginger Pelirroja' },
     'cafe-sativa': { name: 'Café Sativa®', x: 12.9, z: -18, page: 'cs-walkthrough.html' },
-    'verse-alkemist': { name: 'THE Verse Alkemist™', x: 0, z: -55 },
+    'verse-alkemist': { name: 'THE Verse Alkemist™', x: 0, z: -55, page: 'verse-record-store.html' },
   };
   const rooms = [
     ['Stage', 'Ahnika Merlot', 'stage'],
@@ -65,7 +65,8 @@
     tour = null;
     setWalking(false);
     if (id === 'mall') {
-      say('That’s the mall overview, darling. Open Store Directory to visit any showroom or Café Sativa.');
+      say('Our final stop is THE Verse Alkemist™ Record Store, darling. You can walk in to explore music and merch, or open the Store Directory to revisit any stop.');
+      link('Enter record store', 'verse-record-store.html');
       button('Open Store Directory', () => { stop(); setDirectoryOpen(true); });
     } else if (destination.host) {
       say(`Here we are at ${destination.name}. Meet ${destination.hostName}, your guide for this store.`);
@@ -81,7 +82,7 @@
     } else {
       say(`We’ve arrived at ${destination.name}.`);
     }
-    if (destination.page) link(id === 'cafe-sativa' ? 'Enter venue walkthrough' : 'Enter showroom', destination.page);
+    if (destination.page) link(id === 'cafe-sativa' ? 'Enter venue walkthrough' : id === 'verse-alkemist' ? 'Enter record store' : 'Enter showroom', destination.page);
     button('End tour', stop);
   }
 
@@ -108,7 +109,8 @@
         [lane, -20, 'Here’s Faithfully Faded® on the left. H.O.E.™ is just across and a little farther down.'],
         [lane, -29, 'The Café Sativa® entrance is off the main corridor.'],
         [lane, -36, 'Wanderlust is on the left, where Ginger can show you around.'],
-        [lane, -55, 'We’ve reached THE Verse Alkemist™ studio.'],
+        [lane, -55],
+        [destinations['verse-alkemist'].x, destinations['verse-alkemist'].z],
       ]
       : [[lane, position.z], [lane, destination.z], [destination.x, destination.z]];
     tour = { id, destination, points, index: 0 };
