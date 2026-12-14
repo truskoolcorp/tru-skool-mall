@@ -43,6 +43,7 @@
   let greeted = false;
   function open() {
     if (dialog.open) return;
+    if (host.id === 'ginger') document.dispatchEvent(new Event('wanderlust-host-opening'));
     dialog.showModal();
     if (host.id === 'ahnika' && !greeted && window.MallState.voiceEnabled) {
       greeted = true;

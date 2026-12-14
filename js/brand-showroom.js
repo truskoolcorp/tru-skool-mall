@@ -1370,6 +1370,7 @@
     videoTexture.colorSpace = THREE.SRGBColorSpace;
     let filmPanel;
     let playingOnWall = false;
+    let wallPlaybackRequest = 0;
     const actions = document.createElement('div');
     const wallButton = document.createElement('button');
     wallButton.type = 'button';
@@ -1397,6 +1398,7 @@
     actions.append(playlistLabel, episodeLabel, wallButton, separateButton, switchMedia, wallFilm, destinationButton, status);
     host.after(actions);
     function stopWall() {
+      wallPlaybackRequest++;
       if (!playingOnWall) return;
       playingOnWall = false;
       video.pause();
@@ -1410,6 +1412,9 @@
     }
     async function playOnWall() {
       if (!filmPanel) return;
+      const request = ++wallPlaybackRequest;
+      window.VoiceNarration?.stop();
+      host.querySelector('iframe')?.remove();
       loadSelectedEpisode();
       status.textContent = '';
       if (typeof wallPlayer.moveBefore === 'function') wallPlayer.moveBefore(video, null);
@@ -1418,8 +1423,9 @@
       filmPanel.material.map = videoTexture;
       try {
         await video.play();
-        if (playingOnWall && dialog.open) dialog.close();
+        if (request === wallPlaybackRequest && playingOnWall && dialog.open) dialog.close();
       } catch {
+        if (request !== wallPlaybackRequest) return;
         stopWall();
         openMedia('video', trigger);
         status.textContent = 'Playback could not start. Press Play again or open the video directly.';
@@ -1441,6 +1447,16 @@
       openMedia('video', trigger);
       if (wasPlayingOnWall) playOnWall();
     });
+    video.addEventListener('play', () => {
+      host.querySelector('iframe')?.remove();
+      window.VoiceNarration?.stop();
+    });
+    document.addEventListener('wanderlust-host-opening', () => {
+      stopWall();
+      video.pause();
+      host.querySelector('iframe')?.remove();
+      if (dialog.open) dialog.close();
+    });
     video.addEventListener('ended', stopWall);
     video.addEventListener('error', () => {
       stopWall();
@@ -1453,11 +1469,12 @@
         wallPlayer.append(video);
       }
       host.replaceChildren();
-      trigger?.focus();
+      if (!document.querySelector('.showroom-host-dialog[open]')) trigger?.focus();
     });
     playlistSelect.addEventListener('change', () => openMedia('playlist', trigger));
     function openMedia(kind, opener) {
       interacted = true;
+      window.VoiceNarration?.stop();
       trigger = opener;
       const isPodcast = kind === 'podcast';
       const isPlaylist = kind === 'playlist';
@@ -1478,6 +1495,7 @@
       switchMedia.onclick = () => openMedia(isPlaylist ? 'podcast' : 'playlist', opener);
       wallFilm.hidden = isWallFilm;
       if (!isWallFilm) {
+        host.querySelector('iframe')?.remove();
         stopWall();
         video.pause();
         wallPlayer.append(video);
