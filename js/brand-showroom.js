@@ -148,20 +148,21 @@
   saveStatus.hidden = true;
   savedButton.after(saveStatus);
 
-  function openCollection(id, savedOnly = false) {
+  function openCollection(id, savedOnly = false, category) {
     showingSaved = savedOnly;
     selectedProductId = id;
     savedButton.setAttribute('aria-pressed', String(savedOnly));
     const selected = products.find(product => product.id === id);
+    const matchingIds = category && new Set(products.filter(product => category.pattern.test(product.name)).map(product => 'product-' + product.id));
     if (!dialog.open) priorFocus = document.activeElement;
-    collectionTitle.textContent = selected?.name || (savedOnly ? 'Saved products' : originalTitle);
+    collectionTitle.textContent = selected?.name || (savedOnly ? 'Saved products' : category?.label || originalTitle);
     collectionNote.hidden = Boolean(selected || savedOnly);
     saveStatus.hidden = !savedOnly || products.some(product => saved.has(product.id));
     if (!saveStatus.hidden) saveStatus.textContent = 'No saved products in this showroom yet.';
-    seeAll.hidden = !selected && !savedOnly;
-    seeAll.style.display = selected || savedOnly ? '' : 'none';
+    seeAll.hidden = !selected && !savedOnly && !category;
+    seeAll.style.display = seeAll.hidden ? 'none' : '';
     for (const card of list.children) {
-      card.hidden = savedOnly ? !saved.has(card.id.slice('product-'.length)) : Boolean(selected && card.id !== 'product-' + selected.id);
+      card.hidden = savedOnly ? !saved.has(card.id.slice('product-'.length)) : (matchingIds ? !matchingIds.has(card.id) : Boolean(selected && card.id !== 'product-' + selected.id));
     }
     if (!dialog.open) dialog.showModal();
     list.scrollTop = 0;
@@ -170,7 +171,15 @@
     else document.getElementById('close-collection').focus({ preventScroll: true });
   }
   document.getElementById('browse-collection').addEventListener('click', () => openCollection());
-  document.getElementById('browse-hoe-hats')?.addEventListener('click', () => openCollection('hoe-printful-462098587'));
+  const hoeCategoryPatterns = {
+    sweatpants: /sweatpants/i, tanks: /tank top/i, hoodies: /hoodie/i,
+    tees: /t-shirt|\btee\b/i, hats: /\bhat\b|\bcap\b/i,
+  };
+  document.querySelectorAll('[data-hoe-category]').forEach(button => {
+    button.addEventListener('click', () => openCollection(undefined, false, {
+      label: button.textContent, pattern: hoeCategoryPatterns[button.dataset.hoeCategory],
+    }));
+  });
   document.getElementById('close-collection').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => priorFocus?.focus());
 

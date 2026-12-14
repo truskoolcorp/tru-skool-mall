@@ -7,11 +7,24 @@
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <script src="js/visitor-footsteps.js?v=natural-footfalls" defer></script>
 <script src="/js/mall-referrals.js" defer></script>
-<script src="js/brand-showroom.js?v=hoe-grounded-mannequins" defer></script>
+<script src="js/brand-showroom.js?v=hoe-entrance-categories" defer></script>
+<style>
+.hoe-categories { display: none; }
+body[data-ready="true"] .hoe-categories { display: flex; position: fixed; z-index: 2; top: 7rem; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 1rem); justify-content: center; padding: .35rem; background: #171319ef; border-radius: .4rem; }
+body[data-ready="true"] #showroom-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 700px) { body[data-ready="true"] .hoe-categories { top: 8rem; } .hoe-categories button { padding: .35rem .55rem; font-size: .8rem; } }
+</style>
 </head><body data-brand="hoe">
 <header><div><h1 id="brand-name">H.O.E.™</h1><p id="brand-tagline">Happiness Over Everything. Peace on Purpose.</p></div>
-<nav aria-label="Showroom navigation"><a id="return-link" href="index.html#hoe-exit">Back to Mall</a><a id="shop-link" href="https://www.hoeonline.us/shop">Shop collection</a><button type="button" id="browse-hoe-hats">Shop hats</button><button type="button" id="browse-collection">Browse products</button></nav></header>
+<nav aria-label="Showroom navigation"><a id="return-link" href="index.html#hoe-exit">Back to Mall</a><a id="shop-link" href="https://www.hoeonline.us/shop">Shop collection</a><button type="button" id="browse-collection">Browse products</button></nav></header>
 <p id="showroom-status" role="status">Loading the showroom…</p>
+<nav class="hoe-categories" aria-label="Shop by product category">
+<button type="button" data-hoe-category="sweatpants">Sweatpants</button>
+<button type="button" data-hoe-category="tanks">Tank Tops</button>
+<button type="button" data-hoe-category="hoodies">Hoodies</button>
+<button type="button" data-hoe-category="tees">Tees</button>
+<button type="button" data-hoe-category="hats">Hats</button>
+</nav>
 <a-scene renderer="antialias: true; colorManagement: true" background="color: #242025" loading-screen="enabled: false" xr-mode-ui="enabled: true">
 <a-entity id="showroom"></a-entity>
 <a-entity id="showroom-rig" visitor-footsteps position="0 0 7.5"><a-entity id="showroom-camera" camera look-controls="pointerLockEnabled: false" position="0 1.65 0" cursor="rayOrigin: mouse" raycaster="objects: .product-display; far: 20"></a-entity></a-entity>
