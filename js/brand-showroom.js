@@ -1830,6 +1830,101 @@
       for (let i=0;i<uv.count;i++) uv.setX(i,(index+.008+.984*uv.getX(i))/3);
       piece(frame,'Full-bleed travel print',print,art,0,0,.024);
     }
+    const worldArt = new THREE.TextureLoader().load('/assets/showrooms/wanderlust-world-art.webp');
+    worldArt.colorSpace = THREE.SRGBColorSpace;
+    worldArt.anisotropy = 8;
+    const galleryPaper = new THREE.MeshStandardMaterial({ map: worldArt, roughness: .88 });
+    const mountBoard = finish('#e3d3b6', .91);
+    const porcelain = finish('#e4e0ce', .35);
+    const indigo = finish('#233d59', .52);
+    const clay = finish('#a65b3c', .86);
+    const copper = finish('#98633f', .43, .58);
+    const shelfWood = new THREE.MeshStandardMaterial({
+      map: new THREE.TextureLoader().load('/assets/showrooms/materials/wood-diff.jpg'),
+      color: '#b89267', roughness: .73,
+    });
+    shelfWood.map.colorSpace = THREE.SRGBColorSpace;
+
+    function displayObject(parent, name, outline, material, x, height, depth) {
+      const curve = outline.map(([radius, y]) => new THREE.Vector2(radius, y));
+      const object = piece(parent, name, new THREE.LatheGeometry(curve, 32), material, x, height, depth);
+      object.castShadow = true;
+      object.receiveShadow = true;
+      return object;
+    }
+
+    // The Met Open Access collection objects 57007, 382200 and 10481.
+    for (const [index, side, z, titleText, credit] of [
+      [0, -1, -16.8, 'Red Fuji', 'JAPAN · KATSUSHIKA HOKUSAI'],
+      [1, 1, -20.1, 'The Temple at Dendur, Nubia', 'EGYPT · DAVID ROBERTS'],
+      [2, 1, -26.45, 'Heart of the Andes', 'ECUADOR · FREDERIC EDWIN CHURCH'],
+    ]) {
+      ray.set(new THREE.Vector3(.2, 1.78, z), new THREE.Vector3(side, 0, 0));
+      const surface = ray.intersectObject(interior, true).find(hit => hit.face &&
+        /limewash|limestone plaster/i.test(hit.object.material?.name || '') &&
+        hit.face.normal.clone().transformDirection(hit.object.matrixWorld).x * side < -.88);
+      if (!surface) continue;
+      const inward = surface.face.normal.clone().transformDirection(surface.object.matrixWorld);
+      inward.y = 0;
+      inward.normalize();
+      const display = new THREE.Group();
+      display.name = 'World travel gallery — ' + titleText;
+      display.position.copy(surface.point).addScaledVector(inward, .027);
+      display.rotation.y = Math.atan2(inward.x, inward.z);
+      group.add(display);
+
+      box(display, 'Dark oak gallery frame', 1.56, 1.055, .052, 0, 0, 0, oak);
+      box(display, 'Linen mat', 1.455, .951, .008, 0, 0, .029, mountBoard);
+      const print = new THREE.PlaneGeometry(1.34, .82);
+      const uv = print.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setX(i, (index + .002 + .996 * uv.getX(i)) / 3);
+      piece(display, titleText, print, galleryPaper, 0, 0, .034).receiveShadow = true;
+
+      const label = document.createElement('canvas');
+      label.width = 512;
+      label.height = 96;
+      const ctx = label.getContext('2d');
+      ctx.fillStyle = '#31271f';
+      ctx.fillRect(0, 0, 512, 96);
+      ctx.fillStyle = '#faebd3';
+      ctx.textAlign = 'center';
+      ctx.font = '27px Georgia';
+      ctx.fillText(titleText, 256, 39, 472);
+      ctx.font = '16px sans-serif';
+      ctx.fillText(credit, 256, 68, 470);
+      const labelMap = new THREE.CanvasTexture(label);
+      labelMap.colorSpace = THREE.SRGBColorSpace;
+      piece(display, 'Artwork caption', new THREE.PlaneGeometry(.76, .142),
+        new THREE.MeshBasicMaterial({ map: labelMap }), 0, -.62, .022);
+
+      const shelf = box(display, 'Oak souvenir ledge', 1.48, .056, .28, 0, -.91, .13, shelfWood);
+      shelf.castShadow = true;
+      shelf.receiveShadow = true;
+      for (const x of [-.54, .54]) {
+        box(display, 'Recessed shelf bracket', .038, .105, .13, x, -.973, .08, brass);
+      }
+      const top = -.882;
+      if (index === 0) {
+        displayObject(display, 'Glazed porcelain bottle', [[0,0],[.055,0],[.072,.075],[.061,.132],[.025,.168],[.024,.22],[.033,.224],[.027,.239],[.018,.239],[.019,.194]], porcelain, -.36, top, .14);
+        displayObject(display, 'Indigo tea bowl', [[0,0],[.052,0],[.073,.022],[.093,.062],[.096,.075],[.087,.078],[.084,.062],[.06,.025],[0,.02]], indigo, .08, top, .15);
+      } else if (index === 1) {
+        displayObject(display, 'Unglazed clay vessel', [[0,0],[.049,0],[.086,.072],[.091,.139],[.055,.19],[.04,.23],[.051,.245],[.045,.255],[.032,.255],[.031,.22]], clay, -.29, top, .14);
+        displayObject(display, 'Hammered copper bowl', [[0,0],[.042,0],[.076,.023],[.102,.067],[.103,.078],[.096,.078],[.094,.066],[.069,.026],[0,.019]], copper, .23, top, .15);
+      } else {
+        for (const [x, h, color] of [[-.35,.05,leather],[-.33,.038,oak],[-.37,.028,indigo]]) {
+          const y = top + (h === .05 ? .025 : h === .038 ? .069 : .102);
+          box(display, 'Travel sketchbook', .28, h, .18, x, y, .143, color).castShadow = true;
+        }
+        displayObject(display, 'Hand-thrown terracotta jar', [[0,0],[.056,0],[.078,.034],[.085,.11],[.067,.162],[.038,.169],[.031,.19],[.028,.187],[.026,.156]], clay, .28, top, .14);
+      }
+
+      // Include the projecting shelf in movement collision without blocking the aisle.
+      const collision = display.clone(false);
+      collision.position.sub(new THREE.Vector3(...worldGenOffset.split(' ').map(Number)));
+      const fixture = entity('a-entity', { class: 'travel-fixture' }, backdrop);
+      fixture.setObject3D('mesh', collision);
+      collision.add(shelf);
+    }
     const rearDepth = -26.7;
     ray.set(new THREE.Vector3(.1,1.3,rearDepth),new THREE.Vector3(-1,0,0));
     const wall = ray.intersectObject(interior,true).find(result =>
