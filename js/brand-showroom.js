@@ -2154,8 +2154,10 @@
       const coastline = new THREE.TextureLoader().load('/assets/showrooms/wanderlust-los-gigantes.webp');
       coastline.colorSpace = THREE.SRGBColorSpace;
       coastline.wrapS = THREE.MirroredRepeatWrapping;
-      coastline.repeat.x = 2;
-      coastline.offset.x = .18;
+      // Keep the photographed horizon near eye level while the full cylinder
+      // extends beyond every window, including oblique viewing angles.
+      coastline.repeat.set(4, 2);
+      coastline.offset.set(.18, -.218);
       const panorama = new THREE.Mesh(new THREE.CylinderGeometry(33, 33, 60, 80, 1, true,
         -Math.PI / 2, Math.PI * 2), new THREE.MeshBasicMaterial({
         map: coastline, side: THREE.DoubleSide, toneMapped: false,
@@ -2174,7 +2176,7 @@
       pavers.anisotropy = 4;
       const paving = new THREE.MeshStandardMaterial({ color: '#b5a68d', map: pavers, roughness: .96 });
       const basalt = new THREE.MeshStandardMaterial({
-        color: '#62594e', map: pavers, bumpMap: pavers, bumpScale: .024, roughness: .98,
+        color: '#a29484', map: pavers, bumpMap: pavers, bumpScale: .024, roughness: .98,
       });
       function terraceBlock(name, dimensions, position, material) {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(...dimensions), material);
