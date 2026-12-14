@@ -1775,6 +1775,11 @@
         card.append(share, shareStatus);
       }
       const fittingOptions = {
+        'hoe-0': [['hoe-0', 'Try it on']],
+        'hoe-1': [['hoe-1', 'Try it on']],
+        'hoe-2': [['hoe-2', 'Try it on']],
+        'hoe-3': [['hoe-3', 'Try it on']],
+        'hoe-tee-black': [['hoe-tee-black', 'Try it on']],
         'ff-0': [['faithfully-faded-jersey', 'Try it on']],
         'cr-0': [['concrete-rose-cream', 'Try it on']],
         'cr-2': [['concrete-rose-varsity', 'Try it on']],

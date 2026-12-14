@@ -1,6 +1,30 @@
 const { createHmac, timingSafeEqual } = require('node:crypto');
 
+const hoeTopReferences = new Map([
+  [
+    "hoe-0",
+    "https://mall.truskool.net/assets/showrooms/hoe-0.jpg"
+  ],
+  [
+    "hoe-1",
+    "https://mall.truskool.net/assets/showrooms/hoe-1.jpg"
+  ],
+  [
+    "hoe-2",
+    "https://mall.truskool.net/assets/showrooms/hoe-2.jpg"
+  ],
+  [
+    "hoe-3",
+    "https://mall.truskool.net/assets/showrooms/hoe-3.jpg"
+  ],
+  [
+    "hoe-tee-black",
+    "https://www.hoeonline.us/images/hoe-premium-tee-black.jpg"
+  ]
+]);
+
 const garmentReferences = new Map([
+  ...hoeTopReferences,
   ['concrete-rose-cream', 'https://mall.truskool.net/assets/showrooms/cr-cream-corset-front.jpg'],
   ['concrete-rose-varsity', 'https://mall.truskool.net/assets/showrooms/cr-varsity-burgundy.webp'],
   ['concrete-rose-varsity-white', 'https://mall.truskool.net/assets/showrooms/cr-varsity-white.webp'],
@@ -119,7 +143,7 @@ module.exports = async function handler(req, res) {
       '. Preserve the CR chest patch, rose sleeve embroidery and any legible Concrete Rose waistband branding as shown. Keep velvet and leather visibly distinct.',
     resolution: '1k', generation_mode: 'quality', output_format: 'jpeg', return_base64: true, num_images: 1,
   } : {
-    model_image: photo, garment_image: garment, category: 'one-pieces',
+    model_image: photo, garment_image: garment, category: hoeTopReferences.has(garmentId) ? 'tops' : 'one-pieces',
     mode: 'balanced', output_format: 'jpeg', return_base64: true, num_samples: 1,
   };
   const signal = AbortSignal.timeout(useTryOnMax ? 85000 : 42000);
