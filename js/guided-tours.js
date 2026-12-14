@@ -106,7 +106,8 @@
       ? [
         [lane, position.z],
         [lane, -8, 'Concrete Rose™ is on the left and BiJaDi is on the right.'],
-        [lane, -20, 'Here’s Faithfully Faded® on the left. H.O.E.™ is just across and a little farther down.'],
+        [lane, -20, 'Here’s Faithfully Faded® on the left.'],
+        [lane, destinations.hoe.z, 'On your right is H.O.E.™, Happiness Over Everything. Explore the apparel collection and its message: Peace on Purpose.'],
         [lane, -29, 'The Café Sativa® entrance is off the main corridor.'],
         [lane, -36, 'Wanderlust is on the left, where Ginger can show you around.'],
         [lane, -55],
