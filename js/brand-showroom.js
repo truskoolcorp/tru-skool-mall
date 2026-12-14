@@ -53,7 +53,7 @@
     approvedFixtures.push(...accessoryCases.map(([, depth]) => [6.63, depth, .76, 1.03]));
   }
   const showroomVariant = new URLSearchParams(location.search).get('room');
-  const originalWorldGen = brandId === 'hoe' && showroomVariant === 'worldgen-original';
+  const originalWorldGen = brandId === 'hoe' && (!showroomVariant || showroomVariant === 'worldgen-original');
   let worldGen = brandId === 'hoe' && (showroomVariant === 'worldgen' || originalWorldGen);
   const modelPath = {
     'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
@@ -251,7 +251,8 @@
     if (brandId === 'faithfully-faded' && (startingZ <= 6 || p.z <= 6)) status.hidden = true;
   }
   function reset() {
-    rig.object3D.position.set(0, 0, 7.5);
+    rig.object3D.position.set(0, 0, worldGen && originalWorldGen ? 6.42 : 7.5);
+    camera.object3D.position.y = worldGen && originalWorldGen ? 1.26 : 1.65;
     rig.object3D.rotation.set(0, 0, 0);
     const look = camera.components['look-controls'];
     if (look?.yawObject) look.yawObject.rotation.y = 0;
