@@ -825,6 +825,45 @@
     });
   }
 
+  function batchRepeatedDetails(venue) {
+    // Limit instancing to fixed decorative parts. Seat, wall and interaction
+    // meshes retain their existing identities and raycasting behavior.
+    const passiveDetail = /^(Antique_brass_upholstery_tack|Tapered_furniture_foot|(?:Main_Lounge|Stage_Cabaret|Courtyard|Show_Kitchen|At_the_Table)_chair_(?:front_leg|rear_upright))\d*$/i;
+    const groups = new Map();
+    const worldPosition = new THREE.Vector3();
+    venue.updateWorldMatrix(true, true);
+    venue.traverse(mesh => {
+      if (!mesh.isMesh || mesh.isSkinnedMesh || !mesh.visible || mesh.children.length ||
+          mesh.matrixWorld.determinant() <= 0 || !passiveDetail.test(mesh.name) ||
+          Array.isArray(mesh.material) || mesh.material.transparent || mesh.geometry.morphAttributes.position) return;
+      worldPosition.setFromMatrixPosition(mesh.matrixWorld);
+      const cell = `${Math.floor(worldPosition.x / 5)}:${Math.floor(worldPosition.z / 5)}`;
+      const key = `${mesh.geometry.id}:${mesh.material.id}:${cell}:${mesh.castShadow}:${mesh.receiveShadow}`;
+      const parts = groups.get(key) || [];
+      parts.push(mesh);
+      groups.set(key, parts);
+    });
+    const details = new THREE.Group();
+    details.name = 'Instanced Café furniture details';
+    const inverseVenue = venue.matrixWorld.clone().invert();
+    const matrix = new THREE.Matrix4();
+    for (const parts of groups.values()) {
+      if (parts.length < 3) continue;
+      const source = parts[0];
+      const batch = new THREE.InstancedMesh(source.geometry, source.material, parts.length);
+      batch.castShadow = source.castShadow;
+      batch.receiveShadow = source.receiveShadow;
+      for (const [index, part] of parts.entries()) {
+        batch.setMatrixAt(index, matrix.multiplyMatrices(inverseVenue, part.matrixWorld));
+        part.visible = false;
+      }
+      batch.instanceMatrix.needsUpdate = true;
+      batch.computeBoundingSphere();
+      details.add(batch);
+    }
+    venue.add(details);
+  }
+
   function startTour() {
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
@@ -860,6 +899,7 @@
       return;
     }
     refineVenueSurfaces(venue);
+    queueMicrotask(() => batchRepeatedDetails(venue));
     window.MallEntranceSightline.build(model.sceneEl, { x: -4.02, z: -11.565 });
     placeConcierge(venue);
     const logoPlaque = venue.getObjectByName(nodeName('Canonical logo and tagline sign'));
