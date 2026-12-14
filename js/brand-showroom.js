@@ -1317,6 +1317,15 @@
     video.preload = 'metadata';
     video.src = '/assets/showrooms/wanderlust-tenerife.webm';
     video.style.cssText = 'display:block;width:100%;border:0;background:#171311;aspect-ratio:16/9';
+    // Keep the wall player mounted independently of the dialog.
+    const wallPlayer = document.createElement('div');
+    wallPlayer.inert = true;
+    wallPlayer.setAttribute('aria-hidden', 'true');
+    wallPlayer.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    document.body.append(wallPlayer);
+    wallPlayer.append(video);
+    const videoTexture = new THREE.VideoTexture(video);
+    videoTexture.colorSpace = THREE.SRGBColorSpace;
     let filmPanel;
     let playingOnWall = false;
     const actions = document.createElement('div');
@@ -1335,33 +1344,27 @@
       filmPanel.material.map = filmPanel.userData.poster;
       wallButton.textContent = 'Play on wall monitor';
     }
-    function drawFrame() {
-      if (!playingOnWall) return;
-      if (video.readyState >= 2) {
-        const { canvas, texture } = filmPanel.userData;
-        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-        texture.needsUpdate = true;
-        filmPanel.material.map = texture;
-      }
-      window.requestAnimationFrame(drawFrame);
-    }
     wallButton.addEventListener('click', async () => {
       if (playingOnWall) {
         stopWall();
         host.replaceChildren(video);
         return;
       }
+      if (!filmPanel) return;
       status.textContent = '';
+      if (typeof wallPlayer.moveBefore === 'function') wallPlayer.moveBefore(video, null);
+      else wallPlayer.append(video);
       try {
         await video.play();
-        if (!dialog.open || !host.contains(video)) {
+        if (!dialog.open || !wallPlayer.contains(video)) {
           video.pause();
           return;
         }
         playingOnWall = true;
-        drawFrame();
+        filmPanel.material.map = videoTexture;
         dialog.close();
       } catch {
+        if (dialog.open) host.replaceChildren(video);
         status.textContent = 'Playback could not start. Try opening the video directly.';
       }
     });
@@ -1372,7 +1375,10 @@
     });
     dialog.querySelector('button').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
-      if (!playingOnWall) video.pause();
+      if (!playingOnWall) {
+        video.pause();
+        wallPlayer.append(video);
+      }
       host.replaceChildren();
       trigger?.focus();
     });
@@ -1381,7 +1387,7 @@
       const isPodcast = kind === 'podcast';
       title.textContent = isPodcast ? 'Off the Map' : 'Tenerife with Ginger';
       status.textContent = '';
-      wallButton.hidden = isPodcast;
+      wallButton.hidden = isPodcast || !filmPanel;
       wallButton.textContent = playingOnWall ? 'Stop wall monitor' : 'Play on wall monitor';
       switchMedia.textContent = isPodcast ? 'Watch the travel film' : 'Open the podcast';
       switchMedia.onclick = () => openMedia(isPodcast ? 'video' : 'podcast', opener);
@@ -1472,12 +1478,7 @@
       panel.position.z=.044;
       if (kind === 'video') {
         filmPanel = panel;
-        const frame = document.createElement('canvas');
-        frame.width = 540;
-        frame.height = 304;
-        const frameTexture = new THREE.CanvasTexture(frame);
-        frameTexture.colorSpace = THREE.SRGBColorSpace;
-        filmPanel.userData = { poster: texture, canvas: frame, texture: frameTexture };
+        filmPanel.userData.poster = texture;
       }
       monitor.add(panel);
       screen.setObject3D('mesh',monitor);
