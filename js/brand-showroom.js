@@ -1419,10 +1419,17 @@
         for (let i = 0; i + 2 < index.count; i += 3) {
           const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
           const heightAtFace = (positions.getY(a) + positions.getY(b) + positions.getY(c)) / 3;
-          if (heightAtFace < bottom || heightAtFace > top) frameIndices.push(a, b, c);
+          if (heightAtFace > top) frameIndices.push(a, b, c);
         }
         figure.geometry = geometry.clone();
         figure.geometry.setIndex(frameIndices);
+        const standMaterial = new THREE.MeshStandardMaterial({ color: 0x23201e, roughness: .48, metalness: .3 });
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(.13, .14, .024, 40), standMaterial);
+        base.position.set(center.x, bounds.min.y + .012, center.z);
+        const postHeight = bottom - bounds.min.y + .07;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, postHeight, 20), standMaterial);
+        post.position.set(center.x, bounds.min.y + postHeight / 2, center.z);
+        figure.add(base, post);
         scene.querySelector('[data-mannequin-part="garment"][data-product="hoe-tee-black"]')?.remove();
 
         const hoodieGeometry = garment.geometry.clone();
