@@ -1389,14 +1389,18 @@
     wallFilm.type = 'button';
     wallFilm.textContent = 'Tenerife wall monitor';
     wallFilm.addEventListener('click', () => openMedia('video', trigger));
-    const destinationVideo = 'mOa6NxC1N1M';
-    const destinationTitle = 'What’s your dream destination?';
-    const destinationButton = document.createElement('button');
-    destinationButton.type = 'button';
-    destinationButton.textContent = destinationTitle;
-    destinationButton.addEventListener('click', () => openMedia('destination', trigger));
-    actions.append(playlistLabel, episodeLabel, wallButton, separateButton, switchMedia, wallFilm, destinationButton, status);
-    host.after(actions);
+    const travelVideos = {
+      destination: ['mOa6NxC1N1M', 'What’s your dream destination?'],
+      turkey: ['hMbjo6y93cg', 'November 30, 2023'],
+    };
+    const travelButtons = Object.entries(travelVideos).map(([kind, [, label]]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', () => openMedia(kind, trigger));
+      return button;
+    });
+    actions.append(playlistLabel, episodeLabel, wallButton, separateButton, switchMedia, wallFilm, ...travelButtons, status);
     function stopWall() {
       wallPlaybackRequest++;
       if (!playingOnWall) return;
@@ -1479,9 +1483,9 @@
       const isPodcast = kind === 'podcast';
       const isPlaylist = kind === 'playlist';
       const isWallFilm = kind === 'video';
-      const isDestination = kind === 'destination';
-      destinationButton.hidden = !isWallFilm;
-      title.textContent = isPodcast ? 'Off the Map · Audio' : isPlaylist ? 'Dallasite on Tour · Video episodes' : isDestination ? destinationTitle : selectedEpisode.title;
+      const travelVideo = travelVideos[kind];
+      travelButtons.forEach(button => { button.hidden = !isWallFilm; });
+      title.textContent = isPodcast ? 'Off the Map · Audio' : isPlaylist ? 'Dallasite on Tour · Video episodes' : travelVideo ? travelVideo[1] : selectedEpisode.title;
       playlistLabel.hidden = !isPlaylist;
       episodeLabel.hidden = !isWallFilm;
       const playlistVideo = playlistSelect.value;
@@ -1501,14 +1505,14 @@
         wallPlayer.append(video);
         const player = document.createElement('iframe');
         player.style.cssText = video.style.cssText;
-        player.title = isPodcast ? 'Off the Map podcast player' : isDestination ? destinationTitle : 'Dallasite on Tour video playlist';
+        player.title = isPodcast ? 'Off the Map podcast player' : travelVideo ? travelVideo[1] : 'Dallasite on Tour video playlist';
         if (!isPodcast) {
           player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
           player.allowFullscreen = true;
           player.referrerPolicy = 'strict-origin-when-cross-origin';
         }
         player.src = isPodcast ? podcast + 'embed?theme=slate'
-          : isDestination ? `https://www.youtube.com/embed/${destinationVideo}?autoplay=1&playsinline=1`
+          : travelVideo ? `https://www.youtube.com/embed/${travelVideo[0]}?autoplay=1&playsinline=1`
           : `https://www.youtube.com/embed/${playlistVideo}?list=${playlistId}&autoplay=1&playsinline=1`;
         host.replaceChildren(player);
       } else {
@@ -1522,8 +1526,8 @@
           host.replaceChildren(video);
         }
       }
-      link.href = isPodcast ? podcast : isPlaylist ? playlistLink : isDestination ? `https://www.youtube.com/watch?v=${destinationVideo}` : selectedEpisode.link;
-      link.textContent = isPodcast ? 'Open the podcast website' : isPlaylist ? 'Open playlist on YouTube' : isDestination ? 'Open video on YouTube' : 'Open the video directly';
+      link.href = isPodcast ? podcast : isPlaylist ? playlistLink : travelVideo ? `https://www.youtube.com/watch?v=${travelVideo[0]}` : selectedEpisode.link;
+      link.textContent = isPodcast ? 'Open the podcast website' : isPlaylist ? 'Open playlist on YouTube' : travelVideo ? 'Open video on YouTube' : 'Open the video directly';
       if (!dialog.open) dialog.showModal();
     }
     const nav = document.getElementById('wanderlust-travel-room-link');
@@ -1620,6 +1624,70 @@
         }
       }
       bay.setObject3D('mesh',fixtures);
+    }
+  }
+
+  function furnishWanderlustRugs(interior) {
+    const floorRay = new THREE.Raycaster();
+    for (const [name, x, z, width, length, colors] of [
+      ['Merchandise gallery kilim', 1.65, -6.1, 1.65, 2.45, ['#903c35','#314954','#c4a572','#d2b58a']],
+      ['Travel lounge kilim', 6.35, -23.55, 1.62, 2.55, ['#af6949','#443342','#bda276','#dfc19a']],
+    ]) {
+      floorRay.set(new THREE.Vector3(x, .25, z), new THREE.Vector3(0, -1, 0));
+      const floor = floorRay.intersectObject(interior, true).find(hit => hit.point.y < .12);
+      if (!floor) continue;
+      const canvas = document.createElement('canvas');
+      canvas.width = 384;
+      canvas.height = 576;
+      const ctx = canvas.getContext('2d');
+      const [ground, border, accent, yarn] = colors;
+      function diamond(cx, cy, rx, ry, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - ry);
+        ctx.lineTo(cx + rx, cy);
+        ctx.lineTo(cx, cy + ry);
+        ctx.lineTo(cx - rx, cy);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = yarn;
+      ctx.fillRect(0, 0, 384, 576);
+      ctx.fillStyle = border;
+      ctx.fillRect(0, 9, 384, 558);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(12, 21, 360, 534);
+      ctx.fillStyle = ground;
+      ctx.fillRect(43, 52, 298, 472);
+      for (let y = 81; y < 520; y += 46) {
+        for (const x of [25, 359]) diamond(x, y, 9, 15, accent);
+      }
+      for (const y of [34, 542]) {
+        for (let x = 25; x < 365; x += 30) diamond(x, y, 8, 6, accent);
+      }
+      for (const y of [132, 288, 444]) {
+        diamond(192, y, 103, 69, yarn);
+        diamond(192, y, 88, 57, border);
+        diamond(192, y, 61, 43, accent);
+        diamond(192, y, 38, 29, ground);
+        diamond(192, y, 14, 14, yarn);
+        for (const x of [67, 317]) diamond(x, y, 12, 18, border);
+      }
+      ctx.fillStyle = '#2c1f1a22';
+      for (let y = 1; y < 576; y += 3) ctx.fillRect(0, y, 384, 1);
+      ctx.fillStyle = '#eadab522';
+      for (let x = 2; x < 384; x += 5) ctx.fillRect(x, 0, 1, 576);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      const rug = new THREE.Mesh(new THREE.PlaneGeometry(width, length),
+        new THREE.MeshStandardMaterial({ map: texture, roughness: .97 }));
+      rug.name = name;
+      rug.rotation.x = -Math.PI / 2;
+      rug.position.set(x, floor.point.y + .012, z);
+      rug.receiveShadow = true;
+      scene.object3D.add(rug);
     }
   }
 
@@ -1844,6 +1912,7 @@
       }
       // Include only solid entrance and platform meshes in the room collision checks.
       furnishWanderlustTravel(interior, backdrop);
+      furnishWanderlustRugs(interior);
       furnishWanderlustMediaLounge(interior, backdrop);
       worldGenFixtures = [...backdrop.querySelectorAll('.entry-collider, .display-riser, .travel-fixture')];
       document.body.dataset.showroomModel = 'true';
