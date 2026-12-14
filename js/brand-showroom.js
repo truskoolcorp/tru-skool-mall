@@ -1334,17 +1334,36 @@
         textureInterior(interior, true);
         entity('a-entity', { light: 'type: ambient; color: #eee2d5; intensity: .32' }, scene);
         lights.add(new THREE.HemisphereLight('#faf1e8', '#77716b', .36));
+        const wallSign = new THREE.Group();
+        wallSign.name = 'H.O.E. right-wall plaque';
+        wallSign.position.set(2.105, 1.69, 1.70);
+        wallSign.rotation.y = -Math.PI / 2;
+
+        const backing = new THREE.Mesh(
+          new THREE.BoxGeometry(1.62, 1.02, .036),
+          new THREE.MeshStandardMaterial({ color: '#22201e', roughness: .86 })
+        );
+        wallSign.add(backing);
+        const trim = new THREE.Mesh(
+          new THREE.BoxGeometry(1.648, 1.048, .014),
+          new THREE.MeshStandardMaterial({ color: '#76634d', roughness: .58, metalness: .27 })
+        );
+        trim.position.z = -.014;
+        wallSign.add(trim);
+
         const logoMap = new THREE.TextureLoader().load('assets/showrooms/hoe-approved-logo.webp');
         logoMap.colorSpace = THREE.SRGBColorSpace;
         logoMap.anisotropy = 4;
-        const sign = new THREE.Mesh(
-          new THREE.PlaneGeometry(.86, .86),
-          new THREE.MeshStandardMaterial({ map: logoMap, transparent: true, alphaTest: .14, roughness: .8 })
+        logoMap.repeat.set(.90, .78);
+        logoMap.offset.set(.05, .11);
+        const logo = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.07, .81),
+          new THREE.MeshBasicMaterial({ map: logoMap, color: '#f3e8d8', transparent: true, alphaTest: .10, toneMapped: false })
         );
-        sign.name = 'Official H.O.E. right wall sign';
-        sign.position.set(2.11, 1.83, 1.22);
-        sign.rotation.y = -Math.PI / 2;
-        lights.add(sign);
+        logo.name = 'Official H.O.E. centered logo';
+        logo.position.z = .019;
+        wallSign.add(logo);
+        lights.add(wallSign);
       } else {
         lights.add(new THREE.HemisphereLight('#fff0df', '#74675b', 1.05));
       }
