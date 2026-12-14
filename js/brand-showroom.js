@@ -1342,7 +1342,15 @@
       for (let i=0;i<uv.count;i++) uv.setX(i,(index+.008+.984*uv.getX(i))/3);
       piece(frame,'Full-bleed travel print',print,art,0,0,.024);
     }
-    const luggage = entity('a-entity',{class:'travel-fixture',position:'-4.11 -1.12 -18.7'},backdrop);
+    const rearDepth = -25.3;
+    ray.set(new THREE.Vector3(.1,1.3,rearDepth),new THREE.Vector3(-1,0,0));
+    const wall = ray.intersectObject(interior,true).find(result =>
+      /limewash|limestone plaster/i.test(result.object.material?.name || ''));
+    const placement = new THREE.Vector3(wall ? wall.point.x + .82 : -1.65,0,rearDepth);
+    backdrop.object3D.updateWorldMatrix(true,false);
+    backdrop.object3D.worldToLocal(placement);
+    const luggage = entity('a-entity',{class:'travel-fixture',
+      position: `${placement.x} ${placement.y} ${placement.z}`},backdrop);
     function caseShell(parent,w,h,d,material) {
       const profile = new THREE.Shape();
       profile.moveTo(-w/2,-h/2);profile.lineTo(w/2,-h/2);
