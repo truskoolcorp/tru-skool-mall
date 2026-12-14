@@ -1314,6 +1314,10 @@
     const film = 'https://ugdaqdhthleyhvsubxis.supabase.co/storage/v1/object/public/ginger-clips/ginger/widget/tenerife.mp4';
     const dialog = document.createElement('dialog');
     dialog.id = 'wanderlust-travel-lounge';
+    const controlsStyle = document.createElement('style');
+    controlsStyle.textContent = '#wanderlust-travel-lounge [hidden] { display: none; }';
+    document.head.append(controlsStyle);
+
     dialog.setAttribute('aria-labelledby', 'travel-lounge-title');
     dialog.innerHTML = '<div class="dialog-heading"><h2 id="travel-lounge-title"></h2><button type="button">Close</button></div><div class="travel-player"></div><p><a target="_blank" rel="noopener noreferrer"></a></p>';
     document.body.append(dialog);
