@@ -1156,9 +1156,12 @@
     return { map: texture(false), roughnessMap: texture(true) };
   }
 
-  function textureInterior(root) {
+  function textureInterior(root, worldGenFinishes = false) {
     // Metre-based box projection keeps material detail consistent across the exported fixtures.
-    const finishes = {
+    const finishes = worldGenFinishes ? {
+      'Limewashed warm putty': ['plaster', 2.45, .16],
+      'Honed limestone concrete': ['stone', 2.35, .21],
+    } : {
       'Wall plaster': ['plaster', 2.6, .28],
       'Brand accent': ['plaster', 1.8, .16],
       'Ceiling': ['plaster', 3, .15],
@@ -1213,7 +1216,7 @@
       // Blender's exported punctual lights are much brighter in the Mall renderer.
       if (mesh.isLight) mesh.intensity = 0;
       if (!mesh.isMesh || Array.isArray(mesh.material)) return;
-      const finish = finishes[mesh.material.name];
+      const finish = finishes[mesh.material.name.replace(/\.\d+$/, '')];
       if (!finish) return;
       const [surface, metres, relief] = finish;
       const material = mesh.material.clone();
@@ -1256,6 +1259,11 @@
           material.roughnessMap = hoeConcrete.roughnessMap;
           material.normalMap = null;
         }
+      }
+      if (worldGenFinishes) {
+        material.color.set(surface === 'stone' ? '#bcb1a3' : '#c1b6a8');
+        material.roughness = surface === 'stone' ? .86 : .98;
+        material.metalness = 0;
       }
       const bump = brandId === 'hoe' && ['Wall plaster','Ceiling','Matte showroom limestone'].includes(material.name)
         ? relief * .44 : relief;
@@ -1321,8 +1329,25 @@
         target.addEventListener('click', () => openCollection(product.id));
       }
       const lights = new THREE.Group();
-      lights.add(new THREE.HemisphereLight('#fff0df', '#74675b', 1.05));
-      const key = new THREE.DirectionalLight('#fff3e7', 1.3);
+      if (originalWorldGen) {
+        textureInterior(interior, true);
+        entity('a-entity', { light: 'type: ambient; color: #eee2d5; intensity: .32' }, scene);
+        lights.add(new THREE.HemisphereLight('#faf1e8', '#77716b', .36));
+        const logoMap = new THREE.TextureLoader().load('assets/showrooms/hoe-approved-logo.webp');
+        logoMap.colorSpace = THREE.SRGBColorSpace;
+        logoMap.anisotropy = 4;
+        const sign = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.02, 1.02),
+          new THREE.MeshStandardMaterial({ map: logoMap, transparent: true, alphaTest: .14, roughness: .8 })
+        );
+        sign.name = 'Official H.O.E. right wall sign';
+        sign.position.set(2.11, 1.77, 2.02);
+        sign.rotation.y = -Math.PI / 2;
+        lights.add(sign);
+      } else {
+        lights.add(new THREE.HemisphereLight('#fff0df', '#74675b', 1.05));
+      }
+      const key = new THREE.DirectionalLight('#fff3e7', originalWorldGen ? .53 : 1.3);
       key.position.set(1, 3, 5);
       lights.add(key);
       scene.object3D.add(lights);
