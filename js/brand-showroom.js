@@ -1311,9 +1311,14 @@
     const host = dialog.querySelector('.travel-player');
     const link = dialog.querySelector('a');
     let trigger;
+    let clipUrl;
+    let clipRequest;
     dialog.querySelector('button').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
+      clipRequest?.abort();
       host.replaceChildren();
+      if (clipUrl) URL.revokeObjectURL(clipUrl);
+      clipUrl = undefined;
       trigger?.focus();
     });
     function openMedia(kind, opener) {
@@ -1326,12 +1331,21 @@
         player.title = 'Off the Map podcast player';
         player.src = podcast + 'embed?theme=slate';
       } else {
-        for (const [url, type] of [['/assets/showrooms/wanderlust-tenerife.webm','video/webm'],[film,'video/mp4']]) {
-          const source = document.createElement('source');
-          source.src = url;
-          source.type = type;
-          player.append(source);
-        }
+        clipRequest = new AbortController();
+        const signal = clipRequest.signal;
+        fetch('/assets/showrooms/wanderlust-tenerife.webm', { signal })
+          .then(response => {
+            if (!response.ok) throw Error('Travel film unavailable');
+            return response.blob();
+          })
+          .then(blob => {
+            if (signal.aborted || !player.isConnected) return;
+            clipUrl = URL.createObjectURL(blob);
+            player.src = clipUrl;
+          })
+          .catch(() => {
+            if (!signal.aborted && player.isConnected) player.src = film;
+          });
         player.controls = true;
         player.playsInline = true;
         player.preload = 'metadata';
