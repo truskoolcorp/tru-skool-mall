@@ -60,7 +60,8 @@
   }
 
   function normalize(value) {
-    return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+    return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+      .replace(/[-‐‑–—]+/g, ' ');
   }
   search.addEventListener('input', showSaved);
 
@@ -139,7 +140,7 @@
         card.append(status);
       }
       productCards.push({ id: product.id, name: product.name, card, showroom: store.showroom,
-        keywords: normalize([store.name, id.replaceAll('-', ' '), product.name, product.category, product.desc].filter(Boolean).join(' ')) });
+        keywords: normalize([store.name, id.replaceAll('-', ' '), product.name, product.category, product.desc, product.availability].filter(Boolean).join(' ')) });
       cards.append(card);
     }
     section.append(heading);
