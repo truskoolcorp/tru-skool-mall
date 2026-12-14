@@ -1,5 +1,6 @@
 (() => {
   const destinations = {
+    mall: { name: 'the Tru Skool Mall', x: 2.7, z: -55 },
     'concrete-rose': { name: 'Concrete Rose™', x: -4.25, z: -8, page: 'concrete-rose-showroom.html' },
     bijadi: { name: 'BiJaDi', x: 4.25, z: -8, page: 'bijadi-showroom.html' },
     'faithfully-faded': { name: 'Faithfully Faded®', x: -3.1, z: -20, page: 'faithfully-faded-showroom.html', host: 'ahnika', hostName: 'Ahnika Merlot' },
@@ -63,7 +64,10 @@
     actions.replaceChildren();
     tour = null;
     setWalking(false);
-    if (destination.host) {
+    if (id === 'mall') {
+      say('That’s the mall overview, darling. Open Store Directory to visit any showroom or Café Sativa.');
+      button('Open Store Directory', () => { stop(); setDirectoryOpen(true); });
+    } else if (destination.host) {
       say(`Here we are at ${destination.name}. Meet ${destination.hostName}, your guide for this store.`);
       button(`Talk to ${destination.hostName}`, () => {
         window.openAvatarChat(destination.host);
@@ -83,13 +87,13 @@
 
   function start(id) {
     const destination = destinations[id];
-    if (!destination) return;
+    if (!destination) return false;
     if (!avatar.getObject3D('mesh')) {
       status.textContent = 'Laviche is still loading. Try the tour again in a moment.';
       panel.hidden = false;
       actions.replaceChildren();
       button('Dismiss', stop);
-      return;
+      return true;
     }
     stop();
     setDirectoryOpen(false);
@@ -97,10 +101,21 @@
     const position = avatar.object3D.position;
     const lane = 2.7;
     // The east aisle clears the central benches and planter at x=4.
-    tour = { id, destination, points: [[lane, position.z], [lane, destination.z], [destination.x, destination.z]], index: 0 };
+    const points = id === 'mall'
+      ? [
+        [lane, position.z],
+        [lane, -8, 'Concrete Rose™ is on the left and BiJaDi is on the right.'],
+        [lane, -20, 'Here’s Faithfully Faded® on the left. H.O.E.™ is just across and a little farther down.'],
+        [lane, -29, 'The Café Sativa® entrance is off the main corridor.'],
+        [lane, -36, 'Wanderlust is on the left, where Ginger can show you around.'],
+        [lane, -55, 'We’ve reached THE Verse Alkemist™ studio.'],
+      ]
+      : [[lane, position.z], [lane, destination.z], [destination.x, destination.z]];
+    tour = { id, destination, points, index: 0 };
     panel.hidden = false;
     say(`Follow me to ${destination.name}. I’ll wait if you fall behind.`);
     button('End tour', stop);
+    return true;
   }
 
   AFRAME.registerComponent('laviche-tour', {
@@ -119,11 +134,12 @@
         status.textContent = 'I’ll wait here. Walk closer to continue.';
         return;
       }
-      const [x, z] = tour.points[tour.index];
+      const [x, z, narration] = tour.points[tour.index];
       const dx = x - position.x;
       const dz = z - position.z;
       const length = Math.hypot(dx, dz);
       if (length < 0.06) {
+        if (narration && tour.index < tour.points.length - 1) say(narration);
         tour.index++;
         if (tour.index >= tour.points.length) setWalking(false);
         return;
@@ -140,5 +156,5 @@
   document.querySelectorAll('[data-tour-destination]').forEach(element => {
     element.addEventListener('click', () => start(element.dataset.tourDestination));
   });
-  window.MallTours = { get walking() { return walking; }, stop };
+  window.MallTours = { get walking() { return walking; }, start, stop };
 })();

@@ -72,6 +72,15 @@ const ChatEngine = {
       this.history = this.history.slice(-this.maxHistory);
     }
 
+    const tourRequest = userMessage.trim().replace(/[.!?]+$/, '').trim();
+    if (hostId === 'laviche' &&
+        /^(?:(?:can|could|would) you\s+)?(?:please\s+)?(?:show me around(?: the (?:tru skool )?mall)?|give me a tour(?: of the (?:tru skool )?mall)?|take me on a (?:mall )?tour|start (?:a|the) (?:mall )?tour)(?:\s+please)?$/i.test(tourRequest)) {
+      if (!window.MallTours?.start('mall')) {
+        this.showReply(hostId, 'The tour is still loading, darling. Try again in a moment.');
+      }
+      return;
+    }
+
     const directions = this.getBrandReply(userMessage, hostId);
     if (directions) {
       this.showReply(hostId, directions);
