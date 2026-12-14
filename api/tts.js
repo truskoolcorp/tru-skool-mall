@@ -4,7 +4,28 @@ const elevenLabsVoices = new Map([
   ['moss_audio_2d1fd811-2819-11f1-8a04-b60a20904c95', process.env.ELEVENLABS_VOICE_GINGER || 'hROPTUoViDvDwonZteKF'],
 ]);
 
-async function speakHost(text, voiceId, res) {
+const lavicheVoice = 'moss_audio_15d1d287-2b81-11f1-9471-ba789c2c93f8';
+
+function hostSpeechPayload(text, voiceKey) {
+  if (voiceKey !== lavicheVoice) return { text, model_id: 'eleven_multilingual_v2' };
+
+  const dictionaryId = process.env.ELEVENLABS_LAVICHE_DICTIONARY_ID?.trim();
+  const versionId = process.env.ELEVENLABS_LAVICHE_DICTIONARY_VERSION_ID?.trim();
+  if (dictionaryId && versionId) {
+    return {
+      text,
+      model_id: 'eleven_v4',
+      pronunciation_dictionary_locators: [{
+        pronunciation_dictionary_id: dictionaryId,
+        version_id: versionId,
+      }],
+    };
+  }
+
+  return { text: text.replace(/\bLaviche\b/gi, 'Lah vee cheh'), model_id: 'eleven_v4' };
+}
+
+async function speakHost(text, voiceId, voiceKey, res) {
   const apiKey = process.env.ELEVENLABS_API_KEY;
   if (!apiKey) {
     return res.status(503).json({ error: 'Showroom voice is not configured' });
@@ -21,7 +42,7 @@ async function speakHost(text, voiceId, res) {
         'Content-Type': 'application/json',
         Accept: 'audio/mpeg',
       },
-      body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2' }),
+      body: JSON.stringify(hostSpeechPayload(text, voiceKey)),
     },
   );
 
@@ -58,7 +79,7 @@ module.exports = async function handler(req, res) {
       if (text.length > 2000) {
         return res.status(400).json({ error: 'Host voice accepts up to 2000 characters' });
       }
-      return await speakHost(text, canonicalVoice, res);
+      return await speakHost(text, canonicalVoice, voice_id, res);
     }
 
     if (!process.env.MINIMAX_API_KEY) {
