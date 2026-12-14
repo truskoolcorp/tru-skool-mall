@@ -72,7 +72,7 @@ const ChatEngine = {
       this.history = this.history.slice(-this.maxHistory);
     }
 
-    const directions = this.getBrandReply(userMessage);
+    const directions = this.getBrandReply(userMessage, hostId);
     if (directions) {
       this.showReply(hostId, directions);
       return;
@@ -103,8 +103,13 @@ const ChatEngine = {
     }
   },
 
-  getBrandReply(message) {
+  getBrandReply(message, hostId) {
     const query = message.toLowerCase();
+    const asksAboutMall = /\b(?:mall|truskool\.net|tru skool mall|whole environment|full experience)\b/.test(query);
+    const asksForOverview = /\b(?:what|tell me|explain|show me|describe|overview|stores|shops|explore|whole|full|broader|everything|connects)\b/.test(query);
+    if (hostId === 'laviche' && asksAboutMall && asksForOverview) {
+      return 'I’m your Tru Skool Mall guide, darling. Open Store Directory to browse Concrete Rose™, BiJaDi, Faithfully Faded®, H.O.E.™, Wanderlust, Café Sativa®, and THE Verse Alkemist™. Choose a destination under Walk with Laviche and I’ll guide you there.';
+    }
     const asksLocation = /\b(where|directions?|how (?:do i|can i|to) (?:get to|find|reach|enter|visit))\b/.test(query);
     if (asksLocation && /\bconcrete rose\b/.test(query)) {
       return 'From the Grand Entrance, Concrete Rose™ is the first storefront on your left. Walk through its doorway, or open Store Directory and choose Concrete Rose.';
