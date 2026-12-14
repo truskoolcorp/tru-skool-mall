@@ -1328,9 +1328,22 @@
 
   function addWorldGenFeaturedLooks(interior) {
     let source;
+    let floor;
     interior.traverse(part => {
-      if (part.isMesh && /^0006__Mesh/.test(part.name)) source = part;
+      if (!part.isMesh) return;
+      if (/^0006__Mesh/.test(part.name)) source = part;
+      if (/^Polished.continuous.floor/.test(part.name)) floor = part;
     });
+
+    const floorY = floor ? new THREE.Box3().setFromObject(floor, true).max.y : 0;
+
+    function groundMannequin(figure) {
+      const bounds = new THREE.Box3().setFromObject(figure, true);
+      const origin = figure.getWorldPosition(new THREE.Vector3());
+      origin.y += floorY - bounds.min.y;
+      figure.position.copy(figure.parent.worldToLocal(origin));
+      figure.updateWorldMatrix(true, false);
+    }
 
     function hotspot(productId, bounds) {
       const p = bounds.getCenter(new THREE.Vector3());
@@ -1426,7 +1439,7 @@
         const standMaterial = new THREE.MeshStandardMaterial({ color: 0x23201e, roughness: .48, metalness: .3 });
         const base = new THREE.Mesh(new THREE.CylinderGeometry(.13, .14, .024, 40), standMaterial);
         base.position.set(center.x, bounds.min.y + .012, center.z);
-        const postHeight = bottom - bounds.min.y + .07;
+        const postHeight = height * .54;
         const post = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, postHeight, 20), standMaterial);
         post.position.set(center.x, bounds.min.y + postHeight / 2, center.z);
         figure.add(base, post);
@@ -1476,6 +1489,7 @@
     }
 
     if (source) {
+      groundMannequin(source);
       mannequinTargets(source, 'hoe-0');
       const image = source.material.map?.image;
       if (image?.width && image?.height) {
@@ -1505,10 +1519,7 @@
           figure.rotation.set(0, yaw, 0);
           scene.object3D.add(figure);
           figure.position.set(x, 0, z);
-          figure.updateMatrixWorld(true);
-          const bounds = new THREE.Box3().setFromObject(figure);
-          figure.position.y -= bounds.min.y;
-          figure.updateMatrixWorld(true);
+          groundMannequin(figure);
           mannequinTargets(figure, id);
           if (id === 'hoe-tee-black' && figure.geometry.getIndex()) fitHoodie(figure);
         }
