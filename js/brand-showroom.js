@@ -197,7 +197,30 @@
     return visible;
   }
 
+  let worldGenRoom;
+  let worldGenFixtures = [];
+  const worldGenOffset = '1.16 1.12 -6.6';
   function canWalk(x, z) {
+    if (worldGenRoom) {
+      if (z > 4.65 && (Math.abs(x) > .94 || z > 8.22)) return false;
+      if (z < -31.4 || x < -5.3 || x > 6.3) return false;
+      const previous = rig.object3D.position;
+      const direction = new THREE.Vector3(x - previous.x, 0, z - previous.z);
+      const distance = direction.length();
+      if (distance < .0001) return true;
+      direction.normalize();
+      const ray = new THREE.Raycaster(undefined, direction, 0, distance + .24);
+      const side = new THREE.Vector3(-direction.z, 0, direction.x);
+      for (const height of [.09, .65, 1.3, 1.62]) {
+        for (const offset of [-.22, 0, .22]) {
+          ray.ray.origin.set(previous.x, height, previous.z).addScaledVector(side, offset);
+          if (ray.intersectObject(worldGenRoom.object3D, true).some(hit =>
+            hit.object.visible) || worldGenFixtures.some(fixture =>
+              ray.intersectObject(fixture.object3D, true).length)) return false;
+        }
+      }
+      return true;
+    }
     if (modeled && approvedLayout) {
       const depth = 6 - z;
       const margin = .28;
@@ -1277,6 +1300,115 @@
   }
 
   function build() {
+    if (brandId !== 'wanderlust') return buildApproved();
+    const room = entity('a-entity', { position: worldGenOffset });
+    const model = entity('a-entity', {
+      shadow: 'cast: true; receive: true',
+    }, room);
+    const deadline = setTimeout(fallback, 20000);
+    function fallback() {
+      clearTimeout(deadline);
+      room.remove();
+      buildApproved();
+    }
+    model.addEventListener('model-error', fallback, { once: true });
+    model.addEventListener('model-loaded', () => {
+      clearTimeout(deadline);
+      model.removeEventListener('model-error', fallback);
+      const interior = model.getObject3D('mesh');
+      worldGenRoom = room;
+      const backdrop = entity('a-entity', { position: worldGenOffset });
+      backdrop.innerHTML = "    <a-entity light=\"type: hemisphere; color: #fff6e8; groundColor: #a29886; intensity: 1.15\"></a-entity>\n    <a-entity id=\"sun-target\" position=\"0 0 -7\"></a-entity>\n    <a-entity light=\"type: directional; color: #fff0d4; intensity: 2.1; target: #sun-target;\n      castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048;\n      shadowCameraLeft: -22; shadowCameraRight: 22;\n      shadowCameraTop: 21; shadowCameraBottom: -21;\n      shadowCameraNear: 0.5; shadowCameraFar: 48; shadowNormalBias: 0.055; shadowBias: -0.00015\"\n      position=\"19 9 2\"></a-entity>\n    <a-entity position=\"-3.68 1.28 7.24\" rotation=\"0 86.7 0\">\n      <a-box width=\"1.12\" height=\"0.04\" depth=\"0.055\" material=\"color: #30231a; metalness: 0.6; roughness: 0.38\"></a-box>\n      <a-box position=\"0 -0.023 0\" width=\"1.05\" height=\"0.008\" depth=\"0.035\"\n        material=\"shader: flat; color: #ffe2af\"></a-box>\n    </a-entity>\n    <a-entity id=\"poster-light-target\" position=\"-3.91 0.31 7.26\"></a-entity>\n    <a-entity position=\"-3.57 1.28 7.24\"\n      light=\"type: spot; color: #ffdda9; intensity: 1.8; distance: 2.5; decay: 2; angle: 52; penumbra: 0.85; target: #poster-light-target\"></a-entity>\n    <a-entity id=\"left-display\" position=\"-3.62 -0.05 4.16\"></a-entity>\n    <a-entity id=\"right-display\" position=\"2.54 -0.05 2.36\"></a-entity>\n    <a-entity light=\"type: spot; color: #ffdfb6; intensity: 14; distance: 5; decay: 2;\n      angle: 34; penumbra: 0.75; target: #left-display\" position=\"-2.7 2.64 4.9\"></a-entity>\n    <a-entity light=\"type: spot; color: #ffdfb6; intensity: 14; distance: 5; decay: 2;\n      angle: 34; penumbra: 0.75; target: #right-display\" position=\"1.75 2.64 3.2\"></a-entity>\n    <a-plane rotation=\"-90 0 0\" position=\"0 -1.23 -9\" width=\"75\" height=\"75\"\n      color=\"#7a8160\" shadow=\"receive: true\"></a-plane>\n    <a-entity gltf-model=\"url(assets/showrooms/wanderlust-olive-tree.glb)\" position=\"8 0.686 7\" scale=\"2.000 2.000 2.000\" rotation=\"0 12 0\" shadow=\"cast: true; receive: true\"></a-entity>\n    <a-entity gltf-model=\"url(assets/showrooms/wanderlust-olive-tree.glb)\" position=\"10 1.064 1\" scale=\"2.395 2.395 2.395\" rotation=\"0 103 0\" shadow=\"cast: true; receive: true\"></a-entity>\n    <a-entity gltf-model=\"url(assets/showrooms/wanderlust-olive-tree.glb)\" position=\"8.4 0.787 -6\" scale=\"2.105 2.105 2.105\" rotation=\"0 210 0\" shadow=\"cast: true; receive: true\"></a-entity>\n    <a-entity gltf-model=\"url(assets/showrooms/wanderlust-olive-tree.glb)\" position=\"11 1.165 -13\" scale=\"2.500 2.500 2.500\" rotation=\"0 65 0\" shadow=\"cast: true; receive: true\"></a-entity>\n    <a-entity gltf-model=\"url(assets/showrooms/wanderlust-olive-tree.glb)\" position=\"-3 0.787 -28\" scale=\"2.105 2.105 2.105\" rotation=\"0 50 0\" shadow=\"cast: true; receive: true\"></a-entity>\n    <a-entity gltf-model=\"url(assets/showrooms/wanderlust-olive-tree.glb)\" position=\"4 0.988 -29\" scale=\"2.316 2.316 2.316\" rotation=\"0 172 0\" shadow=\"cast: true; receive: true\"></a-entity>\n    <a-box class=\"display-riser\" position=\"-3.62 -1.065 4.16\" width=\"1.35\" height=\"0.11\" depth=\"1.55\" rotation=\"0 38 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"-2.55 -1.065 -1.53\" width=\"1.06\" height=\"0.11\" depth=\"1.22\" rotation=\"0 21 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"2.49 -1.065 -3.05\" width=\"1.18\" height=\"0.11\" depth=\"1.27\" rotation=\"0 -34 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n    <a-box class=\"display-riser\" position=\"2.54 -1.065 2.36\" width=\"1.1\" height=\"0.11\" depth=\"1.24\" rotation=\"0 -51 0\" material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #c6a37f; roughness: 0.63\" shadow=\"cast: true; receive: true\"></a-box>\n";
+    const loader = new THREE.TextureLoader();
+    function loadSurface(name, colorSpace = THREE.NoColorSpace) {
+      const texture = loader.load('assets/showrooms/materials/' + name + '.jpg', (loaded) => {
+        if (name !== 'plaster-diff') return;
+        const canvas = document.createElement('canvas');
+        canvas.width = loaded.image.width;
+        canvas.height = loaded.image.height;
+        const context = canvas.getContext('2d');
+        context.drawImage(loaded.image, 0, 0);
+        context.fillStyle = 'rgba(255, 246, 232, 0.53)';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        loaded.image = canvas;
+        loaded.needsUpdate = true;
+      });
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.colorSpace = colorSpace;
+      texture.anisotropy = 8;
+      return texture;
+    }
+    const plaster = loadSurface('plaster-diff', THREE.SRGBColorSpace);
+    const plasterNormal = loadSurface('plaster-nor_gl');
+    const plasterRoughness = loadSurface('plaster-rough');
+    const position = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+    const normalMatrix = new THREE.Matrix3();
+
+    function finishPlaster(mesh) {
+      const geometry = mesh.geometry.clone();
+      const vertices = geometry.attributes.position;
+      const normals = geometry.attributes.normal;
+      const uv = new Float32Array(vertices.count * 2);
+      normalMatrix.getNormalMatrix(mesh.matrixWorld);
+      for (let index = 0; index < vertices.count; index++) {
+        position.fromBufferAttribute(vertices, index).applyMatrix4(mesh.matrixWorld);
+        normal.fromBufferAttribute(normals, index).applyMatrix3(normalMatrix);
+        uv[index * 2] = (Math.abs(normal.x) > Math.abs(normal.z) ? position.z : position.x) / 2.4;
+        uv[index * 2 + 1] = (Math.abs(normal.y) > 0.65 ? position.z : position.y) / 2.4;
+      }
+      geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      mesh.geometry = geometry;
+      const material = mesh.material.clone();
+      material.map = plaster;
+      material.normalMap = plasterNormal;
+      material.normalScale.set(0.23, 0.23);
+      material.roughnessMap = plasterRoughness;
+      material.roughness = 0.9;
+      mesh.material = material;
+    }
+
+      backdrop.insertAdjacentHTML("beforeend", "    <a-entity id=\"wanderlust-entry\" position=\"-1.16 -1.12 11.55\">\n      <a-box class=\"entry-collider\" position=\"-2.6 1.65 0\" width=\"2.8\" height=\"3.3\" depth=\"0.24\"\n        material=\"src: url(assets/showrooms/materials/plaster-diff.jpg); color: #bfaa8c; roughness: 0.88\" shadow=\"cast: true; receive: true\"></a-box>\n      <a-box class=\"entry-collider\" position=\"2.6 1.65 0\" width=\"2.8\" height=\"3.3\" depth=\"0.24\"\n        material=\"src: url(assets/showrooms/materials/plaster-diff.jpg); color: #bfaa8c; roughness: 0.88\" shadow=\"cast: true; receive: true\"></a-box>\n      <a-box position=\"0 2.91 0\" width=\"2.42\" height=\"0.78\" depth=\"0.24\"\n        material=\"src: url(assets/showrooms/materials/wood-diff.jpg); color: #795b41; roughness: 0.64\" shadow=\"cast: true; receive: true\"></a-box>\n      <a-text value=\"WANDERLUST\" align=\"center\" color=\"#fff4dd\" width=\"3.5\" position=\"0 3.03 0.13\"></a-text>\n      <a-text value=\"ROAM FREE. STAY ROOTED.\" align=\"center\" color=\"#ead7b8\" width=\"2.15\" position=\"0 2.77 0.13\"></a-text>\n      <a-box position=\"0 -0.035 1.2\" width=\"8\" height=\"0.07\" depth=\"3.4\"\n        material=\"color: #c8b59b; roughness: 0.69\" shadow=\"receive: true\"></a-box>\n      <a-box position=\"0 0.008 0\" width=\"2.4\" height=\"0.015\" depth=\"0.36\"\n        material=\"color: #8e6d49; metalness: 0.5; roughness: 0.4\" shadow=\"receive: true\"></a-box>\n    </a-entity>\n");
+      const ginger = document.querySelector(".showroom-host-avatar");
+      ginger?.setAttribute("position", "2.01 0 -1.95");
+      interior.updateWorldMatrix(true, true);
+      interior.traverse(part => {
+        if (!part.isMesh) return;
+        if (/limewash|arch soffits|limestone plaster/i.test(part.material.name)) finishPlaster(part);
+        part.castShadow = !/ceiling/i.test(part.material.name);
+        part.receiveShadow = true;
+        if (/travertine/i.test(part.material.name)) part.material.roughness = .32;
+      });
+      const spots = [
+        ['wl-capsule-0', -2.46, -2.44],
+        ['wl-capsule-1', -1.39, -8.13],
+        ['wl-capsule-2', 3.65, -9.65],
+        ['wl-capsule-3', 3.70, -4.24],
+      ];
+      for (const [id, x, z] of spots) {
+        const product = products.find(item => item.id === id);
+        if (!product) continue;
+        const tag = entity('a-plane', {
+          class: 'product-display', position: `${x} .43 ${z + .54}`,
+          width: 1.08, height: .23,
+          material: 'shader: flat; color: #2b231c; side: double',
+        });
+        tag.addEventListener('click', () => openCollection(id));
+        entity('a-text', {
+          value: 'PRE-ORDER DETAILS', align: 'center', width: 1.9,
+          color: '#fff2d6', position: '0 0 .006',
+        }, tag);
+      }
+      // Include only solid entrance and platform meshes in the room collision checks.
+      worldGenFixtures = [...backdrop.querySelectorAll('.entry-collider, .display-riser')];
+      document.body.dataset.showroomModel = 'true';
+      finish();
+      status.classList.add('wanderlust-entry-status');
+    }, { once: true });
+    model.setAttribute('gltf-model', 'url(assets/showrooms/wanderlust-worldgen.glb)');
+  }
+
+  function buildApproved() {
     if (!modelPath) {
       buildLegacy();
       return;
