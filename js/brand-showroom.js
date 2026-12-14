@@ -1345,7 +1345,7 @@
     }
 
     interior.traverse(part => {
-      if (part.isMesh && /^Canvas cap crown(?:[._]|$)/i.test(part.name)) {
+      if (part.isMesh && part.name.replace(/[^a-z]/gi, '').toLowerCase() === 'canvascapcrown') {
         const bounds = new THREE.Box3().setFromObject(part);
         if (!bounds.isEmpty()) hotspot('hoe-printful-462098587', bounds);
       }
