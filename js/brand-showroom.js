@@ -1363,8 +1363,8 @@
       ray.set(new THREE.Vector3(.2,1.75,z),new THREE.Vector3(1,0,0));
       const hit = ray.intersectObject(interior,true).find(result =>
         /limewash|limestone plaster/i.test(result.object.material?.name || ''));
-      if (!hit || hit.distance > 7) continue;
-      const x = hit.point.x - .10;
+      const wallMounted = hit && hit.distance <= 7;
+      const x = wallMounted ? hit.point.x - .10 : 3.35;
       const local = new THREE.Vector3(x,0,z).sub(new THREE.Vector3(...worldGenOffset.split(' ').map(Number)));
       const bay = entity('a-entity',{class:'travel-fixture',position:local.toArray().join(' '),rotation:'0 -90 0'},backdrop);
       const canvas=document.createElement('canvas');
@@ -1394,6 +1394,9 @@
 
       const fixtures=new THREE.Group();
       fixtures.name='Wanderlust '+kind+' lounge furniture';
+      if (!wallMounted) for (const support of [-.67,.67]) {
+        box(fixtures,'Steel monitor upright',[.061,.61,.09],[support,.90,.09],slate);
+      }
       box(fixtures,'Walnut media cabinet',[2.55,.51,.49],[0,.35,.22],consoleFace);
       box(fixtures,'Walnut cabinet top',[2.64,.045,.53],[0,.625,.22],walnut);
       for(const x of [-.97,.97]) box(fixtures,'Recessed base leg',[.12,.15,.28],[x,.086,.22],slate);
