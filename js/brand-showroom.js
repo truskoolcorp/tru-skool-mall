@@ -1262,7 +1262,8 @@
       }
       if (worldGenFinishes) {
         material.color.set(surface === 'stone' ? '#bcb1a3' : '#c1b6a8');
-        material.roughness = surface === 'stone' ? .86 : .98;
+        material.roughness = surface === 'stone' ? .96 : .98;
+        if (surface === 'stone') material.roughnessMap = null;
         material.metalness = 0;
       }
       const bump = brandId === 'hoe' && ['Wall plaster','Ceiling','Matte showroom limestone'].includes(material.name)
@@ -1337,11 +1338,11 @@
         logoMap.colorSpace = THREE.SRGBColorSpace;
         logoMap.anisotropy = 4;
         const sign = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.02, 1.02),
+          new THREE.PlaneGeometry(.86, .86),
           new THREE.MeshStandardMaterial({ map: logoMap, transparent: true, alphaTest: .14, roughness: .8 })
         );
         sign.name = 'Official H.O.E. right wall sign';
-        sign.position.set(2.11, 1.77, 2.02);
+        sign.position.set(2.11, 1.83, 1.22);
         sign.rotation.y = -Math.PI / 2;
         lights.add(sign);
       } else {
