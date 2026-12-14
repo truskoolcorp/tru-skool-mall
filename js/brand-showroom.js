@@ -1392,6 +1392,82 @@
       }
     }
 
+    function fitHoodie(figure) {
+      const id = 'hoe-1';
+      const template = entity('a-entity', { visible: false }, scene);
+      template.addEventListener('model-error', () => template.remove(), { once: true });
+      template.addEventListener('model-loaded', () => {
+        let garment;
+        template.getObject3D('mesh').traverse(part => {
+          if (part.isMesh && !garment) garment = part;
+        });
+        if (!garment) {
+          template.remove();
+          return;
+        }
+
+        const geometry = figure.geometry;
+        geometry.computeBoundingBox();
+        const bounds = geometry.boundingBox;
+        const height = bounds.max.y - bounds.min.y;
+        const center = bounds.getCenter(new THREE.Vector3());
+        const bottom = bounds.min.y + height * .21;
+        const top = bounds.min.y + height * .84;
+        const positions = geometry.getAttribute('position');
+        const index = geometry.getIndex();
+        const frameIndices = [];
+        for (let i = 0; i + 2 < index.count; i += 3) {
+          const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+          const heightAtFace = (positions.getY(a) + positions.getY(b) + positions.getY(c)) / 3;
+          if (heightAtFace < bottom || heightAtFace > top) frameIndices.push(a, b, c);
+        }
+        figure.geometry = geometry.clone();
+        figure.geometry.setIndex(frameIndices);
+        scene.querySelector('[data-mannequin-part="garment"][data-product="hoe-tee-black"]')?.remove();
+
+        const hoodieGeometry = garment.geometry.clone();
+        hoodieGeometry.center();
+        hoodieGeometry.computeBoundingBox();
+        const size = hoodieGeometry.boundingBox.getSize(new THREE.Vector3());
+        hoodieGeometry.scale((bounds.max.x - bounds.min.x) * 1.06 / size.x,
+          (top - bottom) / size.y, (bounds.max.z - bounds.min.z) * 1.22 / size.z);
+        hoodieGeometry.translate(center.x, (top + bottom) / 2, center.z);
+        const hoodie = new THREE.Mesh(hoodieGeometry, new THREE.MeshStandardMaterial({
+          color: 0x242225, roughness: .92, side: THREE.DoubleSide,
+        }));
+
+        const ink = new THREE.TextureLoader().load('/assets/showrooms/hoe-approved-logo.webp');
+        ink.colorSpace = THREE.SRGBColorSpace;
+        const markWidth = (bounds.max.x - bounds.min.x) * .32;
+        const mark = new THREE.PlaneGeometry(markWidth, markWidth, 14, 14);
+        mark.translate(center.x, bottom + (top - bottom) * .65, 0);
+        const decal = mark.getAttribute('position');
+        const ray = new THREE.Raycaster();
+        for (let i = 0; i < decal.count; i++) {
+          ray.set(new THREE.Vector3(decal.getX(i), decal.getY(i), bounds.max.z + 1),
+            new THREE.Vector3(0, 0, -1));
+          const hit = ray.intersectObject(hoodie, false)[0];
+          if (hit) decal.setZ(i, hit.point.z + .002);
+        }
+        hoodie.add(new THREE.Mesh(mark, new THREE.MeshBasicMaterial({
+          map: ink, alphaTest: .15, transparent: true, depthWrite: false, polygonOffset: true,
+          polygonOffsetFactor: -1,
+        })));
+
+        const target = entity('a-entity', { class: 'product-display', 'data-product': id,
+          'data-mannequin-part': 'garment',
+        }, scene);
+        figure.updateWorldMatrix(true, false);
+        target.object3D.updateWorldMatrix(true, false);
+        hoodie.matrix.copy(target.object3D.matrixWorld).invert().multiply(figure.matrixWorld);
+        hoodie.matrixAutoUpdate = false;
+        target.setObject3D('mesh', hoodie);
+        target.addEventListener('click', () => openCollection(id));
+        template.remove();
+      }, { once: true });
+      template.setAttribute('gltf-model', 'url(/assets/garments/faithfully-faded/hoodie.glb)');
+    }
+
     if (source) {
       mannequinTargets(source, 'hoe-0');
       const image = source.material.map?.image;
@@ -1427,6 +1503,7 @@
           figure.position.y -= bounds.min.y;
           figure.updateMatrixWorld(true);
           mannequinTargets(figure, id);
+          if (id === 'hoe-tee-black' && figure.geometry.getIndex()) fitHoodie(figure);
         }
       }
     }
