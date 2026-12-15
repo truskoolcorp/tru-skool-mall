@@ -53,7 +53,8 @@
     approvedFixtures.push(...accessoryCases.map(([, depth]) => [6.63, depth, .76, 1.03]));
   }
   const showroomVariant = new URLSearchParams(location.search).get('room');
-  const originalWorldGen = brandId === 'hoe' && (!showroomVariant || showroomVariant === 'worldgen-original');
+  const hoeFitReview = brandId === 'hoe' && showroomVariant === 'hoe-fit-review';
+  const originalWorldGen = brandId === 'hoe' && (!showroomVariant || showroomVariant === 'worldgen-original' || hoeFitReview);
   let worldGen = brandId === 'hoe' && (showroomVariant === 'worldgen' || originalWorldGen);
   const modelPath = {
     'faithfully-faded': 'assets/showrooms/faithfully-faded-upholstered-showroom.glb',
@@ -237,6 +238,10 @@
     if (worldGen) {
       const wall = z >= 5.85 ? 1.02 : originalWorldGen ? 1.82 : 1.18;
       if (Math.abs(x) > wall || z < -1.87 || z > 8.22) return false;
+      if (hoeFitReview) {
+        return !hoeHeroBounds || x < hoeHeroBounds.min.x || x > hoeHeroBounds.max.x ||
+          z < hoeHeroBounds.min.z || z > hoeHeroBounds.max.z;
+      }
       return !originalWorldGen || !worldGenMannequins.some(({x: mx, z: mz}) =>
         Math.abs(x - mx) < .55 && Math.abs(z - mz) < .52);
     }
@@ -289,9 +294,10 @@
     if (brandId === 'faithfully-faded' && (startingZ <= 6 || p.z <= 6)) status.hidden = true;
   }
   function reset() {
-    rig.object3D.position.set(0, 0, worldGen && originalWorldGen ? 6.42 : 7.5);
-    camera.object3D.position.y = worldGen && originalWorldGen ? 1.26 : 1.65;
-    rig.object3D.rotation.set(0, 0, 0);
+    const narrowFitting = worldGen && hoeFitReview && matchMedia('(max-width: 600px)').matches;
+    rig.object3D.position.set(narrowFitting ? -.20 : 0, 0, worldGen && originalWorldGen && !hoeFitReview ? 6.42 : 7.5);
+    camera.object3D.position.y = worldGen && originalWorldGen ? (hoeFitReview ? 1.60 : 1.26) : 1.65;
+    rig.object3D.rotation.set(0, narrowFitting ? .12 : 0, 0);
     const look = camera.components['look-controls'];
     if (look?.yawObject) look.yawObject.rotation.y = 0;
     if (look?.pitchObject) look.pitchObject.rotation.x = 0;
@@ -1202,7 +1208,7 @@
     // Metre-based box projection keeps material detail consistent across the exported fixtures.
     const finishes = worldGenFinishes ? {
       'Limewashed warm putty': ['plaster', 3.1, .24],
-      'Ivory ceiling plaster': ['plaster', 3.6, .11],
+      'Ivory ceiling plaster': ['plaster', 3.6, .045],
       'Honed limestone concrete': ['honed', 2.15, .005],
     } : {
       'Wall plaster': ['plaster', 2.6, .28],
@@ -1234,6 +1240,7 @@
     const assets = 'assets/showrooms/materials/';
     const shared = 'assets/textures/';
     const hoeConcrete = brandId === 'hoe' ? makeHoeConcreteFinish(worldGenFinishes) : null;
+    const fixtureFinishes = new Map();
     let weave;
     function textileGrain() {
       if (weave) return weave;
@@ -1259,7 +1266,20 @@
       // Blender's exported punctual lights are much brighter in the Mall renderer.
       if (mesh.isLight) mesh.intensity = 0;
       if (!mesh.isMesh || Array.isArray(mesh.material)) return;
-      const finish = finishes[mesh.material.name.replace(/\.\d+$/, '')];
+      const materialName = mesh.material.name.replace(/\.\d+$/, '');
+      if (worldGenFinishes && ['Oiled honey oak', 'Blackened storefront steel', 'Satin black track & rack'].includes(materialName)) {
+        if (!fixtureFinishes.has(mesh.material)) {
+          const fixture = mesh.material.clone();
+          const oak = materialName === 'Oiled honey oak';
+          if (oak) fixture.color.set('#d5c8b7');
+          fixture.roughness = oak ? .54 : .47;
+          fixture.userData.indoorReflectionIntensity = oak ? .13 : .21;
+          fixtureFinishes.set(mesh.material, fixture);
+        }
+        mesh.material = fixtureFinishes.get(mesh.material);
+        return;
+      }
+      const finish = finishes[materialName];
       if (!finish) return;
       const [surface, metres, relief] = finish;
       const material = mesh.material.clone();
@@ -1310,9 +1330,11 @@
       }
       if (worldGenFinishes) {
         const ceiling = material.name.startsWith('Ivory ceiling plaster');
-        material.color.set(ceiling ? '#d9d4c9' : surface === 'honed' ? '#bdb4a8' : '#c2b9ac');
-        material.roughness = surface === 'honed' ? .82 : .98;
+        material.color.set(ceiling ? '#dfd9ce' : surface === 'honed' ? '#b4a89a' : '#c2b9ac');
+        material.roughness = surface === 'honed' ? .65 : .98;
         material.metalness = 0;
+        if (ceiling) material.userData.indoorReflectionIntensity = 0;
+        if (surface === 'honed') material.userData.indoorReflectionIntensity = .11;
       }
       const bump = brandId === 'hoe' && ['Wall plaster','Ceiling','Matte showroom limestone'].includes(material.name)
         ? relief * .44 : relief;
@@ -1343,6 +1365,7 @@
     { id: 'hoe-tee-black', x: -1.42, z: 2.00, yaw: .45, color: [35, 33, 35] },
     { id: 'hoe-2', x: 1.42, z: .40, yaw: -.45, color: [79, 29, 42] },
   ];
+  let hoeHeroBounds;
 
   function widenWorldGenRoom(interior) {
     interior.updateMatrixWorld(true);
@@ -1366,6 +1389,113 @@
       }
     });
     interior.updateMatrixWorld(true);
+  }
+
+  function stageHoeEntranceMannequin(former, floorY) {
+    const x = -1.52;
+    const z = 3.58;
+    const hero = entity('a-entity', {
+      class: 'product-display', 'data-product': 'hoe-0', 'data-hoe-hero': '',
+      position: `${x} ${floorY} ${z}`, rotation: '0 15 0',
+    });
+    hero.addEventListener('model-loaded', () => {
+      hero.object3D.updateWorldMatrix(true, true);
+      hoeHeroBounds = new THREE.Box3().setFromObject(hero.getObject3D('mesh')).expandByScalar(.25);
+      former.visible = false;
+      const key = new THREE.SpotLight('#ffe8d2', 3.2, 4, Math.PI / 6, .8, 2);
+      key.position.set(-.75, 2.1, 4.45);
+      key.target.position.set(x, 1.15, z);
+      scene.object3D.add(key, key.target);
+    }, { once: true });
+    hero.addEventListener('model-error', () => hero.remove(), { once: true });
+    hero.addEventListener('click', ({ detail }) => {
+      for (let piece = detail?.intersection?.object; piece && piece !== hero.object3D; piece = piece.parent) {
+        if (/^Black[ _]embroidered[ _]H.*dad[ _]hat$/.test(piece.name)) {
+          openCollection('hoe-printful-462098587');
+          return;
+        }
+      }
+      openCollection('hoe-0');
+    });
+    hero.setAttribute('gltf-model', 'url(/production/hoe/draft-hoe-entrance-mannequin.glb)');
+  }
+
+  function stageHoeTeeBay(interior) {
+    const rail = interior.getObjectByName('Clothes_rail');
+    if (!rail) return;
+    const bounds = new THREE.Box3().setFromObject(rail);
+    const railCenter = bounds.getCenter(new THREE.Vector3());
+    const teeTemplate = entity('a-entity', { visible: false });
+    teeTemplate.addEventListener('model-error', () => teeTemplate.remove(), { once: true });
+    teeTemplate.addEventListener('model-loaded', async () => {
+      const template = teeTemplate.getObject3D('mesh');
+      const loader = new THREE.TextureLoader();
+      try {
+        const [burgundy, black] = await Promise.all([
+          loader.loadAsync('/production/hoe/burgundy.jpg'),
+          loader.loadAsync('/production/hoe/black.jpg'),
+        ]);
+        for (const map of [burgundy, black]) {
+          map.colorSpace = THREE.SRGBColorSpace;
+          map.flipY = false;
+          map.anisotropy = 4;
+        }
+        const fit = new THREE.Box3().setFromObject(template);
+        const center = fit.getCenter(new THREE.Vector3());
+        const scale = .55 / (fit.max.y - fit.min.y);
+        const styles = [
+          ['hoe-0', null, null],
+          ['hoe-2', burgundy, '#471c27'],
+          ['hoe-tee-black', black, '#171618'],
+        ];
+        const hook = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, -.111, 0), new THREE.Vector3(0, -.027, 0),
+          new THREE.Vector3(.014, -.007, 0), new THREE.Vector3(.009, .019, 0),
+          new THREE.Vector3(-.014, .012, 0), new THREE.Vector3(-.018, -.004, 0),
+        ]);
+        const shoulders = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-.16, -.15, 0), new THREE.Vector3(-.075, -.12, 0),
+          new THREE.Vector3(0, -.102, 0), new THREE.Vector3(.075, -.12, 0),
+          new THREE.Vector3(.16, -.15, 0),
+        ]);
+        const hookMesh = new THREE.Mesh(new THREE.TubeGeometry(hook, 16, .004, 6, false),
+          new THREE.MeshStandardMaterial({ color: '#645142', metalness: .65, roughness: .48 }));
+        const hangerMesh = new THREE.Mesh(new THREE.TubeGeometry(shoulders, 16, .009, 6, false),
+          new THREE.MeshStandardMaterial({ color: '#9d7954', roughness: .57 }));
+        const garments = styles.map(([id, map, trim]) => {
+          const garment = template.clone(true);
+          garment.traverse(piece => {
+            if (!piece.isMesh || !map) return;
+            piece.material = piece.material.clone();
+            if (piece.material.map) piece.material.map = map;
+            else piece.material.color.set(trim);
+          });
+          garment.scale.multiplyScalar(scale);
+          garment.position.set(-center.x * scale, -fit.max.y * scale - .108, -center.z * scale);
+          const hanger = new THREE.Group();
+          hanger.add(hookMesh.clone(), hangerMesh.clone(), garment);
+          return { id, hanger };
+        });
+        for (const [index, style] of [0, 0, 1, 1, 2, 2].entries()) {
+          const { id, hanger } = garments[style];
+          const z = bounds.max.z - .25 - index * .445;
+          const display = entity('a-entity', {
+            class: 'product-display', 'data-product': id, 'data-model-tee': id,
+            position: `${railCenter.x} ${railCenter.y} ${z}`, rotation: '0 52 0',
+          });
+          display.setObject3D('mesh', hanger.clone(true));
+          display.addEventListener('click', () => openCollection(id));
+        }
+        interior.traverse(part => {
+          if (/^(Hanging_short_sleeve_tee|Hanger_neck|Wood_hanger_shoulder)\d*$/.test(part.name)) part.visible = false;
+        });
+      } catch (error) {
+        console.warn('H.O.E. tee fitting assets unavailable:', error.message);
+      } finally {
+        teeTemplate.remove();
+      }
+    }, { once: true });
+    teeTemplate.setAttribute('gltf-model', 'url(/production/hoe/draft-hoe-tee-burnt-orange.glb)');
   }
 
   function addWorldGenFeaturedLooks(interior) {
@@ -1449,9 +1579,10 @@
 
     if (source) {
       groundMannequin(source);
-      mannequinTargets(source, 'hoe-0');
+      if (hoeFitReview) stageHoeEntranceMannequin(source, floorY);
+      else mannequinTargets(source, 'hoe-0');
       const image = source.material.map?.image;
-      if (image?.width && image?.height) {
+      if (!hoeFitReview && image?.width && image?.height) {
         for (const { id, x, z, yaw, color } of worldGenMannequins) {
           const canvas = document.createElement('canvas');
           canvas.width = image.width; canvas.height = image.height;
@@ -1544,9 +1675,10 @@
       if (originalWorldGen) {
         textureInterior(interior, true);
         addWorldGenFeaturedLooks(interior);
+        if (hoeFitReview) stageHoeTeeBay(interior);
         for (const z of [-1.6, .9, 3.4]) {
           for (const side of [-1, 1]) {
-            const wash = new THREE.SpotLight('#fff0dc', 7.5, 5.2, Math.PI / 5.1, .72, 2);
+            const wash = new THREE.SpotLight('#fff0dc', hoeFitReview ? 5.6 : 7.5, 5.2, Math.PI / 5.1, .72, 2);
             wash.position.set(side * 1.05, 2.12, z);
             wash.target.position.set(side * 2.75, .9, z - .25);
             lights.add(wash, wash.target);

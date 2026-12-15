@@ -371,6 +371,43 @@
     return;
   }
   forward = new THREE.Vector3();
+  // Adjust only the drawing buffer when interaction frames run consistently slow.
+  // Leave the device's XR framebuffer and all room materials alone.
+  AFRAME.registerComponent('cs-adaptive-resolution', {
+    init() {
+      this.elapsed = 0;
+      this.frames = 0;
+      this.fastWindows = 0;
+    },
+    tick(_time, delta) {
+      const renderer = this.el.renderer;
+      if (!renderer || !ready || document.hidden || renderer.xr?.getSession()) {
+        this.elapsed = this.frames = this.fastWindows = 0;
+        return;
+      }
+      if (!delta || delta > 1000) return;
+      const ratio = renderer.getPixelRatio();
+      this.baseline ??= ratio;
+      this.elapsed += Math.min(delta, 250);
+      this.frames++;
+      if (this.elapsed < 1800) return;
+      const average = this.elapsed / this.frames;
+      this.elapsed = this.frames = 0;
+      const floor = this.baseline * .7;
+      if (average > 28 && ratio > floor + .01) {
+        renderer.setPixelRatio(Math.max(floor, ratio * .86));
+        this.fastWindows = 0;
+      } else if (average < 19 && ratio < this.baseline - .01) {
+        if (++this.fastWindows >= 3) {
+          renderer.setPixelRatio(Math.min(this.baseline, ratio / .86));
+          this.fastWindows = 0;
+        }
+      } else {
+        this.fastWindows = 0;
+      }
+    },
+  });
+  document.getElementById('tour-scene').setAttribute('cs-adaptive-resolution', '');
   AFRAME.registerComponent('cs-room-bounds', {
     tick(_time, delta) {
       if (!ready || leaving) return;
@@ -788,6 +825,45 @@
     });
   }
 
+  function batchRepeatedDetails(venue) {
+    // Limit instancing to fixed decorative parts. Seat, wall and interaction
+    // meshes retain their existing identities and raycasting behavior.
+    const passiveDetail = /^(Antique_brass_upholstery_tack|Tapered_furniture_foot|(?:Main_Lounge|Stage_Cabaret|Courtyard|Show_Kitchen|At_the_Table)_chair_(?:front_leg|rear_upright))\d*$/i;
+    const groups = new Map();
+    const worldPosition = new THREE.Vector3();
+    venue.updateWorldMatrix(true, true);
+    venue.traverse(mesh => {
+      if (!mesh.isMesh || mesh.isSkinnedMesh || !mesh.visible || mesh.children.length ||
+          mesh.matrixWorld.determinant() <= 0 || !passiveDetail.test(mesh.name) ||
+          Array.isArray(mesh.material) || mesh.material.transparent || mesh.geometry.morphAttributes.position) return;
+      worldPosition.setFromMatrixPosition(mesh.matrixWorld);
+      const cell = `${Math.floor(worldPosition.x / 5)}:${Math.floor(worldPosition.z / 5)}`;
+      const key = `${mesh.geometry.id}:${mesh.material.id}:${cell}:${mesh.castShadow}:${mesh.receiveShadow}`;
+      const parts = groups.get(key) || [];
+      parts.push(mesh);
+      groups.set(key, parts);
+    });
+    const details = new THREE.Group();
+    details.name = 'Instanced Café furniture details';
+    const inverseVenue = venue.matrixWorld.clone().invert();
+    const matrix = new THREE.Matrix4();
+    for (const parts of groups.values()) {
+      if (parts.length < 3) continue;
+      const source = parts[0];
+      const batch = new THREE.InstancedMesh(source.geometry, source.material, parts.length);
+      batch.castShadow = source.castShadow;
+      batch.receiveShadow = source.receiveShadow;
+      for (const [index, part] of parts.entries()) {
+        batch.setMatrixAt(index, matrix.multiplyMatrices(inverseVenue, part.matrixWorld));
+        part.visible = false;
+      }
+      batch.instanceMatrix.needsUpdate = true;
+      batch.computeBoundingSphere();
+      details.add(batch);
+    }
+    venue.add(details);
+  }
+
   function startTour() {
     // The exported point lights use offline-render intensities. Balance them
     // for the browser while preserving the original model and its materials.
@@ -823,6 +899,7 @@
       return;
     }
     refineVenueSurfaces(venue);
+    queueMicrotask(() => batchRepeatedDetails(venue));
     window.MallEntranceSightline.build(model.sceneEl, { x: -4.02, z: -11.565 });
     placeConcierge(venue);
     const logoPlaque = venue.getObjectByName(nodeName('Canonical logo and tagline sign'));
