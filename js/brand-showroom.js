@@ -2406,7 +2406,7 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json?v=wanderlust-catalog').then(r => {
+  fetch('assets/showrooms/products.json?v=wanderlust-collections').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {
@@ -2416,7 +2416,8 @@
       const card = document.createElement('article');
       card.id = 'product-' + product.id;
       const image = document.createElement('img');
-      image.src = product.image; image.alt = product.name; image.width = 300; image.height = 300;
+      if (product.image) image.src = product.image;
+      image.alt = product.name; image.width = 300; image.height = 300;
       const name = document.createElement('h3'); name.textContent = product.name;
       const link = document.createElement('a');
       if (product.url) link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || (product.availability === 'preview' ? 'View styling details' : 'View product in store');
@@ -2427,7 +2428,18 @@
         if (/^wl-capsule-[0-3]$/.test(product.id)) image.src = 'assets/showrooms/' + product.id + '-card.webp';
         image.removeAttribute('height');
       }
-      card.append(image, name);
+      if (product.image) card.append(image);
+      if (product.collection) {
+        const collection = document.createElement('p');
+        collection.textContent = product.collection;
+        card.append(collection);
+      }
+      card.append(name);
+      if (product.price != null && brandId === 'wanderlust') {
+        const price = document.createElement('p');
+        price.textContent = `Estimated price: ${product.price} USD`;
+        card.append(price);
+      }
       if (brandId === 'wanderlust' && product.id === 'wl-capsule-0') {
         const fitting = document.createElement('a');
         fitting.href = '/private-dress-try-on.html?garment=wanderlust-layover';
@@ -2540,7 +2552,7 @@
         related.addEventListener('click', () => openCollection(id));
         card.append(related);
       }
-      if (product.id !== 'ff-0') {
+      if (product.image && product.id !== 'ff-0') {
         const photo = document.createElement('a');
         photo.href = product.image;
         photo.textContent = 'View larger photo';
