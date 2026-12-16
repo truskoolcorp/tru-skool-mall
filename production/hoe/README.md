@@ -27,3 +27,11 @@ Before promotion, compare the tee, hat, and remaining apparel against product re
 Chromium renders at 390×820 and 1280×720 showed the mannequin, entrance, and tee bay. The 1.804 m mannequin meets the floor and blocks its own footprint. The center walk checks passed from the entrance to the rear. The tee, hat, and rack actions opened the corresponding product cards. All 39 catalog records match production byte for byte, including shopping destinations. The indoor probe reached the floor material and the release checks passed. The build excluded the draft GLBs.
 
 The reference uses softer contrast and less saturated orange than the fitting renders. Fabric depth, leg and hand detail, and embroidered hat readability still need close-up work. Verify that long hems clear folded stock and use product-specific models for the unfinished bays. The floor reads mostly matte at the entrance even with the probe loaded. The desktop close-up passed at 1280 px after the 1440 px screenshot capture timed out in software rendering. The canonical public URL still serves the older showroom and its draft mannequin URL returned 404.
+
+## Stocked premium hoodie fitting
+
+The fitting view now models the black and burgundy premium pullover on the right-hand rail. It uses the silhouettes, kangaroo pocket, ribbing, drawcords, and chest artwork shown in the current product photos for `hoe-1` and `hoe-3`. Each color opens its existing catalog card. The replacement rail fits over the existing cabinet and leaves the center aisle clear.
+
+To rebuild, crop `assets/showrooms/hoe-approved-logo.webp` to its alpha bounds and save it as `hoodie-mark.png` in the intended output folder. Run `blender -b -P production/hoe/build-hoodie.py -- /path/to/output`. Copy the resulting GLB into this production folder for local fitting. The burgundy uses the same mesh with separate fleece, rib, seam, and cord colors.
+
+The production showroom still serves the reviewed WorldGen room. The fitting branch uses the latest public catalog and room release checks. Its draft paths are excluded from the public build. The hoodie still needs low-detail geometry for mobile release and closer cloth and color comparison against the photos. Tank tops and sweatpants still need their own modeled displays.

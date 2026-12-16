@@ -1498,6 +1498,70 @@
     teeTemplate.setAttribute('gltf-model', 'url(/production/hoe/draft-hoe-tee-burnt-orange.glb)');
   }
 
+  function stageHoeHoodieBay(interior) {
+    const previous = interior.getObjectByName('0004__Mesh001');
+    if (!previous) return;
+    const bounds = new THREE.Box3().setFromObject(previous, true);
+    const centerX = bounds.getCenter(new THREE.Vector3()).x;
+    const rackHeight = 1.48;
+    const rackLength = bounds.max.z - bounds.min.z;
+    const cabinetTop = bounds.min.y;
+    const template = entity('a-entity', { visible: false });
+    template.addEventListener('model-error', () => template.remove(), { once: true });
+    template.addEventListener('model-loaded', () => {
+      const mesh = template.getObject3D('mesh');
+      const catalog = ['hoe-1', 'hoe-3'].map(id => products.find(item => item.id === id));
+      if (!mesh || !catalog.every(Boolean)) { template.remove(); return; }
+      const rack = new THREE.Group();
+      rack.name = 'H.O.E. premium hoodie display rail';
+      const finish = new THREE.MeshStandardMaterial({
+        color: '#3b332a', metalness: .59, roughness: .46,
+      });
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, rackLength, 12), finish);
+      rail.rotation.x = Math.PI / 2;
+      rail.position.set(centerX, rackHeight, (bounds.max.z + bounds.min.z) / 2);
+      rack.add(rail);
+      for (const z of [bounds.min.z + .06, bounds.max.z - .06]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(.032, rackHeight - cabinetTop, .032), finish);
+        post.position.set(centerX, (rackHeight + cabinetTop) / 2, z);
+        rack.add(post);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(.14, .018, .11), finish);
+        foot.position.set(centerX, cabinetTop + .009, z);
+        rack.add(foot);
+      }
+      scene.object3D.add(rack);
+      const garments = catalog.map(({ id }, index) => {
+        const figure = mesh.clone(true);
+        if (index === 1) {
+          const recolored = new Map();
+          figure.traverse(piece => {
+            if (!piece.isMesh || !/^H\.O\.E\. (brushed fleece|rib knit|seam thread|flat drawcord)/.test(piece.material.name)) return;
+            if (!recolored.has(piece.material)) {
+              const finish = piece.material.clone();
+              finish.color.set(finish.name.includes('brushed') ? '#672238' : '#52172a');
+              recolored.set(piece.material, finish);
+            }
+            piece.material = recolored.get(piece.material);
+          });
+        }
+        return { id, figure };
+      });
+      for (const [index, style] of [0, 0, 1, 1].entries()) {
+        const { id, figure } = garments[style];
+        const z = bounds.min.z + rackLength * (index + .5) / 4;
+        const display = entity('a-entity', {
+          class: 'product-display', 'data-product': id, 'data-model-hoodie': id,
+          position: `${centerX} ${rackHeight - .77} ${z}`, rotation: '0 -54 0',
+        });
+        display.setObject3D('mesh', figure.clone(true));
+        display.addEventListener('click', () => openCollection(id));
+      }
+      previous.visible = false;
+      template.remove();
+    }, { once: true });
+    template.setAttribute('gltf-model', 'url(/production/hoe/draft-hoe-premium-hoodie-black.glb)');
+  }
+
   function addWorldGenFeaturedLooks(interior) {
     let source;
     let floor;
@@ -1637,6 +1701,10 @@
     function fallback() {
       clearTimeout(timer);
       model.remove();
+      if (originalWorldGen) {
+        fail();
+        return;
+      }
       worldGen = false;
       build();
     }
@@ -1675,7 +1743,10 @@
       if (originalWorldGen) {
         textureInterior(interior, true);
         addWorldGenFeaturedLooks(interior);
-        if (hoeFitReview) stageHoeTeeBay(interior);
+        if (hoeFitReview) {
+          stageHoeTeeBay(interior);
+          stageHoeHoodieBay(interior);
+        }
         for (const z of [-1.6, .9, 3.4]) {
           for (const side of [-1, 1]) {
             const wash = new THREE.SpotLight('#fff0dc', hoeFitReview ? 5.6 : 7.5, 5.2, Math.PI / 5.1, .72, 2);
@@ -2841,7 +2912,7 @@
     status.textContent = 'The 3D showroom could not load. Browse the collection below or open the store.';
   }
   const deadline = setTimeout(() => { if (!ready) fail(); }, 25000);
-  fetch('assets/showrooms/products.json?v=wanderlust-catalog').then(r => {
+  fetch('assets/showrooms/products.json?v=wanderlust-collections').then(r => {
     if (!r.ok) throw new Error('Catalog unavailable');
     return r.json();
   }).then(data => {
@@ -2851,7 +2922,8 @@
       const card = document.createElement('article');
       card.id = 'product-' + product.id;
       const image = document.createElement('img');
-      image.src = product.image; image.alt = product.name; image.width = 300; image.height = 300;
+      if (product.image) image.src = product.image;
+      image.alt = product.name; image.width = 300; image.height = 300;
       const name = document.createElement('h3'); name.textContent = product.name;
       const link = document.createElement('a');
       if (product.url) link.href = window.MallReferrals?.destination(product.url, 'showroom_3d', product.id) || product.url; link.textContent = product.linkLabel || (product.availability === 'preview' ? 'View styling details' : 'View product in store');
@@ -2862,7 +2934,18 @@
         if (/^wl-capsule-[0-3]$/.test(product.id)) image.src = 'assets/showrooms/' + product.id + '-card.webp';
         image.removeAttribute('height');
       }
-      card.append(image, name);
+      if (product.image) card.append(image);
+      if (product.collection) {
+        const collection = document.createElement('p');
+        collection.textContent = product.collection;
+        card.append(collection);
+      }
+      card.append(name);
+      if (product.price != null && brandId === 'wanderlust') {
+        const price = document.createElement('p');
+        price.textContent = `Estimated price: ${product.price} USD`;
+        card.append(price);
+      }
       if (brandId === 'wanderlust' && product.id === 'wl-capsule-0') {
         const fitting = document.createElement('a');
         fitting.href = '/private-dress-try-on.html?garment=wanderlust-layover';
@@ -2975,7 +3058,7 @@
         related.addEventListener('click', () => openCollection(id));
         card.append(related);
       }
-      if (product.id !== 'ff-0') {
+      if (product.image && product.id !== 'ff-0') {
         const photo = document.createElement('a');
         photo.href = product.image;
         photo.textContent = 'View larger photo';
