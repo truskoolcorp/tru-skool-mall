@@ -1607,7 +1607,10 @@
 
   function furnishWanderlustMediaLounge(interior, backdrop) {
     const playlistId = 'PL40t7vW7dTLMqFzUR1Dcp2E5i-bpPXjwm';
+    // Approved public episode remains available while its playlist membership catches up.
+    const featuredEpisode = ['193Riyn5FaQ', 'La Palma: What a Streetlight Leaves Dark'];
     const playlistEpisodes = [
+      featuredEpisode,
       ['zH7RDXTBXgY', 'Matera Revealed: Italy’s Most Unique Destination'],
       ['4270-cWd_x4', 'The Islands That Govern Themselves — Nele Iguaibilo on San Blas'],
     ];
@@ -1616,6 +1619,41 @@
     const playlistSelect = document.createElement('select');
     playlistSelect.replaceChildren(...playlistEpisodes.map(([id, title]) => new Option(title, id)));
     playlistLabel.append(playlistSelect);
+    let playlistMembership = new Set(playlistEpisodes.slice(1).map(([id]) => id));
+    let playlistLoad;
+    let lastPlaylistFetch = 0;
+    let playlistUsed = false;
+    function refreshPodcastPlaylist() {
+      if (playlistLoad || Date.now() - lastPlaylistFetch < 60_000) return playlistLoad;
+      lastPlaylistFetch = Date.now();
+      playlistLoad = fetch('/api/wanderlust-podcast-playlist')
+        .then(response => response.ok ? response.json() : null)
+        .then(data => {
+          if (data?.playlistId !== playlistId || !Array.isArray(data.episodes)) return;
+          const items = data.episodes.slice(0, 15).filter(item =>
+            typeof item?.id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(item.id) &&
+            typeof item.title === 'string' && item.title.trim().length > 0);
+          if (!items.length) return;
+          const previous = playlistSelect.value;
+          const keepSelection = playlistUsed || document.activeElement === playlistSelect;
+          playlistMembership = new Set(items.map(item => item.id));
+          const next = new Map([
+            ...(playlistMembership.has(featuredEpisode[0]) ? [] : [featuredEpisode]),
+            ...items.map(item => [item.id, item.title]),
+          ]);
+          // Do not change the choice under an active player if the feed rotates it out.
+          if (keepSelection && previous && !next.has(previous)) {
+            const previousTitle = playlistSelect.selectedOptions[0]?.textContent;
+            if (previousTitle) next.set(previous, previousTitle);
+          }
+          playlistSelect.replaceChildren(...Array.from(next, ([id, title]) => new Option(title, id)));
+          if (keepSelection && next.has(previous)) playlistSelect.value = previous;
+        })
+        .catch(() => { /* Keep the built-in options, or the last successful list. */ })
+        .finally(() => { playlistLoad = undefined; });
+      return playlistLoad;
+    }
+    refreshPodcastPlaylist();
     const podcast = 'https://off-the-map-6z5z0w.jellypod.com/';
     const film = 'https://ugdaqdhthleyhvsubxis.supabase.co/storage/v1/object/public/ginger-clips/ginger/widget/tenerife.mp4';
     const dialog = document.createElement('dialog');
@@ -1797,7 +1835,9 @@
     playlistWall.type = 'button';
     playlistWall.textContent = 'Play selected episode on wall';
     playlistWall.addEventListener('click', () => {
-      playYouTubeOnWall(playlistSelect.value, playlistSelect.selectedOptions[0].textContent, playlistPanel, playlistId);
+      const id = playlistSelect.value;
+      playYouTubeOnWall(id, playlistSelect.selectedOptions[0].textContent, playlistPanel,
+        playlistMembership.has(id) ? playlistId : '');
     });
     actions.append(playlistLabel, playlistWall, travelChoiceLabel, wallButton, separateButton, switchMedia, wallFilm, status);
     actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.75rem 0';
@@ -1885,6 +1925,10 @@
       trigger = opener;
       const isPodcast = kind === 'podcast';
       const isPlaylist = kind === 'playlist';
+      if (isPlaylist) {
+        playlistUsed = true;
+        refreshPodcastPlaylist();
+      }
       const isWallFilm = kind === 'video';
       const travelVideo = travelVideos[kind];
       travelChoiceLabel.hidden = !isWallFilm;
@@ -1893,7 +1937,8 @@
       playlistLabel.hidden = !isPlaylist;
 
       const playlistVideo = playlistSelect.value;
-      const playlistLink = `https://www.youtube.com/watch?v=${playlistVideo}&list=${playlistId}`;
+      const playlistList = playlistMembership.has(playlistVideo) ? playlistId : '';
+      const playlistLink = `https://www.youtube.com/watch?v=${playlistVideo}${playlistList ? `&list=${playlistList}` : ''}`;
       const rightWallPlaying = playingOnWall || Boolean(wallEmbedPanel && wallEmbedPanel === filmPanel);
       separateButton.hidden = !isWallFilm || (!rightWallPlaying && !selectedTravelKind);
       if (isWallFilm && !selectedTravelKind) loadSelectedEpisode();
@@ -1920,7 +1965,7 @@
         }
         player.src = isPodcast ? podcast + 'embed?theme=slate'
           : travelVideo ? `https://www.youtube.com/embed/${travelVideo[0]}?autoplay=1&playsinline=1`
-          : `https://www.youtube.com/embed/${playlistVideo}?list=${playlistId}&autoplay=1&playsinline=1`;
+          : `https://www.youtube.com/embed/${playlistVideo}?autoplay=1&playsinline=1${playlistList ? `&list=${playlistList}` : ''}`;
         host.replaceChildren(player);
       } else {
         if (video.error) status.textContent = 'The showroom video is unavailable. Open the video directly to watch.';
@@ -1938,7 +1983,7 @@
       const selectedTravel = travelVideos[selectedTravelKind];
       const linkVideo = travelVideo || (isWallFilm && selectedTravel);
       link.href = isPodcast ? podcast : isPlaylist ? playlistLink : linkVideo ? `https://www.youtube.com/watch?v=${linkVideo[0]}` : selectedEpisode.link;
-      link.textContent = isPodcast ? 'Open the podcast website' : isPlaylist ? 'Open playlist on YouTube' : linkVideo ? 'Open video on YouTube' : 'Open the video directly';
+      link.textContent = isPodcast ? 'Open the podcast website' : isPlaylist ? (playlistList ? 'Open playlist on YouTube' : 'Watch on YouTube') : linkVideo ? 'Open video on YouTube' : 'Open the video directly';
       if (!dialog.open) dialog.showModal();
     }
     const nav = document.getElementById('wanderlust-travel-room-link');
