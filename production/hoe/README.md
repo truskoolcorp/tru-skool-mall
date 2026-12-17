@@ -35,3 +35,11 @@ The fitting view now models the black and burgundy premium pullover on the right
 To rebuild, crop `assets/showrooms/hoe-approved-logo.webp` to its alpha bounds and save it as `hoodie-mark.png` in the intended output folder. Run `blender -b -P production/hoe/build-hoodie.py -- /path/to/output`. Copy the resulting GLB into this production folder for local fitting. The burgundy uses the same mesh with separate fleece, rib, seam, and cord colors.
 
 The production showroom still serves the reviewed WorldGen room. The fitting branch uses the latest public catalog and room release checks. Its draft paths are excluded from the public build. The hoodie still needs low-detail geometry for mobile release and closer cloth and color comparison against the photos. Tank tops and sweatpants still need their own modeled displays.
+
+## Tank and fleece jogger fitting
+
+The right-hand cabinet now carries the two stocked premium hoodies alongside the black tank and the black fleece sweatpants. The tank uses the catalog scoop neckline and broad chest print. The joggers have tapered legs, cuffs, an elastic waistband, waist drawcords, and a thigh print projected onto the modeled fabric. The hanger clips let the joggers hang above the existing cabinet without reducing the aisle. Each position retains its catalog product link.
+
+To reproduce the fitting, prepare the same cropped `hoodie-mark.png` as for the hoodie, then run `blender -b -P production/hoe/build-tank-and-joggers.py -- /path/to/output`. Copy the resulting GLB into this folder. The preview loads both garment packs before replacing the prior right-hand display. The static release excludes this folder.
+
+The 390 px and 1280 px browser checks opened all four right-hand product cards and counted 39 catalog entries. The lowest garment clears the cabinet by about 11 cm. The center path checks passed. The reference still calls for a final lighting and concrete reflection pass, finer cloth and fixture detail, and verification of the complete production room at both sizes.
