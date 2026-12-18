@@ -295,9 +295,11 @@
   }
   function reset() {
     const narrowFitting = worldGen && hoeFitReview && matchMedia('(max-width: 600px)').matches;
-    rig.object3D.position.set(narrowFitting ? -.20 : 0, 0, worldGen && originalWorldGen && !hoeFitReview ? 6.42 : 7.5);
+    const entryDepth = worldGen && originalWorldGen && !hoeFitReview ? 6.42 : 7.5;
+    rig.object3D.position.set(narrowFitting ? -.10 : 0, 0, narrowFitting ? 7.85 : entryDepth);
     camera.object3D.position.y = worldGen && originalWorldGen ? (hoeFitReview ? 1.60 : 1.26) : 1.65;
-    rig.object3D.rotation.set(0, narrowFitting ? .12 : 0, 0);
+    rig.object3D.rotation.set(0, narrowFitting ? .035 : 0, 0);
+    if (hoeFitReview) camera.setAttribute('camera', 'fov', narrowFitting ? 88 : 80);
     const look = camera.components['look-controls'];
     if (look?.yawObject) look.yawObject.rotation.y = 0;
     if (look?.pitchObject) look.pitchObject.rotation.x = 0;
@@ -1391,7 +1393,33 @@
     interior.updateMatrixWorld(true);
   }
 
-  function stageHoeEntranceMannequin(former, floorY) {
+  function fitHoeBurntOrange(garment) {
+    const finishes = new Map();
+    garment.traverse(piece => {
+      if (!piece.isMesh || !/^(H\.O\.E\. jersey cotton|Matte rib knit)$/.test(piece.material.name)) return;
+      if (!finishes.has(piece.material)) {
+        const finish = piece.material.clone();
+        finish.userData.hoeBurntOrangeFitting = true;
+        if (finish.map) {
+          finish.onBeforeCompile = shader => {
+            // Calibrate the jersey against the stocked tee while preserving the white ink.
+            shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+              #include <map_fragment>
+              vec3 jersey = diffuseColor.rgb;
+              float orangeCloth = smoothstep(.055, .18, jersey.r - jersey.g);
+              diffuseColor.rgb = mix(jersey, jersey * vec3(.51, .64, .92), orangeCloth);
+            `);
+          };
+        } else {
+          finish.color.multiply(new THREE.Color().setRGB(.51, .64, .92, THREE.LinearSRGBColorSpace));
+        }
+        finishes.set(piece.material, finish);
+      }
+      piece.material = finishes.get(piece.material);
+    });
+  }
+
+  function stageHoeEntranceMannequin(former, floorY, addFloorContact) {
     const x = -1.52;
     const z = 3.58;
     const hero = entity('a-entity', {
@@ -1400,7 +1428,14 @@
     });
     hero.addEventListener('model-loaded', () => {
       hero.object3D.updateWorldMatrix(true, true);
-      hoeHeroBounds = new THREE.Box3().setFromObject(hero.getObject3D('mesh')).expandByScalar(.25);
+      const mannequin = hero.getObject3D('mesh');
+      hoeHeroBounds = new THREE.Box3().setFromObject(mannequin).expandByScalar(.25);
+      fitHoeBurntOrange(mannequin);
+      let base;
+      mannequin.traverse(piece => {
+        if (/^Beveled.floor.display.base/i.test(piece.name)) base = piece;
+      });
+      if (base && addFloorContact) addFloorContact(base);
       former.visible = false;
       const key = new THREE.SpotLight('#ffe8d2', 3.2, 4, Math.PI / 6, .8, 2);
       key.position.set(-.75, 2.1, 4.45);
@@ -1470,6 +1505,7 @@
             if (piece.material.map) piece.material.map = map;
             else piece.material.color.set(trim);
           });
+          if (id === 'hoe-0') fitHoeBurntOrange(garment);
           garment.scale.multiplyScalar(scale);
           garment.position.set(-center.x * scale, -fit.max.y * scale - .108, -center.z * scale);
           const hanger = new THREE.Group();
@@ -1582,7 +1618,7 @@
     }
   }
 
-  function addWorldGenFeaturedLooks(interior) {
+  function addWorldGenFeaturedLooks(interior, addFloorContact) {
     let source;
     let floor;
     interior.traverse(part => {
@@ -1663,7 +1699,7 @@
 
     if (source) {
       groundMannequin(source);
-      if (hoeFitReview) stageHoeEntranceMannequin(source, floorY);
+      if (hoeFitReview) stageHoeEntranceMannequin(source, floorY, addFloorContact);
       else mannequinTargets(source, 'hoe-0');
       const image = source.material.map?.image;
       if (!hoeFitReview && image?.width && image?.height) {
@@ -1715,13 +1751,15 @@
     });
   }
 
-  function addHoeFloorReflections(interior) {
+  function finishHoeFittingFloor(interior) {
     let floor;
     const lamps = [];
+    const floorFixtures = [];
     interior.traverse(part => {
       if (!part.isMesh) return;
       if (/^Polished.continuous.floor/.test(part.name)) floor = part;
       if (/^Track.spotlight/.test(part.name)) lamps.push(part.getWorldPosition(new THREE.Vector3()));
+      if (/^(Cabinet.carcass|0000__Mesh)/.test(part.name)) floorFixtures.push(part);
     });
     if (!floor || !lamps.length) return;
 
@@ -1751,13 +1789,45 @@
     }
     const ceilingMap = new THREE.CanvasTexture(canvas);
     ceilingMap.minFilter = THREE.LinearMipmapLinearFilter;
+    // Ground the fixtures with one small mask in the floor material.
+    const contactCanvas = document.createElement('canvas');
+    contactCanvas.width = contactCanvas.height = units;
+    const contactInk = contactCanvas.getContext('2d');
+    const contactMap = new THREE.CanvasTexture(contactCanvas);
+    const footprints = floorFixtures.map(part => new THREE.Box3().setFromObject(part, true));
+    const contactStrength = { value: .31 };
+    function drawFloorContact() {
+      const pixels = contactInk.createImageData(units, units);
+      for (let row = 0; row < units; row++) {
+        const z = origin.y + (1 - (row + .5) / units) * span.y;
+        for (let column = 0; column < units; column++) {
+          const x = origin.x + (column + .5) / units * span.x;
+          let opacity = 0;
+          for (const footprint of footprints) {
+            const dx = Math.max(footprint.min.x - x, 0, x - footprint.max.x);
+            const dz = Math.max(footprint.min.z - z, 0, z - footprint.max.z);
+            const falloff = 1 - THREE.MathUtils.smoothstep(Math.hypot(dx, dz), 0, .21);
+            opacity = Math.max(opacity, falloff);
+          }
+          const offset = (row * units + column) * 4;
+          const shade = Math.round(255 * opacity);
+          pixels.data.set([shade, shade, shade, 255], offset);
+        }
+      }
+      contactInk.putImageData(pixels, 0, 0);
+      contactMap.needsUpdate = true;
+    }
+    drawFloorContact();
     const material = floor.material;
     material.roughness = .56;
     material.userData.indoorReflectionIntensity = .15;
     const strength = { value: .34 };
     material.userData.hoeCeilingReflection = strength;
+    material.userData.hoeFloorContact = contactStrength;
     material.onBeforeCompile = shader => {
       shader.uniforms.hoeCeilingMap = { value: ceilingMap };
+      shader.uniforms.hoeContactMap = { value: contactMap };
+      shader.uniforms.hoeContactStrength = contactStrength;
       shader.uniforms.hoeReflectionStrength = strength;
       shader.uniforms.hoeCeilingOrigin = { value: origin };
       shader.uniforms.hoeCeilingSpan = { value: span };
@@ -1769,6 +1839,8 @@
       shader.fragmentShader = `
         varying vec3 hoeFloorPoint;
         uniform sampler2D hoeCeilingMap;
+        uniform sampler2D hoeContactMap;
+        uniform float hoeContactStrength;
         uniform vec2 hoeCeilingOrigin;
         uniform vec2 hoeCeilingSpan;
         uniform float hoeLampHeight;
@@ -1783,10 +1855,16 @@
         float angular = .20 + .80 * pow(1.0 - max(eye.y, 0.0), 2.0);
         float reserve = texture2D(hoeCeilingMap, reflected).r * fade.x * fade.y;
         outgoingLight += vec3(1.0, .87, .72) * reserve * angular * hoeReflectionStrength;
+        vec2 contactUv = (hoeFloorPoint.xz - hoeCeilingOrigin) / hoeCeilingSpan;
+        outgoingLight *= 1.0 - texture2D(hoeContactMap, contactUv).r * hoeContactStrength;
         #include <opaque_fragment>
       `);
     };
     material.needsUpdate = true;
+    return base => {
+      footprints.push(new THREE.Box3().setFromObject(base, true));
+      drawFloorContact();
+    };
   }
 
   function buildWorldGen() {
@@ -1836,9 +1914,9 @@
       const lights = new THREE.Group();
       if (originalWorldGen) {
         textureInterior(interior, true);
-        addWorldGenFeaturedLooks(interior);
+        const addFloorContact = hoeFitReview ? finishHoeFittingFloor(interior) : undefined;
+        addWorldGenFeaturedLooks(interior, addFloorContact);
         if (hoeFitReview) {
-          addHoeFloorReflections(interior);
           stageHoeTeeBay(interior);
           stageHoeApparelBay(interior);
         }

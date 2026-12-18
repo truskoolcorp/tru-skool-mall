@@ -49,3 +49,9 @@ The 390 px and 1280 px browser checks opened all four right-hand product cards a
 The fitting view now projects soft reflections from the modeled track heads onto the concrete according to the viewer's angle. A single small ceiling texture supplies the highlights without a second render of the room. The concrete retains the honed grain and scored joints. The rack lights aim lower and use less intensity, leaving more separation between the plaster and the apparel.
 
 Keep this finish behind the fitting route until it can be assessed with the completed apparel and entrance presentation. Inspect the visible light pools while approaching the racks and from the entrance, check that the concrete grain remains visible, and compare the result against the boutique reference at desktop and phone sizes.
+
+## Entrance color and fixture contact
+
+The burnt-orange jersey on the full-size entrance mannequin and the tee rail is calibrated against the stocked tee photograph. The adjustment affects the orange fabric while preserving the white artwork. The floor material now shades the concrete beside the cabinet bases and the rear bench. It adds the mannequin's footprint after the mannequin loads. The track-light reflections remain visible from the aisle.
+
+The fitting still needs a final visual comparison of the full room against the boutique reference before promotion. In particular, check the mannequin pose and fabric close-up, the finish and proportion of the display cases, and floor and rack lighting from several waypoints.
