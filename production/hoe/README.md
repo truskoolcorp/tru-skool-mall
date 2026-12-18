@@ -43,3 +43,9 @@ The right-hand cabinet now carries the two stocked premium hoodies alongside the
 To reproduce the fitting, prepare the same cropped `hoodie-mark.png` as for the hoodie, then run `blender -b -P production/hoe/build-tank-and-joggers.py -- /path/to/output`. Copy the resulting GLB into this folder. The preview loads both garment packs before replacing the prior right-hand display. The static release excludes this folder.
 
 The 390 px and 1280 px browser checks opened all four right-hand product cards and counted 39 catalog entries. The lowest garment clears the cabinet by about 11 cm. The center path checks passed. The reference still calls for a final lighting and concrete reflection pass, finer cloth and fixture detail, and verification of the complete production room at both sizes.
+
+## Concrete and lighting fitting
+
+The fitting view now projects soft reflections from the modeled track heads onto the concrete according to the viewer's angle. A single small ceiling texture supplies the highlights without a second render of the room. The concrete retains the honed grain and scored joints. The rack lights aim lower and use less intensity, leaving more separation between the plaster and the apparel.
+
+Keep this finish behind the fitting route until it can be assessed with the completed apparel and entrance presentation. Inspect the visible light pools while approaching the racks and from the entrance, check that the concrete grain remains visible, and compare the result against the boutique reference at desktop and phone sizes.

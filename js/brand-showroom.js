@@ -1715,6 +1715,80 @@
     });
   }
 
+  function addHoeFloorReflections(interior) {
+    let floor;
+    const lamps = [];
+    interior.traverse(part => {
+      if (!part.isMesh) return;
+      if (/^Polished.continuous.floor/.test(part.name)) floor = part;
+      if (/^Track.spotlight/.test(part.name)) lamps.push(part.getWorldPosition(new THREE.Vector3()));
+    });
+    if (!floor || !lamps.length) return;
+
+    // Project the reflection ray onto a small ceiling texture painted from the fixture positions.
+    const bounds = new THREE.Box3().setFromObject(floor, true);
+    const origin = new THREE.Vector2(bounds.min.x, bounds.min.z);
+    const span = new THREE.Vector2(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ink = canvas.getContext('2d');
+    ink.fillStyle = '#000';
+    ink.fillRect(0, 0, canvas.width, canvas.height);
+    const units = canvas.width;
+    for (const lamp of lamps) {
+      const x = (lamp.x - origin.x) * units / span.x;
+      const z = (1 - (lamp.z - origin.y) / span.y) * units;
+      ink.save();
+      ink.translate(x, z);
+      ink.scale(units / span.x, units / span.y);
+      const light = ink.createRadialGradient(0, 0, 0, 0, 0, .40);
+      light.addColorStop(0, 'rgba(255,255,255,0.85)');
+      light.addColorStop(.37, 'rgba(255,255,255,0.44)');
+      light.addColorStop(1, 'rgba(255,255,255,0)');
+      ink.fillStyle = light;
+      ink.fillRect(-.4, -.4, .8, .8);
+      ink.restore();
+    }
+    const ceilingMap = new THREE.CanvasTexture(canvas);
+    ceilingMap.minFilter = THREE.LinearMipmapLinearFilter;
+    const material = floor.material;
+    material.roughness = .56;
+    material.userData.indoorReflectionIntensity = .15;
+    const strength = { value: .34 };
+    material.userData.hoeCeilingReflection = strength;
+    material.onBeforeCompile = shader => {
+      shader.uniforms.hoeCeilingMap = { value: ceilingMap };
+      shader.uniforms.hoeReflectionStrength = strength;
+      shader.uniforms.hoeCeilingOrigin = { value: origin };
+      shader.uniforms.hoeCeilingSpan = { value: span };
+      shader.uniforms.hoeLampHeight = { value: lamps[0].y - .05 };
+      shader.vertexShader = 'varying vec3 hoeFloorPoint;\n' + shader.vertexShader.replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nhoeFloorPoint = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+      );
+      shader.fragmentShader = `
+        varying vec3 hoeFloorPoint;
+        uniform sampler2D hoeCeilingMap;
+        uniform vec2 hoeCeilingOrigin;
+        uniform vec2 hoeCeilingSpan;
+        uniform float hoeLampHeight;
+        uniform float hoeReflectionStrength;
+      ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
+        vec3 eye = normalize(cameraPosition - hoeFloorPoint);
+        vec3 ray = reflect(-eye, vec3(0.0, 1.0, 0.0));
+        float distanceToLights = (hoeLampHeight - hoeFloorPoint.y) / max(ray.y, .07);
+        vec2 reflected = (hoeFloorPoint.xz + ray.xz * distanceToLights - hoeCeilingOrigin) / hoeCeilingSpan;
+        vec2 fade = smoothstep(vec2(0.0), vec2(.04), reflected) *
+          (1.0 - smoothstep(vec2(.96), vec2(1.0), reflected));
+        float angular = .20 + .80 * pow(1.0 - max(eye.y, 0.0), 2.0);
+        float reserve = texture2D(hoeCeilingMap, reflected).r * fade.x * fade.y;
+        outgoingLight += vec3(1.0, .87, .72) * reserve * angular * hoeReflectionStrength;
+        #include <opaque_fragment>
+      `);
+    };
+    material.needsUpdate = true;
+  }
+
   function buildWorldGen() {
     const model = entity('a-entity', { position: '-.46 .89 2.29' });
     const timer = setTimeout(fallback, 18000);
@@ -1764,14 +1838,15 @@
         textureInterior(interior, true);
         addWorldGenFeaturedLooks(interior);
         if (hoeFitReview) {
+          addHoeFloorReflections(interior);
           stageHoeTeeBay(interior);
           stageHoeApparelBay(interior);
         }
         for (const z of [-1.6, .9, 3.4]) {
           for (const side of [-1, 1]) {
-            const wash = new THREE.SpotLight('#fff0dc', hoeFitReview ? 5.6 : 7.5, 5.2, Math.PI / 5.1, .72, 2);
+            const wash = new THREE.SpotLight('#fff0dc', hoeFitReview ? 4.2 : 7.5, 5.2, Math.PI / 5.1, .72, 2);
             wash.position.set(side * 1.05, 2.12, z);
-            wash.target.position.set(side * 2.75, .9, z - .25);
+            wash.target.position.set(side * 2.75, hoeFitReview ? .63 : .9, z - .25);
             lights.add(wash, wash.target);
           }
         }
