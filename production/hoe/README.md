@@ -55,3 +55,9 @@ Keep this finish behind the fitting route until it can be assessed with the comp
 The burnt-orange jersey on the full-size entrance mannequin and the tee rail is calibrated against the stocked tee photograph. The adjustment affects the orange fabric while preserving the white artwork. The floor material now shades the concrete beside the cabinet bases and the rear bench. It adds the mannequin's footprint after the mannequin loads. The track-light reflections remain visible from the aisle.
 
 The fitting still needs a final visual comparison of the full room against the boutique reference before promotion. In particular, check the mannequin pose and fabric close-up, the finish and proportion of the display cases, and floor and rack lighting from several waypoints.
+
+## Merchandising fixture fitting
+
+The right apparel bay now has a burnt-umber backing, recessed steel seams, and an oiled oak shelf with folded jersey stock. The new pieces use the cabinet and gallery wall as their anchors. The rail sits slightly closer to the cabinet front so the garments clear the backing. The center aisle retains its full walkable width. The phone entrance view tilts down slightly to show more of the storefront and less of the ceiling above it.
+
+Review the new bay with the four existing product selections and confirm that the jogger cuff hangs above the counter. The shelf stacks are drawn as instances of the existing folded jersey geometry. The draft fixture and garments are confined to the fitting view.

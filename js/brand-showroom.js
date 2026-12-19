@@ -302,7 +302,7 @@
     if (hoeFitReview) camera.setAttribute('camera', 'fov', narrowFitting ? 88 : 80);
     const look = camera.components['look-controls'];
     if (look?.yawObject) look.yawObject.rotation.y = 0;
-    if (look?.pitchObject) look.pitchObject.rotation.x = 0;
+    if (look?.pitchObject) look.pitchObject.rotation.x = narrowFitting ? -.10 : 0;
   }
   controls.forEach(button => {
     button.disabled = true;
@@ -1534,11 +1534,73 @@
     teeTemplate.setAttribute('gltf-model', 'url(/production/hoe/draft-hoe-tee-burnt-orange.glb)');
   }
 
+  function dressHoeApparelBay(interior, rack, bounds, finish) {
+    const wall = interior.getObjectByName('Gallery_plaster_wall001');
+    const counter = interior.getObjectByName('Cabinet_counter001');
+    if (!wall || !counter) return;
+    const back = new THREE.Box3().setFromObject(wall, true).min.x;
+    const top = new THREE.Box3().setFromObject(counter, true).max.y;
+    const midpoint = (bounds.min.z + bounds.max.z) / 2;
+    const length = bounds.max.z - bounds.min.z + .10;
+    const shelfY = 1.89;
+
+    function box(name, width, height, depth, x, y, z, material) {
+      const piece = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+      piece.name = name;
+      piece.position.set(x, y, z);
+      rack.add(piece);
+    }
+
+    const clay = new THREE.MeshStandardMaterial({
+      color: '#895033', roughness: .91, map: wall.material.map,
+    });
+    const panelHeight = shelfY + .07 - top;
+    box('Burnt-umber apparel bay backing', .028, panelHeight, length,
+      back - .010, top + panelHeight / 2, midpoint, clay);
+    for (const fraction of [-.5, -.167, .167, .5]) {
+      box('Recessed steel backing seam', .015, panelHeight, .012,
+        back - .028, top + panelHeight / 2, midpoint + length * fraction, finish);
+    }
+
+    box('Oiled oak stock shelf', .43, .038, length, back - .213, shelfY, midpoint, counter.material);
+    for (const fraction of [-.45, 0, .45]) {
+      box('Shelf mounting bracket', .33, .063, .034,
+        back - .172, shelfY - .050, midpoint + length * fraction, finish);
+    }
+
+    let folded;
+    interior.traverse(piece => {
+      if (!folded && piece.isMesh && /^Folded.jersey/.test(piece.name)) folded = piece;
+    });
+    if (!folded) return;
+
+    const shape = folded.geometry.clone();
+    shape.computeBoundingBox();
+    const size = shape.boundingBox.getSize(new THREE.Vector3());
+    if (!size.x || !size.y || !size.z) return;
+    shape.center();
+    shape.scale(.295 / size.x, .026 / size.y, .314 / size.z);
+    const book = new THREE.Object3D();
+    for (const [position, color] of ['#2a2629', '#541b30', '#995028'].entries()) {
+      const stack = new THREE.InstancedMesh(shape,
+        new THREE.MeshStandardMaterial({ color, roughness: .91 }), 3);
+      stack.name = 'Folded jersey stock on upper shelf';
+      for (let layer = 0; layer < 3; layer++) {
+        book.position.set(back - .217, shelfY + .031 + .024 * layer,
+          midpoint + (position - 1) * length * .285 + .006 * layer);
+        book.rotation.y = .046 * (layer - 1);
+        book.updateMatrix();
+        stack.setMatrixAt(layer, book.matrix);
+      }
+      rack.add(stack);
+    }
+  }
+
   async function stageHoeApparelBay(interior) {
     const previous = interior.getObjectByName('0004__Mesh001');
     if (!previous) return;
     const bounds = new THREE.Box3().setFromObject(previous, true);
-    const centerX = bounds.getCenter(new THREE.Vector3()).x;
+    const centerX = bounds.getCenter(new THREE.Vector3()).x - .09;
     const rackHeight = 1.64;
     const rackLength = bounds.max.z - bounds.min.z;
     const cabinetTop = bounds.min.y;
@@ -1584,6 +1646,7 @@
         foot.position.set(centerX, cabinetTop + .009, z);
         rack.add(foot);
       }
+      dressHoeApparelBay(interior, rack, bounds, finish);
       scene.object3D.add(rack);
       const garments = [hoodie, hoodie, tank, joggers].map((model, index) => {
         const figure = model.clone(true);
